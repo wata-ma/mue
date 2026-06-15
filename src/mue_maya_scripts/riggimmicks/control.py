@@ -1,0 +1,166 @@
+from __future__ import annotations
+
+from maya import cmds
+
+import cymel.main as cm
+
+from .. utils import transform
+from .. utils import nurbsCurve
+
+# TODO: ハードコード
+CURVE_INFO_PATH = "C:\\Users\\test_\\Documents\\maya\\scripts\\curveInfo"
+
+"""
+controller のノードタイプは transform またはjoint
+controller の子にshape(s) を持つ
+controller のtranslate, rotate は全て0
+controller のscale は全て1
+controller がjoint の場合は、jointOrient は全て0
+controller の 親ににdst ノードを持つ
+dst ノードの親にoffset ノードを持つ
+"""
+
+
+class Control(cm.nt.Transform):
+    @staticmethod
+    def _verifyNode(mfn, name):
+        return mfn.hasAttribute('Control')
+
+    @classmethod
+    def createNode(cls, name, target, parent, **kwargs):
+        # create
+        nodename = super(Control, cls).createNode(**kwargs)
+        ctrl = cm.O(cmds.rename(nodename, name))
+        dst_node = cm.O(cmds.createNode("joint", name=ctrl + "_dst"))
+        dst_node.drawStyle.set(2)
+        offset_node = cm.O(cmds.createNode("joint", name=ctrl + "_offset"))        
+        offset_node.drawStyle.set(2)
+
+        # hierarchy
+        cmds.parent(ctrl, dst_node)
+        cmds.parent(dst_node, offset_node)
+        cmds.parent(offset_node, parent)
+
+        # position
+        cmds.matchTransform(offset_node, target)
+        cmds.makeIdentity(offset_node, apply=True)
+
+        # add attr
+        cmds.addAttr(ctrl, ln='Control', at='message', hidden=True)
+        cmds.addAttr(ctrl, ln='matrixSum', dt='matrix', keyable=False)
+
+        # connect
+        mm = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSum"))
+        ctrl.matrix.connectTo(mm.matrixIn[0])
+        dst_node.matrix.connectTo(mm.matrixIn[1])
+        offset_node.matrix.connectTo(mm.matrixIn[2])
+        mm.matrixSum.connectTo(ctrl.matrixSum)
+        
+        return cls(ctrl)
+    
+    @property
+    def dst(self):
+        return cm.O(cmds.listRelatives(self, parent=True)[0])
+    
+    @property
+    def offset(self):
+        return cm.O(cmds.listRelatives(self.dst, parent=True)[0])
+    
+    def apply_shapes(self, shape_name="hexagon_plane"):
+    
+        curve_info_dir = CURVE_INFO_PATH + "\\" + shape_name
+        curve_json_ls = nurbsCurve.get_curve_info_json_files(curve_info_dir)
+        for curve_json in curve_json_ls:
+            transform.create_transform_curve_from_json(curve_json)
+        shapes = cmds.listRelatives(shape_name, children=True, shapes=True)
+        cmds.parent(shapes, self, s=True, r=True)
+        for s in shapes:
+            cmds.rename(s, self + "Shape")
+        cmds.delete(shape_name)
+
+    def decompose_matrix_sum(self):
+        dm = cm.O(cmds.createNode("decomposeMatrix"))
+        self.matrixSum.connectTo(dm.inputMatrix)
+        return dm
+
+
+class ControlSDK(cm.nt.Transform):
+    @staticmethod
+    def _verifyNode(mfn, name):
+        return mfn.hasAttribute('ControlSDK')
+
+    @classmethod
+    def createNode(cls, name, target, parent, **kwargs):
+        # create
+        nodename = super(ControlSDK, cls).createNode(**kwargs)
+        ctrl = cm.O(cmds.rename(nodename, name))
+        dst_node = cm.O(cmds.createNode("joint", name=ctrl + "_dst"))        
+        offset_node = cm.O(cmds.createNode("joint", name=ctrl + "_offset"))        
+        offset_node.drawStyle.set(2)
+
+        # hierarchy
+        cmds.parent(ctrl, dst_node)
+        cmds.parent(dst_node, offset_node)
+        cmds.parent(offset_node, parent)
+
+        # position
+        cmds.matchTransform(offset_node, target)
+        cmds.makeIdentity(offset_node, apply=True)
+
+        # add attr
+        cmds.addAttr(ctrl, ln='ControlSDK', at='message', hidden=True)
+        cmds.addAttr(ctrl, ln='matrixSum', dt='matrix', keyable=False)
+        cmds.addAttr(ctrl, ln='matrixSumInverse', dt='matrix', keyable=False)
+        # connect
+        mm = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSum"))
+        ctrl.matrix.connectTo(mm.matrixIn[0])
+        dst_node.matrix.connectTo(mm.matrixIn[1])
+        offset_node.matrix.connectTo(mm.matrixIn[2])
+        mm.matrixSum.connectTo(ctrl.matrixSum)
+        
+        mm_inv = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSumInverse"))
+        offset_node.inverseMatrix.connectTo(mm_inv.matrixIn[0])
+        dst_node.inverseMatrix.connectTo(mm_inv.inverseMatrixIn[1])
+        ctrl.inverseMatrix.connectTo(mm_inv.inverseMatrixIn[2])
+        mm_inv.matrixSum.connectTo(ctrl.matrixSumInverse)
+        
+        
+        return cls(ctrl)
+    
+    @property
+    def dst(self):
+        return cm.O(cmds.listRelatives(self, parent=True)[0])
+    
+    @property
+    def offset(self):
+        return cm.O(cmds.listRelatives(self.dst, parent=True)[0])
+    
+    def apply_shapes(self, shape_name="hexagon_plane"):
+        CURVE_INFO_PATH = "C:\\Users\\test_\\Documents\\maya\\scripts\\curveInfo"
+    
+        curve_info_dir = CURVE_INFO_PATH + "\\" + shape_name
+        curve_json_ls = nurbsCurve.get_curve_info_json_files(curve_info_dir)
+        for curve_json in curve_json_ls:
+            transform.create_transform_curve_from_json(curve_json)
+        shapes = cmds.listRelatives(shape_name, children=True, shapes=True)
+        cmds.parent(shapes, self, s=True, r=True)
+        for s in shapes:
+            cmds.rename(s, self + "Shape")
+        cmds.delete(shape_name)
+            
+
+def create_controller_chain(ctrl_name_ls, jnt_ls, parent: str):
+    ctrl_chain = []
+    for i, (ctrl_name, jnt) in enumerate(zip(ctrl_name_ls, jnt_ls)):
+        if i == 0:
+            parent_=parent
+        else:
+            parent_=ctrl_name_ls[i - 1]
+        ctrl = Control.createNode(ctrl_name, jnt, parent_)
+        ctrl_chain.append(ctrl)
+        try:
+            space_node = cmds.listRelatives(ctrl, children=True)[0]
+            cmds.connectAttr(ctrl.name() + ".scale", space_node + ".inverseScale")
+        except:
+            pass
+    return ctrl_chain
