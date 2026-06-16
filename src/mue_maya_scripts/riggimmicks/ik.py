@@ -20,13 +20,13 @@ def ik_two_bone(
     # len
     
     # TODO: name
-    len_up = cm.O(cmds.createNode("math_Multiply", "len_up"))
+    len_up = cm.O(cmds.createNode("math_Multiply", name="len_up"))
     target_root.sx.connectTo(len_up.input1)
     len_up.input2.set(target_mid.tx.get())
     len_up.output.connectTo(ik.lengthUp)
     
     # TODO: name
-    len_low = cm.O(cmds.createNode("math_Multiply", "len_low"))
+    len_low = cm.O(cmds.createNode("math_Multiply", name="len_low"))
     target_mid.sx.connectTo(len_low.input1)
     len_low.input2.set(target_end.tx.get())
     len_low.output.connectTo(ik.lengthLow)
