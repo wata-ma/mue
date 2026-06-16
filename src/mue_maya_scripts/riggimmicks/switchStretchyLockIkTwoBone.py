@@ -1,223 +1,96 @@
 from maya import cmds
 
+import cymel.main as cm
 
-from ..utils import node
-from ..utils import transform
-from ..utils import matrix
 
-# TODO: これを改造して実装する
+def distance_ik(ctrl_root, ctrl_pv):
+    
+    # root to pv
+    dist_from_root_to_pv = cm.O(cmds.createNode("distanceBetween", skipSelect=True))
+    ctrl_root.matrixSum.connectTo(dist_from_root_to_pv.inMatrix1)
+    ctrl_pv.matrixSum.connectTo(dist_from_root_to_pv.inMatrix2)
+    return dist_from_root_to_pv
 
-def build(
-    root_ik_joint,
-    mid_ik_joint,
-    end_ik_joint,
-    root_ik_controller,
-    mid_ik_controller,
-    end_ik_controller,
-    pole_vector_controller,
-    setup_grp: str
-    ):
+
+def compute_stretchy_value(
+        attr_choice_stretchy_or_not,
+        attr_stretchy_up,
+        attr_stretchy_low,
+        
+        dist_root_to_end_ik,
+        
+        len_limb_default):
     """
-    limb ikに伸縮性と肘膝固定機能を追加する。
+    return stretch_up.outputX: cm.Plug, stretch_low.outputX: cm.Plug
     """
-    # create default position nodes
-    default_position_node_names = _create_default_position_nodes(root_ik_joint, mid_ik_joint, end_ik_joint)
-    cmds.parent(default_position_node_names, setup_grp)
-    # default distance
-    root_default_node = default_position_node_names[0]
-    mid_default_node = default_position_node_names[1]
-    end_default_node = default_position_node_names[2]
-    default_up_length = "DEFAULT_UP_LENGTH_" + root_ik_joint
-    _output_length_in_world_space(root_default_node + ".worldMatrix",
-                                  mid_default_node + ".worldMatrix",
-                                  default_up_length)
-    default_low_length = "DEFAULT_LOW_LENGTH_" + root_ik_joint
-    _output_length_in_world_space(mid_default_node + ".worldMatrix",
-                                  end_default_node + ".worldMatrix",
-                                  default_low_length)
-    default_full_length = "DEFAULT_FULL_LENGTH_" + root_ik_joint
-    _add_length(default_up_length, default_low_length, default_full_length)
-    # ik length
-
-    ####################################################################################
-
-    root_translate_world_space = "TRANSLATE_WORLD_SPACE_MM_" + root_ik_controller
-    pv_translate_world_space = "TRANSLATE_WORLD_SPACE_MM_" + pole_vector_controller
-    ik_up_length = "IK_UP_LENGTH_" + root_ik_joint
-    
-
-    cmds.createNode("multMatrix", name=root_translate_world_space, skipSelect=True)
-    compose_translation_matrix_name1 = "COMPOSE_TRANSLATION_MATRIX_" + root_ik_controller
-    #matrix.localize_translation_matrix_in_world_space(transform1, output_translate_world_matrix_name1)
-    matrix.compose_translation_matrix(root_ik_controller, compose_translation_matrix_name1)
-    cmds.connectAttr(compose_translation_matrix_name1 + ".outputMatrix", root_translate_world_space + ".matrixIn[0]")
-    cmds.connectAttr(root_ik_controller + ".parentMatrix", root_translate_world_space + ".matrixIn[1]")
-
-
-    
-    cmds.createNode("multMatrix", name=pv_translate_world_space, skipSelect=True)
-    compose_translation_matrix_name2 = "COMPOSE_TRANSLATION_MATRIX_" + pole_vector_controller
-    #matrix.localize_translation_matrix_in_world_space(transform2, output_translate_world_matrix_name2)
-    matrix.compose_translation_matrix(pole_vector_controller, compose_translation_matrix_name2)
-    cmds.connectAttr(compose_translation_matrix_name2 + ".outputMatrix", pv_translate_world_space + ".matrixIn[0]")
-    cmds.connectAttr(pole_vector_controller + ".parentMatrix", pv_translate_world_space + ".matrixIn[1]")
-    
-    cmds.createNode("distanceBetween", name=ik_up_length, skipSelect=True)
-    cmds.connectAttr(root_translate_world_space + ".matrixSum", ik_up_length + ".inMatrix1")
-    cmds.connectAttr(pv_translate_world_space + ".matrixSum", ik_up_length + ".inMatrix2")
-
-
-    ####################################################################################
-    ik_low_length = "IK_LOW_LENGTH_" + root_ik_joint
-    end_translate_world_space = "TRANSLATE_WORLD_SPACE_MM_" + end_ik_controller
-
-
-
-    cmds.createNode("multMatrix", name=end_translate_world_space, skipSelect=True)
-    compose_translation_matrix_name3 = "COMPOSE_TRANSLATION_MATRIX_" + end_ik_controller
-    #matrix.localize_translation_matrix_in_world_space(transform2, output_translate_world_matrix_name2)
-    matrix.compose_translation_matrix(end_ik_controller, compose_translation_matrix_name3)
-    cmds.connectAttr(compose_translation_matrix_name3 + ".outputMatrix", end_translate_world_space + ".matrixIn[0]")
-    cmds.connectAttr(end_ik_controller + ".parentMatrix", end_translate_world_space + ".matrixIn[1]")
-    
-
-    
-    cmds.createNode("distanceBetween", name=ik_low_length, skipSelect=True)
-    cmds.connectAttr(pv_translate_world_space + ".matrixSum", ik_low_length + ".inMatrix1")
-    cmds.connectAttr(end_translate_world_space + ".matrixSum", ik_low_length + ".inMatrix2")
-    ####################################################################################
-    
-    ik_root_to_end_length = "IK_ROOT_TO_END_" + root_ik_joint
-    cmds.createNode("distanceBetween", name=ik_root_to_end_length, skipSelect=True)
-    cmds.connectAttr(root_translate_world_space + ".matrixSum", ik_root_to_end_length + ".inMatrix1")
-    cmds.connectAttr(end_translate_world_space + ".matrixSum", ik_root_to_end_length + ".inMatrix2")
-
+    ####################################
+    # compute scale x value
+    ####################################
     # stretch multiplier
-    stretch_multiplier = "STRETCH_MULTIPLIER_" + root_ik_joint
-    _stretch_multiplier(stretch_multiplier,
-                        ik_root_to_end_length,
-                        default_full_length)
+    stretch_multiplier = _stretch_multiplier(dist_root_to_end_ik, len_limb_default)
 
     # can stretch
-    can_stretch = "CAN_STRETCH_" + root_ik_joint
-    _can_stretch(can_stretch, ik_root_to_end_length, default_full_length, stretch_multiplier)
-
-    cmds.addAttr(end_ik_controller, longName="stretch", attributeType="enum", enumName="off:on", keyable=True)
+    can_stretch = _can_stretch(dist_root_to_end_ik, len_limb_default, stretch_multiplier)
 
     # choice stretch or not
-    choice_stretch_or_not = "CHOICE_STRETCH_OR_NOT_" + root_ik_joint
-    _choice_stretch_or_not(choice_stretch_or_not, end_ik_controller, can_stretch)
+    choice_stretch_or_not = _choice_stretch_or_not(attr_choice_stretchy_or_not, can_stretch)
+
 
     # upper stretch
-    stretch_up = "STRETCH_UP_" + root_ik_joint
-    cmds.addAttr(root_ik_controller, longName="stretchScaleX", defaultValue=1, attributeType="double", keyable=True)
-    node.create("multiplyDivide", stretch_up)
-    cmds.connectAttr(root_ik_controller + ".stretchScaleX", stretch_up + ".input1X")
-    cmds.connectAttr(choice_stretch_or_not + ".outScaleX", stretch_up + ".input2X")
+    stretch_up = cm.O(cmds.createNode("multiplyDivide"))
+    attr_stretchy_up.connectTo(stretch_up.input1X)
+    choice_stretch_or_not.outScaleX.connectTo(stretch_up.input2X)
 
     # lower stretch
-    stretch_low = "STRETCH_LOW_" + root_ik_joint
-    cmds.addAttr(mid_ik_controller, longName="stretchScaleX", defaultValue=1, attributeType="double", keyable=True)
-    node.create("multiplyDivide", stretch_low)
-    cmds.connectAttr(mid_ik_controller + ".stretchScaleX", stretch_low + ".input1X")
-    cmds.connectAttr(choice_stretch_or_not + ".outScaleX", stretch_low + ".input2X")
+    stretch_low = cm.O(cmds.createNode("multiplyDivide"))
+    attr_stretchy_low.connectTo(stretch_low.input1X)
+    choice_stretch_or_not.outScaleX.connectTo(stretch_low.input2X)
+
+    return stretch_up.outputX, stretch_low.outputX
+
+
+def compute_lock_value(
+        attr_output_stretch_up,
+        attr_output_stretch_low,
+
+        attr_lock_or_not,
+        
+        dist_root_to_pv_ik,
+        dist_pv_to_end_ik,
+        
+        len_limb_up_default: float,
+        len_limb_low_default: float):
+
 
     # lock
-    cmds.addAttr(pole_vector_controller, longName="lock", attributeType="enum", enumName="off:on", keyable=True)
-
-    lock_value = "LOCK_VALUE_" + root_ik_joint
-    _lock_value(lock_value, ik_up_length, ik_low_length, default_up_length, default_low_length)
-
+    lock_value = _lock_value(dist_root_to_pv_ik, dist_pv_to_end_ik, len_limb_up_default, len_limb_low_default)
     # choice lock up or not
-    choice_lock_up_or_not = "CHOICE_LOCK_UP_OR_NOT_" + root_ik_joint
-    node.create("wm_choiceTransformAttr", choice_lock_up_or_not)
-    cmds.connectAttr(stretch_up + ".outputX", choice_lock_up_or_not + ".scale[0].scaleX")
-    cmds.connectAttr(lock_value + ".outputX", choice_lock_up_or_not + ".scale[1].scaleX")
-    cmds.connectAttr(pole_vector_controller + ".lock", choice_lock_up_or_not+ ".selector")
-
+    choice_lock_up_or_not = cm.O(cmds.createNode("mue_choiceTransform"))
+    attr_output_stretch_up.connectTo(choice_lock_up_or_not.scale[0].scaleX)
+    lock_value.outputX.connectTo(choice_lock_up_or_not.scale[1].scaleX)
+    attr_lock_or_not.connectTo(choice_lock_up_or_not.selector)
     # choice lock low or not
-    choice_lock_low_or_not = "CHOICE_LOCK_LOW_OR_NOT_" + root_ik_joint
-    node.create("wm_choiceTransformAttr", choice_lock_low_or_not)
-    cmds.connectAttr(stretch_low + ".outputX", choice_lock_low_or_not + ".scale[0].scaleX")
-    cmds.connectAttr(lock_value + ".outputY", choice_lock_low_or_not + ".scale[1].scaleX")
-    cmds.connectAttr(pole_vector_controller + ".lock", choice_lock_low_or_not+ ".selector")
-
-    cmds.connectAttr(choice_lock_up_or_not + ".outScaleX", root_ik_joint + ".scaleX")
-    cmds.connectAttr(choice_lock_low_or_not + ".outScaleX", mid_ik_joint + ".scaleX")
+    choice_lock_low_or_not = cm.O(cmds.createNode("mue_choiceTransform"))
+    attr_output_stretch_low.connectTo(choice_lock_low_or_not.scale[0].scaleX)
+    lock_value.outputY.connectTo(choice_lock_low_or_not.scale[1].scaleX)
+    attr_lock_or_not.connectTo(choice_lock_low_or_not.selector)
+    return choice_lock_up_or_not.outScaleX, choice_lock_low_or_not.outScaleX
 
 
-def _create_default_position_nodes(root_ik_joint, mid_ik_joint, end_ik_joint):
-    ik_joints = (root_ik_joint, mid_ik_joint, end_ik_joint)
-    default_position_node_names = [ik_joint + "_defaultPosition" for ik_joint in ik_joints]
-    for ik_joint, default_position_node_name in zip(ik_joints, default_position_node_names):
-        transform.duplicate_transform(ik_joint, name=default_position_node_name)
-        cmds.parent(default_position_node_name, world=True)
-        # TODO default nodes の階層はどうするの
-    return default_position_node_names
-        
-        
-def _output_length_in_world_space(
-    transform1_world_matrix_attr,
-    transform2_world_matrix_attr,
-    output_length_name
-    ):
-        cmds.createNode("distanceBetween", name=output_length_name, skipSelect=True)
-        cmds.connectAttr(transform1_world_matrix_attr, output_length_name + ".inMatrix1")
-        cmds.connectAttr(transform2_world_matrix_attr, output_length_name + ".inMatrix2")
 
-def _add_length(
-    length_node1,
-    length_node2,
-    out_put_added_length_name
-    ):
-    cmds.createNode("addDoubleLinear", name=out_put_added_length_name, skipSelect=True)
-    cmds.connectAttr(length_node1 + ".distance", out_put_added_length_name + ".input1")
-    cmds.connectAttr(length_node2 + ".distance", out_put_added_length_name + ".input2")
-
-
-def _output_length_in_translate_world_space(
-    transform1,
-    transform2,
-    output_translate_world_matrix_name1,
-    output_translate_world_matrix_name2,
-    output_length_name
-    ):
-    cmds.createNode("multMatrix", name=output_translate_world_matrix_name1, skipSelect=True)
-    compose_translation_matrix_name1 = "COMPOSE_TRANSLATION_MATRIX_" + transform1
-    #matrix.localize_translation_matrix_in_world_space(transform1, output_translate_world_matrix_name1)
-
-    matrix.compose_translation_matrix(transform1, compose_translation_matrix_name1)
-    cmds.connectAttr(compose_translation_matrix_name1 + ".outputMatrix", output_translate_world_matrix_name1 + ".matrixIn[0]")
-    cmds.connectAttr(transform1 + ".parentMatrix", output_translate_world_matrix_name1 + ".matrixIn[1]")
-    
-    
-
-    cmds.createNode("multMatrix", name=output_translate_world_matrix_name2, skipSelect=True)
-    compose_translation_matrix_name2 = "COMPOSE_TRANSLATION_MATRIX_" + transform2
-    #matrix.localize_translation_matrix_in_world_space(transform2, output_translate_world_matrix_name2)
-    
-    matrix.compose_translation_matrix(transform2, compose_translation_matrix_name1)
-    cmds.connectAttr(compose_translation_matrix_name2 + ".outputMatrix", output_translate_world_matrix_name2 + ".matrixIn[0]")
-    cmds.connectAttr(transform2 + ".parentMatrix", output_translate_world_matrix_name2 + ".matrixIn[1]")
-
-    cmds.createNode("distanceBetween", name=output_length_name, skipSelect=True)
-    cmds.connectAttr(output_translate_world_matrix_name1 + ".matrixSum", output_length_name + ".inMatrix1")
-    cmds.connectAttr(output_translate_world_matrix_name2 + ".matrixSum", output_length_name + ".inMatrix2")
-
-
-def _stretch_multiplier(stretch_multiplier_name,
-                        ik_root_to_end_length,
-                        default_full_length
+def _stretch_multiplier(ik_root_to_end_length,
+                        default_full_length: float
                         ):
-    cmds.createNode("multiplyDivide", name=stretch_multiplier_name, skipSelect=True)
-    cmds.setAttr(stretch_multiplier_name + ".operation", 2)
-    cmds.connectAttr(ik_root_to_end_length + ".distance", stretch_multiplier_name + ".input1X")
-    cmds.connectAttr(default_full_length + ".output", stretch_multiplier_name + ".input2X")
+    md = cm.O(cmds.createNode("multiplyDivide"))
+    cmds.setAttr(md.name() + ".operation", 2)
+    ik_root_to_end_length.distance.connectTo(md.input1X)
+    md.input2X.set(default_full_length)
+    return md
 
-def _can_stretch(can_stretch_name,
-                ik_root_to_end_length,
-                default_full_length,
-                stretchMultiplier
+
+def _can_stretch(ik_root_to_end_length,
+                 default_full_length: float,
+                 stretchMultiplier
                 ):
     """
     デフォルトジョイントの全長と\n
@@ -235,38 +108,97 @@ def _can_stretch(can_stretch_name,
     Returns:
         str: conditionNode
     """
-    cmds.createNode("condition", name=can_stretch_name, skipSelect=True)
-    cmds.setAttr(can_stretch_name + ".operation", 2)
-    cmds.connectAttr(ik_root_to_end_length + ".distance", can_stretch_name + ".firstTerm")
-    cmds.connectAttr(default_full_length + ".output", can_stretch_name + ".secondTerm")
-    cmds.connectAttr(stretchMultiplier + ".outputX", can_stretch_name + ".colorIfTrueR")
+    can_stretch_name = cm.O(cmds.createNode("condition"))
+    can_stretch_name.operation.set(2)
+    ik_root_to_end_length.distance.connectTo(can_stretch_name.firstTerm)
+    can_stretch_name.secondTerm.set(default_full_length)
+    stretchMultiplier.outputX.connectTo(can_stretch_name.colorIfTrueR)
+    return can_stretch_name
 
 
 def _choice_stretch_or_not(
-    choice_stretch_or_not_name,
-    ik_end_controller,
+    attr_stretch_or_not,
     can_stretch
     ):
     """
     endControllerに追加されたアトリビュートで、ストレッチするかどうかを\n
     選択できるように設定する。
     """
-    cmds.createNode("wm_choiceTransformAttr", name=choice_stretch_or_not_name, skipSelect=True)
-    cmds.connectAttr(ik_end_controller + ".stretch", choice_stretch_or_not_name + ".selector")
-    cmds.connectAttr(can_stretch + ".outColorR", choice_stretch_or_not_name + ".scale[1].scaleX")
-    cmds.setAttr(choice_stretch_or_not_name + ".scale[0].scaleX", 1)
+    choice_stretch_or_not_name = cm.O(cmds.createNode("mue_choiceTransform"))
+    attr_stretch_or_not.connectTo(choice_stretch_or_not_name.selector)
 
+    choice_stretch_or_not_name.scale[0].scaleX.set(1)
+    can_stretch.outColorR.connectTo(choice_stretch_or_not_name.scale[1].scaleX)
+    return choice_stretch_or_not_name
+    
 
 def _lock_value(
-    lock_value_name,
     ik_up_length,
     ik_low_length,
-    default_up_length,
-    default_low_length
+    default_up_length: float,
+    default_low_length: float
     ):
-    node.create("multiplyDivide", lock_value_name)
-    cmds.setAttr(lock_value_name + ".operation", 2)
-    cmds.connectAttr(ik_up_length + ".distance", lock_value_name + ".input1X")
-    cmds.connectAttr(ik_low_length + ".distance", lock_value_name + ".input1Y")
-    cmds.connectAttr(default_up_length + ".distance", lock_value_name + ".input2X")
-    cmds.connectAttr(default_low_length + ".distance", lock_value_name + ".input2Y")
+    lock_value_name = cm.O(cmds.createNode("multiplyDivide"))
+    lock_value_name.operation.set(2)
+    ik_up_length.distance.connectTo(lock_value_name.input1X)
+    ik_low_length.distance.connectTo(lock_value_name.input1Y)
+    
+    lock_value_name.input2X.set(default_up_length)
+    lock_value_name.input2Y.set(default_low_length)
+    return lock_value_name
+
+
+def build(
+    root_ik_joint,
+    mid_ik_joint,
+    end_ik_joint,
+    
+    root_ik_controller,
+    mid_ik_controller,
+    end_ik_controller,
+    pole_vector_controller
+    ):
+    """
+    limb ikに伸縮性と肘膝固定機能を追加する。
+    """
+    cmds.addAttr(end_ik_controller, longName="stretch", attributeType="enum", enumName="off:on", keyable=True)
+    cmds.addAttr(root_ik_controller, longName="stretchUp", defaultValue=1, attributeType="double", keyable=True)
+    cmds.addAttr(mid_ik_controller, longName="stretchLow", defaultValue=1, attributeType="double", keyable=True)
+    
+    cmds.addAttr(pole_vector_controller, longName="lock", attributeType="enum", enumName="off:on", keyable=True)
+    
+    attr_stretch_or_not = cm.Plug(end_ik_controller + ".stretch")
+    attr_stretch_up = cm.Plug(root_ik_controller + ".stretchUp")
+    attr_stretch_low = cm.Plug(mid_ik_controller + ".stretchLow")
+
+    attr_lock_or_not = cm.Plug(pole_vector_controller + ".lock")
+
+    # stretchy
+    default_up_length = mid_ik_joint.tx.get()
+    default_low_length = end_ik_joint.tx.get()
+    default_full_length = mid_ik_joint.tx.get() + end_ik_joint.tx.get()
+    # ik length
+    dist_ik_root_to_end = distance_ik(root_ik_controller, end_ik_controller)
+    attr_out_stretch_up, attr_out_stretch_low = compute_stretchy_value(
+        attr_stretch_or_not,
+        attr_stretch_up,
+        attr_stretch_low,
+        dist_ik_root_to_end,
+        default_full_length)
+
+    dist_root_to_pv = distance_ik(root_ik_controller, pole_vector_controller)
+    
+    dist_pv_to_end = distance_ik(pole_vector_controller, end_ik_controller)
+    attr_out_sx_root, attr_out_sx_mid = compute_lock_value(
+        attr_out_stretch_up,
+        attr_out_stretch_low,
+        attr_lock_or_not,
+
+        dist_root_to_pv,
+        dist_pv_to_end,
+
+        default_up_length,
+        default_low_length)
+    
+    attr_out_sx_root.connectTo(root_ik_joint.scaleX)
+    attr_out_sx_mid.connectTo(mid_ik_joint.scaleX)
