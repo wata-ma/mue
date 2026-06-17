@@ -1,7 +1,140 @@
 import math
+
 from maya import cmds
 import cymel.main as cm
-from ..utils import rotation
+
+import mue_maya_scripts.riggimmicks.control as mue_ctrl
+from mue_maya_scripts.utils import rotation
+
+
+def build(joints, seg0_jnt_num, seg1_jnt_num, ctrl_parent, settings_grp_name):
+    """
+    settings_grp はctrl_parent と同じ位置でなければならない。
+    
+    コントロールの配置:
+        
+        =========================================
+
+        jnt_num = 4
+        seg0_jnt_num = 2
+        seg1_jnt_num = 2
+        のとき、
+                        joint_chain    controls
+                            o             *
+        seg0_end            o             *
+        seg1_end            o             *
+        seg2_end            o             *
+
+        =========================================
+
+        jnt_num = 9
+        seg0_jnt_num = 3
+        seg1_jnt_num = 4
+        のとき、
+                        joint_chain    controls
+                            jnt0           *
+                            jnt1
+        seg0_end            jnt2           *
+                            jnt3
+                            jnt4
+        seg1_end            jnt5           *
+                            jnt6
+                            jnt7
+        seg2_end            jnt8           *
+    
+        =========================================
+    
+    """
+    seg0_joints = joints[1:seg0_jnt_num]
+    seg1_joints = joints[seg0_jnt_num:seg0_jnt_num + seg1_jnt_num -1]
+    seg2_joints = joints[seg0_jnt_num + seg1_jnt_num -1:]
+
+    # TODO:(feat) create controls
+    target_seg0_end = seg0_joints[-1]
+    target_seg1_end = seg1_joints[-1]
+    target_seg2_end = seg2_joints[-1]
+
+    ctrl_root = mue_ctrl.Control.createNode(joints[0].name() + "_ctrl", joints[0], ctrl_parent)
+    ctrl_mid_up = mue_ctrl.Control.createNode(target_seg0_end.name() + "_ctrl", target_seg0_end, ctrl_parent)
+    ctrl_mid_lw = mue_ctrl.Control.createNode(target_seg1_end.name() + "_ctrl", target_seg1_end, ctrl_parent)
+    ctrl_end = mue_ctrl.Control.createNode(target_seg2_end.name() + "_ctrl", target_seg2_end, ctrl_parent)
+
+    cmds.addAttr(ctrl_root, longName="rootTwist", attributeType="float", keyable=True)
+    cmds.addAttr(ctrl_end, longName="endTwist", attributeType="float", keyable=True)
+    root_twist_attr = cm.O(ctrl_root.name() + ".rootTwist")
+    end_twist_attr = cm.O(ctrl_end.name() + ".endTwist")
+    points = [cm.O(cmds.createNode("transform", name=joint.name() + "_point")) for joint in joints]
+
+    settings_grp = cm.O(cmds.createNode("transform", name=settings_grp_name))
+    cmds.matchTransform(settings_grp, ctrl_parent)
+    cmds.parent(points, settings_grp)
+
+
+    # root
+    spline_node = cm.O(cmds.createNode("wm_catmullRomSplineInterpolation"))
+    spline_node.t.set(0)
+    ctrls = (ctrl_root, ctrl_mid_up, ctrl_mid_lw, ctrl_end)
+    for j, ctrl in enumerate(ctrls):
+        dm = cm.O(cmds.createNode("decomposeMatrix"))
+        ctrl.matrixSum.connectTo(dm.inputMatrix)
+        dm.outputTranslate.connectTo(spline_node.pTranslate[j])
+        
+
+    spline_bend_rot = decompose_spline_rotation_to_bend(spline_node, joints[0])    
+    spline_node.outputTranslate.connectTo(points[0].t)
+    spline_bend_rot.connectTo(points[0].r)
+
+    # seg0 joints
+
+
+
+    seg0_points = points[1:seg0_jnt_num]
+    connect_controls_to_points(ctrls, seg0_joints, seg0_points, 0)
+
+    # seg1 joints
+
+
+    seg1_points = points[seg0_jnt_num:seg0_jnt_num + seg1_jnt_num -1]
+
+    connect_controls_to_points(ctrls, seg1_joints, seg1_points, 1)
+
+    # seg2 joints
+
+    seg2_points = points[seg0_jnt_num + seg1_jnt_num -1:]
+    connect_controls_to_points(ctrls, seg2_joints, seg2_points, 2)
+
+    ############################################
+    # connect points to joints
+    ############################################
+    # quat twist from root and end
+    twist_quat_ls = []
+    for root_twist_mult, end_twist_mult in zip(get_twist_multipliers(joints)[0], get_twist_multipliers(joints)[1]):
+        twist_quat_from_root = build_twist_quat(root_twist_attr, root_twist_mult)
+        twist_quat_from_end = build_twist_quat(end_twist_attr, end_twist_mult)
+        twist_quat = cm.O(cmds.createNode("quatProd"))
+        twist_quat_from_root.connectTo(twist_quat.input1Quat)
+        twist_quat_from_end.connectTo(twist_quat.input2Quat)
+        twist_quat_ls.append(twist_quat)
+
+    # constrain rotation
+    for twist, point, bone in zip(twist_quat_ls, points, joints):
+        point_quat_in_bone = localize_quat(point, bone)
+        result_quat = cm.O(cmds.createNode("quatProd"))
+        twist.outputQuat.connectTo(result_quat.input1Quat)
+        point_quat_in_bone.connectTo(result_quat.input2Quat)
+        result_euler = cm.O(cmds.createNode("quatToEuler"))
+        result_quat.outputQuat.connectTo(result_euler.inputQuat)
+        result_euler.outputRotateX.connectTo(bone.rotateX)
+        result_euler.outputRotateY.connectTo(bone.rotateY)
+        result_euler.outputRotateZ.connectTo(bone.rotateZ)
+
+    # constrain position
+    for point, bone in zip(points, joints):
+        point_pos_in_bone = localize_pos(point, bone)
+
+        point_pos_in_bone.outputTranslateX.connectTo(bone.translateX)
+        point_pos_in_bone.outputTranslateY.connectTo(bone.translateY)
+        point_pos_in_bone.outputTranslateZ.connectTo(bone.translateZ)
 
 
 def connect_controls_to_points(ctrls, seg_joints, seg_points, seg_num = 0):
@@ -23,12 +156,8 @@ def connect_controls_to_points(ctrls, seg_joints, seg_points, seg_num = 0):
         #up_vector = get_up_vector((0, 1, 0), driven_joint)
         #spline_node.upVector.set(up_vector)
         for j, ctrl in enumerate(ctrls):
-            ctrl_null = cm.O(ctrl.name() + "_null")
-            mm = cm.O(cmds.createNode("multMatrix"))
             dm = cm.O(cmds.createNode("decomposeMatrix"))
-            ctrl.matrix.connectTo(mm.matrixIn[0])
-            ctrl_null.matrix.connectTo(mm.matrixIn[1])
-            mm.matrixSum.connectTo(dm.inputMatrix)
+            ctrl.matrixSum.connectTo(dm.inputMatrix)
             dm.outputTranslate.connectTo(spline_node.pTranslate[j])
         spline_node.t.set(t)
         
@@ -146,105 +275,3 @@ def calc_pos_rot(ctrls, t):
     for i, ctrl in enumerate(ctrls):
         ctrl.translate.connectTo(catmull_rom_spline.pTranslate[i])
     return catmull_rom_spline
-
-############################################
-# connect to points
-############################################
-def main(joints, ctrls, seg0_jnt_num, seg1_jnt_num, root_twist_attr, end_twist_attr, settings_grp):
-    points = [cm.O(cmds.createNode("transform", name=joint.name() + "_point")) for joint in joints]
-    cmds.parent(points, settings_grp)
-
-
-    # root
-    spline_node = cm.O(cmds.createNode("wm_catmullRomSplineInterpolation"))
-    spline_node.t.set(0)
-    for j, ctrl in enumerate(ctrls):
-        ctrl_null = cm.O(ctrl.name() + "_null")
-        mm = cm.O(cmds.createNode("multMatrix"))
-        dm = cm.O(cmds.createNode("decomposeMatrix"))
-        ctrl.matrix.connectTo(mm.matrixIn[0])
-        ctrl_null.matrix.connectTo(mm.matrixIn[1])
-        mm.matrixSum.connectTo(dm.inputMatrix)
-        dm.outputTranslate.connectTo(spline_node.pTranslate[j])
-        
-
-    spline_bend_rot = decompose_spline_rotation_to_bend(spline_node, joints[0])    
-    spline_node.outputTranslate.connectTo(points[0].t)
-    spline_bend_rot.connectTo(points[0].r)
-
-    # seg0 joints
-
-    seg0_joints = joints[1:seg0_jnt_num]
-    seg0_points = points[1:seg0_jnt_num]
-    connect_controls_to_points(ctrls, seg0_joints, seg0_points, 0)
-
-    # seg1 joints
-
-    seg1_joints = joints[seg0_jnt_num:seg0_jnt_num + seg1_jnt_num -1]
-    seg1_points = points[seg0_jnt_num:seg0_jnt_num + seg1_jnt_num -1]
-
-    connect_controls_to_points(ctrls, seg1_joints, seg1_points, 1)
-
-    # seg2 joints
-    seg2_joints = joints[seg0_jnt_num + seg1_jnt_num -1:]
-    seg2_points = points[seg0_jnt_num + seg1_jnt_num -1:]
-    connect_controls_to_points(ctrls, seg2_joints, seg2_points, 2)
-
-    ############################################
-    # connect points to joints
-    ############################################
-    # quat twist from root and end
-    twist_quat_ls = []
-    for root_twist_mult, end_twist_mult in zip(get_twist_multipliers(joints)[0], get_twist_multipliers(joints)[1]):
-        twist_quat_from_root = build_twist_quat(root_twist_attr, root_twist_mult)
-        twist_quat_from_end = build_twist_quat(end_twist_attr, end_twist_mult)
-        twist_quat = cm.O(cmds.createNode("quatProd"))
-        twist_quat_from_root.connectTo(twist_quat.input1Quat)
-        twist_quat_from_end.connectTo(twist_quat.input2Quat)
-        twist_quat_ls.append(twist_quat)
-
-    # constrain rotation
-    for twist, point, bone in zip(twist_quat_ls, points, joints):
-        point_quat_in_bone = localize_quat(point, bone)
-        result_quat = cm.O(cmds.createNode("quatProd"))
-        twist.outputQuat.connectTo(result_quat.input1Quat)
-        point_quat_in_bone.connectTo(result_quat.input2Quat)
-        result_euler = cm.O(cmds.createNode("quatToEuler"))
-        result_quat.outputQuat.connectTo(result_euler.inputQuat)
-        result_euler.outputRotateX.connectTo(bone.rotateX)
-        result_euler.outputRotateY.connectTo(bone.rotateY)
-        result_euler.outputRotateZ.connectTo(bone.rotateZ)
-
-    # constrain position
-    for point, bone in zip(points, joints):
-        point_pos_in_bone = localize_pos(point, bone)
-
-        point_pos_in_bone.outputTranslateX.connectTo(bone.translateX)
-        point_pos_in_bone.outputTranslateY.connectTo(bone.translateY)
-        point_pos_in_bone.outputTranslateZ.connectTo(bone.translateZ)
-
-points_parent = ""
-seg0_jnt_num = 2
-seg1_jnt_num = 2
-
-sl = cm.selection
-ctrls = sl[0:4]
-jnts = sl[4:]
-
-cmds.addAttr(ctrls[0], longName="rootTwist", attributeType="float", keyable=True)
-cmds.addAttr(ctrls[-1], longName="endTwist", attributeType="float", keyable=True)
-root_twist_attr = cm.O(ctrls[0].name() + ".rootTwist")
-end_twist_attr = cm.O(ctrls[-1].name() + ".endTwist")
-main(jnts, ctrls, seg0_jnt_num, seg1_jnt_num, root_twist_attr, end_twist_attr, points_parent)
-
-
-
-
-
-
-
-
-
-
-
-
