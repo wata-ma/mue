@@ -149,18 +149,16 @@ class ControlSDK(cm.nt.Transform):
         cmds.delete(shape_name)
             
 
-def create_controller_chain(ctrl_name_ls, jnt_ls, parent: str):
+def create_controller_chain(ctrl_name_ls, jnt_ls, parent):
     ctrl_chain = []
     for i, (ctrl_name, jnt) in enumerate(zip(ctrl_name_ls, jnt_ls)):
         if i == 0:
             parent_=parent
         else:
-            parent_=ctrl_name_ls[i - 1]
+            parent_name = ctrl_chain[i-1]
+            parent_ = cm.O(parent_name)
         ctrl = Control.createNode(ctrl_name, jnt, parent_)
         ctrl_chain.append(ctrl)
-        try:
-            space_node = cmds.listRelatives(ctrl, children=True)[0]
-            cmds.connectAttr(ctrl.name() + ".scale", space_node + ".inverseScale")
-        except:
-            pass
+
+        parent_.scale.connectTo(ctrl.offset.inverseScale)
     return ctrl_chain
