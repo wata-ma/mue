@@ -7,7 +7,19 @@ import mue_maya_scripts.riggimmicks.control as mue_ctrl
 from mue_maya_scripts.utils import rotation
 
 
-def build(joints, seg0_jnt_num, seg1_jnt_num, ctrl_parent, settings_grp_name):
+def build(
+        joints,
+        ctrl_root,
+        ctrl_mid_up,
+        ctrl_mid_lw,
+        ctrl_end,
+        
+        seg0_jnt_num,
+        seg1_jnt_num,
+        
+        ctrl_parent,
+        
+        settings_grp_name):
     """
     settings_grp はctrl_parent と同じ位置でなければならない。
     
@@ -49,16 +61,6 @@ def build(joints, seg0_jnt_num, seg1_jnt_num, ctrl_parent, settings_grp_name):
     seg1_joints = joints[seg0_jnt_num:seg0_jnt_num + seg1_jnt_num -1]
     seg2_joints = joints[seg0_jnt_num + seg1_jnt_num -1:]
 
-    # TODO:(feat) create controls
-    target_seg0_end = seg0_joints[-1]
-    target_seg1_end = seg1_joints[-1]
-    target_seg2_end = seg2_joints[-1]
-
-    ctrl_root = mue_ctrl.Control.createNode(joints[0].name() + "_ctrl", joints[0], ctrl_parent)
-    ctrl_mid_up = mue_ctrl.Control.createNode(target_seg0_end.name() + "_ctrl", target_seg0_end, ctrl_parent)
-    ctrl_mid_lw = mue_ctrl.Control.createNode(target_seg1_end.name() + "_ctrl", target_seg1_end, ctrl_parent)
-    ctrl_end = mue_ctrl.Control.createNode(target_seg2_end.name() + "_ctrl", target_seg2_end, ctrl_parent)
-
     cmds.addAttr(ctrl_root, longName="rootTwist", attributeType="float", keyable=True)
     cmds.addAttr(ctrl_end, longName="endTwist", attributeType="float", keyable=True)
     root_twist_attr = cm.O(ctrl_root.name() + ".rootTwist")
@@ -68,7 +70,6 @@ def build(joints, seg0_jnt_num, seg1_jnt_num, ctrl_parent, settings_grp_name):
     settings_grp = cm.O(cmds.createNode("transform", name=settings_grp_name))
     cmds.matchTransform(settings_grp, ctrl_parent)
     cmds.parent(points, settings_grp)
-
 
     # root
     spline_node = cm.O(cmds.createNode("wm_catmullRomSplineInterpolation"))

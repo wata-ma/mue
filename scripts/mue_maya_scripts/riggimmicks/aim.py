@@ -21,16 +21,7 @@ def constrain_T(ctrl: mue_ctrl.Control, target):
     cmds.addAttr(dm, ln='MUE_Module_AddControl', at='message', hidden=True)
 
 
-def build(target_root, target_end, ctrl_parent):
-    target_root_name = target_root.name() + "_ctrl"
-    ctrl_root = mue_ctrl.Control.createNode(target_root_name, target_root, ctrl_parent)
-    ctrl_root.apply_shapes()
-
-    target_end_name = target_end.name() + "_ctrl"
-    ctrl_end = mue_ctrl.Control.createNode(target_end_name, target_end, ctrl_parent)
-    ctrl_end.addAttr(longName="twist", at="double", keyable=True)
-    ctrl_end.apply_shapes()
-
+def build(ctrl_root, ctrl_end, target_root, ctrl_parent):
     # ctrl_parent がスケールした際、ctrl_end がtarget_end の位置と一致しなくなるのを防ぐ。
     # dummy はmatrix を使わない。
     # ctrl_root_dummy はctrl_root と同じ階層、同じ位置
