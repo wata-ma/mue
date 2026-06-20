@@ -8,14 +8,15 @@ from mue_maya_scripts.utils import rotation
 
 
 def build(
-        joints,
+        target_root,
         ctrl_root,
         ctrl_mid_up,
         ctrl_mid_lw,
         ctrl_end,
         
-        seg0_jnt_num,
-        seg1_jnt_num,
+        seg0_joints,
+        seg1_joints,
+        seg2_joints,
         
         ctrl_parent,
         
@@ -57,23 +58,20 @@ def build(
         =========================================
     
     """
-    seg0_joints = joints[1:seg0_jnt_num]
-    seg1_joints = joints[seg0_jnt_num:seg0_jnt_num + seg1_jnt_num -1]
-    seg2_joints = joints[seg0_jnt_num + seg1_jnt_num -1:]
-
     cmds.addAttr(ctrl_root, longName="rootTwist", attributeType="float", keyable=True)
     cmds.addAttr(ctrl_end, longName="endTwist", attributeType="float", keyable=True)
     root_twist_attr = cm.O(ctrl_root.name() + ".rootTwist")
     end_twist_attr = cm.O(ctrl_end.name() + ".endTwist")
-    points = [cm.O(cmds.createNode("transform", name=joint.name() + "_point")) for joint in joints]
 
     settings_grp = cm.O(cmds.createNode("transform", name=settings_grp_name))
     cmds.matchTransform(settings_grp, ctrl_parent)
-    cmds.parent(points, settings_grp)
+
 
     # root
     spline_node = cm.O(cmds.createNode("wm_catmullRomSplineInterpolation"))
     spline_node.t.set(0)
+    point_root = cm.O(cmds.createNode("transform", name=target_root.name() + "_point"))
+    cmds.parent(point_root, settings_grp)
     ctrls = (ctrl_root, ctrl_mid_up, ctrl_mid_lw, ctrl_end)
     for j, ctrl in enumerate(ctrls):
         dm = cm.O(cmds.createNode("decomposeMatrix"))
@@ -81,33 +79,36 @@ def build(
         dm.outputTranslate.connectTo(spline_node.pTranslate[j])
         
 
-    spline_bend_rot = decompose_spline_rotation_to_bend(spline_node, joints[0])    
-    spline_node.outputTranslate.connectTo(points[0].t)
-    spline_bend_rot.connectTo(points[0].r)
+    spline_bend_rot = decompose_spline_rotation_to_bend(spline_node, target_root)    
+    spline_node.outputTranslate.connectTo(point_root.t)
+    spline_bend_rot.connectTo(point_root.r)
 
     # seg0 joints
 
 
-
-    seg0_points = points[1:seg0_jnt_num]
+    seg0_points = [cm.O(cmds.createNode("transform", name=joint.name() + "_point")) for joint in seg0_joints]
+    cmds.parent(seg0_points, settings_grp)
     connect_controls_to_points(ctrls, seg0_joints, seg0_points, 0)
 
     # seg1 joints
 
 
-    seg1_points = points[seg0_jnt_num:seg0_jnt_num + seg1_jnt_num -1]
+    seg1_points = [cm.O(cmds.createNode("transform", name=joint.name() + "_point")) for joint in seg1_joints]
+    cmds.parent(seg1_points, settings_grp)
 
     connect_controls_to_points(ctrls, seg1_joints, seg1_points, 1)
 
     # seg2 joints
 
-    seg2_points = points[seg0_jnt_num + seg1_jnt_num -1:]
+    seg2_points = [cm.O(cmds.createNode("transform", name=joint.name() + "_point")) for joint in seg2_joints]
+    cmds.parent(seg2_points, settings_grp)
     connect_controls_to_points(ctrls, seg2_joints, seg2_points, 2)
 
     ############################################
     # connect points to joints
     ############################################
     # quat twist from root and end
+    joints = [target_root] + seg0_joints + seg1_joints + seg2_joints
     twist_quat_ls = []
     for root_twist_mult, end_twist_mult in zip(get_twist_multipliers(joints)[0], get_twist_multipliers(joints)[1]):
         twist_quat_from_root = build_twist_quat(root_twist_attr, root_twist_mult)
@@ -118,6 +119,7 @@ def build(
         twist_quat_ls.append(twist_quat)
 
     # constrain rotation
+    points = [point_root] + seg0_points + seg1_points + seg2_points
     for twist, point, bone in zip(twist_quat_ls, points, joints):
         point_quat_in_bone = localize_quat(point, bone)
         result_quat = cm.O(cmds.createNode("quatProd"))
