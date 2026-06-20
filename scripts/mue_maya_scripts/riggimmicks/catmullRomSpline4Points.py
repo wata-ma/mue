@@ -120,24 +120,8 @@ def build(
 
     # constrain rotation
     points = [point_root] + seg0_points + seg1_points + seg2_points
-    for twist, point, bone in zip(twist_quat_ls, points, joints):
-        point_quat_in_bone = localize_quat(point, bone)
-        result_quat = cm.O(cmds.createNode("quatProd"))
-        twist.outputQuat.connectTo(result_quat.input1Quat)
-        point_quat_in_bone.connectTo(result_quat.input2Quat)
-        result_euler = cm.O(cmds.createNode("quatToEuler"))
-        result_quat.outputQuat.connectTo(result_euler.inputQuat)
-        result_euler.outputRotateX.connectTo(bone.rotateX)
-        result_euler.outputRotateY.connectTo(bone.rotateY)
-        result_euler.outputRotateZ.connectTo(bone.rotateZ)
 
-    # constrain position
-    for point, bone in zip(points, joints):
-        point_pos_in_bone = localize_pos(point, bone)
-
-        point_pos_in_bone.outputTranslateX.connectTo(bone.translateX)
-        point_pos_in_bone.outputTranslateY.connectTo(bone.translateY)
-        point_pos_in_bone.outputTranslateZ.connectTo(bone.translateZ)
+    connect_to_targets(points, joints, twist_quat_ls)
 
 
 def connect_controls_to_points(ctrls, seg_joints, seg_points, seg_num = 0):
@@ -271,6 +255,95 @@ def localize_pos(point, bone):
     mm.matrixSum.connectTo(dm.inputMatrix)
     return dm
 
+
+def _inv_mat_for_localize(targets):
+    result = [targets[:i] for i in range(len(targets) + 1)][:len(targets)]
+    inv_mat_ls_localize = []
+    for targets_ in result:
+        if not targets:
+            continue
+        inv_mat_ls = []
+        for target in targets_:
+            inv_mat_ls.append(target.inverseMatrix)
+        inv_mat_ls_localize.append(inv_mat_ls)
+    return inv_mat_ls_localize
+
+
+def connect_to_targets(points, targets, twist_quat_ls):
+    # ctrl root to target root
+    point_root = points[0]
+    target_root = targets[0]
+    twist_quat_root = twist_quat_ls[0]
+    # pos -----------------------------------------------------------
+    mm = cm.O(cmds.createNode("multMatrix"))
+    offset_mat = get_offset_matrix(point_root, target_root)
+    mm.matrixIn[0].set(offset_mat)
+    point_root.matrix.connectTo(mm.matrixIn[1])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+
+    dm.outputTranslateX.connectTo(target_root.translateX)
+    dm.outputTranslateY.connectTo(target_root.translateY)
+    dm.outputTranslateZ.connectTo(target_root.translateZ)
+
+    # rot -----------------------------------------------------------
+    offset_mat = get_offset_matrix(point_root, target_root)
+    mm_rot = cm.O(cmds.createNode("multMatrix"))
+    mm_rot.matrixIn[0].set(offset_mat)
+    point_root.matrix.connectTo(mm_rot.matrixIn[1])
+
+    mm_jo_inv_mat = cm.O(cmds.createNode("multMatrix"))
+    mm_rot.matrixSum.connectTo(mm_jo_inv_mat.matrixIn[0])
+    mm_jo_inv_mat.matrixIn[2].set(cm.E(target_root.jointOrient.get()).asM().inverse())
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm_jo_inv_mat.matrixSum.connectTo(dm.inputMatrix)
+
+    result_quat = cm.O(cmds.createNode("quatProd"))
+    twist_quat_root.outputQuat.connectTo(result_quat.input1Quat)
+    dm.outputQuat.connectTo(result_quat.input2Quat)
+    result_euler = cm.O(cmds.createNode("quatToEuler"))
+    result_quat.outputQuat.connectTo(result_euler.inputQuat)
+    result_euler.outputRotateX.connectTo(target_root.rotateX)
+    result_euler.outputRotateY.connectTo(target_root.rotateY)
+    result_euler.outputRotateZ.connectTo(target_root.rotateZ)
+    # root 以下
+    inv_mat_ls_localize = _inv_mat_for_localize(targets)
+    for point, target, twist, inv_mat in zip(points[1:], targets[1:], twist_quat_ls[1:], inv_mat_ls_localize[1:]):
+        # pos -----------------------------------------------------------
+        mm = cm.O(cmds.createNode("multMatrix"))
+        offset_mat = get_offset_matrix(point, target)
+        mm.matrixIn[0].set(offset_mat)
+        point.matrix.connectTo(mm.matrixIn[1])
+        for i, inv_mat_ in enumerate(inv_mat):
+            inv_mat_.connectTo(mm.matrixIn[i + 2])
+        dm = cm.O(cmds.createNode("decomposeMatrix"))
+        mm.matrixSum.connectTo(dm.inputMatrix)
+
+        dm.outputTranslateX.connectTo(target.translateX)
+        dm.outputTranslateY.connectTo(target.translateY)
+        dm.outputTranslateZ.connectTo(target.translateZ)
+
+        # rot -----------------------------------------------------------
+        offset_mat = get_offset_matrix(point, target)
+        mm_rot = cm.O(cmds.createNode("multMatrix"))
+        mm_rot.matrixIn[0].set(offset_mat)
+        point.matrix.connectTo(mm_rot.matrixIn[1])
+        for i, inv_mat_ in enumerate(inv_mat):
+            inv_mat_.connectTo(mm_rot.matrixIn[i + 2])
+        mm_jo_inv_mat = cm.O(cmds.createNode("multMatrix"))
+        mm_rot.matrixSum.connectTo(mm_jo_inv_mat.matrixIn[0])
+        mm_jo_inv_mat.matrixIn[2].set(cm.E(target.jointOrient.get()).asM().inverse())
+        dm = cm.O(cmds.createNode("decomposeMatrix"))
+        mm_jo_inv_mat.matrixSum.connectTo(dm.inputMatrix)
+
+        result_quat = cm.O(cmds.createNode("quatProd"))
+        twist.outputQuat.connectTo(result_quat.input1Quat)
+        dm.outputQuat.connectTo(result_quat.input2Quat)
+        result_euler = cm.O(cmds.createNode("quatToEuler"))
+        result_quat.outputQuat.connectTo(result_euler.inputQuat)
+        result_euler.outputRotateX.connectTo(target.rotateX)
+        result_euler.outputRotateY.connectTo(target.rotateY)
+        result_euler.outputRotateZ.connectTo(target.rotateZ)
 
 def calc_pos_rot(ctrls, t):
     catmull_rom_spline = cm.O(cmds.createNode("wm_catmullRomSplineInterpolation"))
