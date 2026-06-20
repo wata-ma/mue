@@ -155,10 +155,10 @@ def create_controller_chain(ctrl_name_ls, jnt_ls, parent):
         if i == 0:
             parent_=parent
         else:
-            parent_name = ctrl_chain[i-1]
+            parent_name = jnt_ls[i-1]
             parent_ = cm.O(parent_name)
         ctrl = Control.createNode(ctrl_name, jnt, parent_)
         ctrl_chain.append(ctrl)
-
-        parent_.scale.connectTo(ctrl.offset.inverseScale)
+        if not "joint" == cmds.nodeType(parent_):
+            parent_.scale.connectTo(ctrl.offset.inverseScale)
     return ctrl_chain
