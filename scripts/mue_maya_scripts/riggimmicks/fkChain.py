@@ -8,7 +8,7 @@ import mue_maya_scripts.riggimmicks.constraint as mue_constraint
 # ctrl_parent を指定するとそれ以下のスケール伝播できない
 # inverseScale を繋ぐ
 
-def build(ctrls, targets, target_parent):
+def build(ctrls, targets, target_parent, S=True, R=True, T=True):
     # constrain_SRT
     for i, (ctrl, target) in enumerate(zip(ctrls, targets)):
         if i == 0:
