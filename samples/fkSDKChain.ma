@@ -1,6 +1,6 @@
 //Maya ASCII 2023 scene
 //Name: fkSDKChain.ma
-//Last modified: Mon, Jun 22, 2026 03:37:14 AM
+//Last modified: Mon, Jun 22, 2026 03:45:40 AM
 //Codeset: 932
 file -rdi 1 -ns "chain" -rfn "chainRN" -op "v=0;" -typ "mayaAscii" "D:/mue-maya-scripts/tests/scenes/chain.ma";
 file -r -ns "chain" -dr 1 -rfn "chainRN" -op "v=0;" -typ "mayaAscii" "D:/mue-maya-scripts/tests/scenes/chain.ma";
@@ -13,7 +13,7 @@ fileInfo "product" "Maya 2023";
 fileInfo "version" "2023";
 fileInfo "cutIdentifier" "202511291957-757d6cf478";
 fileInfo "osv" "Windows 11 Home v2009 (Build: 26200)";
-fileInfo "UUID" "0BEBD1A2-4236-4923-6C29-7E8A1F72542D";
+fileInfo "UUID" "B3B197BF-4012-8209-B596-D9A640B33514";
 createNode transform -s -n "persp";
 	rename -uid "33497411-42B2-F2BD-DCD3-44AC453F8A97";
 	setAttr ".v" no;
@@ -79,11 +79,11 @@ createNode camera -s -n "sideShape" -p "side";
 	setAttr ".o" yes;
 	setAttr ".ai_translator" -type "string" "orthographic";
 createNode transform -n "setup_grp";
-	rename -uid "BE862FCA-4CE7-A255-9D46-9F8EF5A97953";
+	rename -uid "C66A5FA4-4759-391C-F507-68A50BC6BCD0";
 	setAttr ".t" -type "double3" 13.865388007503949 26.678691305304202 -5.8192453954286663 ;
 	setAttr ".r" -type "double3" -14.928150669204843 -41.132153236948405 -11.84542999247804 ;
 createNode joint -n "joint1_sdk" -p "setup_grp";
-	rename -uid "5094BB41-4E77-CFD6-831A-FDB30F34CCBF";
+	rename -uid "808B28E5-466B-ED09-F9D0-96AD88C22191";
 	setAttr ".uoc" 1;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
@@ -95,7 +95,7 @@ createNode joint -n "joint1_sdk" -p "setup_grp";
 		 0.8877452587101955 0.39130115731614878 0.24247012170700705 0 -0.09932947414997699 -0.3514889588543994 0.93090771152061003 0
 		 -3.242846609241465 54.855479310419199 9.0987187221744469e-15 1;
 createNode joint -n "joint2_sdk" -p "joint1_sdk";
-	rename -uid "B4783EFA-453F-30DC-5475-65BE431DC8FA";
+	rename -uid "A0753B52-4F0B-7BD9-8481-15808FB5C1CF";
 	setAttr ".uoc" 1;
 	setAttr ".oc" 1;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
@@ -108,7 +108,7 @@ createNode joint -n "joint2_sdk" -p "joint1_sdk";
 		 0.8727746718218472 0.0068461294172308396 0.48807530437246016 0 -0.44914691850538624 -0.3802627627745977 0.80849692444940446 0
 		 0.88465715332465988 47.045721756428392 -2.5083697818503436 1;
 createNode joint -n "joint3_sdk" -p "joint2_sdk";
-	rename -uid "8EB25307-4352-A763-7A5B-6B9B4B502FC4";
+	rename -uid "4B4C6388-46CD-6D76-3A65-79837530011F";
 	setAttr ".uoc" 1;
 	setAttr ".oc" 2;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
@@ -121,7 +121,7 @@ createNode joint -n "joint3_sdk" -p "joint2_sdk";
 		 0.66618601658667576 -0.36689240883961166 0.64929665919381163 0 -0.74387002567625915 -0.26453069943492508 0.61374334534630282 0
 		 2.1772626830024633 40.791035514149485 -4.7320696202928882 1;
 createNode joint -n "joint4_sdk" -p "joint3_sdk";
-	rename -uid "56BC80B6-4018-8758-48A7-06AB7168DB8E";
+	rename -uid "CBD662E5-4110-6590-E954-0D93213E7E5C";
 	setAttr ".uoc" 1;
 	setAttr ".oc" 3;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
@@ -134,7 +134,7 @@ createNode joint -n "joint4_sdk" -p "joint3_sdk";
 		 0.31156032803595907 -0.65107221749803346 0.69212363750728756 0 -0.92132530388242284 -0.028707096431961371 0.38773133358088019 0
 		 1.6752118404860608 32.409001221791783 -8.9533226681716265 1;
 createNode joint -n "joint5_sdk" -p "joint4_sdk";
-	rename -uid "27030AFF-461E-9765-3B3E-F08A26E314D4";
+	rename -uid "3017B1F7-4988-3EE5-FA89-CBBAAC2E6EB7";
 	setAttr ".uoc" 1;
 	setAttr ".oc" 4;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
@@ -147,7 +147,7 @@ createNode joint -n "joint5_sdk" -p "joint4_sdk";
 		 -0.11629211667289244 -0.78574397270854135 0.60752164813439991 0 -0.94407756730893344 0.27745973506989302 0.17813939013871047 0
 		 -0.36996983296763597 25.739183203823462 -14.306897569236311 1;
 createNode joint -n "joint6_sdk" -p "joint5_sdk";
-	rename -uid "51BA95FA-4F51-6346-2F9C-3A8E8237225C";
+	rename -uid "4BFD9DAB-4163-29E2-B7BC-3580A3050A1A";
 	setAttr ".uoc" 1;
 	setAttr ".oc" 5;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
@@ -160,7 +160,7 @@ createNode joint -n "joint6_sdk" -p "joint5_sdk";
 		 -0.52711344563569174 -0.74249791269175969 0.41333795504217757 0 -0.80732709842869421 0.58938218548525911 0.029182110535838857 0
 		 -2.7936679840375915 21.396410345505974 -20.387610244699793 1;
 createNode joint -n "joint7_sdk" -p "joint6_sdk";
-	rename -uid "69CE645D-4DEF-9234-F874-AC8F5AACDCDB";
+	rename -uid "35FC840A-4FEC-7AE5-B118-2298551F02C9";
 	setAttr ".uoc" 1;
 	setAttr ".oc" 6;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
@@ -173,7 +173,7 @@ createNode joint -n "joint7_sdk" -p "joint6_sdk";
 		 -0.83423859629736863 -0.53045703626100971 0.15053669695121713 0 -0.53992217532371822 0.84125846515090763 -0.027717131988063057 0
 		 -4.1401178601164279 19.78077896403817 -25.006916888775052 1;
 createNode joint -n "joint8_sdk" -p "joint7_sdk";
-	rename -uid "CE8D8D31-43EE-2405-76F3-29A7493D6D3B";
+	rename -uid "94D8786B-486D-7755-50E1-668A80ED12AD";
 	setAttr ".uoc" 1;
 	setAttr ".oc" 7;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
@@ -186,245 +186,245 @@ createNode joint -n "joint8_sdk" -p "joint7_sdk";
 		 -0.97287779627310211 -0.19435255507586618 -0.12544272738694634 0 -0.1982733656900294 0.97995386076343483 0.019444876774796217 0
 		 -4.9684880329699732 19.008182713314834 -32.320000740732901 1;
 createNode joint -n "chain:joint8_sdk_ctrl_offset" -p "joint7_sdk";
-	rename -uid "B87BDE2F-4C7C-FAB3-C0C0-EFA22BAD08C0";
+	rename -uid "7572B441-42EB-2C42-8FF9-16B3FBA45C33";
 	setAttr ".t" -type "double3" 7.4002903683349839 1.5987211554602254e-14 1.4210854715202004e-14 ;
 	setAttr ".s" -type "double3" 0.99999999999999967 1 1 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint8_sdk_ctrl_dst" -p "chain:joint8_sdk_ctrl_offset";
-	rename -uid "7B2AFBEA-4F71-8BEB-2216-449A6D9FB5D3";
+	rename -uid "3C0549EF-4BBE-F432-7BF6-F8AFAB00FC54";
 	setAttr ".t" -type "double3" 7.1054273576010019e-15 2.6645352591003757e-15 -7.1054273576010019e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint8_sdk_ctrl" -p "chain:joint8_sdk_ctrl_dst";
-	rename -uid "FCBCDC8A-442F-FA80-6341-F59E130156B7";
+	rename -uid "AB883C4E-402E-EAF0-2D72-63A9C5D3E5A7";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" -7.1054273576010019e-15 4.4408920985006262e-16 0 ;
 	setAttr ".sp" -type "double3" -7.1054273576010019e-15 4.4408920985006262e-16 0 ;
 createNode joint -n "chain:joint7_sdk_ctrl_offset" -p "joint6_sdk";
-	rename -uid "4447883B-4E50-AF16-2A40-238528B36805";
+	rename -uid "51E0F8AA-4D09-F5BF-05EF-BC8517E11D26";
 	setAttr ".t" -type "double3" 9.8476740251131147 -7.9936057773011271e-15 7.1054273576010019e-15 ;
 	setAttr ".s" -type "double3" 0.99999999999999967 0.99999999999999989 1 ;
 	setAttr ".jo" -type "double3" 17.988674627506199 -8.9927689575105649 -26.884124521886779 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint7_sdk_ctrl_dst" -p "chain:joint7_sdk_ctrl_offset";
-	rename -uid "496136C6-413D-3BC5-5D45-819BB5D9F66C";
+	rename -uid "6B8ABA42-416C-72A7-B83C-2DA85BE6D3A4";
 	setAttr ".t" -type "double3" -3.5527136788005009e-15 -2.2204460492503131e-15 7.1054273576010019e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint7_sdk_ctrl" -p "chain:joint7_sdk_ctrl_dst";
-	rename -uid "B07ABDC1-406D-FA6B-967C-53A2CE19C77D";
+	rename -uid "01C0B6FA-4D70-DE50-8A5E-B7A2985B990A";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 7.1054273576010019e-15 2.3314683517128287e-15 -1.4210854715202004e-14 ;
 	setAttr ".sp" -type "double3" 7.1054273576010019e-15 2.3314683517128287e-15 -1.4210854715202004e-14 ;
 createNode joint -n "chain:joint6_sdk_ctrl_offset" -p "joint5_sdk";
-	rename -uid "CB9EB800-456D-206F-231F-C0A7A692CA22";
+	rename -uid "8A57D1BB-48A7-6AFE-9611-9AB4503DBA9B";
 	setAttr ".t" -type "double3" 7.8555111525591492 -1.5987211554602254e-14 -7.1054273576010019e-15 ;
 	setAttr ".s" -type "double3" 0.99999999999999978 0.99999999999999989 1.0000000000000002 ;
 	setAttr ".jo" -type "double3" 21.423244460435498 -2.2803720246206853 -21.028388248580999 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint6_sdk_ctrl_dst" -p "chain:joint6_sdk_ctrl_offset";
-	rename -uid "C1CD1DC0-44C3-BA87-78E0-96BA999F43F9";
+	rename -uid "86E65A6A-47CC-6CD6-AE4B-FC9D185180D9";
 	setAttr ".t" -type "double3" -1.7763568394002505e-15 6.6613381477509392e-16 0 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint6_sdk_ctrl" -p "chain:joint6_sdk_ctrl_dst";
-	rename -uid "BE8DB9B1-45A3-54C1-8C09-E7801E4F9FFD";
+	rename -uid "D3CE6893-4FF5-517C-8AEA-628829C09B23";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 3.5527136788005009e-15 2.2204460492503131e-16 0 ;
 	setAttr ".sp" -type "double3" 3.5527136788005009e-15 2.2204460492503131e-16 0 ;
 createNode joint -n "chain:joint5_sdk_ctrl_offset" -p "joint4_sdk";
-	rename -uid "A1672260-43A4-93E4-6B36-D0A04B4D5309";
+	rename -uid "BAF29582-4368-0DA4-1269-4E8C8B0C3049";
 	setAttr ".t" -type "double3" 8.7937480457172317 1.5987211554602254e-14 3.5527136788005009e-15 ;
 	setAttr ".s" -type "double3" 1 0.99999999999999989 0.99999999999999978 ;
 	setAttr ".jo" -type "double3" 15.526844901574412 10.34315984915785 -23.040302561732805 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint5_sdk_ctrl_dst" -p "chain:joint5_sdk_ctrl_offset";
-	rename -uid "2462313E-464D-F821-E40F-A5A88D021D6D";
+	rename -uid "A83CC830-4E8F-AE75-F915-2CB7F9769AA9";
 	setAttr ".t" -type "double3" -8.8817841970012523e-16 0 0 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint5_sdk_ctrl" -p "chain:joint5_sdk_ctrl_dst";
-	rename -uid "45EBB58E-47C1-288E-9FD8-13BA3B18F0F3";
+	rename -uid "15A9E95F-4DB6-E8A8-9D93-10B727623D3B";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 1.7763568394002505e-15 1.7763568394002505e-15 0 ;
 	setAttr ".sp" -type "double3" 1.7763568394002505e-15 1.7763568394002505e-15 0 ;
 createNode joint -n "chain:joint4_sdk_ctrl_offset" -p "joint3_sdk";
-	rename -uid "12F0F151-43A7-0DEC-F478-7485F8D844D8";
+	rename -uid "DDAD3569-4413-8BF2-AFA4-7190E870800D";
 	setAttr ".t" -type "double3" 9.3983791805266819 0 0 ;
 	setAttr ".s" -type "double3" 1 0.99999999999999967 0.99999999999999989 ;
 	setAttr ".jo" -type "double3" 16.461673062174292 21.215884619589048 -15.958639013499763 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint4_sdk_ctrl_dst" -p "chain:joint4_sdk_ctrl_offset";
-	rename -uid "53ADD242-4506-589B-02EE-E388C2E07105";
+	rename -uid "7EA7DDB1-49A8-7B24-BD12-FC8D0FE5C6F3";
 	setAttr ".t" -type "double3" -8.3266726846886741e-17 -1.7763568394002505e-15 -3.5527136788005009e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint4_sdk_ctrl" -p "chain:joint4_sdk_ctrl_dst";
-	rename -uid "103D653D-47D3-8D24-967C-72A6F3C32203";
+	rename -uid "68B430A1-4EC2-ED64-8950-DB98325F639D";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 1.1934897514720433e-15 7.1054273576010019e-15 3.5527136788005009e-15 ;
 	setAttr ".sp" -type "double3" 1.1934897514720433e-15 7.1054273576010019e-15 3.5527136788005009e-15 ;
 createNode joint -n "chain:joint3_sdk_ctrl_offset" -p "joint2_sdk";
-	rename -uid "74501558-4F1A-FC5A-A4B3-83B01B186B9A";
+	rename -uid "F189A88A-47A0-A8BB-40CA-D7857ECC661C";
 	setAttr ".t" -type "double3" 6.7628965699762169 -1.4210854715202004e-14 1.0658141036401503e-14 ;
 	setAttr ".jo" -type "double3" -0.16073438662920586 16.792475875271858 -18.682377114919802 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint3_sdk_ctrl_dst" -p "chain:joint3_sdk_ctrl_offset";
-	rename -uid "FF1B4FFB-47BD-9A2D-0E68-55A8C0B38A69";
+	rename -uid "6809DF21-442E-E8CC-D5CF-98BAFD82E99D";
 	setAttr ".t" -type "double3" 0 3.5527136788005009e-15 0 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint3_sdk_ctrl" -p "chain:joint3_sdk_ctrl_dst";
-	rename -uid "8CBCC05D-4499-5CDE-C9BD-D2827238F836";
+	rename -uid "31496A93-47DC-8C6E-0607-049BAB49E168";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" -1.7763568394002505e-15 0 -3.5527136788005009e-15 ;
 	setAttr ".sp" -type "double3" -1.7763568394002505e-15 0 -3.5527136788005009e-15 ;
 createNode joint -n "chain:joint2_sdk_ctrl_offset" -p "joint1_sdk";
-	rename -uid "44BB5AF5-4B0A-4BED-A3BB-F48E88D0739F";
+	rename -uid "19C41558-40E1-09B9-0440-2FBA90DF5A96";
 	setAttr ".t" -type "double3" 9.1826205042250351 2.1316282072803006e-14 1.7763568394002505e-15 ;
 	setAttr ".jo" -type "double3" 1.8803320166773596 17.811925058055813 -16.861093300935941 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint2_sdk_ctrl_dst" -p "chain:joint2_sdk_ctrl_offset";
-	rename -uid "085AA7CC-4B32-F087-0670-9B9E2D305549";
+	rename -uid "1A42349B-4452-D7AA-F141-5AB7101C1FAF";
 	setAttr ".t" -type "double3" -1.7763568394002505e-15 7.1054273576010019e-15 0 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint2_sdk_ctrl" -p "chain:joint2_sdk_ctrl_dst";
-	rename -uid "23A21E30-4ECA-970F-E062-3F95CF28A89F";
+	rename -uid "8BF90CDA-434C-C0BD-391E-A993AA639B57";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 0 -3.5527136788005009e-15 -3.5527136788005009e-15 ;
 	setAttr ".sp" -type "double3" 0 -3.5527136788005009e-15 -3.5527136788005009e-15 ;
 createNode joint -n "chain:joint1_sdk_ctrl_offset" -p "setup_grp";
-	rename -uid "22375685-4667-7304-A036-12B69EBE7C44";
+	rename -uid "AF69C96E-45C2-2270-91B9-3EBD3216B4B3";
 	setAttr ".t" -type "double3" 5.2223029505443996 7.3506323154239297 -3.3047221328844545 ;
 	setAttr ".jo" -type "double3" 7.5626861815486812 2.5453798572938493 -44.112809708324164 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint1_sdk_ctrl_dst" -p "chain:joint1_sdk_ctrl_offset";
-	rename -uid "B8949E23-444B-8FDF-1B47-19B6E8B936C3";
+	rename -uid "82BE2303-4771-D9B7-17A4-8CBB99CA0462";
 	setAttr ".t" -type "double3" 7.1054273576010019e-15 -7.1054273576010019e-15 7.1054273576010019e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint1_sdk_ctrl" -p "chain:joint1_sdk_ctrl_dst";
-	rename -uid "E18DDAAB-469E-7DB2-6377-7CBCCE4AADB1";
+	rename -uid "A9EFF739-4E69-1FD8-7143-70968D528299";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 0 0 -3.5527136788005009e-15 ;
 	setAttr ".sp" -type "double3" 0 0 -3.5527136788005009e-15 ;
 createNode fosterParent -n "chainRNfosterParent1";
-	rename -uid "4CD9BC54-46C2-948C-E900-54B08ADAA6B0";
+	rename -uid "9D5CCF5D-4ABC-574E-EACF-95A7C7AC5E85";
 createNode joint -n "chain:joint1_ctrl_offset" -p "chainRNfosterParent1";
-	rename -uid "148C03E9-489C-D2DC-E9FF-2D9887319AD3";
+	rename -uid "A55FB9CE-4CF3-D968-1B29-BBAC2E6D0EB9";
 	setAttr ".jo" -type "double3" 7.5626861815486564 2.5453798572938506 -44.11280970832415 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint1_ctrl_dst" -p "chain:joint1_ctrl_offset";
-	rename -uid "DB48ACD3-4106-7908-5F5A-9CA9B559CA27";
+	rename -uid "EEBD541F-47D6-6064-287A-8297557D1512";
 	setAttr ".t" -type "double3" 3.5527136788005009e-15 -1.0658141036401503e-14 -1.7763568394002505e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint1_ctrl" -p "chain:joint1_ctrl_dst";
-	rename -uid "8544BD84-46F6-6B4E-BCA2-05BE3300A409";
+	rename -uid "4F8AA361-4637-01D3-DBB2-AF886B99431D";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 0 -3.5527136788005009e-15 1.7763568394002505e-15 ;
 	setAttr ".sp" -type "double3" 0 -3.5527136788005009e-15 1.7763568394002505e-15 ;
 createNode joint -n "chain:joint2_ctrl_offset" -p "chainRNfosterParent1";
-	rename -uid "B1815931-41B3-17F2-6500-F0878AA64F8F";
+	rename -uid "12CB09A3-4277-AC56-F23F-EFB3FC79CF93";
 	setAttr ".s" -type "double3" 1 0.99999999999999989 0.99999999999999989 ;
 	setAttr ".jo" -type "double3" 1.880332016677364 17.811925058055813 -16.861093300935941 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint2_ctrl_dst" -p "chain:joint2_ctrl_offset";
-	rename -uid "5B42A11B-4AFF-35CC-4D84-94B56A19AEFF";
+	rename -uid "8029CE99-46A6-56FB-98B1-CAAE0000C803";
 	setAttr ".t" -type "double3" -7.1054273576010019e-15 3.5527136788005009e-15 3.5527136788005009e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint2_ctrl" -p "chain:joint2_ctrl_dst";
-	rename -uid "31081B2E-4F04-131D-B812-5D90ACBB1188";
+	rename -uid "EFF3E8C7-47D2-2B71-3188-7DBF36299422";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 5.3290705182007514e-15 -3.5527136788005009e-15 -3.5527136788005009e-15 ;
 	setAttr ".sp" -type "double3" 5.3290705182007514e-15 -3.5527136788005009e-15 -3.5527136788005009e-15 ;
 createNode joint -n "chain:joint3_ctrl_offset" -p "chainRNfosterParent1";
-	rename -uid "125564F6-41CE-8B21-1DC6-BABAA966FF3A";
+	rename -uid "C3015664-4FB8-C6B0-B594-5689F4C8211A";
 	setAttr ".s" -type "double3" 0.99999999999999989 1 1 ;
 	setAttr ".jo" -type "double3" -0.16073438662919715 16.792475875271865 -18.682377114919802 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint3_ctrl_dst" -p "chain:joint3_ctrl_offset";
-	rename -uid "6D80E9EC-40C5-0AE4-714C-529D87278F3D";
+	rename -uid "976FBADB-4140-D7B2-14E4-0792223F2513";
 	setAttr ".t" -type "double3" 3.5527136788005009e-15 0 -3.5527136788005009e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint3_ctrl" -p "chain:joint3_ctrl_dst";
-	rename -uid "FD5D11DE-4FED-FF70-4EB8-AABF99B941FD";
+	rename -uid "C3A7664B-4FF8-3ECF-6157-3380ABEBCE59";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 1.7763568394002505e-15 -7.1054273576010019e-15 3.5527136788005009e-15 ;
 	setAttr ".sp" -type "double3" 1.7763568394002505e-15 -7.1054273576010019e-15 3.5527136788005009e-15 ;
 createNode joint -n "chain:joint4_ctrl_offset" -p "chainRNfosterParent1";
-	rename -uid "9F8E6544-4308-49F2-FBE1-88962876EEA2";
+	rename -uid "E59BB4ED-43BB-0374-5AD0-84B60FD9CE86";
 	setAttr ".s" -type "double3" 1 1 1.0000000000000002 ;
 	setAttr ".jo" -type "double3" 16.461673062174324 21.215884619589051 -15.958639013499759 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint4_ctrl_dst" -p "chain:joint4_ctrl_offset";
-	rename -uid "B86C6609-4A2E-03FB-D73E-AABE88F70947";
+	rename -uid "10F70398-469A-CD53-DCB4-E2A65D8C6947";
 	setAttr ".t" -type "double3" -8.6042284408449632e-16 -3.5527136788005009e-15 3.5527136788005009e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint4_ctrl" -p "chain:joint4_ctrl_dst";
-	rename -uid "A33B4436-4EC3-5F9C-51FF-AA86A95067E0";
+	rename -uid "6EF12BB1-4B07-566E-1E2C-E98219481BA4";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 8.6042284408449632e-16 -7.1054273576010019e-15 0 ;
 	setAttr ".sp" -type "double3" 8.6042284408449632e-16 -7.1054273576010019e-15 0 ;
 createNode joint -n "chain:joint5_ctrl_offset" -p "chainRNfosterParent1";
-	rename -uid "A2F886FF-4BE0-6BDD-6822-49A661BEC6EB";
+	rename -uid "B870256A-4F38-EDD4-9B13-5BAA1113FCB9";
 	setAttr ".s" -type "double3" 1 0.99999999999999978 0.99999999999999989 ;
 	setAttr ".jo" -type "double3" 15.5268449015744 10.343159849157828 -23.040302561732805 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint5_ctrl_dst" -p "chain:joint5_ctrl_offset";
-	rename -uid "ED6988D4-42FC-077F-7A77-4482FF29B4E2";
+	rename -uid "3D5F482D-4CF0-3717-C649-61B84F683FCD";
 	setAttr ".t" -type "double3" 1.7763568394002505e-15 3.5527136788005009e-15 -3.5527136788005009e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint5_ctrl" -p "chain:joint5_ctrl_dst";
-	rename -uid "2E851004-4E4A-551D-2B3C-A3A8CE878EDF";
+	rename -uid "A638A05E-46CD-E0F0-07B6-A08511E44CE1";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" -1.7763568394002505e-15 0 3.5527136788005009e-15 ;
 	setAttr ".sp" -type "double3" -1.7763568394002505e-15 0 3.5527136788005009e-15 ;
 createNode joint -n "chain:joint6_ctrl_offset" -p "chainRNfosterParent1";
-	rename -uid "043827A8-442E-125A-78CC-62AAEC7D697B";
+	rename -uid "E4015F8A-4A30-DFED-8AB9-30A57A1868CB";
 	setAttr ".s" -type "double3" 1 1 1.0000000000000002 ;
 	setAttr ".jo" -type "double3" 21.423244460435495 -2.2803720246206796 -21.028388248580995 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint6_ctrl_dst" -p "chain:joint6_ctrl_offset";
-	rename -uid "C9EFDD69-4957-7258-816D-99B0A1980CDD";
+	rename -uid "B4F2C53E-44DF-31B8-9D69-7DB5AA9B8670";
 	setAttr ".t" -type "double3" -3.5527136788005009e-15 8.8817841970012523e-16 0 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint6_ctrl" -p "chain:joint6_ctrl_dst";
-	rename -uid "8F1CA47D-4FA8-8672-CEA4-76BA0B23E173";
+	rename -uid "BE35B4CC-47AE-518C-43B4-9D9D1028FBB8";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" -1.7763568394002505e-15 2.2204460492503131e-16 0 ;
 	setAttr ".sp" -type "double3" -1.7763568394002505e-15 2.2204460492503131e-16 0 ;
 createNode joint -n "chain:joint7_ctrl_offset" -p "chainRNfosterParent1";
-	rename -uid "F95D6BAE-4364-2578-E0CC-0DA61F01EC91";
+	rename -uid "EF383265-4EB9-8E7C-82DE-4AA5D28064C4";
 	setAttr ".s" -type "double3" 0.99999999999999978 0.99999999999999978 1 ;
 	setAttr ".jo" -type "double3" 17.988674627506199 -8.9927689575105649 -26.884124521886779 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint7_ctrl_dst" -p "chain:joint7_ctrl_offset";
-	rename -uid "4DCF90C8-48F5-E35E-1207-1BA41EF1EAE9";
+	rename -uid "F141BE6A-4A54-3C03-BAA2-F8919474E8BD";
 	setAttr ".t" -type "double3" 5.3290705182007514e-15 3.1086244689504383e-15 0 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint7_ctrl" -p "chain:joint7_ctrl_dst";
-	rename -uid "112131FC-45BB-7327-970F-C184D92C16F8";
+	rename -uid "EE33FFDD-43FA-0721-01AF-EEB46939CA54";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	setAttr ".rp" -type "double3" 1.7763568394002505e-15 -1.3322676295501878e-15 0 ;
 	setAttr ".sp" -type "double3" 1.7763568394002505e-15 -1.3322676295501878e-15 0 ;
 createNode joint -n "chain:joint8_ctrl_offset" -p "chainRNfosterParent1";
-	rename -uid "92EE2FA8-4F77-3DA6-DFCA-05AD77B54F32";
+	rename -uid "14659C5C-4BA5-9EB7-99D6-D7B3784008AD";
 	setAttr ".s" -type "double3" 0.99999999999999989 1 1 ;
 	setAttr ".ds" 2;
 createNode joint -n "chain:joint8_ctrl_dst" -p "chain:joint8_ctrl_offset";
-	rename -uid "FD2237C0-4EF5-AAE3-7095-DEBB41A81EEE";
+	rename -uid "3F64A87E-4634-33F0-7C68-E799DE4076E4";
 	setAttr ".t" -type "double3" 0 1.1102230246251565e-15 -7.1054273576010019e-15 ;
 	setAttr ".ds" 2;
 createNode transform -n "chain:joint8_ctrl" -p "chain:joint8_ctrl_dst";
-	rename -uid "7B3530E6-499B-9163-61FF-509DB9FDF838";
+	rename -uid "82ED030A-4AB7-CB36-E07D-73ACE725E830";
 	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 createNode lightLinker -s -n "lightLinker1";
@@ -769,338 +769,7 @@ createNode reference -n "chainRN";
 		"chainRN.placeHolderList[95]" ""
 		5 4 "chainRN" "|chain:root|chain:target_parent|chain:joint1|chain:joint2|chain:joint3|chain:joint4|chain:joint5|chain:joint6|chain:joint7|chain:joint8.translateZ" 
 		"chainRN.placeHolderList[96]" "";
-	setAttr ".ptag" -type "string" "";
 lockNode -l 1 ;
-createNode multMatrix -n "chain:joint1_sdk_ctrl_matrixSum";
-	rename -uid "94D397E4-45A1-888F-AB30-3987A80FDE84";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint2_sdk_ctrl_matrixSum";
-	rename -uid "1316DB2B-4215-4B63-71B4-CAAC30D359C6";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint3_sdk_ctrl_matrixSum";
-	rename -uid "86AFC80F-48F4-4D2B-9AD3-8ABC29B95544";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint4_sdk_ctrl_matrixSum";
-	rename -uid "C8C92859-4D08-F3CB-6913-0F9240DB02BF";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint5_sdk_ctrl_matrixSum";
-	rename -uid "2B4BB81F-42D4-3628-CA2E-CC9BEFB6A366";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint6_sdk_ctrl_matrixSum";
-	rename -uid "2C7FC2FA-4637-1816-7C17-98A7E46AF7C0";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint7_sdk_ctrl_matrixSum";
-	rename -uid "BDFEED28-45D3-DD17-E686-3B8406AC7912";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint8_sdk_ctrl_matrixSum";
-	rename -uid "876FA7F0-40F8-420D-FC0D-2B84495AAFB9";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint1_ctrl_matrixSum";
-	rename -uid "AEB39502-4A70-D3E6-65D9-2E8D67E401D2";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint2_ctrl_matrixSum";
-	rename -uid "70BCA56B-44AC-D5E9-5CED-ADBABDAFF54C";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint3_ctrl_matrixSum";
-	rename -uid "D8162C3A-4611-DC1D-37E1-84B00648B2B4";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint4_ctrl_matrixSum";
-	rename -uid "F8C3D4B9-4265-D592-0750-1DBE906263EF";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint5_ctrl_matrixSum";
-	rename -uid "9A238B3D-40BB-66B6-1A15-79B42A64F42D";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint6_ctrl_matrixSum";
-	rename -uid "DB52BDC8-4942-DF2C-5947-3F9C5656E576";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint7_ctrl_matrixSum";
-	rename -uid "15D3EBF0-4640-3643-BE91-D1B8170649E5";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "chain:joint8_ctrl_matrixSum";
-	rename -uid "9045A7F9-4113-33A6-10FA-EE92CE55E218";
-	setAttr -s 3 ".i";
-createNode composeMatrix -n "setup_grp_composeScaleMatrix_cm";
-	rename -uid "1EC21300-4AA8-1075-68C2-D2AD71697DAC";
-createNode multiplyDivide -n "multiplyDivide1";
-	rename -uid "57616FC5-4A43-C886-870C-ACAF37B4C03C";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode multMatrix -n "chain:joint1_sdk_ctrl_constrainR_mm";
-	rename -uid "B4D48119-4D09-C271-184F-A7B824D2AF8F";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.71726231521214712 0.69421499440691614 -0.060002605919373647 0
-		 -0.69538655836036001 0.70765690344669829 -0.12513689086741625 0 -0.044410647689985774 0.13148098168493899 0.99032340466481994 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint1_sdk_ctrl_constrainR_dm";
-	rename -uid "03E9A116-4F9E-65B0-7D9F-A8A18231094C";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix1";
-	rename -uid "F5C054B7-499D-155C-19BB-509B7F156851";
-createNode composeMatrix -n "chain:joint1_sdk_composeScaleMatrix_cm";
-	rename -uid "049DF037-477D-2742-1B07-83889F83D635";
-createNode multiplyDivide -n "multiplyDivide2";
-	rename -uid "6123878B-4F00-3870-2597-F5BBE57BF795";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode multMatrix -n "chain:joint2_sdk_ctrl_constrainR_mm";
-	rename -uid "A48C2A2B-41C1-6300-E3C8-27B6940C5AFC";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.91113716892427332 0.29950174227226684 0.28306848249237626 0
-		 -0.27614895720743093 0.95358419362431579 -0.12007888699980501 0 -0.30589346648450755 0.031239270890020453 0.95155309632009055 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint2_sdk_ctrl_constrainR_dm";
-	rename -uid "82F487DD-4332-CAEA-14F7-64BBD28B5B74";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix2";
-	rename -uid "3A06CF47-4B57-18BA-8C4A-5BA5FF8D7B0C";
-createNode composeMatrix -n "chain:joint2_sdk_composeScaleMatrix_cm";
-	rename -uid "369E2185-4666-85C3-F331-87940C9E43B9";
-createNode multiplyDivide -n "multiplyDivide3";
-	rename -uid "B871A09C-4B13-11F5-CFDA-A88A368DA519";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode multMatrix -n "chain:joint3_sdk_ctrl_constrainR_mm";
-	rename -uid "E47D7063-4BE2-A833-F9ED-2B955A26BF4E";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.90691317680357619 0.31955259969759808 0.27458081827861153 0
-		 -0.30666230209077983 0.94756473286442933 -0.089884979323276618 0 -0.28890607853838679 -0.0026857136982925281 0.95735367797147064 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint3_sdk_ctrl_constrainR_dm";
-	rename -uid "A75DA033-4A0A-568A-918B-3195A48ED5A2";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix3";
-	rename -uid "BDCB9DD0-424A-2569-F812-D99F7389C9EF";
-createNode composeMatrix -n "chain:joint3_sdk_composeScaleMatrix_cm";
-	rename -uid "EDD59086-43A4-B52F-FE9F-0F92EF772142";
-createNode multiplyDivide -n "multiplyDivide4";
-	rename -uid "606B5F98-4E28-996B-3903-4290EA0013EC";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode multMatrix -n "chain:joint4_sdk_ctrl_constrainR_mm";
-	rename -uid "C63D55EE-4BA1-F6D8-27F7-2682A70568EE";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.89629601024570926 0.36226934005782313 0.25576236484614551 0
-		 -0.25630866688615644 0.89385473891707357 -0.36787168006593213 0 -0.36188303261781252 0.26416780835211467 0.89401120783454158 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint4_sdk_ctrl_constrainR_dm";
-	rename -uid "38235EBE-4CCA-706B-764D-67B955149B64";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix4";
-	rename -uid "AFF66287-4170-B3CE-F906-3D974490F1A6";
-createNode composeMatrix -n "chain:joint4_sdk_composeScaleMatrix_cm";
-	rename -uid "5148D64D-479B-7F25-C34E-49A8ECC5CD3F";
-createNode multiplyDivide -n "multiplyDivide5";
-	rename -uid "36EEF839-4DF7-4D9D-7663-67AD04BC055B";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode multMatrix -n "chain:joint5_sdk_ctrl_constrainR_mm";
-	rename -uid "D363CCC7-4D14-0036-21D2-74AB168D21A7";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.90527611148124698 0.42132322983090398 0.054423322080227245 0
-		 -0.38501865280165992 0.8678357186008403 -0.31404108412014808 0 -0.17954330668723836 0.26333989732932295 0.94784824708304127 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint5_sdk_ctrl_constrainR_dm";
-	rename -uid "06DE51C7-41EA-355A-B497-BDB8F2E6BFEE";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix5";
-	rename -uid "5F5B750F-4599-6E4A-9FC5-99885BFE5AF9";
-createNode composeMatrix -n "chain:joint5_sdk_composeScaleMatrix_cm";
-	rename -uid "270CDF91-4854-4110-00FE-F4ABFAA9EF14";
-createNode multiplyDivide -n "multiplyDivide6";
-	rename -uid "00F255D5-4FBA-EA4F-B547-4885CDE25186";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode multMatrix -n "chain:joint6_sdk_ctrl_constrainR_mm";
-	rename -uid "5E95E3D2-4C55-1525-CDB1-FFB1D2CF762A";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.93266357584955173 0.3204726337182825 -0.16563799479948688 0
-		 -0.35854630175353486 0.87412680712871471 -0.32763832888998518 0 0.039789493366847679 0.3649652258731324 0.93017051131552397 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint6_sdk_ctrl_constrainR_dm";
-	rename -uid "554AB595-4B9E-60E4-9E8E-2DB360418672";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix6";
-	rename -uid "61F996E5-4F41-71AF-2121-7B886F7FC058";
-createNode composeMatrix -n "chain:joint6_sdk_composeScaleMatrix_cm";
-	rename -uid "A7312C32-4024-223D-4269-E4BB027CDA37";
-createNode multiplyDivide -n "multiplyDivide7";
-	rename -uid "93A210EF-44E6-606D-4544-3EBDB8F7D63A";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode multMatrix -n "chain:joint7_sdk_ctrl_constrainR_mm";
-	rename -uid "4A480BB5-4D72-9018-4608-DD995D17E93E";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.88095940739608247 0.38702777487591422 -0.27224992928363062 0
-		 -0.44662933755348022 0.87015196053599209 -0.20822535967530154 0 0.15630981209406744 0.30503289502931957 0.93942651420595391 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint7_sdk_ctrl_constrainR_dm";
-	rename -uid "5A6E8877-4ED4-CEA1-3292-C595D58F9266";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix7";
-	rename -uid "A5DC0C7B-4535-F48C-3181-75A41C5EA4F8";
-createNode composeMatrix -n "chain:joint7_sdk_composeScaleMatrix_cm";
-	rename -uid "AFC63487-4379-E4EF-C085-62BBA3FCCE37";
-createNode multiplyDivide -n "multiplyDivide8";
-	rename -uid "E2FD972E-45F5-FF20-4157-7B81405C3EF9";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode multMatrix -n "chain:joint8_sdk_ctrl_constrainR_mm";
-	rename -uid "24161531-44FE-7591-1E28-B09FAAE1DF48";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "chain:joint8_sdk_ctrl_constrainR_dm";
-	rename -uid "117AD7B2-4A59-8732-CD65-148550EDC65B";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix8";
-	rename -uid "84677205-47F9-0C5D-595A-CAA16096D644";
-createNode multiplyDivide -n "multiplyDivide9";
-	rename -uid "DBA84EDA-468C-F767-D2B5-DDAD54BF33E8";
-createNode multiplyDivide -n "multiplyDivide10";
-	rename -uid "EF15EB3E-4D74-7FA0-B16B-97BBFF5B2608";
-createNode composeMatrix -n "chain:target_parent_composeScaleMatrix_cm";
-	rename -uid "3AD38204-4A2D-75CE-5A4C-C192B5265D8A";
-createNode multMatrix -n "chain:joint1_ctrl_constrainR_mm";
-	rename -uid "546ED707-47B4-29C5-D0F4-4EB72241C261";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.71726231521214734 0.69421499440691636 -0.060002605919373508 0
-		 -0.69538655836036001 0.70765690344669852 -0.12513689086741617 0 -0.044410647689985774 0.1314809816849388 0.99032340466481994 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint1_ctrl_constrainR_dm";
-	rename -uid "73BFD486-4960-F0BD-2FCA-429AA75E6E76";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix9";
-	rename -uid "16032375-4610-305F-0E25-6E9F63D87EEA";
-createNode multiplyDivide -n "multiplyDivide11";
-	rename -uid "90A5CFAC-40C3-06E9-C926-77B32F99FEE3";
-createNode multiplyDivide -n "multiplyDivide12";
-	rename -uid "A186C7A1-424A-22A4-1288-FBABE8C3E2BF";
-createNode composeMatrix -n "chain:joint1_composeScaleMatrix_cm";
-	rename -uid "E440587E-4B11-791D-DA33-34A605062BEF";
-createNode multMatrix -n "chain:joint2_ctrl_constrainR_mm";
-	rename -uid "19547417-4798-C6DC-05FB-769D7232F214";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.91113716892427332 0.29950174227226678 0.28306848249237621 0
-		 -0.27614895720743082 0.95358419362431579 -0.12007888699980503 0 -0.30589346648450755 0.031239270890020539 0.95155309632009055 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint2_ctrl_constrainR_dm";
-	rename -uid "A10D6E62-4BF2-1C68-49F0-C8B11B443FD4";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix10";
-	rename -uid "9F1073E0-4629-B058-B498-3B9E18EB1DA0";
-createNode multiplyDivide -n "multiplyDivide13";
-	rename -uid "31916156-4FE7-E5FE-12F8-53B36DFC85AF";
-createNode multiplyDivide -n "multiplyDivide14";
-	rename -uid "0F3E3ED1-4809-B39C-51AD-AFB7B559D887";
-createNode composeMatrix -n "chain:joint2_composeScaleMatrix_cm";
-	rename -uid "2CBBB744-4728-B63C-F1CF-E6AC8FD4837D";
-createNode multMatrix -n "chain:joint3_ctrl_constrainR_mm";
-	rename -uid "B8C11B10-41E4-B1DF-31BF-0393AF927514";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.90691317680357608 0.31955259969759819 0.27458081827861169 0
-		 -0.30666230209077977 0.94756473286442933 -0.089884979323276729 0 -0.28890607853838707 -0.0026857136982925025 0.95735367797147042 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint3_ctrl_constrainR_dm";
-	rename -uid "5B897E91-495B-C956-89DB-2098C4D2E2C9";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix11";
-	rename -uid "32F03D81-4A60-F9AB-565C-739FA2DF3B45";
-createNode multiplyDivide -n "multiplyDivide15";
-	rename -uid "E80357FE-4F88-B3E8-97C2-12AB8D2BACE5";
-createNode multiplyDivide -n "multiplyDivide16";
-	rename -uid "8FC4EF30-4506-143D-0AF8-D389B59E7003";
-createNode composeMatrix -n "chain:joint3_composeScaleMatrix_cm";
-	rename -uid "35AA9291-4E3C-0CD9-DF99-528067A73270";
-createNode multMatrix -n "chain:joint4_ctrl_constrainR_mm";
-	rename -uid "D210F5AE-4497-CD70-FA76-51BC9E4DB976";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.89629601024570915 0.36226934005782319 0.25576236484614551 0
-		 -0.25630866688615656 0.89385473891707357 -0.36787168006593229 0 -0.36188303261781263 0.26416780835211479 0.89401120783454113 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint4_ctrl_constrainR_dm";
-	rename -uid "FFE63ECD-406A-0DC4-AF44-269CEC288414";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix12";
-	rename -uid "CDD59C14-45A6-8B5C-1F4A-ADA2D803978C";
-createNode multiplyDivide -n "multiplyDivide17";
-	rename -uid "C58E6E38-4286-4459-1C2D-EAA646C5988E";
-createNode multiplyDivide -n "multiplyDivide18";
-	rename -uid "EFF07B32-48E6-2321-EFD8-348F75667FDE";
-createNode composeMatrix -n "chain:joint4_composeScaleMatrix_cm";
-	rename -uid "3035934D-4F62-C85B-B24F-DBBD136DDDDB";
-createNode multMatrix -n "chain:joint5_ctrl_constrainR_mm";
-	rename -uid "E6271C4C-4DAD-8C5E-6EFE-358DF99CF0E2";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.90527611148124687 0.42132322983090387 0.054423322080226773 0
-		 -0.38501865280165998 0.86783571860084041 -0.3140410841201477 0 -0.17954330668723784 0.26333989732932278 0.94784824708304127 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint5_ctrl_constrainR_dm";
-	rename -uid "3AD20D9F-42AE-545F-4CC6-3AABD8B4738F";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix13";
-	rename -uid "47F083D5-4B44-156D-80EC-55A8AD5BBF92";
-createNode multiplyDivide -n "multiplyDivide19";
-	rename -uid "07BC5609-474B-0702-5CB4-689955386DFF";
-createNode multiplyDivide -n "multiplyDivide20";
-	rename -uid "98F58187-4592-8F52-DD58-7C828DA72018";
-createNode composeMatrix -n "chain:joint5_composeScaleMatrix_cm";
-	rename -uid "68B72354-407B-7AF3-2D2A-898F683A0AA2";
-createNode multMatrix -n "chain:joint6_ctrl_constrainR_mm";
-	rename -uid "37D100ED-46D1-AEA3-D988-568B805A935A";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.93266357584955195 0.32047263371828238 -0.16563799479948668 0
-		 -0.35854630175353464 0.8741268071287146 -0.32763832888998534 0 0.039789493366847541 0.36496522587313246 0.93017051131552375 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint6_ctrl_constrainR_dm";
-	rename -uid "5F3BC2B1-4E6A-B6A5-21ED-78BEE9154C6D";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix14";
-	rename -uid "B603D879-4A48-D0E2-455C-FFBCAC086B14";
-createNode multiplyDivide -n "multiplyDivide21";
-	rename -uid "B0DB5AFC-4D85-8B48-7605-01AE8FC21B07";
-createNode multiplyDivide -n "multiplyDivide22";
-	rename -uid "04A51953-4DDA-8661-4F39-B69A2048E930";
-createNode composeMatrix -n "chain:joint6_composeScaleMatrix_cm";
-	rename -uid "296F91E4-4F50-688B-7050-95AF9ADDDE6A";
-createNode multMatrix -n "chain:joint7_ctrl_constrainR_mm";
-	rename -uid "10BC75B6-4282-1BAB-9946-81926C7C5F6E";
-	setAttr -s 3 ".i";
-	setAttr ".i[2]" -type "matrix" 0.88095940739608247 0.38702777487591417 -0.27224992928363045 0
-		 -0.44662933755348 0.87015196053599231 -0.20822535967530165 0 0.15630981209406739 0.30503289502931952 0.93942651420595391 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "chain:joint7_ctrl_constrainR_dm";
-	rename -uid "2BD29009-40C5-F359-9643-11AAAE9B53EE";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix15";
-	rename -uid "772A261F-4E2F-BE91-ECD4-4E8DDF5DCF80";
-createNode multiplyDivide -n "multiplyDivide23";
-	rename -uid "C73ED69B-4037-8ED8-E21B-28BE35ACD00A";
-createNode multiplyDivide -n "multiplyDivide24";
-	rename -uid "88087BF7-44F4-0377-4C41-078A920B955D";
-createNode composeMatrix -n "chain:joint7_composeScaleMatrix_cm";
-	rename -uid "C8E425A5-4CB9-266E-1F7C-D5B213ABB45E";
-createNode multMatrix -n "chain:joint8_ctrl_constrainR_mm";
-	rename -uid "E2D842EC-4AFF-81C3-4C73-648C658C151F";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "chain:joint8_ctrl_constrainR_dm";
-	rename -uid "0321CCB0-4A9D-A67D-F969-AFA0B97C3F28";
-	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
-		-at "message";
-createNode decomposeMatrix -n "decomposeMatrix16";
-	rename -uid "161324B1-4B6D-20A5-E5B5-34B457DC5ECB";
 createNode script -n "uiConfigurationScriptNode";
 	rename -uid "3EA885E3-48A0-EB0B-CB86-28875E6B02E3";
 	setAttr ".b" -type "string" (
@@ -1152,8 +821,338 @@ createNode script -n "sceneConfigurationScriptNode";
 	rename -uid "14E8B34F-4D4C-DE4F-FE5B-A88F08E12C0E";
 	setAttr ".b" -type "string" "playbackOptions -min 1.25 -max 13 -ast 1.25 -aet 250 ";
 	setAttr ".st" 6;
+createNode multMatrix -n "chain:joint1_sdk_ctrl_matrixSum";
+	rename -uid "F673F5A5-4564-9BA3-13F1-CAAAD873462E";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint2_sdk_ctrl_matrixSum";
+	rename -uid "1057C7F1-4CF8-9840-57FA-4198ADA4F40A";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint3_sdk_ctrl_matrixSum";
+	rename -uid "CE0DE24E-4F5A-E45D-4036-B4A70C10DFED";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint4_sdk_ctrl_matrixSum";
+	rename -uid "A7929FD8-45F1-F94B-1263-77B75A004ADF";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint5_sdk_ctrl_matrixSum";
+	rename -uid "5155E001-49EF-9133-6350-A1905734AADC";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint6_sdk_ctrl_matrixSum";
+	rename -uid "64CC06D8-43D1-F98F-D44E-2787FB5E03A4";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint7_sdk_ctrl_matrixSum";
+	rename -uid "A09C73DA-4D09-2883-49C7-9481DCD7FF5B";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint8_sdk_ctrl_matrixSum";
+	rename -uid "FD01CBDF-418E-4BF6-002A-7D8657AB48CB";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint1_ctrl_matrixSum";
+	rename -uid "6CC6CADA-4035-AD89-ADAC-248DA3DB0437";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint2_ctrl_matrixSum";
+	rename -uid "09CCF4B3-4B10-0FA3-FAF9-98B50BF230ED";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint3_ctrl_matrixSum";
+	rename -uid "7F97744A-4FFF-8C58-1BB5-6A9A464DF79A";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint4_ctrl_matrixSum";
+	rename -uid "4E81E9D0-48CC-0718-C8AF-4F86B7D4A303";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint5_ctrl_matrixSum";
+	rename -uid "392EF1A0-4769-BD3E-34A8-CB9EFDD3E54C";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint6_ctrl_matrixSum";
+	rename -uid "57C18DF2-40C8-0342-F582-6887B58ECE4E";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint7_ctrl_matrixSum";
+	rename -uid "6476FC02-4C2C-6306-E80E-06B3268C9213";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "chain:joint8_ctrl_matrixSum";
+	rename -uid "F1FF862F-49E2-FD30-7E1B-0A9E63D3A2A5";
+	setAttr -s 3 ".i";
+createNode composeMatrix -n "setup_grp_composeScaleMatrix_cm";
+	rename -uid "8025C4BF-42BC-4792-CBBF-2FB10D22CFA4";
+createNode multiplyDivide -n "multiplyDivide1";
+	rename -uid "9E45E80F-4E19-5517-C247-FEA20B05E39F";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "chain:joint1_sdk_ctrl_constrainR_mm";
+	rename -uid "B3883C53-4394-8AA6-AE2E-77ACD5E42947";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.71726231521214712 0.69421499440691614 -0.060002605919373647 0
+		 -0.69538655836036001 0.70765690344669829 -0.12513689086741625 0 -0.044410647689985774 0.13148098168493899 0.99032340466481994 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint1_sdk_ctrl_constrainR_dm";
+	rename -uid "A6E668E1-4FE0-9390-E07A-CBBD8130175E";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix1";
+	rename -uid "6BD7CF13-4B41-3682-03F0-A4B764928C8E";
+createNode composeMatrix -n "chain:joint1_sdk_composeScaleMatrix_cm";
+	rename -uid "FB3DE06F-473C-52CF-B679-9CB38BD64817";
+createNode multiplyDivide -n "multiplyDivide2";
+	rename -uid "168BC805-4211-A550-1F00-0AA6CBB0A4E8";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "chain:joint2_sdk_ctrl_constrainR_mm";
+	rename -uid "B25AB506-4884-EA23-7788-678414A7110D";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.91113716892427332 0.29950174227226684 0.28306848249237626 0
+		 -0.27614895720743093 0.95358419362431579 -0.12007888699980501 0 -0.30589346648450755 0.031239270890020453 0.95155309632009055 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint2_sdk_ctrl_constrainR_dm";
+	rename -uid "A2549F98-42F4-2FE1-DA11-DFAAF11BD64D";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix2";
+	rename -uid "F9D09D9F-48DC-398A-FC85-9D92BE123C95";
+createNode composeMatrix -n "chain:joint2_sdk_composeScaleMatrix_cm";
+	rename -uid "757548D2-4323-3F83-F4BC-C39FC82A5778";
+createNode multiplyDivide -n "multiplyDivide3";
+	rename -uid "D48BD666-42F1-964D-E0E7-2DB9B5CA6706";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "chain:joint3_sdk_ctrl_constrainR_mm";
+	rename -uid "5D5918EE-49F8-0D01-C2E5-A1A815CE0893";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.90691317680357619 0.31955259969759808 0.27458081827861153 0
+		 -0.30666230209077983 0.94756473286442933 -0.089884979323276618 0 -0.28890607853838679 -0.0026857136982925281 0.95735367797147064 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint3_sdk_ctrl_constrainR_dm";
+	rename -uid "41801F70-4971-086D-DA9A-63A37783181C";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix3";
+	rename -uid "202AFFAD-4BB8-6C3C-517B-ABB80C0B21C5";
+createNode composeMatrix -n "chain:joint3_sdk_composeScaleMatrix_cm";
+	rename -uid "37F3C3A1-4315-8459-98E4-F78035EE92B4";
+createNode multiplyDivide -n "multiplyDivide4";
+	rename -uid "BB1FB6E7-4153-F8E9-1A85-A9B2AC5460F3";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "chain:joint4_sdk_ctrl_constrainR_mm";
+	rename -uid "A11449F1-4C85-320E-36AE-CAAF2C5E8047";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.89629601024570926 0.36226934005782313 0.25576236484614551 0
+		 -0.25630866688615644 0.89385473891707357 -0.36787168006593213 0 -0.36188303261781252 0.26416780835211467 0.89401120783454158 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint4_sdk_ctrl_constrainR_dm";
+	rename -uid "9E7B0C46-4075-F5F3-159C-26A17D833276";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix4";
+	rename -uid "28A71A4E-4FA9-9161-C249-E18F25563153";
+createNode composeMatrix -n "chain:joint4_sdk_composeScaleMatrix_cm";
+	rename -uid "7144C94E-42A8-DD3C-044E-00914360AF52";
+createNode multiplyDivide -n "multiplyDivide5";
+	rename -uid "B1833945-4872-662E-FF63-38B220354CDD";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "chain:joint5_sdk_ctrl_constrainR_mm";
+	rename -uid "171198CC-483F-4815-8B98-DBB44468E183";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.90527611148124698 0.42132322983090398 0.054423322080227245 0
+		 -0.38501865280165992 0.8678357186008403 -0.31404108412014808 0 -0.17954330668723836 0.26333989732932295 0.94784824708304127 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint5_sdk_ctrl_constrainR_dm";
+	rename -uid "BDAE8485-4A37-2360-69CA-F8810CE1AAD6";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix5";
+	rename -uid "2AF0D23D-4924-0B3B-9FAA-5AB05408D37A";
+createNode composeMatrix -n "chain:joint5_sdk_composeScaleMatrix_cm";
+	rename -uid "9B7393BB-4D92-5BA1-651E-F6AE04008A03";
+createNode multiplyDivide -n "multiplyDivide6";
+	rename -uid "9824B830-4887-58D1-E60E-DD9CA0655501";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "chain:joint6_sdk_ctrl_constrainR_mm";
+	rename -uid "BE400677-4F43-EF20-7B98-B594AA751AEC";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.93266357584955173 0.3204726337182825 -0.16563799479948688 0
+		 -0.35854630175353486 0.87412680712871471 -0.32763832888998518 0 0.039789493366847679 0.3649652258731324 0.93017051131552397 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint6_sdk_ctrl_constrainR_dm";
+	rename -uid "F4A81076-4155-32D3-7BDC-C9824729DF0D";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix6";
+	rename -uid "04DC1977-48AE-0386-C623-338EC29D6ECA";
+createNode composeMatrix -n "chain:joint6_sdk_composeScaleMatrix_cm";
+	rename -uid "650594F4-468D-4263-E9C4-828B9A253C0F";
+createNode multiplyDivide -n "multiplyDivide7";
+	rename -uid "C3E06E3D-4114-34DC-5C0F-248522A69902";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "chain:joint7_sdk_ctrl_constrainR_mm";
+	rename -uid "49C56AA3-404A-1F85-75DB-DFBB9B76AC8F";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.88095940739608247 0.38702777487591422 -0.27224992928363062 0
+		 -0.44662933755348022 0.87015196053599209 -0.20822535967530154 0 0.15630981209406744 0.30503289502931957 0.93942651420595391 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint7_sdk_ctrl_constrainR_dm";
+	rename -uid "124BF6AF-4A5F-53BC-B0B3-92983CEF03CE";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix7";
+	rename -uid "C1B9A519-45C0-5D94-4D82-2EAA2F724826";
+createNode composeMatrix -n "chain:joint7_sdk_composeScaleMatrix_cm";
+	rename -uid "05FFFC55-4676-8089-A3A8-AFB4E1ADA7E5";
+createNode multiplyDivide -n "multiplyDivide8";
+	rename -uid "9F442112-44E2-A5C7-B4F6-259298FEDC06";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "chain:joint8_sdk_ctrl_constrainR_mm";
+	rename -uid "E0C414E9-48FE-64A9-D5ED-47B8DCA53488";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "chain:joint8_sdk_ctrl_constrainR_dm";
+	rename -uid "B2BAB589-46DA-DE85-D820-66821DAB3F99";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix8";
+	rename -uid "C7F9950F-4B9C-56DA-C526-C6980E84137D";
+createNode multiplyDivide -n "multiplyDivide9";
+	rename -uid "6B3D8721-447A-6B9C-07BF-5898207A3091";
+createNode multiplyDivide -n "multiplyDivide10";
+	rename -uid "16882EA9-4FA2-E323-5F1B-51A0240A84F6";
+createNode composeMatrix -n "chain:target_parent_composeScaleMatrix_cm";
+	rename -uid "C265A53F-47B0-C4C3-1DB3-ED921F7CD54E";
+createNode multMatrix -n "chain:joint1_ctrl_constrainR_mm";
+	rename -uid "5977B506-42C0-0F2E-FDB0-6FAFB411C3B4";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.71726231521214734 0.69421499440691636 -0.060002605919373508 0
+		 -0.69538655836036001 0.70765690344669852 -0.12513689086741617 0 -0.044410647689985774 0.1314809816849388 0.99032340466481994 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint1_ctrl_constrainR_dm";
+	rename -uid "70B7B839-4519-FE6E-D996-54A7BAA6D742";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix9";
+	rename -uid "EB1BF170-4409-728C-ECC0-2EAB1052D32E";
+createNode multiplyDivide -n "multiplyDivide11";
+	rename -uid "8EC436E8-438D-AF57-65C1-268EB5B9E829";
+createNode multiplyDivide -n "multiplyDivide12";
+	rename -uid "697F5652-41E8-E0A2-F9FA-D5AB637A1F96";
+createNode composeMatrix -n "chain:joint1_composeScaleMatrix_cm";
+	rename -uid "75C2B5C1-455C-0595-41DB-61BF0A742BC9";
+createNode multMatrix -n "chain:joint2_ctrl_constrainR_mm";
+	rename -uid "F744F0DB-44D2-8E9B-AB52-41985941719C";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.91113716892427332 0.29950174227226678 0.28306848249237621 0
+		 -0.27614895720743082 0.95358419362431579 -0.12007888699980503 0 -0.30589346648450755 0.031239270890020539 0.95155309632009055 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint2_ctrl_constrainR_dm";
+	rename -uid "AB7B8D34-4526-E138-EEEE-F19FC7A2F519";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix10";
+	rename -uid "823B5DA7-41EC-BDD7-80B8-8BB8A0EC5A6C";
+createNode multiplyDivide -n "multiplyDivide13";
+	rename -uid "592A6EA4-4F1F-9697-ACCB-9685E996D349";
+createNode multiplyDivide -n "multiplyDivide14";
+	rename -uid "D7CDFCC6-4AA9-9C39-24B8-D69BCC28B02B";
+createNode composeMatrix -n "chain:joint2_composeScaleMatrix_cm";
+	rename -uid "A79430E2-4C22-887C-0034-E6A99C3FC10C";
+createNode multMatrix -n "chain:joint3_ctrl_constrainR_mm";
+	rename -uid "F54E4880-42AE-124D-051A-71B208BE9B4D";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.90691317680357608 0.31955259969759819 0.27458081827861169 0
+		 -0.30666230209077977 0.94756473286442933 -0.089884979323276729 0 -0.28890607853838707 -0.0026857136982925025 0.95735367797147042 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint3_ctrl_constrainR_dm";
+	rename -uid "EF65E2EE-4DBB-E76F-1EF2-FAA01F334511";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix11";
+	rename -uid "9B4C555D-443E-D99F-C35A-FCAA574F08A0";
+createNode multiplyDivide -n "multiplyDivide15";
+	rename -uid "4C771EE0-4EBA-711E-DF45-BEA8D6BB272C";
+createNode multiplyDivide -n "multiplyDivide16";
+	rename -uid "A7BECA77-4B30-7125-6801-84B457682875";
+createNode composeMatrix -n "chain:joint3_composeScaleMatrix_cm";
+	rename -uid "B286CF29-41FF-894F-29BF-56831832CD71";
+createNode multMatrix -n "chain:joint4_ctrl_constrainR_mm";
+	rename -uid "20087112-42A2-B2EC-83EA-4FA2AF712B9D";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.89629601024570915 0.36226934005782319 0.25576236484614551 0
+		 -0.25630866688615656 0.89385473891707357 -0.36787168006593229 0 -0.36188303261781263 0.26416780835211479 0.89401120783454113 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint4_ctrl_constrainR_dm";
+	rename -uid "9BD21430-4E15-CA43-8134-B0ACEB10E33C";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix12";
+	rename -uid "E9B62D02-459E-7FF1-ED1D-58BA982F2C35";
+createNode multiplyDivide -n "multiplyDivide17";
+	rename -uid "61379C6A-4D87-EBA4-96CB-2F82CFE60B2F";
+createNode multiplyDivide -n "multiplyDivide18";
+	rename -uid "A50E3C31-426A-7ADF-1721-BF9F5362885D";
+createNode composeMatrix -n "chain:joint4_composeScaleMatrix_cm";
+	rename -uid "2BA1157A-43DF-BB01-5FC3-FF8A14F98743";
+createNode multMatrix -n "chain:joint5_ctrl_constrainR_mm";
+	rename -uid "1F7E9BFF-428E-14BC-5DFC-66906652CDFA";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.90527611148124687 0.42132322983090387 0.054423322080226773 0
+		 -0.38501865280165998 0.86783571860084041 -0.3140410841201477 0 -0.17954330668723784 0.26333989732932278 0.94784824708304127 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint5_ctrl_constrainR_dm";
+	rename -uid "2092C4B8-4088-DBDE-72D8-489D73FFCE20";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix13";
+	rename -uid "D040186E-4FFC-E223-4E6D-15AAE2864C85";
+createNode multiplyDivide -n "multiplyDivide19";
+	rename -uid "0EE8A4FA-4639-7BF5-4ACD-899412282E46";
+createNode multiplyDivide -n "multiplyDivide20";
+	rename -uid "3FA976DC-4A72-CA7F-28FB-DEA41AEB047E";
+createNode composeMatrix -n "chain:joint5_composeScaleMatrix_cm";
+	rename -uid "FD2E7C1F-42A8-35AE-C7A5-14B32049CA82";
+createNode multMatrix -n "chain:joint6_ctrl_constrainR_mm";
+	rename -uid "4023D525-42D9-1AD5-D521-8E92D33A27C8";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.93266357584955195 0.32047263371828238 -0.16563799479948668 0
+		 -0.35854630175353464 0.8741268071287146 -0.32763832888998534 0 0.039789493366847541 0.36496522587313246 0.93017051131552375 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint6_ctrl_constrainR_dm";
+	rename -uid "6DB295F5-4E57-029B-2160-3C8694D5034B";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix14";
+	rename -uid "84F8DF0D-409E-C6B4-55DC-DA8AABDAB4E3";
+createNode multiplyDivide -n "multiplyDivide21";
+	rename -uid "E0ABA518-4A1F-F20E-255F-43956F30D616";
+createNode multiplyDivide -n "multiplyDivide22";
+	rename -uid "99ABDB39-4DEE-5E1D-A6FE-6E9ECE9ED72F";
+createNode composeMatrix -n "chain:joint6_composeScaleMatrix_cm";
+	rename -uid "9A07299E-46F1-8E23-B031-A5A6F6B29562";
+createNode multMatrix -n "chain:joint7_ctrl_constrainR_mm";
+	rename -uid "6ED571B1-4DD9-1E48-1AA6-45B6A9E01F69";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.88095940739608247 0.38702777487591417 -0.27224992928363045 0
+		 -0.44662933755348 0.87015196053599231 -0.20822535967530165 0 0.15630981209406739 0.30503289502931952 0.93942651420595391 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "chain:joint7_ctrl_constrainR_dm";
+	rename -uid "FD652244-407F-0C9B-3FB2-49AFF75074FC";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix15";
+	rename -uid "1B8ECC1B-4657-31CC-FE23-E8BA152EF581";
+createNode multiplyDivide -n "multiplyDivide23";
+	rename -uid "350830CF-4D62-B915-8C73-72B7EF07BC94";
+createNode multiplyDivide -n "multiplyDivide24";
+	rename -uid "14DDB9C2-48DD-1ECF-9734-A0A608CA323A";
+createNode composeMatrix -n "chain:joint7_composeScaleMatrix_cm";
+	rename -uid "FD7F65C5-420D-5A5E-D681-F689545911A6";
+createNode multMatrix -n "chain:joint8_ctrl_constrainR_mm";
+	rename -uid "771D9380-4349-9F8D-4CEA-18832996A2E1";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "chain:joint8_ctrl_constrainR_dm";
+	rename -uid "F1F9D8F3-4FDE-1AE1-D40B-D2980C4203B1";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix16";
+	rename -uid "331B5875-40DC-5F5B-26E5-72B808D7E848";
 createNode nodeGraphEditorInfo -n "MayaNodeEditorSavedTabsInfo";
-	rename -uid "32FB3ADE-4EAF-0AE8-3615-7CA43159FED4";
+	rename -uid "ACD364C0-4141-F122-E26D-BDB0CB73D492";
 	setAttr ".tgi[0].tn" -type "string" "Untitled_1";
 	setAttr ".tgi[0].vl" -type "double2" 462.43690936324862 -850.83291466143487 ;
 	setAttr ".tgi[0].vh" -type "double2" 1484.4606782754825 -36.486389432105888 ;
