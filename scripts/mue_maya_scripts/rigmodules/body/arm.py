@@ -6,38 +6,29 @@ import cymel.main as cm
 
 import cymel.main as cm
 import mue_maya_scripts.riggimmicks.control as mue_ctrl
-import mue_maya_scripts.riggimmicks.ik as mue_ik
+import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 
 
-class Limb(Enum):
-    LEG = "leg"
-    ARM = "arm"
-
-
-def build(targets, target_pv, ctrl_parent, limb: Limb):
-    end_parts_name = get_limb_end_parts(limb)
-    limb_value = limb.value
+def build(targets, target_pv, ctrl_parent):
+    end_parts_name = "hand"
+    limb_value = "arm"
     grp_setup_name = targets[2].name().replace(end_parts_name, limb_value) + "_setup_grp"
     grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
+    cmds.matchTransform(grp_setup, ctrl_parent)
 
     targets_fk = _duplicate_joint_chain(targets, "_fk")
+    cmds.parent(targets_fk[0], grp_setup)
     ctrls_fk = create_controls_fk(*targets_fk, ctrl_parent)
     setup_fk(targets_fk, ctrls_fk, ctrl_parent)
 
     targets_ik = _duplicate_joint_chain(targets, "_ik")
-    ctrls_ik = create_controls_ik(limb, *targets_ik, target_pv, ctrl_parent)
+    cmds.parent(targets_ik[0], grp_setup)
+    ctrls_ik = create_controls_ik(*targets_ik, target_pv, ctrl_parent)
     setup_ik(*targets_ik, *ctrls_ik, grp_setup)
     
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
-
-
-# build
-def get_limb_end_parts(limb: Limb):
-    if limb == Limb.LEG:
-        return "foot"
-    return "hand"
 
 
 def _duplicate_joint_chain(joint_chain, suffix):
@@ -65,21 +56,17 @@ def create_controls_fk(target_fk_root, target_fk_mid, target_fk_end, ctrl_parent
 
 
 def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
-    constrain_targets_S_limb_fk(ctrls_fk, ctrl_parent, fk_jnt_ls)
-    # TODO
-    #ctrl_parent_mat_scale_inv_ = ctrl_parent_mat_scale_inv(ctrl_parent)
-    #constrain_targets_R_limb_fk(fk_ctrl_ls, fk_jnt_ls, ctrl_parent_mat_scale_inv_)
-    constrain_targets_T_limb_fk(ctrls_fk, fk_jnt_ls)
+    mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
-
-def create_controls_ik(limb: Limb, target_ik_root, target_ik_mid, target_ik_end, target_pv, ctrl_parent):
+def create_controls_ik(target_ik_root, target_ik_mid, target_ik_end, target_pv, ctrl_parent):
     ctrl_root_ik_name = target_ik_root.name() + "_ctrl"
     ctrl_mid_ik_name = target_ik_mid.name() + "_ctrl"
 
-    limb_value = limb.value
-    ctrl_end_ik_eff_name = target_ik_end.name().replace(get_limb_end_parts(limb), limb_value) + "_eff_ctrl"    # pos
+    limb_value = "arm"
+    end_parts = "hand"
+    ctrl_end_ik_eff_name = target_ik_end.name().replace(end_parts, limb_value) + "_eff_ctrl"    # pos
     ctrl_end_ik_name = target_ik_end.name() + "_ctrl"    # scale and rot
-    ctrl_pv_ik_name = target_ik_end.name().replace(get_limb_end_parts(limb), limb_value) + "_pv_ctrl"    # pos
+    ctrl_pv_ik_name = target_ik_end.name().replace(end_parts, limb_value) + "_pv_ctrl"    # pos
 
     ctrl_root_ik, ctrl_mid_ik = mue_ctrl.create_controller_chain((ctrl_root_ik_name, ctrl_mid_ik_name), (target_ik_root, target_ik_mid), ctrl_parent)    # TODO: apply_shape
     # TODO: ctrl_eff はワールド軸か？
@@ -105,50 +92,6 @@ def setup_ik(root_ik_jnt, mid_ik_jnt, end_ik_jnt, ctrl_root_ik, ctrl_mid_ik, ctr
     mue_switch_stretchy_lock.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
         ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv)
-
-
-# setup fk
-def constrain_targets_S_limb_fk(ctrls, ctrl_parent, targets):
-    for i, (ctrl, target) in enumerate(zip(ctrls, targets)):
-        md = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_multiplyScaleCtrlCtrlParent_md"))
-        if i == 0:
-            ctrl_parent.scale.connectTo(md.input1)
-        else:
-            ctrls[i-1].scale.connectTo(md.input1)
-        ctrl.scale.connectTo(md.input2)
-
-        md.ox.connectTo(target.sx)
-        md.oy.connectTo(target.sy)
-        md.oz.connectTo(target.sz)
-        cmds.addAttr(md, ln='MUE_Module_Arm', at='message', hidden=True)
-
-
-def constrain_targets_R_limb_fk(ctrls, targets, parent_scale_mat_inv):
-    # TODO: parent_scale_mat_inv はfor ループの中でctrl の親を引数として取得する。
-    for ctrl, target in zip(ctrls, targets):
-        mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainR_mm"))
-        ctrl.matrixSum.connectTo(mm.matrixIn[0])
-        parent_scale_mat_inv.outputMatrix.connectTo(mm.matrixIn[1])
-        target_jo_inv = cm.E(target.jointOrient.get()).asM().inverse()
-        mm.matrixIn[2].set(target_jo_inv)
-        dm = cm.O(cmds.createNode("decomposeMatrix", name=ctrl.name() + "_constrainR_dm"))
-        mm.matrixSum.connectTo(dm.inputMatrix)
-        dm.orx.connectTo(target.rx)
-        dm.ory.connectTo(target.ry)
-        dm.orz.connectTo(target.rz)
-        cmds.addAttr(dm, ln='MUE_Module_Mouth', at='message', hidden=True)
-
-
-def constrain_targets_T_limb_fk(ctrls, targets):
-    for ctrl, target in zip(ctrls, targets):
-        mm_t = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainT_mm"))
-        ctrl.matrixSum.connectTo(mm_t.matrixIn[0])
-        dm_t = cm.O(cmds.createNode("decomposeMatrix", name=ctrl.name() + "_constrainT_dm"))
-        mm_t.matrixSum.connectTo(dm_t.inputMatrix)
-        dm_t.otx.connectTo(target.tx)
-        dm_t.oty.connectTo(target.ty)
-        dm_t.otz.connectTo(target.tz)
-        cmds.addAttr(dm_t, ln='MUE_Module_Mouth', at='message', hidden=True)
 
 
 # setup ik
