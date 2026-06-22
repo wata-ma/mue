@@ -1,0 +1,33 @@
+import maya.cmds as cmds
+import cymel.main as cm
+
+import mue_maya_scripts.riggimmicks.control as mue_ctrl
+
+
+def build(target):
+    ctrls_root = mue_ctrl.create_controls_root()
+    ctrl_local = ctrls_root[2]
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    ctrl_local.worldMatrix.connectTo(dm.inputMatrix)
+    dm.otx.connectTo(target.tx)
+    dm.oty.connectTo(target.ty)
+    dm.otz.connectTo(target.tz)
+
+    dm.orx.connectTo(target.rx)
+    dm.ory.connectTo(target.ry)
+    dm.orz.connectTo(target.rz)
+
+    # scale
+    ctrl_root = ctrls_root[0]
+    md = cm.O(cmds.createNode("multiplyDivide"))
+    
+    ctrl_root.s.connectTo(md.input1)
+    ctrl_global = ctrls_root[1]
+    ctrl_global.s.connectTo(md.input2)
+    md1 = cm.O(cmds.createNode("multiplyDivide"))
+    md.output.connectTo(md1.input1)
+    ctrl_local.s.connectTo(md1.input2)
+
+    md1.ox.connectTo(target.sx)
+    md1.oy.connectTo(target.sy)
+    md1.oz.connectTo(target.sz)

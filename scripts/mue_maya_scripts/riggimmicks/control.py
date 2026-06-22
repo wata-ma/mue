@@ -1,4 +1,5 @@
 from __future__ import annotations
+from threading import local
 
 from maya import cmds
 
@@ -82,6 +83,45 @@ class Control(cm.nt.Transform):
         dm = cm.O(cmds.createNode("decomposeMatrix"))
         self.matrixSum.connectTo(dm.inputMatrix)
         return dm
+
+class ControlRoot(cm.nt.Transform):
+
+    @staticmethod
+    def _verifyNode(mfn, name):
+        return mfn.hasAttribute("ControlsRoot")
+
+
+def create_controls_root(**kwargs):
+    """
+    root_ctrl
+    
+    └global_ctrl
+
+        └local_ctrl
+
+
+    Returns:
+        _type_: _description_
+    """
+    root_ctrl = cm.O(cmds.createNode("transform", **kwargs))
+    root_ctrl.rename("root_ctrl")
+    cmds.addAttr(root_ctrl, ln="ControlsRoot", at="message", hidden=True)
+    root_ctrl = ControlRoot(root_ctrl)
+
+    global_ctrl = cm.O(cmds.createNode("transform", **kwargs))
+    global_ctrl.rename("global_ctrl")
+    global_ctrl.setParent(root_ctrl)
+    cmds.addAttr(global_ctrl, ln="ControlsRoot", at="message", hidden=True)
+    global_ctrl = ControlRoot(global_ctrl)
+
+    local_ctrl = cm.O(cmds.createNode("transform", **kwargs))
+    local_ctrl.rename("local_ctrl")
+    local_ctrl.setParent(global_ctrl)
+    cmds.addAttr(local_ctrl, ln="ControlsRoot", at="message", hidden=True)
+    local_ctrl = ControlRoot(local_ctrl)
+
+    return root_ctrl, global_ctrl, local_ctrl
+    
 
 
 class ControlSDK(cm.nt.Transform):
