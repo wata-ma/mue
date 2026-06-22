@@ -35,7 +35,6 @@ def build(ctrl_root, ctrl_end, target_root, ctrl_parent):
     cmds.matchTransform(ctrl_parent_dummy, ctrl_parent)
     cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
     cmds.parent(ctrl_end.offset, ctrl_parent_dummy)
-    ctrl_parent.scale.connectTo(cm.Plug(ctrl_root_dummy + ".inverseScale"))
 
     # constrain_R_root ==========================================================
 
