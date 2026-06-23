@@ -39,8 +39,3 @@ class RootWidget(QtWidgets.QWidget):
         text_root = self.target_root_line_edit.text()
         target = cm.nt.Transform(text_root)
         mue_root.build(target)
-
-"""
-main_window = MainWindow()
-main_window.show()
-"""

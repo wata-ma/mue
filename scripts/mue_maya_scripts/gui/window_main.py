@@ -1,7 +1,7 @@
 from maya import cmds
 from PySide2 import QtWidgets, QtCore
 
-from . import widget_root, widget_arm
+from . import widget_root, widget_addControl, widget_arm
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -14,9 +14,11 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setCentralWidget(tabs)
 
         widget_root_ = widget_root.RootWidget()
+        widget_add_ctrl = widget_addControl.AddControlWidget()
         widget_arm_ = widget_arm.ArmWidget()
 
         tabs.addTab(widget_root_, "Root")
+        tabs.addTab(widget_add_ctrl, "Add Control")
         tabs.addTab(widget_arm_, "Arm")
 
 

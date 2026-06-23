@@ -59,8 +59,3 @@ class ArmWidget(QtWidgets.QWidget):
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
         mue_arm.build(targets, cm.nt.Transform(text_root_parent))
-
-"""
-main_window = MainWindow()
-main_window.show()
-"""
