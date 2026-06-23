@@ -1,7 +1,24 @@
-from maya import cmds
-from PySide2 import QtWidgets, QtCore
+from maya import OpenMayaUI
 
-from . import widget_root, widget_addControl, widget_spine, widget_clavicle, widget_arm, widget_hand, widget_legFoot
+from PySide2 import QtWidgets, QtCore
+from shiboken2 import wrapInstance
+
+from . import (
+    widget_root,
+    widget_addControl,
+    widget_spine,
+    widget_clavicle,
+    widget_arm,
+    widget_hand,
+    widget_legFoot,
+)
+
+
+def get_maya_main_window():
+    OpenMayaUI.MQtUtil.mainWindow()
+    ptr = OpenMayaUI.MQtUtil.mainWindow()
+    widget = wrapInstance(int(ptr), QtWidgets.QWidget)
+    return widget
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -29,5 +46,5 @@ class MainWindow(QtWidgets.QMainWindow):
         tabs.addTab(widget_hand_, "Hand")
         tabs.addTab(widget_legFoot_, "Leg Foot")
 
-main_window = MainWindow()
+main_window = MainWindow(parent=get_maya_main_window())
 main_window.show()
