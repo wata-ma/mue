@@ -1,7 +1,7 @@
 from maya import cmds
 from PySide2 import QtWidgets, QtCore
 
-from . import widget_root, widget_addControl, widget_spine, widget_clavicle, widget_arm, widget_hand
+from . import widget_root, widget_addControl, widget_spine, widget_clavicle, widget_arm, widget_hand, widget_legFoot
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -19,6 +19,7 @@ class MainWindow(QtWidgets.QMainWindow):
         widget_clavicle_ = widget_clavicle.ClavicleWidget()
         widget_arm_ = widget_arm.ArmWidget()
         widget_hand_ = widget_hand.HandWidget()
+        widget_legFoot_ = widget_legFoot.LegFootWidget()
 
         tabs.addTab(widget_root_, "Root")
         tabs.addTab(widget_add_ctrl, "Add Control")
@@ -26,8 +27,7 @@ class MainWindow(QtWidgets.QMainWindow):
         tabs.addTab(widget_clavicle_, "Clavicle")
         tabs.addTab(widget_arm_, "Arm")
         tabs.addTab(widget_hand_, "Hand")
-        
-
+        tabs.addTab(widget_legFoot_, "Leg Foot")
 
 main_window = MainWindow()
 main_window.show()

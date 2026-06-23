@@ -13,7 +13,7 @@ import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 # TODO: コントロールの階層に一貫性がない
 # TODO: lowerleg_l_ik_ctrl だけsetup 階層下で、lowerleg_l_ik と同じ階層
 
-def build(targets, target_pv, target_toe, target_heel, ctrl_parent):
+def build(targets, target_toe, target_heel, ctrl_parent):
     """
     targets はroot, mid, end, ball
     """
@@ -31,7 +31,15 @@ def build(targets, target_pv, target_toe, target_heel, ctrl_parent):
 
     # ik
     targets_ik = _duplicate_joint_chain(targets, "_ik")
+
+    target_pv = cm.O(cmds.createNode("transform"))
+    cmds.parent(target_pv, targets_ik[1])
+    cmds.makeIdentity(target_pv)
+    target_pv.tz.set(targets_ik[1].tx.get() + targets_ik[2].tx.get())
+
     ctrls_ik = create_controls_ik(*targets_ik[0:3], target_pv, ctrl_parent)
+    cmds.delete(target_pv)
+
     ctrls_ik_foot = create_controls_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[-2])
     cmds.parent(targets_ik[0], grp_setup)
 
