@@ -1,6 +1,10 @@
 from maya import cmds
 from PySide2 import QtWidgets, QtCore
 
+import cymel.main as cm
+
+import mue_maya_scripts.rigmodules.body.arm as mue_arm
+
 
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
@@ -25,6 +29,9 @@ class ArmWidget(QtWidgets.QWidget):
         self.target_end_line_edit = QtWidgets.QLineEdit()
         self.target_end_line_edit.setReadOnly(True)
 
+        self.target_root_parent_line_edit = QtWidgets.QLineEdit()
+        self.target_root_parent_line_edit.setReadOnly(True)
+
         self.set_button = QtWidgets.QPushButton("Set")
         self.build_button = QtWidgets.QPushButton("Build")
         policy = QtWidgets.QSizePolicy.Expanding
@@ -40,7 +47,9 @@ class ArmWidget(QtWidgets.QWidget):
         layout.addRow("Upper Arm Joint", self.target_root_line_edit)
         layout.addRow("Forearm Joint", self.target_mid_line_edit)
         layout.addRow("Hand Joint", self.target_end_line_edit)
+        layout.addRow("Upper Arm Parent Joint", self.target_root_parent_line_edit)
         
+
         layout.addRow("", button_layout)
 
         self.set_button.clicked.connect(self.on_set_clicked)
@@ -51,14 +60,15 @@ class ArmWidget(QtWidgets.QWidget):
         self.target_root_line_edit.setText(selection[0])
         self.target_mid_line_edit.setText(selection[1])
         self.target_end_line_edit.setText(selection[2])
+        self.target_root_parent_line_edit.setText(selection[3])
 
     def on_build_clicked(self):
         text_root = self.target_root_line_edit.text()
         text_mid = self.target_mid_line_edit.text()
         text_end = self.target_end_line_edit.text()
-        print(text_root)
-        print(text_mid)
-        print(text_end)
+        text_root_parent = self.target_root_parent_line_edit.text()
+        targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
+        mue_arm.build(targets, cm.nt.Transform(text_root_parent))
 
 
 main_window = MainWindow()

@@ -11,7 +11,7 @@ import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_st
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 
 
-def build(targets, target_pv, ctrl_parent):
+def build(targets, ctrl_parent):
     end_parts_name = "hand"
     limb_value = "arm"
     grp_setup_name = targets[2].name().replace(end_parts_name, limb_value) + "_setup_grp"
@@ -25,9 +25,16 @@ def build(targets, target_pv, ctrl_parent):
 
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], grp_setup)
+    target_pv = cm.O(cmds.createNode("transform"))
+    cmds.parent(target_pv, targets_ik[1])
+    cmds.makeIdentity(target_pv)
+    target_pv.tz.set(-1*(targets_ik[1].tx.get() + targets_ik[2].tx.get()))
+
     ctrls_ik = create_controls_ik(*targets_ik, target_pv, ctrl_parent)
+    # up vector is positive y
     setup_ik(*targets_ik, *ctrls_ik, grp_setup)
-    
+    cmds.delete(target_pv)
+
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
 
 
