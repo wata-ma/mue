@@ -6,16 +6,6 @@ import cymel.main as cm
 import mue_maya_scripts.rigmodules.body.arm as mue_arm
 
 
-class MainWindow(QtWidgets.QMainWindow):
-    def __init__(self, parent=None, *args, **kwargs):
-        super(MainWindow, self).__init__(parent, *args, **kwargs)
-        self.setWindowTitle("MUE Module")
-        self.resize(180, 20)
-
-        widget = ArmWidget()
-        self.setCentralWidget(widget)
-
-
 class ArmWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(ArmWidget, self).__init__(*args, **kwargs)
@@ -70,6 +60,7 @@ class ArmWidget(QtWidgets.QWidget):
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
         mue_arm.build(targets, cm.nt.Transform(text_root_parent))
 
-
+"""
 main_window = MainWindow()
 main_window.show()
+"""
