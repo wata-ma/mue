@@ -6,12 +6,7 @@ import mue_maya_scripts.utils.transform as mue_transform
 import mue_maya_scripts.riggimmicks.control as mue_ctrl
 
 import mue_maya_scripts.riggimmicks.target as mue_target
-import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
-
-import importlib
-importlib.reload(mue_fk_chain)
-importlib.reload(mue_fk_sdk_chain)
 
 
 def build(targets_root, target_parent):
