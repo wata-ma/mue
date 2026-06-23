@@ -79,7 +79,7 @@ def build(
         dm.outputTranslate.connectTo(spline_node.pTranslate[j])
         
 
-    spline_bend_rot = decompose_spline_rotation_to_bend(spline_node, target_root)    
+    spline_bend_rot = decompose_spline_rotation_to_bend(spline_node)    
     spline_node.outputTranslate.connectTo(point_root.t)
     spline_bend_rot.connectTo(point_root.r)
 
@@ -151,7 +151,7 @@ def connect_controls_to_points(ctrls, seg_joints, seg_points, seg_num = 0):
         
         spline_node.outputTranslate.connectTo(p.t)
         
-        spline_bend_rot = decompose_spline_rotation_to_bend(spline_node, driven_joint)
+        spline_bend_rot = decompose_spline_rotation_to_bend(spline_node)
         spline_bend_rot.connectTo(p.r)
         #spline_node.outputRotate.connectTo(p.r)
 
@@ -173,19 +173,15 @@ def get_up_vector(up_axis, driven_joint):
     return res
 
 
-def decompose_spline_rotation_to_bend(spline_node, driven_joint):
+def decompose_spline_rotation_to_bend(spline_node):
     current_q = cm.O(cmds.createNode("eulerToQuat"))
     spline_node.outputRotate.connectTo(current_q.inputRotate)
     
     # root spline node.rotate と
     default_q = cm.O(cmds.createNode("eulerToQuat"))
-    # default rot は、bone.rotate.worldSpace の値
-    driven_joint_ = cm.O(driven_joint)
-    dm = cm.O(cmds.createNode("decomposeMatrix"))
-    driven_joint_.worldMatrix.connectTo(dm.inputMatrix)
-    
-    default_q.inputRotate.set(dm.outputRotate.get())
-    cmds.delete(dm)
+    # default rot spline_node.outputRotate の値(ctrl をコネクト、ctrl が初期値の時の)
+    default_q.inputRotate.set(spline_node.outputRotate.get())
+
     inv_default_q = cm.O(cmds.createNode("quatInvert"))
     default_q.outputQuat.connectTo(inv_default_q.inputQuat)
     

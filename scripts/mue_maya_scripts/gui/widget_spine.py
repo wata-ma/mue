@@ -55,9 +55,7 @@ class SpineWidget(QtWidgets.QWidget):
             
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
-        # list をset しているからエラー
         self.targets_line_edit.setText(", ".join(selection[:-1]))
-
         self.targets_parent_line_edit.setText(selection[-1])
 
     def on_build_clicked(self):
