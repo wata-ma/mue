@@ -8,7 +8,7 @@ importlib.reload(mue_aim)
 importlib.reload(mue_fk_sdk_chain)
 
 
-def build(target_root, target_end, target_parent):
+def main(target_root, target_end, target_parent):
     ctrl_root = mue_ctrl.Control.createNode(target_root.name() + "_ctrl", target_root, target_parent)
     ctrl_root.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     ctrl_end = mue_ctrl.Control.createNode(target_end.name() + "_ctrl", target_end, target_parent)

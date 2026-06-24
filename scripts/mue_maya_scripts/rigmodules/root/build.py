@@ -4,7 +4,7 @@ import cymel.main as cm
 import mue_maya_scripts.riggimmicks.control as mue_ctrl
 
 
-def build(target):
+def main(target):
     ctrls_root = mue_ctrl.create_controls_root()
     ctrl_local = ctrls_root[2]
     dm = cm.O(cmds.createNode("decomposeMatrix"))

@@ -11,7 +11,7 @@ import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_st
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 
 
-def build(targets, ctrl_parent):
+def main(targets, ctrl_parent):
     end_parts_name = "hand"
     limb_value = "arm"
     grp_setup_name = targets[2].name().replace(end_parts_name, limb_value) + "_setup_grp"

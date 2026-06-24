@@ -4,7 +4,7 @@ import cymel.main as cm
 import mue_maya_scripts.riggimmicks.control as mue_ctrl
 
 
-def build(target, ctrl_parent):
+def main(target, ctrl_parent):
     ctrl = create_control(target, ctrl_parent)
     constrain_S(ctrl, target, ctrl_parent)
     # ctrl のoffset, dst はどちらもじょいんとだから、いらない(はず)

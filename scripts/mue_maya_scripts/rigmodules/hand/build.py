@@ -9,7 +9,7 @@ import mue_maya_scripts.riggimmicks.target as mue_target
 import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
 
 
-def build(targets_root, target_parent):
+def main(targets_root, target_parent):
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
     for target_root in targets_root:
         targets_ = [target_root.name()] + cmds.listRelatives(target_root, allDescendents=True, type="joint")[::-1]
