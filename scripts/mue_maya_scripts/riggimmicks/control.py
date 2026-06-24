@@ -1,26 +1,13 @@
 from __future__ import annotations
-from threading import local
 
 from maya import cmds
 
 import cymel.main as cm
-
-from .. utils import transform
+from .. utils import transform as mue_transform
 from .. utils import nurbsCurve
 
 # TODO: ハードコード
 CURVE_INFO_PATH = "C:\\Users\\test_\\Documents\\maya\\scripts\\curveInfo"
-
-"""
-controller のノードタイプは transform またはjoint
-controller の子にshape(s) を持つ
-controller のtranslate, rotate は全て0
-controller のscale は全て1
-controller がjoint の場合は、jointOrient は全て0
-controller の 親ににdst ノードを持つ
-dst ノードの親にoffset ノードを持つ
-"""
-
 
 class Control(cm.nt.Transform):
     @staticmethod
@@ -72,7 +59,7 @@ class Control(cm.nt.Transform):
         curve_info_dir = CURVE_INFO_PATH + "\\" + shape_name
         curve_json_ls = nurbsCurve.get_curve_info_json_files(curve_info_dir)
         for curve_json in curve_json_ls:
-            transform.create_transform_curve_from_json(curve_json)
+            mue_transform.create_transform_curve_from_json(curve_json)
         shapes = cmds.listRelatives(shape_name, children=True, shapes=True)
         cmds.parent(shapes, self, s=True, r=True)
         for s in shapes:
@@ -181,7 +168,7 @@ class ControlSDK(cm.nt.Transform):
         curve_info_dir = CURVE_INFO_PATH + "\\" + shape_name
         curve_json_ls = nurbsCurve.get_curve_info_json_files(curve_info_dir)
         for curve_json in curve_json_ls:
-            transform.create_transform_curve_from_json(curve_json)
+            mue_transform.create_transform_curve_from_json(curve_json)
         shapes = cmds.listRelatives(shape_name, children=True, shapes=True)
         cmds.parent(shapes, self, s=True, r=True)
         for s in shapes:
