@@ -6,6 +6,7 @@ import cymel.main as cm
 
 import cymel.main as cm
 import mue_maya_scripts.control as mue_ctrl
+import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
@@ -21,6 +22,7 @@ def main(targets, ctrl_parent):
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], grp_setup)
     ctrls_fk = create_controls_fk(*targets_fk, ctrl_parent)
+    [mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "fk", "arm") for ctrl in ctrls_fk]
     setup_fk(targets_fk, ctrls_fk, ctrl_parent)
 
     targets_ik = _duplicate_joint_chain(targets, "_ik")
@@ -59,7 +61,7 @@ def create_controls_fk(target_fk_root, target_fk_mid, target_fk_end, ctrl_parent
 
     fk_ctrl_name_ls = [ctrl_root_fk_name, ctrl_mid_fk_name, ctrl_end_fk_name]
     target_limb = [target_fk_root, target_fk_mid, target_fk_end]
-    return mue_ctrl.create_controller_chain(fk_ctrl_name_ls, target_limb, ctrl_parent)    # TODO: apply_shape
+    return mue_ctrl.create_controller_chain(fk_ctrl_name_ls, target_limb, ctrl_parent)
 
 
 def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
@@ -84,6 +86,14 @@ def create_controls_ik(target_ik_root, target_ik_mid, target_ik_end, target_pv, 
     ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_ik_end, ctrl_ik_eff)
     # TODO: ctrl_pv の位置を決める関数
     ctrl_ik_pv = mue_ctrl.Control.createNode(ctrl_pv_ik_name, target_pv, ctrl_parent)
+
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root_ik, "ik", "arm")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_mid_ik, "ik", "arm")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_end, "ik", "arm")
+    
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_eff, "effector", "arm")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_pv, "polevector", "arm")
+    
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
 
 

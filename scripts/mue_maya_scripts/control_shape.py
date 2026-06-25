@@ -92,7 +92,7 @@ def get_curve_info_json_files(path) -> list:
 def _controlPoints(nurbsCurve) -> list:
     curve_info_node = "curveInfo"
     cmds.createNode("curveInfo", name=curve_info_node)
-    cmds.connectAttr(nurbsCurve + ".worldSpace", curve_info_node + ".inputCurve" )
+    cmds.connectAttr(nurbsCurve + ".local", curve_info_node + ".inputCurve" )
     control_points = cmds.getAttr(curve_info_node + ".controlPoints[*]")
     cmds.delete(curve_info_node)
     return control_points
