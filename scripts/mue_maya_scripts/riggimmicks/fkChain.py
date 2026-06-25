@@ -3,7 +3,7 @@ import cymel.main as cm
 
 
 import mue_maya_scripts.riggimmicks.target as mue_target
-import mue_maya_scripts.riggimmicks.constraint as mue_constraint
+import mue_maya_scripts.constraint as mue_constraint
 
 # ctrl_parent を指定するとそれ以下のスケール伝播できない
 # inverseScale を繋ぐ

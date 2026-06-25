@@ -3,8 +3,15 @@ from __future__ import annotations
 from maya import cmds
 
 import cymel.main as cm
-from .. utils import transform as mue_transform
-from .. utils import nurbsCurve
+
+from . utils import transform as mue_transform
+from . utils import nurbsCurve
+
+# riggimmicks, rigmodules と同階層に置いているのは、
+# それらがどちらもcontrol.py に依存しているから。
+# control.py は、riggimmicks, rigmodules のための機能を持っているから。
+# 今後、rigutils に置くかも。
+
 
 # TODO: ハードコード
 CURVE_INFO_PATH = "C:\\Users\\test_\\Documents\\maya\\scripts\\curveInfo"

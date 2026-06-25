@@ -1,4 +1,4 @@
-import mue_maya_scripts.riggimmicks.control as mue_ctrl
+import mue_maya_scripts.control as mue_ctrl
 
 import mue_maya_scripts.riggimmicks.aim as mue_aim
 import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain

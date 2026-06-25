@@ -5,7 +5,7 @@ from maya import cmds
 import cymel.main as cm
 
 import cymel.main as cm
-import mue_maya_scripts.riggimmicks.control as mue_ctrl
+import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk

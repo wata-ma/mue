@@ -1,7 +1,10 @@
 import maya.cmds as cmds
 import cymel.main as cm
 
-import mue_maya_scripts.riggimmicks.control as mue_ctrl
+import mue_maya_scripts.control as mue_ctrl
+
+
+#def apply_control_shapes_to_control():
 
 
 def main(target):

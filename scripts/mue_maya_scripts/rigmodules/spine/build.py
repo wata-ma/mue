@@ -1,4 +1,4 @@
-import mue_maya_scripts.riggimmicks.control as mue_ctrl
+import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.riggimmicks.catmullRomSpline4Points as mue_spline
 
 

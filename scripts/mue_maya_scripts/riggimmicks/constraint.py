@@ -1,6 +1,6 @@
 # constrain_S, R は状況によって処理がかなり変わるから共通化しない
 import maya.cmds as cmds
-import mue_maya_scripts.riggimmicks.control as mue_ctrl
+import mue_maya_scripts.control as mue_ctrl
 
 
 def constrain_T(ctrl: mue_ctrl.Control, target):

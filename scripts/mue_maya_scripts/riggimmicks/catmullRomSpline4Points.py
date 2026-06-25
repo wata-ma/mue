@@ -3,7 +3,7 @@ import math
 from maya import cmds
 import cymel.main as cm
 
-import mue_maya_scripts.riggimmicks.control as mue_ctrl
+import mue_maya_scripts.control as mue_ctrl
 from mue_maya_scripts.utils import rotation
 
 

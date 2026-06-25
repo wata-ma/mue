@@ -3,7 +3,7 @@ from maya import cmds
 import cymel.main as cm
 
 import mue_maya_scripts.utils.transform as mue_transform
-import mue_maya_scripts.riggimmicks.control as mue_ctrl
+import mue_maya_scripts.control as mue_ctrl
 
 import mue_maya_scripts.riggimmicks.target as mue_target
 import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
