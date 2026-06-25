@@ -1,4 +1,5 @@
 import mue_maya_scripts.control as mue_ctrl
+import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 
 import mue_maya_scripts.riggimmicks.aim as mue_aim
 import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
@@ -14,3 +15,5 @@ def main(target_root, target_end, target_parent):
     ctrl_end = mue_ctrl.Control.createNode(target_end.name() + "_ctrl", target_end, target_parent)
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     mue_aim.build(ctrl_root, ctrl_end, target_root, target_parent)
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root, "root", "clavicle")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_end, "end", "clavicle")

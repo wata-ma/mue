@@ -1,4 +1,5 @@
 import mue_maya_scripts.control as mue_ctrl
+import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 import mue_maya_scripts.riggimmicks.catmullRomSpline4Points as mue_spline
 
 
@@ -64,3 +65,8 @@ def main(targets, seg0_jnt_num, seg1_jnt_num, ctrl_parent, settings_grp_name: st
         seg2_joints,
         ctrl_parent,
         settings_grp_name)
+    
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root, "spine", "spine")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_mid_up, "spine", "spine")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_mid_lw, "spine", "spine")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_end, "spine", "spine")

@@ -2,10 +2,13 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 import mue_maya_scripts.control as mue_ctrl
+import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 
 
 def main(target, ctrl_parent):
     ctrl = create_control(target, ctrl_parent)
+
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "addcontrol", "addcontrol")
     constrain_S(ctrl, target, ctrl_parent)
     # ctrl のoffset, dst はどちらもじょいんとだから、いらない(はず)
     #ctrl_parent_scale_inv_mat = _ctrl_parent_scale_inv_mat(ctrl_parent)

@@ -2,14 +2,18 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 import mue_maya_scripts.control as mue_ctrl
-
-
-#def apply_control_shapes_to_control():
+import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 
 
 def main(target):
     ctrls_root = mue_ctrl.create_controls_root()
+    ctrl_root = ctrls_root[0]
+    ctrl_global = ctrls_root[1]
     ctrl_local = ctrls_root[2]
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_local, "local")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_global, "global")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root, "root")
+
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     ctrl_local.worldMatrix.connectTo(dm.inputMatrix)
     dm.otx.connectTo(target.tx)
@@ -21,11 +25,11 @@ def main(target):
     dm.orz.connectTo(target.rz)
 
     # scale
-    ctrl_root = ctrls_root[0]
     md = cm.O(cmds.createNode("multiplyDivide"))
     
     ctrl_root.s.connectTo(md.input1)
-    ctrl_global = ctrls_root[1]
+
+
     ctrl_global.s.connectTo(md.input2)
     md1 = cm.O(cmds.createNode("multiplyDivide"))
     md.output.connectTo(md1.input1)
