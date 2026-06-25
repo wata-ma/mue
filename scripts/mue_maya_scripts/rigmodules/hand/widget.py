@@ -6,6 +6,9 @@ import cymel.main as cm
 from . import build as build_hand
 
 
+# TODO: fingers とthumb を分ける。
+
+
 class HandWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(HandWidget, self).__init__(*args, **kwargs)

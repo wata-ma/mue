@@ -4,6 +4,7 @@ import cymel.main as cm
 
 import cymel.main as cm
 import mue_maya_scripts.control as mue_ctrl
+import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
@@ -28,7 +29,8 @@ def main(targets, target_toe, target_heel, ctrl_parent):
     ctrls_fk = create_controls_fk(*targets_fk, ctrl_parent)
     cmds.parent(targets_fk[0], grp_setup)
     setup_fk(targets_fk, ctrls_fk, ctrl_parent)
-
+    for ctrl in ctrls_fk:
+        mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "fk", "legfoot")
     # ik
     targets_ik = _duplicate_joint_chain(targets, "_ik")
 
@@ -100,6 +102,13 @@ def create_controls_ik(target_ik_root, target_ik_mid, target_ik_end, target_pv, 
     ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_ik_end, ctrl_ik_eff)
     # TODO: ctrl_pv の位置を決める関数
     ctrl_ik_pv = mue_ctrl.Control.createNode(ctrl_pv_ik_name, target_pv, ctrl_parent)
+    
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root_ik, "ik", "legfoot")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_mid_ik, "ik", "legfoot")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_end, "ik", "legfoot")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_eff, "effector", "legfoot")
+    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_pv, "polevector", "legfoot")
+
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
 
 

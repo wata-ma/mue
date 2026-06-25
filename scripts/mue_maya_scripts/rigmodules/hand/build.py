@@ -4,6 +4,7 @@ import cymel.main as cm
 
 import mue_maya_scripts.utils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
+import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 
 import mue_maya_scripts.riggimmicks.target as mue_target
 import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
@@ -18,10 +19,12 @@ def main(targets_root, target_parent):
         cmds.parent(targets_sdk[0], setup_grp)
         ctrls_name = [target.name() + "_ctrl" for target in targets]
         ctrls = mue_ctrl.create_controller_chain(ctrls_name, targets, target_parent)
-
+        for ctrl in ctrls:
+            mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "hand", "hand")
         ctrls_sdk_name = [target.name() + "_sdk_ctrl" for target in targets]
         ctrls_sdk = mue_ctrl.create_controller_chain(ctrls_sdk_name, targets_sdk, setup_grp)
-        
+        for ctrl in ctrls_sdk:
+            mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "hand", "hand")
         mue_fk_sdk_chain.build(ctrls, ctrls_sdk, targets, targets_sdk, target_parent, setup_grp)
 
 

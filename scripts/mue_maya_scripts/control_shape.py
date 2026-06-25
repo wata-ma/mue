@@ -1,8 +1,36 @@
+import enum
+
 from maya import cmds
 
 import glob
 import json
 from collections import OrderedDict
+
+
+class OverrideColor(enum.Enum):
+    BLACK = 1  
+    DARK_GRAY = 2
+    GRAY = 3
+    DARK_RED = 4
+    DEFAULT = 5
+    BLUE = 6
+    GREEN = 7
+    # BLACK = 8
+    PURPLE = 9
+    BROWN = 10
+    DARK_BROWN = 11
+    RED = 13
+    DARK_BLUE = 15
+    WHITE = 16
+    YELLOW = 17
+    LIGHT_BLUE = 18
+    DARK_YELLOW = 25
+    YELLOW_GREEN = 26
+
+
+def set_shapes_color(color: OverrideColor, control):
+    control.overrideEnabled.set(1)
+    control.overrideColor.set(color.value)
 
 
 def apply_to_control(control, curve_json_ls, shape_name="hexagon_plane"):

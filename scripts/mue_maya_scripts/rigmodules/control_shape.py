@@ -13,8 +13,13 @@ def make_curves_dir(module):
     dir_path.mkdir(parents=True, exist_ok=True)
 
 
-def make_json_file(curve_dir, curve_name):
-    dir_path_fk = curve_dir / curve_name
+def make_json_file(module, curve_name):
+    dir_path = (
+        Path(__file__).resolve().parent
+        / module
+        / "curves")
+    dir_path.mkdir(parents=True, exist_ok=True)
+    dir_path_fk = dir_path / curve_name
     dir_path_fk.mkdir(parents=True, exist_ok=True)
     file_path_fk = dir_path_fk / (curve_name + ".json")
     file_path_fk.touch(exist_ok=True)
@@ -26,7 +31,16 @@ def apply_control_shapes_to_control(ctrl, curve_name, module="root"):
         shapes = mue_ctrl_shape.import_curve_shapes_from_json(json_path, curve_name + "Shape")
         cmds.parent(shapes, ctrl, s=True, r=True)
         cmds.delete(curve_name + "Shape")
-
+    tx = ctrl.getMatrix(ws=True).asT().x
+    epsilon = 1e-6
+    if tx > epsilon:
+        mue_ctrl_shape.set_shapes_color(mue_ctrl_shape.OverrideColor.BLUE, ctrl)
+        return    
+    elif tx < -epsilon:
+        mue_ctrl_shape.set_shapes_color(mue_ctrl_shape.OverrideColor.RED, ctrl)
+        return
+    mue_ctrl_shape.set_shapes_color(mue_ctrl_shape.OverrideColor.YELLOW, ctrl)
+        
 
 def get_curve_json_paths(curve_name, module="root"):
     curve_dir = get_curve_dir(curve_name, module)
