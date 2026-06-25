@@ -5,6 +5,10 @@ import cymel.main as cm
 
 from . import build as arm_build
 
+
+# TODO: up vector を指定するボタンを実装する。
+
+
 class ArmWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(ArmWidget, self).__init__(*args, **kwargs)

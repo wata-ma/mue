@@ -3,6 +3,9 @@ from maya import cmds
 import cymel.main as cm
 
 import cymel.main as cm
+
+from mue_maya_scripts.utils import joint_chain
+
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
@@ -13,6 +16,8 @@ import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 # TODO: foot ik scale
 # TODO: コントロールの階層に一貫性がない
 # TODO: lowerleg_l_ik_ctrl だけsetup 階層下で、lowerleg_l_ik と同じ階層
+# TODO: upvector を引数として渡す
+
 
 def main(targets, target_toe, target_heel, ctrl_parent):
     """
@@ -33,12 +38,13 @@ def main(targets, target_toe, target_heel, ctrl_parent):
         mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "fk", "legfoot")
     # ik
     targets_ik = _duplicate_joint_chain(targets, "_ik")
-
     target_pv = cm.O(cmds.createNode("transform"))
-    cmds.parent(target_pv, targets_ik[1])
-    cmds.makeIdentity(target_pv)
-    target_pv.tz.set(targets_ik[1].tx.get() + targets_ik[2].tx.get())
-
+    target_pv_pos = joint_chain.calculate_pole_vector_position(targets_ik[0], targets_ik[1], targets_ik[2])
+    cmds.xform(
+        ctrl,
+        ws=True,
+        t=(target_pv_pos.x, target_pv_pos.y, target_pv_pos.z)
+    )
     ctrls_ik = create_controls_ik(*targets_ik[0:3], target_pv, ctrl_parent)
     cmds.delete(target_pv)
 

@@ -6,6 +6,9 @@ import cymel.main as cm
 from . import build as build_leg_foot
 
 
+# TODO: up vector を指定するボタンを実装する。
+
+
 class LegFootWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(LegFootWidget, self).__init__(*args, **kwargs)

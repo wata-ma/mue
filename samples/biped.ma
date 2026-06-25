@@ -1,10 +1,12 @@
 //Maya ASCII 2023 scene
 //Name: biped.ma
-//Last modified: Tue, Jun 23, 2026 07:20:10 PM
+//Last modified: Thu, Jun 25, 2026 06:41:19 PM
 //Codeset: 932
 file -rdi 1 -ns "biped" -rfn "bipedRN" -op "v=0;" -typ "mayaAscii" "D:/mue-maya-scripts/tests/scenes/biped.ma";
 file -r -ns "biped" -dr 1 -rfn "bipedRN" -op "v=0;" -typ "mayaAscii" "D:/mue-maya-scripts/tests/scenes/biped.ma";
 requires maya "2023";
+requires -nodeType "math_Multiply" "mayaMathNodes" "1.6.0";
+requires -nodeType "mue_choiceTransform" -nodeType "mue_ikTwoBone" "mue_maya_plugins" "1.0";
 requires "stereoCamera" "10.0";
 requires -nodeType "aiOptions" -nodeType "aiAOVDriver" -nodeType "aiAOVFilter" "mtoa" "5.2.1.1";
 currentUnit -l centimeter -a degree -t film;
@@ -13,17 +15,17 @@ fileInfo "product" "Maya 2023";
 fileInfo "version" "2023";
 fileInfo "cutIdentifier" "202511291957-757d6cf478";
 fileInfo "osv" "Windows 11 Home v2009 (Build: 26200)";
-fileInfo "UUID" "B7034EDB-4836-7053-C269-6494FFDC601A";
+fileInfo "UUID" "28F1F372-4F62-355B-470D-5EB8C1054429";
 createNode transform -s -n "persp";
 	rename -uid "4E61ED67-4C42-3079-4B62-6DBD6320A28F";
 	setAttr ".v" no;
-	setAttr ".t" -type "double3" 83.104564466386663 128.4111417696792 214.29479429832668 ;
-	setAttr ".r" -type "double3" -18.93835272960262 11.400000000000206 0 ;
+	setAttr ".t" -type "double3" -8.3817555596042723 141.86462276192267 133.76509793025662 ;
+	setAttr ".r" -type "double3" -26.138352729603564 -15.799999999999711 0 ;
 createNode camera -s -n "perspShape" -p "persp";
 	rename -uid "C257FCE1-40A3-69FC-6450-16839540429A";
 	setAttr -k off ".v" no;
 	setAttr ".fl" 34.999999999999993;
-	setAttr ".coi" 274.8784042335941;
+	setAttr ".coi" 202.26707567504306;
 	setAttr ".imn" -type "string" "persp";
 	setAttr ".den" -type "string" "persp_depth";
 	setAttr ".man" -type "string" "persp_mask";
@@ -78,30 +80,702 @@ createNode camera -s -n "sideShape" -p "side";
 	setAttr ".hc" -type "string" "viewSet -s %camera";
 	setAttr ".o" yes;
 	setAttr ".ai_translator" -type "string" "orthographic";
+createNode transform -n "biped:leg_l_setup_grp";
+	rename -uid "6BF41A9F-4E0B-D5A6-3040-B1A1ACC25061";
+	setAttr ".v" no;
+	setAttr ".t" -type "double3" 0 94.220325459522059 1.5460460900255031 ;
+createNode joint -n "biped:thigh_l_fk" -p "biped:leg_l_setup_grp";
+	rename -uid "F5650A9C-46BF-88B6-BC13-3C98AB82EB72";
+	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
+	setAttr ".uoc" 1;
+	setAttr ".oc" 2;
+	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
+	setAttr ".mxrl" -type "double3" 360 360 360 ;
+	setAttr ".jo" -type "double3" 2.3491657213795114e-05 -2.9411620027780558 -90.654913453094636 ;
+	setAttr ".bps" -type "matrix" -0.01141509084065917 -0.9986175126451744 0.051310419404487342 0
+		 0.99993467397446234 -0.011430126133079144 4.0946668488847659e-07 0 0.00058607566513211109 0.05130707217281838 0.99868275286017028 0
+		 7.3349472623841985 91.300451227034799 0.26843890097680356 1;
+	setAttr ".typ" 18;
+	setAttr ".otp" -type "string" "upLeg_inf";
+createNode joint -n "biped:calf_l_fk" -p "biped:thigh_l_fk";
+	rename -uid "94CCC260-437F-F740-1527-98B3B84DA948";
+	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
+	setAttr ".uoc" 1;
+	setAttr ".oc" 3;
+	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
+	setAttr ".mxrl" -type "double3" 360 360 360 ;
+	setAttr ".jo" -type "double3" -4.095333571760987e-16 6.4072535740119569 -1.1553713329691946e-16 ;
+	setAttr ".bps" -type "matrix" -0.011409344404644309 -0.99811879680152327 -0.060238644836481302 0
+		 0.99993467397446234 -0.011430126133079144 4.0946668488847659e-07 0 -0.00068894400496158153 -0.060234705013483929 0.99818400391315465 0
+		 6.9009806103374416 53.336084172300417 2.2191032657990126 1;
+	setAttr ".typ" 18;
+	setAttr ".otp" -type "string" "lowLeg_inf";
+createNode joint -n "biped:foot_l_fk" -p "biped:calf_l_fk";
+	rename -uid "B0793E66-4FDF-ED7F-3FAA-0889DC6F0F6C";
+	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
+	setAttr ".uoc" 1;
+	setAttr ".oc" 4;
+	setAttr -k on ".ro";
+	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
+	setAttr ".mxrl" -type "double3" 360 360 360 ;
+	setAttr ".jo" -type "double3" 5.9806217289512429e-18 -53.239972567763822 1.2047404957387373e-16 ;
+	setAttr ".bps" -type "matrix" -7.9556718877885437e-06 -0.9999999997729937 1.9766562757476958e-05 0
+		 0.99999999996834399 -7.9556691690246226e-06 1.3762404853484133e-07 0 -1.3746679226433588e-07 1.9766563851733587e-05 0.9999999998046325 0
+		 6.4315946448485057 12.272992508717692 -0.25914381514656171 1;
+	setAttr ".typ" 18;
+	setAttr ".otp" -type "string" "foot_inf";
+createNode joint -n "biped:ball_l_fk" -p "biped:foot_l_fk";
+	rename -uid "5EC0D905-471E-CF0B-F1C0-E9B84D565B8B";
+	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
+	setAttr ".uoc" 1;
+	setAttr ".oc" 5;
+	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
+	setAttr ".mxrl" -type "double3" 360 360 360 ;
+	setAttr ".jo" -type "double3" 1.4653154829384683e-17 -40.215127656077684 -1.4972513367818551e-16 ;
+	setAttr ".bps" -type "matrix" -5.3729216920525247e-06 3.2607980613869045e-05 0.99999999945391294 0
+		 0.99999999477505852 -0.0001020832116779938 5.3762503943079896e-06 0 0.0001020833869308819 0.99999999425787833 -3.2607431958602982e-05 0
+		 6.4388463482433282 3.3117992838214345 10.340023568384954 1;
+	setAttr ".typ" 18;
+	setAttr ".otp" -type "string" "toe_inf";
+createNode joint -n "biped:ball_l_fk_ctrl_offset" -p "biped:foot_l_fk";
+	rename -uid "8527E3C2-4BFC-C4D4-7EBF-96AF0791518B";
+	setAttr ".t" -type "double3" 13.879675278090925 0 -3.1974423109204508e-14 ;
+	setAttr ".s" -type "double3" 0.99999999999998601 1.0000000000000016 1.0000000000000102 ;
+	setAttr ".jo" -type "double3" 0 -40.215127656077655 0 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:ball_l_fk_ctrl_dst" -p "biped:ball_l_fk_ctrl_offset";
+	rename -uid "6DCE7D8D-4421-19E2-49B9-0BAB5711336D";
+	setAttr ".t" -type "double3" -1.7763568394002505e-15 0 1.3322676295501878e-15 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:ball_l_fk_ctrl" -p "biped:ball_l_fk_ctrl_dst";
+	rename -uid "AB049E11-4626-F1C9-4E41-18AFB0F92167";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr ".rp" -type "double3" 0 -8.8817841970012523e-16 4.4408920985006262e-16 ;
+	setAttr ".sp" -type "double3" 0 -8.8817841970012523e-16 4.4408920985006262e-16 ;
+	setAttr -k on ".fk";
+createNode nurbsCurve -n "curveShape4" -p "biped:ball_l_fk_ctrl";
+	rename -uid "549108DE-4A3E-98AE-44E9-F0966B66461D";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 6 0 no 3
+		7 0 1 2 3 4 5 6
+		7
+		1.1180559101675775e-15 9.9205940746564103 0
+		1.5621451200176402e-15 4.9602970373282051 -6.7565884362837405
+		8.9601130524254623e-16 -4.960297037328206 -6.7565884362837405
+		2.2987749046745226e-16 -9.9205940746564103 0
+		8.9601130524254623e-16 -4.960297037328206 6.7565884362837405
+		1.5621451200176402e-15 4.9602970373282051 6.7565884362837405
+		1.1180559101675775e-15 9.9205940746564103 0
+		;
+createNode joint -n "biped:foot_l_fk_ctrl_offset" -p "biped:calf_l_fk";
+	rename -uid "D8B09931-4194-E085-5AB5-1684DC7FDAB1";
+	setAttr ".t" -type "double3" 41.140485276070869 -3.2862601528904634e-14 1.4854784069484595e-13 ;
+	setAttr ".s" -type "double3" 0.99999999999999822 0.99999999999999978 1.0000000000000002 ;
+	setAttr ".jo" -type "double3" 0 -53.239972567763829 0 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:foot_l_fk_ctrl_dst" -p "biped:foot_l_fk_ctrl_offset";
+	rename -uid "E9099D27-4722-66D9-0C25-63980C9AAEC3";
+	setAttr ".t" -type "double3" 3.5527136788005009e-15 0 -5.3290705182007514e-15 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:foot_l_fk_ctrl" -p "biped:foot_l_fk_ctrl_dst";
+	rename -uid "33ED24D8-4164-A2C2-F634-3B981D800B60";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr ".rp" -type "double3" 0 0 3.5527136788005009e-15 ;
+	setAttr ".sp" -type "double3" 0 0 3.5527136788005009e-15 ;
+	setAttr -k on ".fk";
+createNode nurbsCurve -n "curveShape3" -p "biped:foot_l_fk_ctrl";
+	rename -uid "244CF7CA-470F-B6A2-E8A8-B582590075DD";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 6 0 no 3
+		7 0 1 2 3 4 5 6
+		7
+		1.1180559101675775e-15 9.9205940746564103 0
+		1.5621451200176402e-15 4.9602970373282051 -6.7565884362837405
+		8.9601130524254623e-16 -4.960297037328206 -6.7565884362837405
+		2.2987749046745226e-16 -9.9205940746564103 0
+		8.9601130524254623e-16 -4.960297037328206 6.7565884362837405
+		1.5621451200176402e-15 4.9602970373282051 6.7565884362837405
+		1.1180559101675775e-15 9.9205940746564103 0
+		;
+createNode joint -n "biped:calf_l_fk_ctrl_offset" -p "biped:thigh_l_fk";
+	rename -uid "08508EBF-4B3B-F036-EE00-9C885B4834B8";
+	setAttr ".t" -type "double3" 38.016924972778675 4.9737991503207013e-14 7.1054273576010019e-15 ;
+	setAttr ".s" -type "double3" 1 1 1.0000000000000002 ;
+	setAttr ".jo" -type "double3" 0 6.4072535740119614 0 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:calf_l_fk_ctrl_dst" -p "biped:calf_l_fk_ctrl_offset";
+	rename -uid "3BB3B938-4FC3-1576-A792-EEAACE32A952";
+	setAttr ".t" -type "double3" -3.5527136788005009e-14 0 -6.6613381477509392e-16 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:calf_l_fk_ctrl" -p "biped:calf_l_fk_ctrl_dst";
+	rename -uid "F376BE5E-4981-7D95-23BD-40B5C8FE6C90";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr ".rp" -type "double3" 1.4210854715202004e-14 -8.8817841970012523e-16 2.2204460492503131e-16 ;
+	setAttr ".sp" -type "double3" 1.4210854715202004e-14 -8.8817841970012523e-16 2.2204460492503131e-16 ;
+	setAttr -k on ".fk";
+createNode nurbsCurve -n "curveShape2" -p "biped:calf_l_fk_ctrl";
+	rename -uid "9845B198-4B81-FE9C-A26D-93ADE4CC4429";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 6 0 no 3
+		7 0 1 2 3 4 5 6
+		7
+		1.1180559101675775e-15 9.9205940746564103 0
+		1.5621451200176402e-15 4.9602970373282051 -6.7565884362837405
+		8.9601130524254623e-16 -4.960297037328206 -6.7565884362837405
+		2.2987749046745226e-16 -9.9205940746564103 0
+		8.9601130524254623e-16 -4.960297037328206 6.7565884362837405
+		1.5621451200176402e-15 4.9602970373282051 6.7565884362837405
+		1.1180559101675775e-15 9.9205940746564103 0
+		;
+createNode joint -n "biped:thigh_l_ik" -p "biped:leg_l_setup_grp";
+	rename -uid "92D25AB4-4324-03FD-DBD2-189931A862BA";
+	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
+	setAttr ".uoc" 1;
+	setAttr ".oc" 2;
+	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
+	setAttr ".mxrl" -type "double3" 360 360 360 ;
+	setAttr ".jo" -type "double3" 2.3491657213795114e-05 -2.9411620027780558 -90.654913453094636 ;
+	setAttr ".bps" -type "matrix" -0.01141509084065917 -0.9986175126451744 0.051310419404487342 0
+		 0.99993467397446234 -0.011430126133079144 4.0946668488847659e-07 0 0.00058607566513211109 0.05130707217281838 0.99868275286017028 0
+		 7.3349472623841985 91.300451227034799 0.26843890097680356 1;
+	setAttr ".typ" 18;
+	setAttr ".otp" -type "string" "upLeg_inf";
+createNode joint -n "biped:calf_l_ik" -p "biped:thigh_l_ik";
+	rename -uid "62C91241-404F-ADEF-4381-72A8033CC465";
+	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
+	setAttr ".uoc" 1;
+	setAttr ".oc" 3;
+	setAttr ".t" -type "double3" 38.016924972778646 4.7073456244106637e-14 8.8817841970012523e-15 ;
+	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
+	setAttr ".mxrl" -type "double3" 360 360 360 ;
+	setAttr ".jo" -type "double3" -4.095333571760987e-16 6.4072535740119569 -1.1553713329691946e-16 ;
+	setAttr ".bps" -type "matrix" -0.011409344404644309 -0.99811879680152327 -0.060238644836481302 0
+		 0.99993467397446234 -0.011430126133079144 4.0946668488847659e-07 0 -0.00068894400496158153 -0.060234705013483929 0.99818400391315465 0
+		 6.9009806103374416 53.336084172300417 2.2191032657990126 1;
+	setAttr ".typ" 18;
+	setAttr ".otp" -type "string" "lowLeg_inf";
+createNode joint -n "biped:foot_l_ik" -p "biped:calf_l_ik";
+	rename -uid "BC05680A-4741-04E6-151E-759E8222EF65";
+	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
+	setAttr ".uoc" 1;
+	setAttr ".oc" 4;
+	setAttr ".t" -type "double3" 41.140485276070883 -3.3750779948604759e-14 1.4854784069484595e-13 ;
+	setAttr -k on ".ro";
+	setAttr ".s" -type "double3" 0.99999999999999845 0.99999999999999967 1.0000000000000004 ;
+	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
+	setAttr ".mxrl" -type "double3" 360 360 360 ;
+	setAttr ".jo" -type "double3" 5.9806217289512429e-18 -53.239972567763822 1.2047404957387373e-16 ;
+	setAttr ".bps" -type "matrix" -7.9556718877885437e-06 -0.9999999997729937 1.9766562757476958e-05 0
+		 0.99999999996834399 -7.9556691690246226e-06 1.3762404853484133e-07 0 -1.3746679226433588e-07 1.9766563851733587e-05 0.9999999998046325 0
+		 6.4315946448485057 12.272992508717692 -0.25914381514656171 1;
+	setAttr ".typ" 18;
+	setAttr ".otp" -type "string" "foot_inf";
+createNode joint -n "biped:ball_l_ik" -p "biped:foot_l_ik";
+	rename -uid "CE36B686-4502-E981-30EA-A998CAFD4A3A";
+	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
+	setAttr ".uoc" 1;
+	setAttr ".oc" 5;
+	setAttr ".t" -type "double3" 13.87967527809092 0 -3.1974423109204508e-14 ;
+	setAttr ".s" -type "double3" 0.99999999999998712 1.0000000000000013 1.0000000000000093 ;
+	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
+	setAttr ".mxrl" -type "double3" 360 360 360 ;
+	setAttr ".jo" -type "double3" 1.4653154829384683e-17 -40.215127656077684 -1.4972513367818551e-16 ;
+	setAttr ".bps" -type "matrix" -5.3729216920525247e-06 3.2607980613869045e-05 0.99999999945391294 0
+		 0.99999999477505852 -0.0001020832116779938 5.3762503943079896e-06 0 0.0001020833869308819 0.99999999425787833 -3.2607431958602982e-05 0
+		 6.4388463482433282 3.3117992838214345 10.340023568384954 1;
+	setAttr ".typ" 18;
+	setAttr ".otp" -type "string" "toe_inf";
+createNode joint -n "biped:calf_l_ik_ctrl_offset" -p "biped:thigh_l_ik";
+	rename -uid "40DB6D7D-4777-0F1E-6548-3FA2A2D0212B";
+	setAttr ".t" -type "double3" 38.016924972778675 4.9737991503207013e-14 7.1054273576010019e-15 ;
+	setAttr ".s" -type "double3" 1 1 1.0000000000000002 ;
+	setAttr ".jo" -type "double3" 0 6.4072535740119614 0 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:calf_l_ik_ctrl_dst" -p "biped:calf_l_ik_ctrl_offset";
+	rename -uid "B174CEDA-4F2B-9186-60E4-76916B19139E";
+	setAttr ".t" -type "double3" -3.5527136788005009e-14 0 -6.6613381477509392e-16 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:calf_l_ik_ctrl" -p "biped:calf_l_ik_ctrl_dst";
+	rename -uid "D7A56AC6-43DA-E897-1472-85B4701F067C";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -ci true -k true -sn "stretchLow" -ln "stretchLow" -dv 1 -at "double";
+	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr ".rp" -type "double3" 1.4210854715202004e-14 -8.8817841970012523e-16 2.2204460492503131e-16 ;
+	setAttr ".sp" -type "double3" 1.4210854715202004e-14 -8.8817841970012523e-16 2.2204460492503131e-16 ;
+	setAttr -k on ".stretchLow";
+	setAttr -k on ".fk";
+createNode nurbsCurve -n "curveShape6" -p "biped:calf_l_ik_ctrl";
+	rename -uid "4C0AC214-4428-E7A0-F0DA-ED8D1D95C7A2";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 15 0 no 3
+		16 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+		16
+		4.180654345341015 4.1806543453410026 4.1806543453409954
+		4.180654345341015 4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 -4.180654345340999
+		4.180654345341015 -4.1806543453409954 -4.180654345340999
+		4.180654345341015 4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 4.1806543453409954
+		4.180654345341015 4.1806543453410026 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 4.1806543453409954
+		-4.1806543453409857 -4.1806543453410026 4.1806543453409954
+		-4.1806543453409857 4.1806543453409954 4.1806543453409954
+		;
+createNode fosterParent -n "bipedRNfosterParent1";
+	rename -uid "E415EDED-4F8A-5136-F7C6-80B01ABF41C4";
+createNode joint -n "biped:leg_l_ik_pv_ctrl_offset" -p "bipedRNfosterParent1";
+	rename -uid "203C6201-470B-F11D-5DA8-C58051FB2310";
+	setAttr ".t" -type "double3" 6.8462472833032066 -45.669612669345533 79.685668968466032 ;
+	setAttr ".s" -type "double3" 0.99999999999999978 0.99999999999999989 1 ;
+	setAttr ".jo" -type "double3" 2.3503706980285619e-05 3.4660915712333664 -90.654910826745009 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:leg_l_ik_pv_ctrl_dst" -p "biped:leg_l_ik_pv_ctrl_offset";
+	rename -uid "2FEF188F-4819-E677-2278-459CEEF0C4A0";
+	setAttr ".t" -type "double3" -7.1054273576010019e-15 1.7763568394002505e-15 1.4210854715202004e-14 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:leg_l_ik_pv_ctrl" -p "biped:leg_l_ik_pv_ctrl_dst";
+	rename -uid "74C8A253-4776-28F1-FBE7-078A3E575D43";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -ci true -k true -sn "lock" -ln "lock" -min 0 -max 1 -en "off:on" -at "enum";
+	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr -k on ".lock";
+	setAttr -k on ".fk";
+createNode nurbsCurve -n "curveShape9" -p "biped:leg_l_ik_pv_ctrl";
+	rename -uid "A2FD58F3-4E0A-90E0-2DD6-E9891D51501F";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 16 0 no 3
+		17 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+		17
+		2.0179123361935254 5.4951250619039982 8.0716493447741016
+		-2.0179123361935254 5.4951250619039982 8.0716493447741016
+		0 2 0
+		2.0179123361935254 5.4951250619039982 8.0716493447741016
+		4.0358246723870508 1.9999999999999996 8.0716493447741016
+		0 2 0
+		2.0179123361935254 -1.4951250619039953 8.0716493447741016
+		4.0358246723870508 1.9999999999999996 8.0716493447741016
+		0 2 0
+		-2.0179123361935254 -1.4951290977286691 8.0716493447741033
+		2.0179123361935254 -1.4951250619039953 8.0716493447741016
+		0 2 0
+		-4.0358246723870508 1.9999993589092484 8.0716493447741016
+		-2.0179123361935254 -1.4951290977286691 8.0716493447741033
+		0 2 0
+		-2.0179123361935254 5.4951250619039982 8.0716493447741016
+		-4.0358246723870508 1.9999993589092484 8.0716493447741016
+		;
+createNode joint -n "biped:leg_l_ik_eff_ctrl_offset" -p "bipedRNfosterParent1";
+	rename -uid "FA7644DB-463A-1A7F-286A-589DA91163E1";
+	setAttr ".t" -type "double3" 6.43160087966774 -81.946787836977308 -1.814206836790047 ;
+	setAttr ".s" -type "double3" 0.99999999999999822 0.99999999999999956 1.0000000000000004 ;
+	setAttr ".jo" -type "double3" 3.6327813493608196e-05 -49.77388099652449 -90.654939984075611 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:leg_l_ik_eff_ctrl_dst" -p "biped:leg_l_ik_eff_ctrl_offset";
+	rename -uid "EC032993-44A3-22A2-7797-24825907DFD6";
+	setAttr ".ds" 2;
+createNode transform -n "biped:leg_l_ik_eff_ctrl" -p "biped:leg_l_ik_eff_ctrl_dst";
+	rename -uid "29780540-49DC-52F3-00B0-6BA548632A67";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -ci true -k true -sn "stretch" -ln "stretch" -min 0 -max 1 -en "off:on" 
+		-at "enum";
+	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr ".rp" -type "double3" 0 -8.8817841970012523e-16 1.7763568394002505e-15 ;
+	setAttr ".sp" -type "double3" 0 -8.8817841970012523e-16 1.7763568394002505e-15 ;
+	setAttr -k on ".stretch";
+	setAttr -av -k on ".fk";
+createNode joint -n "biped:foot_l_ik_ctrl_offset" -p "biped:leg_l_ik_eff_ctrl";
+	rename -uid "45DC713C-4466-155C-BA89-CBB6DDA2B05D";
+	setAttr ".t" -type "double3" -1.7763568394002505e-15 -1.7763568394002505e-15 7.1054273576010019e-15 ;
+	setAttr ".s" -type "double3" 0.999999999999998 0.99999999999999933 1.0000000000000002 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:foot_l_ik_ctrl_dst" -p "biped:foot_l_ik_ctrl_offset";
+	rename -uid "F56DE3E4-4F18-6445-CC3B-1CB62AC3E413";
+	setAttr ".t" -type "double3" -1.7763568394002505e-15 0 0 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:foot_l_ik_ctrl" -p "biped:foot_l_ik_ctrl_dst";
+	rename -uid "C8AB1CB5-42AF-8C0D-452C-DAB2CDE740A4";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr ".rp" -type "double3" 3.5527136788005009e-15 0 -1.7763568394002505e-15 ;
+	setAttr ".sp" -type "double3" 3.5527136788005009e-15 0 -1.7763568394002505e-15 ;
+	setAttr -k on ".fk";
+createNode nurbsCurve -n "curveShape7" -p "biped:foot_l_ik_ctrl";
+	rename -uid "45892C14-4628-16B5-4F50-68934BC776B7";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 15 0 no 3
+		16 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+		16
+		4.180654345341015 4.1806543453410026 4.1806543453409954
+		4.180654345341015 4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 -4.180654345340999
+		4.180654345341015 -4.1806543453409954 -4.180654345340999
+		4.180654345341015 4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 4.1806543453409954
+		4.180654345341015 4.1806543453410026 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 4.1806543453409954
+		-4.1806543453409857 -4.1806543453410026 4.1806543453409954
+		-4.1806543453409857 4.1806543453409954 4.1806543453409954
+		;
+createNode joint -n "biped:heel_l_ctrl_offset" -p "biped:foot_l_ik_ctrl";
+	rename -uid "CFDA8381-40AB-AD3E-131A-FD9DEBF9476C";
+	setAttr ".t" -type "double3" 0.14691662081908419 0.10977909325660917 -11.610463904351533 ;
+	setAttr ".s" -type "double3" 0.99999999999998523 1.0000000000000007 1.0000000000000093 ;
+	setAttr ".jo" -type "double3" 0 -40.215402977121705 -0.00040035465413423512 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:heel_l_ctrl_dst" -p "biped:heel_l_ctrl_offset";
+	rename -uid "F09AE9B8-43E2-8C8A-674F-D6B42A79A4DB";
+	setAttr ".t" -type "double3" -8.8817841970012523e-16 0 0 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:heel_l_ctrl" -p "biped:heel_l_ctrl_dst";
+	rename -uid "ACF820BE-4D41-AEC0-3A2E-0F9438CEAF45";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	setAttr ".rp" -type "double3" 0 8.8817841970012523e-16 0 ;
+	setAttr ".sp" -type "double3" 0 8.8817841970012523e-16 0 ;
+createNode joint -n "biped:toe_l_ctrl_offset" -p "biped:heel_l_ctrl";
+	rename -uid "9D30146C-487C-B9B9-DEAF-E29509376BCA";
+	setAttr ".t" -type "double3" 29.772860315852494 -0.10962022719562547 -0.00078001808421523933 ;
+	setAttr ".s" -type "double3" 0.99999999999997391 1.0000000000000024 1.000000000000018 ;
+	setAttr ".jo" -type "double3" 0.00025849413710146555 0.00027532035439818009 0.00030572105636984066 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:toe_l_ctrl_dst" -p "biped:toe_l_ctrl_offset";
+	rename -uid "C2DE73C9-4DC7-49D5-AD13-4C97F6EAE2A7";
+	setAttr ".t" -type "double3" 3.5527136788005009e-15 -8.8817841970012523e-16 4.4408920985006262e-16 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:toe_l_ctrl" -p "biped:toe_l_ctrl_dst";
+	rename -uid "8770E4D9-44DA-39B2-BCE1-DA877AC3DFA9";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	setAttr ".rp" -type "double3" 0 0 4.4408920985006262e-16 ;
+	setAttr ".sp" -type "double3" 0 0 4.4408920985006262e-16 ;
+createNode joint -n "biped:ball_l_ctrl_offset" -p "biped:toe_l_ctrl";
+	rename -uid "90C74E7D-4D39-55D9-E0DD-0F9F66763D91";
+	setAttr ".t" -type "double3" -11.789769565427102 3.5527136788005009e-15 9.7699626167013776e-15 ;
+	setAttr ".s" -type "double3" 0.99999999999998523 1.0000000000000007 1.0000000000000093 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:ball_l_ctrl_dst" -p "biped:ball_l_ctrl_offset";
+	rename -uid "C3E44176-4F26-0434-58C1-12BD13CA9DF5";
+	setAttr ".t" -type "double3" -5.3290705182007514e-15 1.7763568394002505e-15 0 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:ball_l_ctrl" -p "biped:ball_l_ctrl_dst";
+	rename -uid "CF3159C6-45E8-7130-F142-758EF53E1833";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	setAttr ".rp" -type "double3" 1.7763568394002505e-15 -8.8817841970012523e-16 0 ;
+	setAttr ".sp" -type "double3" 1.7763568394002505e-15 -8.8817841970012523e-16 0 ;
+createNode transform -n "biped:leg_l_ik_eff" -p "biped:ball_l_ctrl";
+	rename -uid "72380A53-4CEE-387E-2BBC-18B1343AFFA1";
+	setAttr ".t" -type "double3" -10.598875132952301 -7.6791906167272828e-12 8.9615418171948935 ;
+	setAttr ".r" -type "double3" 0 40.215127656077676 0 ;
+	setAttr ".s" -type "double3" 0.99999999999999822 0.99999999999999944 1.0000000000000002 ;
+createNode locator -n "biped:leg_l_ik_effShape" -p "biped:leg_l_ik_eff";
+	rename -uid "545B2F73-4987-865E-41AA-BDAA13927D5E";
+	setAttr -k off ".v";
+createNode nurbsCurve -n "curveShape8" -p "biped:leg_l_ik_eff_ctrl";
+	rename -uid "8B4D0000-41DC-2B09-9A26-B697590C2664";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 15 0 no 3
+		16 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+		16
+		1.2602293005228606 8.6541193831844616 8.6541193831844492
+		1.2602293005228606 8.6541193831844616 -8.6541193831844598
+		-1.2602293005228435 8.6541193831844456 -8.6541193831844598
+		-1.2602293005228435 -8.6541193831844616 -8.6541193831844598
+		1.2602293005228606 -8.6541193831844456 -8.6541193831844598
+		1.2602293005228606 8.6541193831844616 -8.6541193831844598
+		-1.2602293005228435 8.6541193831844456 -8.6541193831844598
+		-1.2602293005228435 8.6541193831844456 8.6541193831844492
+		1.2602293005228606 8.6541193831844616 8.6541193831844492
+		1.2602293005228606 -8.6541193831844456 8.6541193831844492
+		1.2602293005228606 -8.6541193831844456 -8.6541193831844598
+		-1.2602293005228435 -8.6541193831844616 -8.6541193831844598
+		-1.2602293005228435 -8.6541193831844616 8.6541193831844492
+		1.2602293005228606 -8.6541193831844456 8.6541193831844492
+		-1.2602293005228435 -8.6541193831844616 8.6541193831844492
+		-1.2602293005228435 8.6541193831844456 8.6541193831844492
+		;
+createNode joint -n "biped:thigh_l_ik_ctrl_offset" -p "bipedRNfosterParent1";
+	rename -uid "7DDDD2A3-4FDA-2CB7-0D5D-A49B23F52F94";
+	setAttr ".t" -type "double3" 7.3349472623841985 -2.9198742324872597 -1.2776071890486995 ;
+	setAttr ".jo" -type "double3" 2.3491657213795114e-05 -2.9411620027780567 -90.654913453094636 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:thigh_l_ik_ctrl_dst" -p "biped:thigh_l_ik_ctrl_offset";
+	rename -uid "016A3A37-4BB9-0ECD-B045-CE8FD8A92C0E";
+	setAttr ".t" -type "double3" 1.4210854715202004e-14 1.7763568394002505e-15 8.8817841970012523e-16 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:thigh_l_ik_ctrl" -p "biped:thigh_l_ik_ctrl_dst";
+	rename -uid "1B771CFD-4759-816D-4D17-81A9AAA0BF8D";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -ci true -k true -sn "stretchUp" -ln "stretchUp" -dv 1 -at "double";
+	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr ".rp" -type "double3" 0 -8.8817841970012523e-16 -8.8817841970012523e-16 ;
+	setAttr ".sp" -type "double3" 0 -8.8817841970012523e-16 -8.8817841970012523e-16 ;
+	setAttr -k on ".stretchUp";
+	setAttr -k on ".fk";
+createNode nurbsCurve -n "curveShape5" -p "biped:thigh_l_ik_ctrl";
+	rename -uid "CA6BDB81-41B2-1C60-0635-5099F5CDC764";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 15 0 no 3
+		16 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+		16
+		4.180654345341015 4.1806543453410026 4.1806543453409954
+		4.180654345341015 4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 -4.180654345340999
+		4.180654345341015 -4.1806543453409954 -4.180654345340999
+		4.180654345341015 4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 4.1806543453409954 4.1806543453409954
+		4.180654345341015 4.1806543453410026 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 -4.180654345340999
+		-4.1806543453409857 -4.1806543453410026 4.1806543453409954
+		4.180654345341015 -4.1806543453409954 4.1806543453409954
+		-4.1806543453409857 -4.1806543453410026 4.1806543453409954
+		-4.1806543453409857 4.1806543453409954 4.1806543453409954
+		;
+createNode joint -n "biped:thigh_l_fk_ctrl_offset" -p "bipedRNfosterParent1";
+	rename -uid "E0AD5208-4D03-BB23-FD82-19BCB51F610D";
+	setAttr ".t" -type "double3" 7.3349472623841985 -2.9198742324872597 -1.2776071890486995 ;
+	setAttr ".jo" -type "double3" 2.3491657213795114e-05 -2.9411620027780567 -90.654913453094636 ;
+	setAttr ".ds" 2;
+createNode joint -n "biped:thigh_l_fk_ctrl_dst" -p "biped:thigh_l_fk_ctrl_offset";
+	rename -uid "AFB59AAF-45C1-6CB8-8FF4-2FB2E71175A7";
+	setAttr ".t" -type "double3" 1.4210854715202004e-14 1.7763568394002505e-15 8.8817841970012523e-16 ;
+	setAttr ".ds" 2;
+createNode transform -n "biped:thigh_l_fk_ctrl" -p "biped:thigh_l_fk_ctrl_dst";
+	rename -uid "502B0AA1-4983-23FC-772A-2EA37E632F10";
+	addAttr -s false -ci true -h true -sn "Control" -ln "Control" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	addAttr -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
+	setAttr ".rp" -type "double3" 0 -8.8817841970012523e-16 -8.8817841970012523e-16 ;
+	setAttr ".sp" -type "double3" 0 -8.8817841970012523e-16 -8.8817841970012523e-16 ;
+	setAttr -k on ".fk";
+createNode nurbsCurve -n "curveShape1" -p "biped:thigh_l_fk_ctrl";
+	rename -uid "3B1F4A94-4DCB-DB1E-1F7E-85B05CAF0855";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 6 0 no 3
+		7 0 1 2 3 4 5 6
+		7
+		1.1180559101675775e-15 9.9205940746564103 0
+		1.5621451200176402e-15 4.9602970373282051 -6.7565884362837405
+		8.9601130524254623e-16 -4.960297037328206 -6.7565884362837405
+		2.2987749046745226e-16 -9.9205940746564103 0
+		8.9601130524254623e-16 -4.960297037328206 6.7565884362837405
+		1.5621451200176402e-15 4.9602970373282051 6.7565884362837405
+		1.1180559101675775e-15 9.9205940746564103 0
+		;
 createNode lightLinker -s -n "lightLinker1";
-	rename -uid "DC3132A6-4782-E6A7-9623-D98EF52753E1";
+	rename -uid "7E251C10-432D-B25D-6FA0-B6926BE0B950";
 	setAttr -s 93 ".lnk";
 	setAttr -s 93 ".slnk";
 createNode shapeEditorManager -n "shapeEditorManager";
-	rename -uid "F44E92AB-4AF0-0349-C446-F5B5C6D65D78";
+	rename -uid "2D6D8351-438B-DFB9-C646-91BA7D7DBF3D";
 	setAttr ".bsdt[0].bscd" -type "Int32Array" 1 0 ;
 createNode poseInterpolatorManager -n "poseInterpolatorManager";
-	rename -uid "D9638229-4C28-7F98-3F78-D3B0EEC79E62";
+	rename -uid "16913641-4F91-BD0E-002F-B9AC97E57F0D";
 createNode displayLayerManager -n "layerManager";
-	rename -uid "9509FF1F-46E2-A291-96D7-D597DFE13CA9";
+	rename -uid "7CB5A917-4AE0-2985-4A90-1FAD4D3613E6";
 createNode displayLayer -n "defaultLayer";
 	rename -uid "AF409AE3-40CF-3118-8B49-AAA24FD4BFB9";
 	setAttr ".ufem" -type "stringArray" 0  ;
 createNode renderLayerManager -n "renderLayerManager";
-	rename -uid "1B2D3666-4861-78E9-A70F-F7BC0662AD3B";
+	rename -uid "ADAAF81E-45FC-F448-69BC-AB8D652B074E";
 createNode renderLayer -n "defaultRenderLayer";
 	rename -uid "4197B749-4702-C1E1-462F-1981A6667ADD";
 	setAttr ".g" yes;
 createNode reference -n "bipedRN";
 	rename -uid "87D6185C-444E-8561-234D-65B1DD2CA24C";
+	setAttr -s 42 ".phl";
+	setAttr ".phl[1]" 0;
+	setAttr ".phl[2]" 0;
+	setAttr ".phl[3]" 0;
+	setAttr ".phl[4]" 0;
+	setAttr ".phl[5]" 0;
+	setAttr ".phl[6]" 0;
+	setAttr ".phl[7]" 0;
+	setAttr ".phl[8]" 0;
+	setAttr ".phl[9]" 0;
+	setAttr ".phl[10]" 0;
+	setAttr ".phl[11]" 0;
+	setAttr ".phl[12]" 0;
+	setAttr ".phl[13]" 0;
+	setAttr ".phl[14]" 0;
+	setAttr ".phl[15]" 0;
+	setAttr ".phl[16]" 0;
+	setAttr ".phl[17]" 0;
+	setAttr ".phl[18]" 0;
+	setAttr ".phl[19]" 0;
+	setAttr ".phl[20]" 0;
+	setAttr ".phl[21]" 0;
+	setAttr ".phl[22]" 0;
+	setAttr ".phl[23]" 0;
+	setAttr ".phl[24]" 0;
+	setAttr ".phl[25]" 0;
+	setAttr ".phl[26]" 0;
+	setAttr ".phl[27]" 0;
+	setAttr ".phl[28]" 0;
+	setAttr ".phl[29]" 0;
+	setAttr ".phl[30]" 0;
+	setAttr ".phl[31]" 0;
+	setAttr ".phl[32]" 0;
+	setAttr ".phl[33]" 0;
+	setAttr ".phl[34]" 0;
+	setAttr ".phl[35]" 0;
+	setAttr ".phl[36]" 0;
+	setAttr ".phl[37]" 0;
+	setAttr ".phl[38]" 0;
+	setAttr ".phl[39]" 0;
+	setAttr ".phl[40]" 0;
+	setAttr ".phl[41]" 0;
+	setAttr ".phl[42]" 0;
 	setAttr ".ed" -type "dataReferenceEdits" 
 		"bipedRN"
-		"bipedRN" 0;
+		"bipedRN" 0
+		"bipedRN" 46
+		0 "|bipedRNfosterParent1|biped:thigh_l_fk_ctrl_offset" "|biped:root|biped:pelvis|biped:lowerbody" 
+		"-s -r "
+		0 "|bipedRNfosterParent1|biped:thigh_l_ik_ctrl_offset" "|biped:root|biped:pelvis|biped:lowerbody" 
+		"-s -r "
+		0 "|bipedRNfosterParent1|biped:leg_l_ik_eff_ctrl_offset" "|biped:root|biped:pelvis|biped:lowerbody" 
+		"-s -r "
+		0 "|bipedRNfosterParent1|biped:leg_l_ik_pv_ctrl_offset" "|biped:root|biped:pelvis|biped:lowerbody" 
+		"-s -r "
+		5 3 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody.scale" "bipedRN.placeHolderList[1]" 
+		""
+		5 3 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody.scale" "bipedRN.placeHolderList[2]" 
+		""
+		5 3 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody.scale" "bipedRN.placeHolderList[3]" 
+		""
+		5 3 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody.scale" "bipedRN.placeHolderList[4]" 
+		""
+		5 3 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody.scale" "bipedRN.placeHolderList[5]" 
+		""
+		5 3 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody.scale" "bipedRN.placeHolderList[6]" 
+		""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.scaleX" 
+		"bipedRN.placeHolderList[7]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.scaleY" 
+		"bipedRN.placeHolderList[8]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.scaleZ" 
+		"bipedRN.placeHolderList[9]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.translateX" 
+		"bipedRN.placeHolderList[10]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.translateY" 
+		"bipedRN.placeHolderList[11]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.translateZ" 
+		"bipedRN.placeHolderList[12]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.rotateX" 
+		"bipedRN.placeHolderList[13]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.rotateY" 
+		"bipedRN.placeHolderList[14]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l.rotateZ" 
+		"bipedRN.placeHolderList[15]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.scaleX" 
+		"bipedRN.placeHolderList[16]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.scaleY" 
+		"bipedRN.placeHolderList[17]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.scaleZ" 
+		"bipedRN.placeHolderList[18]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.translateX" 
+		"bipedRN.placeHolderList[19]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.translateY" 
+		"bipedRN.placeHolderList[20]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.translateZ" 
+		"bipedRN.placeHolderList[21]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.rotateX" 
+		"bipedRN.placeHolderList[22]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.rotateY" 
+		"bipedRN.placeHolderList[23]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l.rotateZ" 
+		"bipedRN.placeHolderList[24]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.scaleX" 
+		"bipedRN.placeHolderList[25]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.scaleY" 
+		"bipedRN.placeHolderList[26]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.scaleZ" 
+		"bipedRN.placeHolderList[27]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.translateX" 
+		"bipedRN.placeHolderList[28]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.translateY" 
+		"bipedRN.placeHolderList[29]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.translateZ" 
+		"bipedRN.placeHolderList[30]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.rotateX" 
+		"bipedRN.placeHolderList[31]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.rotateY" 
+		"bipedRN.placeHolderList[32]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l.rotateZ" 
+		"bipedRN.placeHolderList[33]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.scaleX" 
+		"bipedRN.placeHolderList[34]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.scaleY" 
+		"bipedRN.placeHolderList[35]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.scaleZ" 
+		"bipedRN.placeHolderList[36]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.translateX" 
+		"bipedRN.placeHolderList[37]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.translateY" 
+		"bipedRN.placeHolderList[38]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.translateZ" 
+		"bipedRN.placeHolderList[39]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.rotateX" 
+		"bipedRN.placeHolderList[40]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.rotateY" 
+		"bipedRN.placeHolderList[41]" ""
+		5 4 "bipedRN" "|biped:root|biped:pelvis|biped:lowerbody|biped:thigh_l|biped:calf_l|biped:foot_l|biped:ball_l.rotateZ" 
+		"bipedRN.placeHolderList[42]" "";
 	setAttr ".ptag" -type "string" "";
 lockNode -l 1 ;
 createNode script -n "uiConfigurationScriptNode";
@@ -168,6 +842,236 @@ createNode aiAOVDriver -s -n "defaultArnoldDisplayDriver";
 	rename -uid "9C101F5E-40AC-05C1-2928-D1BE1DA32FB3";
 	setAttr ".output_mode" 0;
 	setAttr ".ai_translator" -type "string" "maya";
+createNode multMatrix -n "biped:thigh_l_fk_ctrl_matrixSum";
+	rename -uid "3566C0CE-4595-B3D1-584B-70A29E75C337";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:calf_l_fk_ctrl_matrixSum";
+	rename -uid "594EE831-4352-CB1A-EDCA-F89775573BD2";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:foot_l_fk_ctrl_matrixSum";
+	rename -uid "BDC5F4D2-4F5D-05AD-6DB1-659BFE8205BC";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:ball_l_fk_ctrl_matrixSum";
+	rename -uid "5B409567-4033-BB75-2748-13B486C7F589";
+	setAttr -s 3 ".i";
+createNode composeMatrix -n "biped:lowerbody_composeScaleMatrix_cm";
+	rename -uid "08C565ED-485E-F010-7321-DC98E9ED947F";
+createNode multiplyDivide -n "multiplyDivide1";
+	rename -uid "2D77D14A-4411-7FF9-675B-B6B2885F262C";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "biped:thigh_l_fk_ctrl_constrainR_mm";
+	rename -uid "8125AC9C-4678-ECE6-49EE-00AF4ABAEFD3";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" -0.01141509084065943 0.99993467397446245 0.00058607566513212313 0
+		 -0.99861751264517451 -0.011430126133079333 0.051307072172818442 0 0.051310419404487398 4.0946668488478977e-07 0.99868275286017028 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "biped:thigh_l_fk_ctrl_constrainR_dm";
+	rename -uid "F5FD07D2-4F91-81D6-E2AE-44AC68BC531C";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix1";
+	rename -uid "84BE891B-4190-C935-3636-47BCF3C68B3C";
+createNode composeMatrix -n "biped:thigh_l_fk_composeScaleMatrix_cm";
+	rename -uid "14189CFF-4AFD-2550-68B7-EAB45A043128";
+createNode multiplyDivide -n "multiplyDivide2";
+	rename -uid "D55DBF4F-4B45-B985-A61E-6CAAEE844B3D";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "biped:calf_l_fk_ctrl_constrainR_mm";
+	rename -uid "CED8B6B4-4BFC-0ACC-0272-E996C0329EF3";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.9937537993695793 0 0.1115947410881271 0 0 1 0 0
+		 -0.1115947410881271 0 0.99375379936957919 0 0 0 0 1;
+createNode decomposeMatrix -n "biped:calf_l_fk_ctrl_constrainR_dm";
+	rename -uid "54D9B9D7-45F0-509A-20D3-99898B4F70FF";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix2";
+	rename -uid "9638F7B1-40FF-6634-3301-AE9CF170AA67";
+createNode composeMatrix -n "biped:calf_l_fk_composeScaleMatrix_cm";
+	rename -uid "716BD213-4BAD-9EC1-5063-5785F832BDA1";
+createNode multiplyDivide -n "multiplyDivide3";
+	rename -uid "E399496F-4B98-5CE7-8CFB-1BA3BE4BE01F";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "biped:foot_l_fk_ctrl_constrainR_mm";
+	rename -uid "3E55B99C-4500-7041-FA74-B4B91D125E9F";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.59846482020520597 0 -0.80114908661044515 0 0 1 0 0
+		 0.80114908661044504 0 0.59846482020520597 0 0 0 0 1;
+createNode decomposeMatrix -n "biped:foot_l_fk_ctrl_constrainR_dm";
+	rename -uid "625F0DB7-48DD-D4B7-8294-279111786B8A";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix3";
+	rename -uid "F3FBB5E5-42AB-AC7D-D2AC-BE8CE4AE9AD3";
+createNode composeMatrix -n "biped:foot_l_fk_composeScaleMatrix_cm";
+	rename -uid "7A2416B1-46F3-32C4-CC17-A6BC33F9D404";
+createNode multiplyDivide -n "multiplyDivide4";
+	rename -uid "607E509A-4381-23F2-352A-B99126759463";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode multMatrix -n "biped:ball_l_fk_ctrl_constrainR_mm";
+	rename -uid "DA79B0C6-48D0-D770-4D61-85A6CE1FAE82";
+	setAttr -s 3 ".i";
+	setAttr ".i[2]" -type "matrix" 0.76362558349493004 0 -0.64565932830868911 0 0 1 0 0
+		 0.64565932830868911 0 0.76362558349492982 0 0 0 0 1;
+createNode decomposeMatrix -n "biped:ball_l_fk_ctrl_constrainR_dm";
+	rename -uid "7F6FB1C4-4206-D9E8-C838-06BE31B61914";
+	addAttr -s false -ci true -h true -sn "MUE_Gimmick_fkChain" -ln "MUE_Gimmick_fkChain" 
+		-at "message";
+createNode decomposeMatrix -n "decomposeMatrix4";
+	rename -uid "4C421E32-4C51-07EC-8803-7C808A616B52";
+createNode multMatrix -n "biped:thigh_l_ik_ctrl_matrixSum";
+	rename -uid "FC0825B0-4165-1B30-7A1E-CE809FA91468";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:calf_l_ik_ctrl_matrixSum";
+	rename -uid "A67C522F-4E29-2978-7FCD-0A80B63B7C4B";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:leg_l_ik_eff_ctrl_matrixSum";
+	rename -uid "3F0E0845-417E-C06F-DCDA-8F8FB9BD0B8B";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:foot_l_ik_ctrl_matrixSum";
+	rename -uid "6160A712-4AC0-D9D7-0799-0EBEEE9277DE";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:leg_l_ik_pv_ctrl_matrixSum";
+	rename -uid "E073BF27-4DE7-4BE1-1ACB-7180DA8DA8C3";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:heel_l_ctrl_matrixSum";
+	rename -uid "6CFB7622-4676-6E29-4975-7BBB23E9E1A3";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:toe_l_ctrl_matrixSum";
+	rename -uid "B29DA516-4AD5-8B3F-221C-2AB6416744E9";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "biped:ball_l_ctrl_matrixSum";
+	rename -uid "D10B7890-4A3E-E677-4DF3-A0BC68FF8556";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "decomposeMatrix5";
+	rename -uid "90573F70-499E-BA59-98D2-23A2F4BC5DFD";
+createNode decomposeMatrix -n "decomposeMatrix6";
+	rename -uid "3719EF6D-4964-A9B7-C512-C8BA47606F79";
+createNode multMatrix -n "multMatrix1";
+	rename -uid "C8CF46DA-46E5-8383-AEE8-0699796E0B69";
+	setAttr -s 6 ".i";
+	setAttr ".i[0]" -type "matrix" 0.76362558349492882 0 -0.64565932830868789 0 0 0.99999999999999944 0 0
+		 0.64565932830868911 0 0.76362558349493037 0 -10.598875132952301 -7.6791906167272828e-12 8.9615418171948935 1;
+createNode mue_ikTwoBone -n "mue_ikTwoBone1";
+	rename -uid "787D10A9-416C-99FE-209B-3A8E9868FC2A";
+createNode decomposeMatrix -n "decomposeMatrix7";
+	rename -uid "BB1C403F-4B3C-90C1-20DB-418D973D95C4";
+createNode math_Multiply -n "len_up";
+	rename -uid "F51372BF-45EA-33B1-FD93-B79A924550F7";
+	setAttr ".input2" 38.016924972778646;
+createNode math_Multiply -n "len_low";
+	rename -uid "F4C46400-4B70-DAA9-A455-83AAAEC89ED4";
+	setAttr ".input2" 41.140485276070883;
+createNode composeMatrix -n "composeMatrix1";
+	rename -uid "CB4D8D1F-4987-3202-D4A5-959CAE53475A";
+createNode multMatrix -n "multMatrix2";
+	rename -uid "68D7ECEE-40B0-A4E2-3D3D-2A937CC66BDC";
+	setAttr -s 2 ".i";
+	setAttr ".i[1]" -type "matrix" -0.01141509084065943 0.99993467397446245 0.00058607566513212313 0
+		 -0.99861751264517451 -0.011430126133079333 0.051307072172818442 0 0.051310419404487398 4.0946668488478977e-07 0.99868275286017028 0
+		 0 0 0 1;
+createNode decomposeMatrix -n "decomposeMatrix8";
+	rename -uid "A2570A79-4492-3DD7-E7AA-C5AEC9743A64";
+createNode composeMatrix -n "composeMatrix2";
+	rename -uid "436D1FD9-4ABD-B285-FAC5-CA9732E8F581";
+createNode multMatrix -n "multMatrix3";
+	rename -uid "697D769E-482D-3658-594A-ADA663BE0FF1";
+	setAttr -s 2 ".i";
+	setAttr ".i[1]" -type "matrix" 0.9937537993695793 0 0.1115947410881271 0 0 1 0 0
+		 -0.1115947410881271 0 0.99375379936957919 0 0 0 0 1;
+createNode decomposeMatrix -n "decomposeMatrix9";
+	rename -uid "A741B1EF-48D8-59D2-A701-73B6FA8DBF82";
+createNode multMatrix -n "multMatrix4";
+	rename -uid "0735F25F-4FA2-9D3D-4A45-2B80DE09C3B5";
+	setAttr -s 5 ".i";
+	setAttr ".i[5]" -type "matrix" 0.59846482020520597 0 -0.80114908661044515 0 0 1 0 0
+		 0.80114908661044504 0 0.59846482020520597 0 0 0 0 1;
+createNode composeMatrix -n "composeMatrix3";
+	rename -uid "E806F783-4B61-186A-70B2-B1982101ADAB";
+createNode decomposeMatrix -n "decomposeMatrix10";
+	rename -uid "4C95C79A-486B-37C8-B474-E3A17C63690D";
+createNode multMatrix -n "multMatrix5";
+	rename -uid "7373B2A4-4F85-009C-3CBD-24B1BB9515E9";
+	setAttr -s 8 ".i";
+	setAttr ".i[7]" -type "matrix" 0.76362558349493004 0 -0.64565932830868911 0 0 1 0 0
+		 0.64565932830868911 0 0.76362558349492982 0 0 0 0 1;
+createNode decomposeMatrix -n "decomposeMatrix11";
+	rename -uid "EFCAD622-4D3A-F845-38BD-69A5E990CBB1";
+createNode multMatrix -n "biped:thigh_l_ik_ctrl_constrainT_mm";
+	rename -uid "71BB93DB-42F4-7490-A929-4CBE56903B92";
+createNode decomposeMatrix -n "biped:thigh_l_ik_ctrl_constrainT_dm";
+	rename -uid "CA0B68EC-4AEA-A956-6A6F-9B921F69438F";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Arm" -ln "MUE_Module_Arm" -at "message";
+createNode distanceBetween -n "distanceBetween1";
+	rename -uid "1616E640-4C03-F554-C0EB-D5B496512AA3";
+createNode multiplyDivide -n "multiplyDivide5";
+	rename -uid "3A7F8566-4584-85A2-AC8F-D68E3356D973";
+	setAttr ".op" 2;
+	setAttr ".i2" -type "float3" 79.15741 1 1 ;
+createNode condition -n "condition1";
+	rename -uid "AF20D436-4053-47E7-1566-E9B7EFF2B5D5";
+	setAttr ".op" 2;
+	setAttr ".st" 79.15740966796875;
+createNode mue_choiceTransform -n "mue_choiceTransform1";
+	rename -uid "A734927A-4D0A-B17B-EC41-F088CD7D57E6";
+createNode multiplyDivide -n "multiplyDivide6";
+	rename -uid "DD8A49EB-47B4-7211-EA35-A6AE83F28ACE";
+createNode multiplyDivide -n "multiplyDivide7";
+	rename -uid "DB5F7F70-421E-AE59-393F-4E9ED949BBDB";
+createNode distanceBetween -n "distanceBetween2";
+	rename -uid "EA18A535-40F5-C01A-C814-0E926B2AFDF6";
+createNode distanceBetween -n "distanceBetween3";
+	rename -uid "AC90C3FA-40EA-526D-D430-CC949356E5D3";
+createNode multiplyDivide -n "multiplyDivide8";
+	rename -uid "13618DD8-42FD-6C67-5451-4F8627885161";
+	setAttr ".op" 2;
+	setAttr ".i2" -type "float3" 38.016926 41.140484 1 ;
+createNode mue_choiceTransform -n "mue_choiceTransform2";
+	rename -uid "C6E69A35-4766-DEA9-0DDC-0980F66B64C8";
+	setAttr -s 2 ".s";
+	setAttr -s 2 ".s";
+createNode mue_choiceTransform -n "mue_choiceTransform3";
+	rename -uid "3EF4A67D-48F0-CCC0-FB6B-10A306956022";
+	setAttr -s 2 ".s";
+	setAttr -s 2 ".s";
+createNode mue_choiceTransform -n "mue_choiceTransform4";
+	rename -uid "2E696C6B-4E08-8CA8-75C7-57B3CBEBC9AF";
+	setAttr -s 2 ".t";
+	setAttr -s 2 ".t";
+	setAttr -s 2 ".r";
+	setAttr -s 2 ".r";
+	setAttr -s 2 ".s";
+	setAttr -s 2 ".s";
+createNode mue_choiceTransform -n "mue_choiceTransform5";
+	rename -uid "6B6A9D9A-4F45-4F52-58B3-768A9C3F3D90";
+	setAttr -s 2 ".t";
+	setAttr -s 2 ".t";
+	setAttr -s 2 ".r";
+	setAttr -s 2 ".r";
+	setAttr -s 2 ".s";
+	setAttr -s 2 ".s";
+createNode mue_choiceTransform -n "mue_choiceTransform6";
+	rename -uid "1A12A8A0-4CE3-6E81-B12C-D382B52CF7E4";
+	setAttr -s 2 ".t";
+	setAttr -s 2 ".t";
+	setAttr -s 2 ".r";
+	setAttr -s 2 ".r";
+	setAttr -s 2 ".s";
+	setAttr -s 2 ".s";
+createNode mue_choiceTransform -n "mue_choiceTransform7";
+	rename -uid "745E77A8-4AAD-EB95-726D-FDA517E547B6";
+	setAttr -s 2 ".t";
+	setAttr -s 2 ".t";
+	setAttr -s 2 ".r";
+	setAttr -s 2 ".r";
+	setAttr -s 2 ".s";
+	setAttr -s 2 ".s";
+createNode reverse -n "reverse1";
+	rename -uid "C80FC146-4403-78E9-426A-8E83538B26F3";
 select -ne :time1;
 	setAttr -av -k on ".cch";
 	setAttr -av -k on ".fzn";
@@ -501,11 +1405,340 @@ select -ne :hardwareRenderGlobals;
 	setAttr -av -k on ".bswa";
 	setAttr -av -k on ".shml";
 	setAttr -av -k on ".hwel";
+select -ne :ikSystem;
+	setAttr -s 4 ".sol";
+connectAttr "bipedRN.phl[1]" "biped:thigh_l_fk_ctrl_offset.is";
+connectAttr "bipedRN.phl[2]" "biped:lowerbody_composeScaleMatrix_cm.is";
+connectAttr "bipedRN.phl[3]" "multiplyDivide1.i1";
+connectAttr "bipedRN.phl[4]" "biped:thigh_l_ik_ctrl_offset.is";
+connectAttr "bipedRN.phl[5]" "biped:leg_l_ik_eff_ctrl_offset.is";
+connectAttr "bipedRN.phl[6]" "biped:leg_l_ik_pv_ctrl_offset.is";
+connectAttr "mue_choiceTransform4.osx" "bipedRN.phl[7]";
+connectAttr "mue_choiceTransform4.osy" "bipedRN.phl[8]";
+connectAttr "mue_choiceTransform4.osz" "bipedRN.phl[9]";
+connectAttr "mue_choiceTransform4.otx" "bipedRN.phl[10]";
+connectAttr "mue_choiceTransform4.oty" "bipedRN.phl[11]";
+connectAttr "mue_choiceTransform4.otz" "bipedRN.phl[12]";
+connectAttr "mue_choiceTransform4.orx" "bipedRN.phl[13]";
+connectAttr "mue_choiceTransform4.ory" "bipedRN.phl[14]";
+connectAttr "mue_choiceTransform4.orz" "bipedRN.phl[15]";
+connectAttr "mue_choiceTransform5.osx" "bipedRN.phl[16]";
+connectAttr "mue_choiceTransform5.osy" "bipedRN.phl[17]";
+connectAttr "mue_choiceTransform5.osz" "bipedRN.phl[18]";
+connectAttr "mue_choiceTransform5.otx" "bipedRN.phl[19]";
+connectAttr "mue_choiceTransform5.oty" "bipedRN.phl[20]";
+connectAttr "mue_choiceTransform5.otz" "bipedRN.phl[21]";
+connectAttr "mue_choiceTransform5.orx" "bipedRN.phl[22]";
+connectAttr "mue_choiceTransform5.ory" "bipedRN.phl[23]";
+connectAttr "mue_choiceTransform5.orz" "bipedRN.phl[24]";
+connectAttr "mue_choiceTransform6.osx" "bipedRN.phl[25]";
+connectAttr "mue_choiceTransform6.osy" "bipedRN.phl[26]";
+connectAttr "mue_choiceTransform6.osz" "bipedRN.phl[27]";
+connectAttr "mue_choiceTransform6.otx" "bipedRN.phl[28]";
+connectAttr "mue_choiceTransform6.oty" "bipedRN.phl[29]";
+connectAttr "mue_choiceTransform6.otz" "bipedRN.phl[30]";
+connectAttr "mue_choiceTransform6.orx" "bipedRN.phl[31]";
+connectAttr "mue_choiceTransform6.ory" "bipedRN.phl[32]";
+connectAttr "mue_choiceTransform6.orz" "bipedRN.phl[33]";
+connectAttr "mue_choiceTransform7.osx" "bipedRN.phl[34]";
+connectAttr "mue_choiceTransform7.osy" "bipedRN.phl[35]";
+connectAttr "mue_choiceTransform7.osz" "bipedRN.phl[36]";
+connectAttr "mue_choiceTransform7.otx" "bipedRN.phl[37]";
+connectAttr "mue_choiceTransform7.oty" "bipedRN.phl[38]";
+connectAttr "mue_choiceTransform7.otz" "bipedRN.phl[39]";
+connectAttr "mue_choiceTransform7.orx" "bipedRN.phl[40]";
+connectAttr "mue_choiceTransform7.ory" "bipedRN.phl[41]";
+connectAttr "mue_choiceTransform7.orz" "bipedRN.phl[42]";
+connectAttr "multiplyDivide1.ox" "biped:thigh_l_fk.sx";
+connectAttr "multiplyDivide1.oy" "biped:thigh_l_fk.sy";
+connectAttr "multiplyDivide1.oz" "biped:thigh_l_fk.sz";
+connectAttr "decomposeMatrix1.otx" "biped:thigh_l_fk.tx";
+connectAttr "decomposeMatrix1.oty" "biped:thigh_l_fk.ty";
+connectAttr "decomposeMatrix1.otz" "biped:thigh_l_fk.tz";
+connectAttr "biped:thigh_l_fk_ctrl_constrainR_dm.orx" "biped:thigh_l_fk.rx";
+connectAttr "biped:thigh_l_fk_ctrl_constrainR_dm.ory" "biped:thigh_l_fk.ry";
+connectAttr "biped:thigh_l_fk_ctrl_constrainR_dm.orz" "biped:thigh_l_fk.rz";
+connectAttr "biped:thigh_l_fk.s" "biped:calf_l_fk.is";
+connectAttr "multiplyDivide2.ox" "biped:calf_l_fk.sx";
+connectAttr "multiplyDivide2.oy" "biped:calf_l_fk.sy";
+connectAttr "multiplyDivide2.oz" "biped:calf_l_fk.sz";
+connectAttr "biped:calf_l_fk_ctrl_constrainR_dm.orx" "biped:calf_l_fk.rx";
+connectAttr "biped:calf_l_fk_ctrl_constrainR_dm.ory" "biped:calf_l_fk.ry";
+connectAttr "biped:calf_l_fk_ctrl_constrainR_dm.orz" "biped:calf_l_fk.rz";
+connectAttr "decomposeMatrix2.otx" "biped:calf_l_fk.tx";
+connectAttr "decomposeMatrix2.oty" "biped:calf_l_fk.ty";
+connectAttr "decomposeMatrix2.otz" "biped:calf_l_fk.tz";
+connectAttr "biped:calf_l_fk.s" "biped:foot_l_fk.is";
+connectAttr "multiplyDivide3.ox" "biped:foot_l_fk.sx";
+connectAttr "multiplyDivide3.oy" "biped:foot_l_fk.sy";
+connectAttr "multiplyDivide3.oz" "biped:foot_l_fk.sz";
+connectAttr "biped:foot_l_fk_ctrl_constrainR_dm.orx" "biped:foot_l_fk.rx";
+connectAttr "biped:foot_l_fk_ctrl_constrainR_dm.ory" "biped:foot_l_fk.ry";
+connectAttr "biped:foot_l_fk_ctrl_constrainR_dm.orz" "biped:foot_l_fk.rz";
+connectAttr "decomposeMatrix3.otx" "biped:foot_l_fk.tx";
+connectAttr "decomposeMatrix3.oty" "biped:foot_l_fk.ty";
+connectAttr "decomposeMatrix3.otz" "biped:foot_l_fk.tz";
+connectAttr "biped:foot_l_fk.s" "biped:ball_l_fk.is";
+connectAttr "multiplyDivide4.ox" "biped:ball_l_fk.sx";
+connectAttr "multiplyDivide4.oy" "biped:ball_l_fk.sy";
+connectAttr "multiplyDivide4.oz" "biped:ball_l_fk.sz";
+connectAttr "biped:ball_l_fk_ctrl_constrainR_dm.orx" "biped:ball_l_fk.rx";
+connectAttr "biped:ball_l_fk_ctrl_constrainR_dm.ory" "biped:ball_l_fk.ry";
+connectAttr "biped:ball_l_fk_ctrl_constrainR_dm.orz" "biped:ball_l_fk.rz";
+connectAttr "decomposeMatrix4.otx" "biped:ball_l_fk.tx";
+connectAttr "decomposeMatrix4.oty" "biped:ball_l_fk.ty";
+connectAttr "decomposeMatrix4.otz" "biped:ball_l_fk.tz";
+connectAttr "biped:foot_l_fk.s" "biped:ball_l_fk_ctrl_offset.is";
+connectAttr "biped:ball_l_fk_ctrl_offset.s" "biped:ball_l_fk_ctrl_dst.is";
+connectAttr "biped:ball_l_fk_ctrl_matrixSum.o" "biped:ball_l_fk_ctrl.matrixSum";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:ball_l_fk_ctrl.fk";
+connectAttr "biped:calf_l_fk.s" "biped:foot_l_fk_ctrl_offset.is";
+connectAttr "biped:foot_l_fk_ctrl_offset.s" "biped:foot_l_fk_ctrl_dst.is";
+connectAttr "biped:foot_l_fk_ctrl_matrixSum.o" "biped:foot_l_fk_ctrl.matrixSum";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:foot_l_fk_ctrl.fk";
+connectAttr "biped:thigh_l_fk.s" "biped:calf_l_fk_ctrl_offset.is";
+connectAttr "biped:calf_l_fk_ctrl_offset.s" "biped:calf_l_fk_ctrl_dst.is";
+connectAttr "biped:calf_l_fk_ctrl_matrixSum.o" "biped:calf_l_fk_ctrl.matrixSum";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:calf_l_fk_ctrl.fk";
+connectAttr "mue_choiceTransform2.osx" "biped:thigh_l_ik.sx";
+connectAttr "biped:thigh_l_ik_ctrl_constrainT_dm.otx" "biped:thigh_l_ik.tx";
+connectAttr "biped:thigh_l_ik_ctrl_constrainT_dm.oty" "biped:thigh_l_ik.ty";
+connectAttr "biped:thigh_l_ik_ctrl_constrainT_dm.otz" "biped:thigh_l_ik.tz";
+connectAttr "decomposeMatrix8.orx" "biped:thigh_l_ik.rx";
+connectAttr "decomposeMatrix8.ory" "biped:thigh_l_ik.ry";
+connectAttr "decomposeMatrix8.orz" "biped:thigh_l_ik.rz";
+connectAttr "biped:thigh_l_ik.s" "biped:calf_l_ik.is";
+connectAttr "mue_choiceTransform3.osx" "biped:calf_l_ik.sx";
+connectAttr "decomposeMatrix9.orx" "biped:calf_l_ik.rx";
+connectAttr "decomposeMatrix9.ory" "biped:calf_l_ik.ry";
+connectAttr "decomposeMatrix9.orz" "biped:calf_l_ik.rz";
+connectAttr "biped:calf_l_ik.s" "biped:foot_l_ik.is";
+connectAttr "decomposeMatrix10.orx" "biped:foot_l_ik.rx";
+connectAttr "decomposeMatrix10.ory" "biped:foot_l_ik.ry";
+connectAttr "decomposeMatrix10.orz" "biped:foot_l_ik.rz";
+connectAttr "biped:foot_l_ik.s" "biped:ball_l_ik.is";
+connectAttr "decomposeMatrix11.orx" "biped:ball_l_ik.rx";
+connectAttr "decomposeMatrix11.ory" "biped:ball_l_ik.ry";
+connectAttr "decomposeMatrix11.orz" "biped:ball_l_ik.rz";
+connectAttr "biped:thigh_l_ik.s" "biped:calf_l_ik_ctrl_offset.is";
+connectAttr "biped:calf_l_ik_ctrl_offset.s" "biped:calf_l_ik_ctrl_dst.is";
+connectAttr "biped:calf_l_ik_ctrl_matrixSum.o" "biped:calf_l_ik_ctrl.matrixSum";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:calf_l_ik_ctrl.fk";
+connectAttr "reverse1.ox" "biped:calf_l_ik_ctrl.v";
+connectAttr "biped:leg_l_ik_pv_ctrl_offset.s" "biped:leg_l_ik_pv_ctrl_dst.is";
+connectAttr "biped:leg_l_ik_pv_ctrl_matrixSum.o" "biped:leg_l_ik_pv_ctrl.matrixSum"
+		;
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:leg_l_ik_pv_ctrl.fk";
+connectAttr "reverse1.ox" "biped:leg_l_ik_pv_ctrl.v";
+connectAttr "biped:leg_l_ik_eff_ctrl_offset.s" "biped:leg_l_ik_eff_ctrl_dst.is";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:leg_l_ik_eff_ctrl.fk";
+connectAttr "biped:leg_l_ik_eff_ctrl_matrixSum.o" "biped:leg_l_ik_eff_ctrl.matrixSum"
+		;
+connectAttr "reverse1.ox" "biped:leg_l_ik_eff_ctrl.v";
+connectAttr "biped:foot_l_ik_ctrl_offset.s" "biped:foot_l_ik_ctrl_dst.is";
+connectAttr "biped:foot_l_ik_ctrl_matrixSum.o" "biped:foot_l_ik_ctrl.matrixSum";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:foot_l_ik_ctrl.fk";
+connectAttr "reverse1.ox" "biped:foot_l_ik_ctrl.v";
+connectAttr "biped:heel_l_ctrl_offset.s" "biped:heel_l_ctrl_dst.is";
+connectAttr "biped:heel_l_ctrl_matrixSum.o" "biped:heel_l_ctrl.matrixSum";
+connectAttr "biped:toe_l_ctrl_offset.s" "biped:toe_l_ctrl_dst.is";
+connectAttr "biped:toe_l_ctrl_matrixSum.o" "biped:toe_l_ctrl.matrixSum";
+connectAttr "biped:ball_l_ctrl_offset.s" "biped:ball_l_ctrl_dst.is";
+connectAttr "biped:ball_l_ctrl_matrixSum.o" "biped:ball_l_ctrl.matrixSum";
+connectAttr "biped:thigh_l_ik_ctrl_offset.s" "biped:thigh_l_ik_ctrl_dst.is";
+connectAttr "biped:thigh_l_ik_ctrl_matrixSum.o" "biped:thigh_l_ik_ctrl.matrixSum"
+		;
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:thigh_l_ik_ctrl.fk";
+connectAttr "reverse1.ox" "biped:thigh_l_ik_ctrl.v";
+connectAttr "biped:thigh_l_fk_ctrl_offset.s" "biped:thigh_l_fk_ctrl_dst.is";
+connectAttr "biped:thigh_l_fk_ctrl_matrixSum.o" "biped:thigh_l_fk_ctrl.matrixSum"
+		;
+connectAttr "biped:thigh_l_fk_ctrl.fk" "biped:thigh_l_fk_ctrl.v";
 relationship "link" ":lightLinker1" ":initialShadingGroup.message" ":defaultLightSet.message";
 relationship "link" ":lightLinker1" ":initialParticleSE.message" ":defaultLightSet.message";
 relationship "shadowLink" ":lightLinker1" ":initialShadingGroup.message" ":defaultLightSet.message";
 relationship "shadowLink" ":lightLinker1" ":initialParticleSE.message" ":defaultLightSet.message";
 connectAttr "layerManager.dli[0]" "defaultLayer.id";
 connectAttr "renderLayerManager.rlmi[0]" "defaultRenderLayer.rlid";
+connectAttr "bipedRNfosterParent1.msg" "bipedRN.fp";
+connectAttr "biped:thigh_l_fk_ctrl.m" "biped:thigh_l_fk_ctrl_matrixSum.i[0]";
+connectAttr "biped:thigh_l_fk_ctrl_dst.m" "biped:thigh_l_fk_ctrl_matrixSum.i[1]"
+		;
+connectAttr "biped:thigh_l_fk_ctrl_offset.m" "biped:thigh_l_fk_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:calf_l_fk_ctrl.m" "biped:calf_l_fk_ctrl_matrixSum.i[0]";
+connectAttr "biped:calf_l_fk_ctrl_dst.m" "biped:calf_l_fk_ctrl_matrixSum.i[1]";
+connectAttr "biped:calf_l_fk_ctrl_offset.m" "biped:calf_l_fk_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:foot_l_fk_ctrl.m" "biped:foot_l_fk_ctrl_matrixSum.i[0]";
+connectAttr "biped:foot_l_fk_ctrl_dst.m" "biped:foot_l_fk_ctrl_matrixSum.i[1]";
+connectAttr "biped:foot_l_fk_ctrl_offset.m" "biped:foot_l_fk_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:ball_l_fk_ctrl.m" "biped:ball_l_fk_ctrl_matrixSum.i[0]";
+connectAttr "biped:ball_l_fk_ctrl_dst.m" "biped:ball_l_fk_ctrl_matrixSum.i[1]";
+connectAttr "biped:ball_l_fk_ctrl_offset.m" "biped:ball_l_fk_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:thigh_l_fk_ctrl.s" "multiplyDivide1.i2";
+connectAttr "biped:thigh_l_fk_ctrl.matrixSum" "biped:thigh_l_fk_ctrl_constrainR_mm.i[0]"
+		;
+connectAttr "biped:lowerbody_composeScaleMatrix_cm.omat" "biped:thigh_l_fk_ctrl_constrainR_mm.i[1]"
+		;
+connectAttr "biped:thigh_l_fk_ctrl_constrainR_mm.o" "biped:thigh_l_fk_ctrl_constrainR_dm.imat"
+		;
+connectAttr "biped:thigh_l_fk_ctrl.matrixSum" "decomposeMatrix1.imat";
+connectAttr "biped:thigh_l_fk.s" "biped:thigh_l_fk_composeScaleMatrix_cm.is";
+connectAttr "biped:thigh_l_fk.s" "multiplyDivide2.i1";
+connectAttr "biped:calf_l_fk_ctrl.s" "multiplyDivide2.i2";
+connectAttr "biped:calf_l_fk_ctrl.matrixSum" "biped:calf_l_fk_ctrl_constrainR_mm.i[0]"
+		;
+connectAttr "biped:thigh_l_fk_composeScaleMatrix_cm.omat" "biped:calf_l_fk_ctrl_constrainR_mm.i[1]"
+		;
+connectAttr "biped:calf_l_fk_ctrl_constrainR_mm.o" "biped:calf_l_fk_ctrl_constrainR_dm.imat"
+		;
+connectAttr "biped:calf_l_fk_ctrl.matrixSum" "decomposeMatrix2.imat";
+connectAttr "biped:calf_l_fk.s" "biped:calf_l_fk_composeScaleMatrix_cm.is";
+connectAttr "biped:calf_l_fk.s" "multiplyDivide3.i1";
+connectAttr "biped:foot_l_fk_ctrl.s" "multiplyDivide3.i2";
+connectAttr "biped:foot_l_fk_ctrl.matrixSum" "biped:foot_l_fk_ctrl_constrainR_mm.i[0]"
+		;
+connectAttr "biped:calf_l_fk_composeScaleMatrix_cm.omat" "biped:foot_l_fk_ctrl_constrainR_mm.i[1]"
+		;
+connectAttr "biped:foot_l_fk_ctrl_constrainR_mm.o" "biped:foot_l_fk_ctrl_constrainR_dm.imat"
+		;
+connectAttr "biped:foot_l_fk_ctrl.matrixSum" "decomposeMatrix3.imat";
+connectAttr "biped:foot_l_fk.s" "biped:foot_l_fk_composeScaleMatrix_cm.is";
+connectAttr "biped:foot_l_fk.s" "multiplyDivide4.i1";
+connectAttr "biped:ball_l_fk_ctrl.s" "multiplyDivide4.i2";
+connectAttr "biped:ball_l_fk_ctrl.matrixSum" "biped:ball_l_fk_ctrl_constrainR_mm.i[0]"
+		;
+connectAttr "biped:foot_l_fk_composeScaleMatrix_cm.omat" "biped:ball_l_fk_ctrl_constrainR_mm.i[1]"
+		;
+connectAttr "biped:ball_l_fk_ctrl_constrainR_mm.o" "biped:ball_l_fk_ctrl_constrainR_dm.imat"
+		;
+connectAttr "biped:ball_l_fk_ctrl.matrixSum" "decomposeMatrix4.imat";
+connectAttr "biped:thigh_l_ik_ctrl.m" "biped:thigh_l_ik_ctrl_matrixSum.i[0]";
+connectAttr "biped:thigh_l_ik_ctrl_dst.m" "biped:thigh_l_ik_ctrl_matrixSum.i[1]"
+		;
+connectAttr "biped:thigh_l_ik_ctrl_offset.m" "biped:thigh_l_ik_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:calf_l_ik_ctrl.m" "biped:calf_l_ik_ctrl_matrixSum.i[0]";
+connectAttr "biped:calf_l_ik_ctrl_dst.m" "biped:calf_l_ik_ctrl_matrixSum.i[1]";
+connectAttr "biped:calf_l_ik_ctrl_offset.m" "biped:calf_l_ik_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:leg_l_ik_eff_ctrl.m" "biped:leg_l_ik_eff_ctrl_matrixSum.i[0]"
+		;
+connectAttr "biped:leg_l_ik_eff_ctrl_dst.m" "biped:leg_l_ik_eff_ctrl_matrixSum.i[1]"
+		;
+connectAttr "biped:leg_l_ik_eff_ctrl_offset.m" "biped:leg_l_ik_eff_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:foot_l_ik_ctrl.m" "biped:foot_l_ik_ctrl_matrixSum.i[0]";
+connectAttr "biped:foot_l_ik_ctrl_dst.m" "biped:foot_l_ik_ctrl_matrixSum.i[1]";
+connectAttr "biped:foot_l_ik_ctrl_offset.m" "biped:foot_l_ik_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:leg_l_ik_pv_ctrl.m" "biped:leg_l_ik_pv_ctrl_matrixSum.i[0]";
+connectAttr "biped:leg_l_ik_pv_ctrl_dst.m" "biped:leg_l_ik_pv_ctrl_matrixSum.i[1]"
+		;
+connectAttr "biped:leg_l_ik_pv_ctrl_offset.m" "biped:leg_l_ik_pv_ctrl_matrixSum.i[2]"
+		;
+connectAttr "biped:heel_l_ctrl.m" "biped:heel_l_ctrl_matrixSum.i[0]";
+connectAttr "biped:heel_l_ctrl_dst.m" "biped:heel_l_ctrl_matrixSum.i[1]";
+connectAttr "biped:heel_l_ctrl_offset.m" "biped:heel_l_ctrl_matrixSum.i[2]";
+connectAttr "biped:toe_l_ctrl.m" "biped:toe_l_ctrl_matrixSum.i[0]";
+connectAttr "biped:toe_l_ctrl_dst.m" "biped:toe_l_ctrl_matrixSum.i[1]";
+connectAttr "biped:toe_l_ctrl_offset.m" "biped:toe_l_ctrl_matrixSum.i[2]";
+connectAttr "biped:ball_l_ctrl.m" "biped:ball_l_ctrl_matrixSum.i[0]";
+connectAttr "biped:ball_l_ctrl_dst.m" "biped:ball_l_ctrl_matrixSum.i[1]";
+connectAttr "biped:ball_l_ctrl_offset.m" "biped:ball_l_ctrl_matrixSum.i[2]";
+connectAttr "biped:thigh_l_ik_ctrl.matrixSum" "decomposeMatrix5.imat";
+connectAttr "biped:leg_l_ik_pv_ctrl.matrixSum" "decomposeMatrix6.imat";
+connectAttr "biped:ball_l_ctrl.matrixSum" "multMatrix1.i[1]";
+connectAttr "biped:toe_l_ctrl.matrixSum" "multMatrix1.i[2]";
+connectAttr "biped:heel_l_ctrl.matrixSum" "multMatrix1.i[3]";
+connectAttr "biped:foot_l_ik_ctrl.matrixSum" "multMatrix1.i[4]";
+connectAttr "biped:leg_l_ik_eff_ctrl.matrixSum" "multMatrix1.i[5]";
+connectAttr "decomposeMatrix5.ot" "mue_ikTwoBone1.tup";
+connectAttr "decomposeMatrix7.ot" "mue_ikTwoBone1.teff";
+connectAttr "decomposeMatrix6.ot" "mue_ikTwoBone1.tpv";
+connectAttr "len_up.output" "mue_ikTwoBone1.lenup";
+connectAttr "len_low.output" "mue_ikTwoBone1.lenlow";
+connectAttr "multMatrix1.o" "decomposeMatrix7.imat";
+connectAttr "biped:thigh_l_ik.sx" "len_up.input1";
+connectAttr "biped:calf_l_ik.sx" "len_low.input1";
+connectAttr "mue_ikTwoBone1.rroot" "composeMatrix1.ir";
+connectAttr "composeMatrix1.omat" "multMatrix2.i[0]";
+connectAttr "multMatrix2.o" "decomposeMatrix8.imat";
+connectAttr "mue_ikTwoBone1.rmid" "composeMatrix2.ir";
+connectAttr "composeMatrix2.omat" "multMatrix3.i[0]";
+connectAttr "multMatrix3.o" "decomposeMatrix9.imat";
+connectAttr "multMatrix1.o" "multMatrix4.i[0]";
+connectAttr "biped:thigh_l_ik.im" "multMatrix4.i[1]";
+connectAttr "biped:calf_l_ik.im" "multMatrix4.i[2]";
+connectAttr "composeMatrix3.omat" "multMatrix4.i[3]";
+connectAttr "biped:calf_l_ik.s" "composeMatrix3.is";
+connectAttr "multMatrix4.o" "decomposeMatrix10.imat";
+connectAttr "biped:toe_l_ctrl.matrixSum" "multMatrix5.i[0]";
+connectAttr "biped:heel_l_ctrl.matrixSum" "multMatrix5.i[1]";
+connectAttr "biped:foot_l_ik_ctrl.matrixSum" "multMatrix5.i[2]";
+connectAttr "biped:leg_l_ik_eff_ctrl.matrixSum" "multMatrix5.i[3]";
+connectAttr "biped:thigh_l_ik.im" "multMatrix5.i[4]";
+connectAttr "biped:calf_l_ik.im" "multMatrix5.i[5]";
+connectAttr "biped:foot_l_ik.im" "multMatrix5.i[6]";
+connectAttr "multMatrix5.o" "decomposeMatrix11.imat";
+connectAttr "biped:thigh_l_ik_ctrl.matrixSum" "biped:thigh_l_ik_ctrl_constrainT_mm.i[0]"
+		;
+connectAttr "biped:thigh_l_ik_ctrl_constrainT_mm.o" "biped:thigh_l_ik_ctrl_constrainT_dm.imat"
+		;
+connectAttr "biped:thigh_l_ik_ctrl.matrixSum" "distanceBetween1.im1";
+connectAttr "biped:leg_l_ik_eff_ctrl.matrixSum" "distanceBetween1.im2";
+connectAttr "distanceBetween1.d" "multiplyDivide5.i1x";
+connectAttr "distanceBetween1.d" "condition1.ft";
+connectAttr "multiplyDivide5.ox" "condition1.ctr";
+connectAttr "biped:leg_l_ik_eff_ctrl.stretch" "mue_choiceTransform1.sel";
+connectAttr "condition1.ocr" "mue_choiceTransform1.s[1].sx";
+connectAttr "biped:thigh_l_ik_ctrl.stretchUp" "multiplyDivide6.i1x";
+connectAttr "mue_choiceTransform1.osx" "multiplyDivide6.i2x";
+connectAttr "biped:calf_l_ik_ctrl.stretchLow" "multiplyDivide7.i1x";
+connectAttr "mue_choiceTransform1.osx" "multiplyDivide7.i2x";
+connectAttr "biped:thigh_l_ik_ctrl.matrixSum" "distanceBetween2.im1";
+connectAttr "biped:leg_l_ik_pv_ctrl.matrixSum" "distanceBetween2.im2";
+connectAttr "biped:leg_l_ik_pv_ctrl.matrixSum" "distanceBetween3.im1";
+connectAttr "biped:leg_l_ik_eff_ctrl.matrixSum" "distanceBetween3.im2";
+connectAttr "distanceBetween2.d" "multiplyDivide8.i1x";
+connectAttr "distanceBetween3.d" "multiplyDivide8.i1y";
+connectAttr "multiplyDivide6.ox" "mue_choiceTransform2.s[0].sx";
+connectAttr "multiplyDivide8.ox" "mue_choiceTransform2.s[1].sx";
+connectAttr "biped:leg_l_ik_pv_ctrl.lock" "mue_choiceTransform2.sel";
+connectAttr "multiplyDivide7.ox" "mue_choiceTransform3.s[0].sx";
+connectAttr "multiplyDivide8.oy" "mue_choiceTransform3.s[1].sx";
+connectAttr "biped:leg_l_ik_pv_ctrl.lock" "mue_choiceTransform3.sel";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "mue_choiceTransform4.sel";
+connectAttr "biped:thigh_l_ik.t" "mue_choiceTransform4.t[0]";
+connectAttr "biped:thigh_l_fk.t" "mue_choiceTransform4.t[1]";
+connectAttr "biped:thigh_l_ik.r" "mue_choiceTransform4.r[0]";
+connectAttr "biped:thigh_l_fk.r" "mue_choiceTransform4.r[1]";
+connectAttr "biped:thigh_l_ik.s" "mue_choiceTransform4.s[0]";
+connectAttr "biped:thigh_l_fk.s" "mue_choiceTransform4.s[1]";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "mue_choiceTransform5.sel";
+connectAttr "biped:calf_l_ik.t" "mue_choiceTransform5.t[0]";
+connectAttr "biped:calf_l_fk.t" "mue_choiceTransform5.t[1]";
+connectAttr "biped:calf_l_ik.r" "mue_choiceTransform5.r[0]";
+connectAttr "biped:calf_l_fk.r" "mue_choiceTransform5.r[1]";
+connectAttr "biped:calf_l_ik.s" "mue_choiceTransform5.s[0]";
+connectAttr "biped:calf_l_fk.s" "mue_choiceTransform5.s[1]";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "mue_choiceTransform6.sel";
+connectAttr "biped:foot_l_ik.t" "mue_choiceTransform6.t[0]";
+connectAttr "biped:foot_l_fk.t" "mue_choiceTransform6.t[1]";
+connectAttr "biped:foot_l_ik.r" "mue_choiceTransform6.r[0]";
+connectAttr "biped:foot_l_fk.r" "mue_choiceTransform6.r[1]";
+connectAttr "biped:foot_l_ik.s" "mue_choiceTransform6.s[0]";
+connectAttr "biped:foot_l_fk.s" "mue_choiceTransform6.s[1]";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "mue_choiceTransform7.sel";
+connectAttr "biped:ball_l_ik.t" "mue_choiceTransform7.t[0]";
+connectAttr "biped:ball_l_fk.t" "mue_choiceTransform7.t[1]";
+connectAttr "biped:ball_l_ik.r" "mue_choiceTransform7.r[0]";
+connectAttr "biped:ball_l_fk.r" "mue_choiceTransform7.r[1]";
+connectAttr "biped:ball_l_ik.s" "mue_choiceTransform7.s[0]";
+connectAttr "biped:ball_l_fk.s" "mue_choiceTransform7.s[1]";
+connectAttr "biped:thigh_l_fk_ctrl.fk" "reverse1.ix";
 connectAttr "defaultRenderLayer.msg" ":defaultRenderingList1.r" -na;
 // End of biped.ma

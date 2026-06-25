@@ -4,12 +4,17 @@ from maya import cmds
 
 import cymel.main as cm
 
+from mue_maya_scripts.utils import joint_chain
+
 import cymel.main as cm
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
+
+
+# TODO: upvector を引数として渡す
 
 
 def main(targets, ctrl_parent):
@@ -28,9 +33,13 @@ def main(targets, ctrl_parent):
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], grp_setup)
     target_pv = cm.O(cmds.createNode("transform"))
-    cmds.parent(target_pv, targets_ik[1])
-    cmds.makeIdentity(target_pv)
-    target_pv.tz.set(-1*(targets_ik[1].tx.get() + targets_ik[2].tx.get()))
+    target_pv = cm.O(cmds.createNode("transform"))
+    target_pv_pos = joint_chain.calculate_pole_vector_position(targets_ik[0], targets_ik[1], targets_ik[2])
+    cmds.xform(
+        target_pv,
+        ws=True,
+        t=(target_pv_pos.x, target_pv_pos.y, target_pv_pos.z)
+    )
 
     ctrls_ik = create_controls_ik(*targets_ik, target_pv, ctrl_parent)
     # up vector is positive y
