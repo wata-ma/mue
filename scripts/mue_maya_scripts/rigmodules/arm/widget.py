@@ -6,24 +6,45 @@ import cymel.main as cm
 from . import build as arm_build
 
 
-# TODO: up vector を指定するボタンを実装する。
-
-
 class ArmWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(ArmWidget, self).__init__(*args, **kwargs)
 
+        layout = QtWidgets.QFormLayout()
+        self.setLayout(layout)
+
         self.target_root_line_edit = QtWidgets.QLineEdit()
         self.target_root_line_edit.setReadOnly(True)
-        
+        layout.addRow("Upper Arm Joint", self.target_root_line_edit)        
+
         self.target_mid_line_edit = QtWidgets.QLineEdit()
         self.target_mid_line_edit.setReadOnly(True)
+        layout.addRow("Forearm Joint", self.target_mid_line_edit)
 
         self.target_end_line_edit = QtWidgets.QLineEdit()
         self.target_end_line_edit.setReadOnly(True)
+        layout.addRow("Hand Joint", self.target_end_line_edit)
 
         self.target_root_parent_line_edit = QtWidgets.QLineEdit()
         self.target_root_parent_line_edit.setReadOnly(True)
+        layout.addRow("Upper Arm Parent Joint", self.target_root_parent_line_edit)
+
+        # Up Vector Button
+        self.button_group = QtWidgets.QButtonGroup(self)
+        layout_radio = QtWidgets.QHBoxLayout()
+        self._buttons = {}
+        for enum_member in arm_build.UpVector:
+            btn = QtWidgets.QRadioButton(enum_member.name)
+            self.button_group.addButton(
+                btn,
+                enum_member.value
+            )
+            self._buttons[enum_member] = btn
+            layout_radio.addWidget(btn)
+        self._buttons[
+            arm_build.UpVector.POSITIVE_Y
+        ].setChecked(True)
+        layout.addRow("Up Vector", layout_radio)
 
         self.set_button = QtWidgets.QPushButton("Set")
         self.build_button = QtWidgets.QPushButton("Build")
@@ -33,16 +54,6 @@ class ArmWidget(QtWidgets.QWidget):
         button_layout = QtWidgets.QHBoxLayout()
         button_layout.addWidget(self.set_button)
         button_layout.addWidget(self.build_button)
-
-        layout = QtWidgets.QFormLayout()
-        self.setLayout(layout)
-
-        layout.addRow("Upper Arm Joint", self.target_root_line_edit)
-        layout.addRow("Forearm Joint", self.target_mid_line_edit)
-        layout.addRow("Hand Joint", self.target_end_line_edit)
-        layout.addRow("Upper Arm Parent Joint", self.target_root_parent_line_edit)
-        
-
         layout.addRow("", button_layout)
 
         self.set_button.clicked.connect(self.on_set_clicked)
@@ -61,4 +72,5 @@ class ArmWidget(QtWidgets.QWidget):
         text_end = self.target_end_line_edit.text()
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
-        arm_build.main(targets, cm.nt.Transform(text_root_parent))
+        upvector = arm_build.UpVector(self.button_group.checkedId())
+        arm_build.main(targets, cm.nt.Transform(text_root_parent), upvector)

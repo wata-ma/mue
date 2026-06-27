@@ -14,10 +14,14 @@ import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_st
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 
 
-# TODO: upvector を引数として渡す
+class UpVector(Enum):
+    POSITIVE_Y = 0
+    NEGATIVE_Y = 1
+    POSITIVE_Z = 2
+    NEGATIVE_Z = 3
 
 
-def main(targets, ctrl_parent):
+def main(targets, ctrl_parent, up_vector: UpVector):
     end_parts_name = "hand"
     limb_value = "arm"
     grp_setup_name = targets[2].name().replace(end_parts_name, limb_value) + "_setup_grp"
@@ -43,7 +47,7 @@ def main(targets, ctrl_parent):
 
     ctrls_ik = create_controls_ik(*targets_ik, target_pv, ctrl_parent)
     # up vector is positive y
-    setup_ik(*targets_ik, *ctrls_ik, grp_setup)
+    setup_ik(*targets_ik, *ctrls_ik, up_vector)
     cmds.delete(target_pv)
 
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
@@ -106,13 +110,25 @@ def create_controls_ik(target_ik_root, target_ik_mid, target_ik_end, target_pv, 
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
 
 
-def setup_ik(root_ik_jnt, mid_ik_jnt, end_ik_jnt, ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv, grp_setup):
+def setup_ik(
+        root_ik_jnt,
+        mid_ik_jnt,
+        end_ik_jnt,
+        
+        ctrl_root_ik,
+        ctrl_mid_ik,
+        ctrl_ik_eff,
+        ctrl_ik_end,
+        ctrl_ik_pv,
+        
+        up_vector: UpVector):
+
     constrain_target_ik_T_root(ctrl_root_ik, root_ik_jnt)
     dm_root = ctrl_root_ik.decompose_matrix_sum()
     dm_eff = ctrl_ik_eff.decompose_matrix_sum()
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
 
-    constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt)    # plugin がロードされていなければエラー
+    constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt, up_vector)    # plugin がロードされていなければエラー
     constrain_target_ik_R_end(ctrl_ik_end, ctrl_ik_eff, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
 
     mue_switch_stretchy_lock.build(
@@ -127,11 +143,12 @@ def ik_two_bone(
     ctrl_pv_matrix_sum_decomposed,
     target_root,
     target_mid,
-    target_end
+    target_end,
+    up_vector: UpVector
     ):
-    # TODO: up vector をベクターで渡す。今はint を渡している。
     # TODO: name
     ik = cm.O(cmds.createNode("mue_ikTwoBone"))
+    ik.upVector.set(up_vector.value)
     ctrl_root_matrix_sum_decomposed.ot.connectTo(ik.translateRoot)
     ctrl_eff_matrix_sum_decomposed.ot.connectTo(ik.translateEff)
     ctrl_pv_matrix_sum_decomposed.ot.connectTo(ik.translatePv)
@@ -158,7 +175,8 @@ def constrain_targets_ik_R_root_mid(
     ctrl_pv_matrix_sum_decomposed,
     target_root,
     target_mid,
-    target_end
+    target_end,
+    up_vector: UpVector
     ):
     # TODO: up vector をベクターで渡す。今はint を渡している。
     ik_ = ik_two_bone(
@@ -167,7 +185,8 @@ def constrain_targets_ik_R_root_mid(
         ctrl_pv_matrix_sum_decomposed,
         target_root,
         target_mid,
-        target_end)
+        target_end,
+        up_vector)
 
     mm_root = multiply_ik_rot_mat_and_target_jo_inv_mat(ik_.rotateRoot, target_root)
     dm_root = cm.O(cmds.createNode("decomposeMatrix"))
