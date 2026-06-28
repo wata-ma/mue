@@ -4,7 +4,7 @@ from PySide2 import QtWidgets, QtCore
 import cymel.main as cm
 
 from . import build as add_ctrl_build
-
+from .. import ui
 
 class AddControlWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -16,23 +16,15 @@ class AddControlWidget(QtWidgets.QWidget):
         self.target_line_edit = QtWidgets.QLineEdit()
         self.target_line_edit.setReadOnly(True)
         layout.addRow("Joint", self.target_line_edit)
+
         self.target_parent_line_edit = QtWidgets.QLineEdit()
         self.target_parent_line_edit.setReadOnly(True)
         layout.addRow("Parent Joint", self.target_parent_line_edit)
 
-        self.set_button = QtWidgets.QPushButton("Set")
-        self.build_button = QtWidgets.QPushButton("Build")
-        policy = QtWidgets.QSizePolicy.Expanding
-        self.set_button.setSizePolicy(policy, policy)
-        self.build_button.setSizePolicy(policy, policy)
-        button_layout = QtWidgets.QHBoxLayout()
-        button_layout.addWidget(self.set_button)
-        button_layout.addWidget(self.build_button)
+        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
         layout.addRow("", button_layout)
 
-        self.set_button.clicked.connect(self.on_set_clicked)
-        self.build_button.clicked.connect(self.on_build_clicked)
-            
+
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
         self.target_line_edit.setText(selection[0])
@@ -45,3 +37,12 @@ class AddControlWidget(QtWidgets.QWidget):
         text_target_parent = self.target_parent_line_edit.text()
         target_parent = cm.nt.Transform(text_target_parent)
         add_ctrl_build.main(target, target_parent)
+
+    
+    def on_swap_side_clicked(self):
+        ui.swap_side_lineedits(
+            (
+                self.target_line_edit,
+                self.target_parent_line_edit
+            )
+        )

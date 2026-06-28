@@ -4,6 +4,7 @@ from PySide2 import QtWidgets, QtCore
 import cymel.main as cm
 
 from . import build as arm_build
+from .. import ui
 
 
 class ArmWidget(QtWidgets.QWidget):
@@ -46,25 +47,17 @@ class ArmWidget(QtWidgets.QWidget):
         ].setChecked(True)
         layout.addRow("Secondary Axis", layout_radio)
 
-        self.set_button = QtWidgets.QPushButton("Set")
-        self.build_button = QtWidgets.QPushButton("Build")
-        policy = QtWidgets.QSizePolicy.Expanding
-        self.set_button.setSizePolicy(policy, policy)
-        self.build_button.setSizePolicy(policy, policy)
-        button_layout = QtWidgets.QHBoxLayout()
-        button_layout.addWidget(self.set_button)
-        button_layout.addWidget(self.build_button)
+        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
         layout.addRow("", button_layout)
 
-        self.set_button.clicked.connect(self.on_set_clicked)
-        self.build_button.clicked.connect(self.on_build_clicked)
-            
+
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
         self.target_root_line_edit.setText(selection[0])
         self.target_mid_line_edit.setText(selection[1])
         self.target_end_line_edit.setText(selection[2])
         self.target_root_parent_line_edit.setText(selection[3])
+
 
     def on_build_clicked(self):
         text_root = self.target_root_line_edit.text()
@@ -74,3 +67,14 @@ class ArmWidget(QtWidgets.QWidget):
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
         upvector = arm_build.SecondaryAxis(self.button_group.checkedId())
         arm_build.main(targets, cm.nt.Transform(text_root_parent), upvector)
+
+
+    def on_swap_side_clicked(self):
+        ui.swap_side_lineedits(
+            (
+                self.target_root_line_edit,
+                self.target_mid_line_edit,
+                self.target_end_line_edit,
+                self.target_root_parent_line_edit,
+            )
+        )

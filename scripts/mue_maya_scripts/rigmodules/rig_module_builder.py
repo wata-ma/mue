@@ -28,22 +28,18 @@ class MainWindow(QtWidgets.QMainWindow):
         tabs = QtWidgets.QTabWidget()
         self.setCentralWidget(tabs)
 
-        widget_root_ = widget_root.RootWidget()
-        widget_add_ctrl = widget_addctrl.AddControlWidget()
-        widget_spine_ = widget_spine.SpineWidget()
-        widget_clavicle_ = widget_clavicle.ClavicleWidget()
-        widget_arm_ = widget_arm.ArmWidget()
-        widget_hand_ = widget_hand.HandWidget()
-        widget_legFoot_ = widget_legfoot.LegFootWidget()
+        MODULES = [
+            ("Root", widget_root.RootWidget),
+            ("Add Control", widget_addctrl.AddControlWidget),
+            ("Spine", widget_spine.SpineWidget),
+            ("Clavicle", widget_clavicle.ClavicleWidget),
+            ("Arm", widget_arm.ArmWidget),
+            ("Hand", widget_hand.HandWidget),
+            ("Leg Foot", widget_legfoot.LegFootWidget),
+        ]
 
-        tabs.addTab(widget_root_, "Root")
-        tabs.addTab(widget_add_ctrl, "Add Control")
-        tabs.addTab(widget_spine_, "Spine")
-        tabs.addTab(widget_clavicle_, "Clavicle")
-        tabs.addTab(widget_arm_, "Arm")
-        tabs.addTab(widget_hand_, "Hand")
-        tabs.addTab(widget_legFoot_, "Leg Foot")
-
+        for label, widget_cls in MODULES:
+            tabs.addTab(widget_cls(), label)
 
 main_window = MainWindow(parent=get_maya_main_window())
 main_window.show()
