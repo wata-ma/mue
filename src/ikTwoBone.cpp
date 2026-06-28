@@ -76,15 +76,15 @@ MStatus IkTwoBone::initialize()
 
 		// TODO: vector を渡す
 		MFnEnumAttribute eAttr;
-		upVector = eAttr.create("upVector", "uv");
+		upVector = eAttr.create("secondaryAxis", "sa");
 		eAttr.setWritable(true);
 		eAttr.setReadable(true);
 		eAttr.setStorable(true);
 		//eAttr.setKeyable(true);
-		eAttr.addField("positive Y", 0);
-		eAttr.addField("negative Y", 1);
-		eAttr.addField("positive Z", 2);
-		eAttr.addField("negative Z", 3);
+		eAttr.addField("negative Z", 0);
+		eAttr.addField("positive Z", 1);
+		eAttr.addField("negative Y", 2);
+		eAttr.addField("positive Z", 3);
 
 
 		// output
