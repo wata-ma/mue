@@ -50,3 +50,4 @@ def swap_side(text: str):
         return text.replace("_l", "_r")
     elif "_r" in text:
         return text.replace("_r", "_l")
+    return text

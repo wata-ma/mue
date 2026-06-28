@@ -31,7 +31,7 @@ def build(ctrl_root, ctrl_end, target_root, ctrl_parent):
     cmds.parent(ctrl_root_dummy, ctrl_parent)
 
     # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
-    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_parent.name() + "_dummy")
+    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_root.name() + "_parent_dummy")
     cmds.matchTransform(ctrl_parent_dummy, ctrl_parent)
     cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
     cmds.parent(ctrl_end.offset, ctrl_parent_dummy)

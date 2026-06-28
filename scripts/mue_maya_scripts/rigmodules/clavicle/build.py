@@ -12,7 +12,7 @@ importlib.reload(mue_fk_sdk_chain)
 def main(target_root, target_end, target_parent):
     ctrl_root = mue_ctrl.Control.createNode(target_root.name() + "_ctrl", target_root, target_parent)
     ctrl_root.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
-    ctrl_end = mue_ctrl.Control.createNode(target_end.name() + "_ctrl", target_end, target_parent)
+    ctrl_end = mue_ctrl.Control.createNode(target_root.name() + "_end_ctrl", target_end, target_parent)
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     mue_aim.build(ctrl_root, ctrl_end, target_root, target_parent)
     mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root, "root", "clavicle")
