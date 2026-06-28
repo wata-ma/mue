@@ -44,11 +44,11 @@ class LegFootWidget(QtWidgets.QWidget):
         self.target_root_parent_line_edit.setReadOnly(True)
         layout.addRow("Leg Parent Joint", self.target_root_parent_line_edit)
 
-        # Up Vector Button
+        # Secondary Axis Button
         self.button_group = QtWidgets.QButtonGroup(self)
         layout_radio = QtWidgets.QHBoxLayout()
         self._buttons = {}
-        for enum_member in build_leg_foot.UpVector:
+        for enum_member in build_leg_foot.SecondaryAxis:
             btn = QtWidgets.QRadioButton(enum_member.name)
             self.button_group.addButton(
                 btn,
@@ -57,9 +57,9 @@ class LegFootWidget(QtWidgets.QWidget):
             self._buttons[enum_member] = btn
             layout_radio.addWidget(btn)
         self._buttons[
-            build_leg_foot.UpVector.POSITIVE_Y
+            build_leg_foot.SecondaryAxis.POSITIVE_Y
         ].setChecked(True)
-        layout.addRow("Up Vector", layout_radio)
+        layout.addRow("Secondary Axis", layout_radio)
 
 
         self.set_button = QtWidgets.QPushButton("Set")
@@ -95,5 +95,5 @@ class LegFootWidget(QtWidgets.QWidget):
 
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end), cm.nt.Transform(text_ball))
-        upvector = build_leg_foot.UpVector(self.button_group.checkedId())
+        upvector = build_leg_foot.SecondaryAxis(self.button_group.checkedId())
         build_leg_foot.main(targets, cm.nt.Joint(text_toe), cm.nt.Joint(text_heel), cm.nt.Transform(text_root_parent), upvector)

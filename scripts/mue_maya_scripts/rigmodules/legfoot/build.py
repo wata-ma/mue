@@ -16,14 +16,15 @@ import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 # TODO: foot ik scale
 # TODO: コントロールの階層に一貫性がない
 # TODO: lowerleg_l_ik_ctrl だけsetup 階層下で、lowerleg_l_ik と同じ階層
-class UpVector(Enum):
-    POSITIVE_Y = 0
-    NEGATIVE_Y = 1
-    POSITIVE_Z = 2
-    NEGATIVE_Z = 3
+class SecondaryAxis(Enum):
+    NEGATIVE_Z = 0
+    POSITIVE_Z = 1
+    NEGATIVE_Y = 2
+    POSITIVE_Y = 3
 
 
-def main(targets, target_toe, target_heel, ctrl_parent, up_vector: UpVector):
+
+def main(targets, target_toe, target_heel, ctrl_parent, secondary_axis: SecondaryAxis):
     """
     targets はroot, mid, end, ball
     """
@@ -56,7 +57,7 @@ def main(targets, target_toe, target_heel, ctrl_parent, up_vector: UpVector):
     cmds.parent(targets_ik[0], grp_setup)
 
 
-    setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, up_vector)
+    setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, secondary_axis)
     
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
 
@@ -146,7 +147,7 @@ def create_controls_ik_foot(target_ball, target_toe, target_heel, ctrl_foot):
 
 def setup_ik(root_ik_jnt, mid_ik_jnt, end_ik_jnt, target_ball,
              ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv, ctrl_ball, ctrl_toe, ctrl_heel,
-             up_vector: UpVector):
+             secondary_axis: SecondaryAxis):
     dm_root = ctrl_root_ik.decompose_matrix_sum()
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
     
@@ -155,7 +156,7 @@ def setup_ik(root_ik_jnt, mid_ik_jnt, end_ik_jnt, target_ball,
         dm_root, dm_pv,
         root_ik_jnt, mid_ik_jnt, end_ik_jnt, target_ball,
         ctrl_ball, ctrl_toe, ctrl_heel, ctrl_ik_end, ctrl_ik_eff,
-        up_vector)
+        secondary_axis)
     
     constrain_T_ik_root(ctrl_root_ik, root_ik_jnt)
 
@@ -177,7 +178,7 @@ def constrain_R_ik_leg_ball(
     ctrl_heel,
     ctrl_end,
     ctrl_eff,
-    up_vector: UpVector
+    secondary_axis: SecondaryAxis
     ):
 
     eff_name = target_end.name().replace("foot", "leg") + "_eff"
@@ -186,7 +187,7 @@ def constrain_R_ik_leg_ball(
     attr_mm_sum = matrix_sum_ctrls_eff_foot(eff, ctrl_ball, ctrl_toe, ctrl_heel, ctrl_end, ctrl_eff)
     
     # cons_R(root, mid)
-    ik_ = ik_two_bone(attr_mm_sum, ctrl_root_matrix_sum_decomposed, ctrl_pv_matrix_sum_decomposed, target_root, target_mid, target_end, up_vector)
+    ik_ = ik_two_bone(attr_mm_sum, ctrl_root_matrix_sum_decomposed, ctrl_pv_matrix_sum_decomposed, target_root, target_mid, target_end, secondary_axis)
     mm_root = multiply_ik_rot_mat_and_target_jo_inv_mat(ik_.rotateRoot, target_root)
     dm_root = cm.O(cmds.createNode("decomposeMatrix"))
     mm_root.matrixSum.connectTo(dm_root.inputMatrix)
@@ -354,11 +355,11 @@ def ik_two_bone(
     target_mid,
     target_end,
 
-    up_vector: UpVector
+    secondary_axis: SecondaryAxis
     ):
     # TODO: name
     ik = cm.O(cmds.createNode("mue_ikTwoBone"))
-    ik.upVector.set(up_vector.value)
+    ik.secondaryAxis.set(secondary_axis.value)
     ctrl_root_matrix_sum_decomposed.ot.connectTo(ik.translateRoot)
 
     dm = cm.O(cmds.createNode("decomposeMatrix"))

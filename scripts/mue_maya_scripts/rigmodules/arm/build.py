@@ -14,14 +14,14 @@ import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_st
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 
 
-class UpVector(Enum):
-    POSITIVE_Y = 0
-    NEGATIVE_Y = 1
-    POSITIVE_Z = 2
-    NEGATIVE_Z = 3
+class SecondaryAxis(Enum):
+    NEGATIVE_Z = 0
+    POSITIVE_Z = 1
+    NEGATIVE_Y = 2
+    POSITIVE_Y = 3
 
 
-def main(targets, ctrl_parent, up_vector: UpVector):
+def main(targets, ctrl_parent, secondary_axis: SecondaryAxis):
     end_parts_name = "hand"
     limb_value = "arm"
     grp_setup_name = targets[2].name().replace(end_parts_name, limb_value) + "_setup_grp"
@@ -47,7 +47,7 @@ def main(targets, ctrl_parent, up_vector: UpVector):
 
     ctrls_ik = create_controls_ik(*targets_ik, target_pv, ctrl_parent)
     # up vector is positive y
-    setup_ik(*targets_ik, *ctrls_ik, up_vector)
+    setup_ik(*targets_ik, *ctrls_ik, secondary_axis)
     cmds.delete(target_pv)
 
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
@@ -121,14 +121,14 @@ def setup_ik(
         ctrl_ik_end,
         ctrl_ik_pv,
         
-        up_vector: UpVector):
+        secondary_axis: SecondaryAxis):
 
     constrain_target_ik_T_root(ctrl_root_ik, root_ik_jnt)
     dm_root = ctrl_root_ik.decompose_matrix_sum()
     dm_eff = ctrl_ik_eff.decompose_matrix_sum()
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
 
-    constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt, up_vector)    # plugin がロードされていなければエラー
+    constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt, secondary_axis)    # plugin がロードされていなければエラー
     constrain_target_ik_R_end(ctrl_ik_end, ctrl_ik_eff, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
 
     mue_switch_stretchy_lock.build(
@@ -144,11 +144,11 @@ def ik_two_bone(
     target_root,
     target_mid,
     target_end,
-    up_vector: UpVector
+    secondary_axis: SecondaryAxis
     ):
     # TODO: name
     ik = cm.O(cmds.createNode("mue_ikTwoBone"))
-    ik.upVector.set(up_vector.value)
+    ik.secondaryAxis.set(secondary_axis.value)
     ctrl_root_matrix_sum_decomposed.ot.connectTo(ik.translateRoot)
     ctrl_eff_matrix_sum_decomposed.ot.connectTo(ik.translateEff)
     ctrl_pv_matrix_sum_decomposed.ot.connectTo(ik.translatePv)
@@ -176,7 +176,7 @@ def constrain_targets_ik_R_root_mid(
     target_root,
     target_mid,
     target_end,
-    up_vector: UpVector
+    secondary_axis: SecondaryAxis
     ):
     # TODO: up vector をベクターで渡す。今はint を渡している。
     ik_ = ik_two_bone(
@@ -186,7 +186,7 @@ def constrain_targets_ik_R_root_mid(
         target_root,
         target_mid,
         target_end,
-        up_vector)
+        secondary_axis)
 
     mm_root = multiply_ik_rot_mat_and_target_jo_inv_mat(ik_.rotateRoot, target_root)
     dm_root = cm.O(cmds.createNode("decomposeMatrix"))
