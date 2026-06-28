@@ -1,6 +1,6 @@
 from maya import OpenMayaUI
 
-from PySide2 import QtWidgets, QtCore
+from PySide2 import QtWidgets
 from shiboken2 import wrapInstance
 
 from . root import widget as widget_root
@@ -41,5 +41,7 @@ class MainWindow(QtWidgets.QMainWindow):
         for label, widget_cls in MODULES:
             tabs.addTab(widget_cls(), label)
 
-main_window = MainWindow(parent=get_maya_main_window())
-main_window.show()
+
+def show():
+    main_window = MainWindow(parent=get_maya_main_window())
+    main_window.show()
