@@ -20,6 +20,7 @@ public:
 	static MObject lenUp;
 	static MObject lenLow;
 	static MObject upVector;
+	static MObject primaryAxis;
 	
 	// output
 	static MObject rotateRoot;

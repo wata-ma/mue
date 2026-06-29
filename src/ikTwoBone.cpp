@@ -21,6 +21,7 @@ MObject IkTwoBone::translatePv;
 MObject IkTwoBone::lenUp;
 MObject IkTwoBone::lenLow;
 
+MObject IkTwoBone::primaryAxis;
 MObject IkTwoBone::upVector;
 
 // output
@@ -71,8 +72,13 @@ MStatus IkTwoBone::initialize()
 		nAttr.setReadable(true);
 		nAttr.setStorable(true);
 
-
-
+		MFnEnumAttribute eAttr_pa;
+		primaryAxis = eAttr_pa.create("primaryAxis", "pa");
+		eAttr_pa.setWritable(true);
+		eAttr_pa.setReadable(true);
+		eAttr_pa.setStorable(true);
+		eAttr_pa.addField("positive X", 0);
+		eAttr_pa.addField("negative X", 1);
 
 		// TODO: vector を渡す
 		MFnEnumAttribute eAttr;
@@ -115,7 +121,7 @@ MStatus IkTwoBone::initialize()
 		addAttribute(translatePv);
 		addAttribute(lenUp);
 		addAttribute(lenLow);
-		
+		addAttribute(primaryAxis);
 		addAttribute(upVector);
 		// output
 		addAttribute(rotateRoot);
@@ -192,6 +198,16 @@ MStatus IkTwoBone::initialize()
 			attributeAffects(upVector, rotateLowX);
 			attributeAffects(upVector, rotateLowY);
 			attributeAffects(upVector, rotateLowZ);
+
+			attributeAffects(primaryAxis, rotateRoot);
+			attributeAffects(primaryAxis, rotateRootX);
+			attributeAffects(primaryAxis, rotateRootY);
+			attributeAffects(primaryAxis, rotateRootZ);
+			attributeAffects(primaryAxis, rotateLow);
+			attributeAffects(primaryAxis, rotateLowX);
+			attributeAffects(primaryAxis, rotateLowY);
+			attributeAffects(primaryAxis, rotateLowZ);
+
 		}
 	}
 	return MS::kSuccess;
@@ -241,11 +257,55 @@ MStatus IkTwoBone::compute(const MPlug& plug, MDataBlock& data)
 	MVector zVec = aim ^ yVec;
 	zVec.normalize();
 
-	MMatrix aimMat;
-	aimMat[0][0] = aim.x; aimMat[0][1] = aim.y; aimMat[0][2] = aim.z; aimMat[0][3] = 0.0;
-	aimMat[1][0] = yVec.x; aimMat[1][1] = yVec.y; aimMat[1][2] = yVec.z; aimMat[1][3] = 0.0;
-	aimMat[2][0] = zVec.x; aimMat[2][1] = zVec.y; aimMat[2][2] = zVec.z; aimMat[2][3] = 0.0;
-	aimMat[3][0] = upPosVec.x; aimMat[3][1] = upPosVec.y; aimMat[3][2] = upPosVec.z; aimMat[3][3] = 1.0;
+	//------------------------------------------------------
+	// solver basis
+	//------------------------------------------------------
+
+	MMatrix solverBasis;
+
+	solverBasis[0][0] = aim.x;
+	solverBasis[0][1] = aim.y;
+	solverBasis[0][2] = aim.z;
+	solverBasis[0][3] = 0.0;
+
+	solverBasis[1][0] = yVec.x;
+	solverBasis[1][1] = yVec.y;
+	solverBasis[1][2] = yVec.z;
+	solverBasis[1][3] = 0.0;
+
+	solverBasis[2][0] = zVec.x;
+	solverBasis[2][1] = zVec.y;
+	solverBasis[2][2] = zVec.z;
+	solverBasis[2][3] = 0.0;
+
+	solverBasis[3][0] = upPosVec.x;
+	solverBasis[3][1] = upPosVec.y;
+	solverBasis[3][2] = upPosVec.z;
+	solverBasis[3][3] = 1.0;
+
+	//------------------------------------------------------
+	// primary axis offset
+	//------------------------------------------------------
+
+	MMatrix primaryOffset;
+	primaryOffset.setToIdentity();
+
+	unsigned int primaryAxisValue = data.inputValue(primaryAxis).asInt();
+
+	if (primaryAxisValue == 1) // negative X
+	{
+		primaryOffset[0][0] = -1.0;
+		primaryOffset[1][1] =  1.0;
+		primaryOffset[2][2] = -1.0;
+		primaryOffset[3][3] =  1.0;
+	}
+
+	//------------------------------------------------------
+	// final aim matrix
+	//------------------------------------------------------
+
+	MMatrix aimMat = primaryOffset * solverBasis;
+
 
 	// get rotate plane ik mat
 	double _rotateRoot = 0.0;
