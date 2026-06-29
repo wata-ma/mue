@@ -84,7 +84,7 @@ MStatus IkTwoBone::initialize()
 		eAttr.addField("negative Z", 0);
 		eAttr.addField("positive Z", 1);
 		eAttr.addField("negative Y", 2);
-		eAttr.addField("positive Z", 3);
+		eAttr.addField("positive Y", 3);
 
 
 		// output
