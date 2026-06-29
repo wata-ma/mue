@@ -49,7 +49,14 @@ def build(ctrl_root, ctrl_end, target_root, ctrl_parent):
     # aim matrix
     aim_mat = cm.O(cmds.createNode("aimMatrix"))
     aim_vec.output.connectTo(aim_mat.primaryTargetVector)
+    
+    target_end_mat_world = ctrl_end.worldMatrix.get()
+    target_root_mat_world_inv = target_root.worldInverseMatrix.get()
+    local_mat = target_end_mat_world * target_root_mat_world_inv
 
+    target_end_vec = local_mat.asT()
+
+    aim_mat.primary.primaryInputAxis.set(target_end_vec.normalize())
     aim_mm = cm.O(cmds.createNode("multMatrix"))
     aim_mat.outputMatrix.connectTo(aim_mm.matrixIn[0])
     aim_mm.matrixIn[1].set(get_joint_orient_inverse_matrix(target_root))
