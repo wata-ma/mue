@@ -241,46 +241,11 @@ MStatus IkTwoBone::compute(const MPlug& plug, MDataBlock& data)
 	MVector zVec = aim ^ yVec;
 	zVec.normalize();
 
-	std::array<std::array<double, 4>, 4> _aimMat;
-
-	// positive y
-	if (upVectorValue == 0)
-	{
-		_aimMat = { {
-		{ upToEffNormVec.x, upToEffNormVec.y, upToEffNormVec.z, 0.0 },
-		{ yVec.x,			yVec.y,			  yVec.z,			0.0 },
-		{ zVec.x,			zVec.y,			  zVec.z,			0.0 },
-		{ upPosVec.x,		upPosVec.y,		  upPosVec.z,		1.0 }
-		} };
-	}
-	
-	// negative y
-	else if (upVectorValue == 1)
-	{
-		_aimMat = { {
-		{ upToEffNormVec.x, upToEffNormVec.y,	upToEffNormVec.z,	0.0 },
-		{ -yVec.x,			-yVec.y,			-yVec.z,			0.0 },
-		{ zVec.x,			zVec.y,				zVec.z,				0.0 },
-		{ upPosVec.x,		upPosVec.y,			upPosVec.z,			1.0 }
-		} };
-	}
-	else if (upVectorValue == 2)
-	{
-		_aimMat = { {
-		{ upToEffNormVec.x, upToEffNormVec.y, upToEffNormVec.z, 0.0 },
-		{ -zVec.x,			-zVec.y,			  -zVec.z,			0.0 },
-		{ yVec.x,			yVec.y,			  yVec.z,			0.0 },
-		{ upPosVec.x,		upPosVec.y,		  upPosVec.z,		1.0 }
-		} };
-	}
-	
-
 	MMatrix aimMat;
-	for (unsigned int i = 0; i < 4; ++i) {
-		for (unsigned int j = 0; j < 4; ++j) {
-			aimMat[i][j] = _aimMat[i][j];
-		}
-	}
+	aimMat[0][0] = aim.x; aimMat[0][1] = aim.y; aimMat[0][2] = aim.z; aimMat[0][3] = 0.0;
+	aimMat[1][0] = yVec.x; aimMat[1][1] = yVec.y; aimMat[1][2] = yVec.z; aimMat[1][3] = 0.0;
+	aimMat[2][0] = zVec.x; aimMat[2][1] = zVec.y; aimMat[2][2] = zVec.z; aimMat[2][3] = 0.0;
+	aimMat[3][0] = upPosVec.x; aimMat[3][1] = upPosVec.y; aimMat[3][2] = upPosVec.z; aimMat[3][3] = 1.0;
 
 	// get rotate plane ik mat
 	double _rotateRoot = 0.0;
