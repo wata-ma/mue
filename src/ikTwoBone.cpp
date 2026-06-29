@@ -223,16 +223,25 @@ MStatus IkTwoBone::compute(const MPlug& plug, MDataBlock& data)
 	// rotate up
 	// get aim mat
 	// positive y, positive z, negative y, negative zの四択
-
-	MVector vecRootToPv = pvPosVec - upPosVec;
-	MVector upToEffNormVec = upToEffVec.normal();
-	MVector yVec = upToEffNormVec ^ vecRootToPv.normal();
-	MVector zVec = upToEffNormVec ^ yVec;
-
-	std::array<std::array<double, 4>, 4> _aimMat;
-
 	MDataHandle inH_upVector = data.inputValue(upVector);
 	unsigned int upVectorValue = inH_upVector.asInt();
+
+	MVector upToEffNormVec = upToEffVec.normal();
+	MVector aim = upToEffNormVec; // X 軸（例）
+	MVector vecRootToPv = pvPosVec - upPosVec;		
+	MVector upCandidate = vecRootToPv.normal();
+	MVector yVec = aim ^ upCandidate;
+	if (yVec.length() < 1e-6) {
+		// degenerate: choose world up or enum-based up
+		if (upVectorValue == 0) yVec = MVector(0,1,0);
+		else if (upVectorValue == 1) yVec = MVector(0,-1,0);
+		else yVec = MVector(0,0,1);
+	} 
+	yVec.normalize();
+	MVector zVec = aim ^ yVec;
+	zVec.normalize();
+
+	std::array<std::array<double, 4>, 4> _aimMat;
 
 	// positive y
 	if (upVectorValue == 0)
