@@ -157,13 +157,25 @@ def ik_two_bone(
     # TODO: name
     len_up = cm.O(cmds.createNode("math_Multiply", name="len_up"))
     target_root.sx.connectTo(len_up.input1)
-    len_up.input2.set(target_mid.tx.get())
+    
+    # up len init
+    target_mid_mat_world = target_mid.worldMatrix.get()
+    target_root_mat_world_inv = target_root.worldInverseMatrix.get()
+    local_mat = target_mid_mat_world * target_root_mat_world_inv
+    len_up_init = local_mat.asT().length()
+    len_up.input2.set(len_up_init)
     len_up.output.connectTo(ik.lengthUp)
     
     # TODO: name
     len_low = cm.O(cmds.createNode("math_Multiply", name="len_low"))
     target_mid.sx.connectTo(len_low.input1)
-    len_low.input2.set(target_end.tx.get())
+    
+    # low len init
+    target_end_mat_world = target_end.worldMatrix.get()
+    target_mid_mat_world_inv = target_mid.worldInverseMatrix.get()
+    local_mat = target_end_mat_world * target_mid_mat_world_inv
+    len_low_init = local_mat.asT().length()
+    len_low.input2.set(len_low_init)
     len_low.output.connectTo(ik.lengthLow)
     
     return ik

@@ -1,0 +1,35 @@
+# ----------------------------------------------------------
+# PRIMARY AXIS + X
+# ----------------------------------------------------------
+primary_axis = PrimaryAxis.POSITIVE_X
+vec_top_to_eff = (eff_pos_vec - root_pos_vec).normal()    
+vec_y = (vec_top_to_eff ^ vec_top_to_pv).normal()
+
+# ----------------------------------------------------------
+# PRIMARY AXIS - X
+# ----------------------------------------------------------
+primary_axis = PrimaryAxis.NEGATIVE_X
+vec_top_to_eff = -(eff_pos_vec - root_pos_vec).normal()    
+vec_y = (vec_top_to_pv ^ vec_top_to_eff).normal()
+
+# ----------------------------------------------------------
+# SECONDARY AXIS + Y
+# ----------------------------------------------------------
+secondary_axis = om2.MVector(0, 1, 0)
+mat_rot_plane = om2.MMatrix([
+    vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 1,
+    vec_y.x,          vec_y.y,          vec_y.z,          1,    
+    vec_z.x,          vec_z.y,          vec_z.z,          1,
+    0,                0,                0,                1
+    ])
+
+# ----------------------------------------------------------
+# SECONDARY AXIS - Y
+# ----------------------------------------------------------
+secondary_axis = om2.MVector(0, -1, 0)
+mat_rot_plane = om2.MMatrix([
+    vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 1,
+    -vec_y.x,          -vec_y.y,        -vec_y.z,         1,    
+    vec_z.x,          vec_z.y,          vec_z.z,          1,
+    0,                0,                0,                1
+    ])
