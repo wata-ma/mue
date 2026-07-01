@@ -11,6 +11,7 @@ add_library(mue_maya_plugins SHARED
     src/pluginMain.cpp
     src/choiceTransform.cpp
     src/ikTwoBone.cpp
+    src/rotatePlaneMatrix.cpp
 )
 
 target_include_directories(mue_maya_plugins PRIVATE
