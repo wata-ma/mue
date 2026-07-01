@@ -1,3 +1,4 @@
+#define _USE_MATH_DEFINES
 #include <array>
 #include <algorithm>
 #include <cmath>
@@ -12,7 +13,6 @@
 #include <maya/MFnEnumAttribute.h>
 
 #include "ikTwoBone.h"
-#include "ik.h"
 
 // input
 MObject IkTwoBone::translateRoot;
@@ -20,6 +20,7 @@ MObject IkTwoBone::translateEff;
 MObject IkTwoBone::translatePv;
 MObject IkTwoBone::lenUp;
 MObject IkTwoBone::lenLow;
+
 
 MObject IkTwoBone::primaryAxis;
 MObject IkTwoBone::secondaryAxis;
@@ -46,74 +47,75 @@ MStatus IkTwoBone::initialize()
 {
 	// create attr
 	{
-		// input
-		{
-			MFnNumericAttribute nAttr;
-			translateRoot = nAttr.create("translateRoot", "tup", MFnNumericData::k3Double);
-			nAttr.setWritable(true);
-			nAttr.setReadable(true);
-			nAttr.setStorable(true);
+		MFnNumericAttribute nAttr;
+		translateRoot = nAttr.create("translateRoot", "tup", MFnNumericData::k3Double);
+		nAttr.setWritable(true);
+		nAttr.setReadable(true);
+		nAttr.setStorable(true);
 
-			translateEff = nAttr.create("translateEff", "teff", MFnNumericData::k3Double);
-			nAttr.setWritable(true);
-			nAttr.setReadable(true);
-			nAttr.setStorable(true);
+		translateEff = nAttr.create("translateEff", "teff", MFnNumericData::k3Double);
+		nAttr.setWritable(true);
+		nAttr.setReadable(true);
+		nAttr.setStorable(true);
 
-			translatePv = nAttr.create("translatePv", "tpv", MFnNumericData::k3Double);
-			nAttr.setWritable(true);
-			nAttr.setReadable(true);
-			nAttr.setStorable(true);
+		translatePv = nAttr.create("translatePv", "tpv", MFnNumericData::k3Double);
+		nAttr.setWritable(true);
+		nAttr.setReadable(true);
+		nAttr.setStorable(true);
 
-			lenUp = nAttr.create("lengthUp", "lenup", MFnNumericData::kDouble, 1.0);
-			nAttr.setWritable(true);
-			nAttr.setReadable(true);
-			nAttr.setStorable(true);
+		lenUp = nAttr.create("lengthUp", "lenup", MFnNumericData::kDouble, 1.0);
+		nAttr.setWritable(true);
+		nAttr.setReadable(true);
+		nAttr.setStorable(true);
 
-			lenLow = nAttr.create("lengthLow", "lenlow", MFnNumericData::kDouble, 1.0);
-			nAttr.setWritable(true);
-			nAttr.setReadable(true);
-			nAttr.setStorable(true);
+		lenLow = nAttr.create("lengthLow", "lenlow", MFnNumericData::kDouble, 1.0);
+		nAttr.setWritable(true);
+		nAttr.setReadable(true);
+		nAttr.setStorable(true);
 
-			MFnEnumAttribute eAttr;
-			primaryAxis = eAttr.create("primaryAxis", "pa");
-			eAttr.setWritable(true);
-			eAttr.setReadable(true);
-			eAttr.setStorable(true);
-			eAttr.addField("+ X", 0);
-			eAttr.addField("- X", 1);
 
-			secondaryAxis = eAttr.create("secondaryAxis", "sa");
-			eAttr.setWritable(true);
-			eAttr.setReadable(true);
-			eAttr.setStorable(true);
-			eAttr.addField("+ Y", 0);
-			eAttr.addField("- Y", 1);
-			eAttr.addField("+ Z", 2);
-			eAttr.addField("- Z", 3);
-			
-		}
+
+
+		// TODO: vector を渡す
+		MFnEnumAttribute eAttr;
+		primaryAxis = eAttr.create("primaryAxis", "pa");
+		eAttr.setWritable(true);
+		eAttr.setReadable(true);
+		eAttr.setStorable(true);
+		eAttr.addField("+ X", 0);
+		eAttr.addField("- X", 1);
+
+		MFnEnumAttribute sec_eAttr;
+		secondaryAxis = sec_eAttr.create("secondaryAxis", "sa");
+		sec_eAttr.setWritable(true);
+		sec_eAttr.setReadable(true);
+		sec_eAttr.setStorable(true);
+		sec_eAttr.addField("+ Y", 0);
+		sec_eAttr.addField("- Y", 1);
+		sec_eAttr.addField("+ Z", 2);
+		sec_eAttr.addField("- Z", 3);
+
 
 		// output
-		{
-			MFnUnitAttribute rotRootAttr;
-			rotateRootX = rotRootAttr.create("rotateRootX", "rrootx", MFnUnitAttribute::kAngle, 0.0);
-			rotateRootY = rotRootAttr.create("rotateRootY", "rrooty", MFnUnitAttribute::kAngle, 0.0);
-			rotateRootZ = rotRootAttr.create("rotateRootZ", "rrootz", MFnUnitAttribute::kAngle, 0.0);
-			MFnNumericAttribute rotRootParentAttr;
-			rotateRoot = rotRootParentAttr.create("rotateRoot", "rroot", rotateRootX, rotateRootY, rotateRootZ); // type がdouble になる
-			rotRootParentAttr.setWritable(false);
-			rotRootParentAttr.setStorable(false);
+
+		MFnUnitAttribute rotRootAttr;
+		rotateRootX = rotRootAttr.create("rotateRootX", "rrootx", MFnUnitAttribute::kAngle, 0.0);
+		rotateRootY = rotRootAttr.create("rotateRootY", "rrooty", MFnUnitAttribute::kAngle, 0.0);
+		rotateRootZ = rotRootAttr.create("rotateRootZ", "rrootz", MFnUnitAttribute::kAngle, 0.0);
+		MFnNumericAttribute rotRootParentAttr;
+		rotateRoot = rotRootParentAttr.create("rotateRoot", "rroot", rotateRootX, rotateRootY, rotateRootZ); // type がdouble になる
+		rotRootParentAttr.setWritable(false);
+		rotRootParentAttr.setStorable(false);
 
 
-			MFnUnitAttribute rotLowAttr;
-			rotateLowX = rotLowAttr.create("rotateMidX", "rmidx", MFnUnitAttribute::kAngle, 0.0);
-			rotateLowY = rotLowAttr.create("rotateMidY", "rmidy", MFnUnitAttribute::kAngle, 0.0);
-			rotateLowZ = rotLowAttr.create("rotateMidZ", "rmidz", MFnUnitAttribute::kAngle, 0.0);
-			MFnNumericAttribute rotLowParentAttr;
-			rotateLow = rotLowParentAttr.create("rotateMid", "rmid", rotateLowX, rotateLowY, rotateLowZ); // type がdouble になる
-			rotLowParentAttr.setWritable(false);		
-		}
-
+		MFnUnitAttribute rotLowAttr;
+		rotateLowX = rotLowAttr.create("rotateMidX", "rmidx", MFnUnitAttribute::kAngle, 0.0);
+		rotateLowY = rotLowAttr.create("rotateMidY", "rmidy", MFnUnitAttribute::kAngle, 0.0);
+		rotateLowZ = rotLowAttr.create("rotateMidZ", "rmidz", MFnUnitAttribute::kAngle, 0.0);
+		MFnNumericAttribute rotLowParentAttr;
+		rotateLow = rotLowParentAttr.create("rotateMid", "rmid", rotateLowX, rotateLowY, rotateLowZ); // type がdouble になる
+		rotLowParentAttr.setWritable(false);
+		rotLowParentAttr.setStorable(false);
 	}
 	// add attr
 	{
@@ -122,6 +124,7 @@ MStatus IkTwoBone::initialize()
 		addAttribute(translatePv);
 		addAttribute(lenUp);
 		addAttribute(lenLow);
+		
 		addAttribute(primaryAxis);
 		addAttribute(secondaryAxis);
 		// output
@@ -190,7 +193,7 @@ MStatus IkTwoBone::initialize()
 	
 
 		// enum
-		{			
+		{
 			attributeAffects(primaryAxis, rotateRoot);
 			attributeAffects(primaryAxis, rotateRootX);
 			attributeAffects(primaryAxis, rotateRootY);
@@ -227,41 +230,168 @@ MStatus IkTwoBone::compute(const MPlug& plug, MDataBlock& data)
 	MVector upPosVec = inHTranslateRoot.asVector();
 	MVector effPosVec = inHTranslateEff.asVector();
 	MVector pvPosVec = inHTranslatePv.asVector();
+	MVector upToEffVec;
+	MDataHandle inH_primaryAxis = data.inputValue(primaryAxis);
+	short primaryAxisValue = inH_primaryAxis.asShort();
 
-	int primaryAxisValue = data.inputValue(primaryAxis).asInt();
-	int secondaryAxisValue = data.inputValue(secondaryAxis).asInt();
+	if (primaryAxisValue == 0){
+		upToEffVec= effPosVec - upPosVec;
+	}
+	else if (primaryAxisValue == 1){
+			upToEffVec = -(effPosVec - upPosVec);
+		}
 
-	MVector upToEffVec = getVecRootToEffForRotatePlane(primaryAxisValue, upPosVec, effPosVec);
-	MVector vec_top_to_pv = (pvPosVec - upPosVec).normal();
-	MVector yVec = getVecY(primaryAxisValue, upToEffVec, vec_top_to_pv);
-	MVector zVec = (upToEffVec ^ yVec).normal();
+	double lenRootToEff = upToEffVec.length();
 
-	MMatrix matRotatePlane = getMatrixRotatePlane(secondaryAxisValue, upToEffVec, yVec, zVec);
-	MQuaternion quat_rot_plane = MTransformationMatrix(matRotatePlane).rotation();
-	//----------------------------------------------------------------------------------------
-	// Compute ik
-	//----------------------------------------------------------------------------------------
 	double _lenUp = data.inputValue(lenUp).asDouble();
 	double _lenLow = data.inputValue(lenLow).asDouble();
-	MVector ik_vec_top_to_eff = effPosVec - upPosVec;
-	double len_top_to_eff = ik_vec_top_to_eff.length();
-    double angle_root = 0;
-    double angle_mid = 0;
+	if (_lenUp <= 0 || _lenLow <= 0 || lenRootToEff <= 0) {
+		return MS::kFailure;
+	}
 
-	if (len_top_to_eff < _lenUp + _lenLow && (_lenUp > 0 && _lenLow > 0 && len_top_to_eff > 0)){
-		angle_root = acos((len_top_to_eff * _lenUp/(_lenUp+_lenLow))/ _lenUp);
-		double angle_end = acos((len_top_to_eff * _lenLow/(_lenUp+_lenLow))/ _lenLow);
-		angle_mid = (angle_root + angle_end) * -1;
+	// rotate up
+	// get rotate plane mat
+
+	MVector vecRootToPv = pvPosVec - upPosVec;
+	MVector upToEffNormVec = upToEffVec.normal();
+	MVector yVec;
+
+	if (primaryAxisValue == 0) {
+		yVec = upToEffNormVec ^ vecRootToPv.normal();	
+	}
+	else if (primaryAxisValue == 1) {
+		yVec = (vecRootToPv ^ upToEffNormVec).normal();
+	}
+
+
+	MVector zVec = upToEffNormVec ^ yVec;
+
+	std::array<std::array<double, 4>, 4> _aimMat;
+
+	MDataHandle inH_secondaryAxis = data.inputValue(secondaryAxis);
+	short secondaryAxisValue = inH_secondaryAxis.asShort();
+
+	// positive y
+	if (secondaryAxisValue == 0)
+	{
+		_aimMat = { {
+		{ upToEffNormVec.x, upToEffNormVec.y, upToEffNormVec.z, 0.0 },
+		{ yVec.x,			yVec.y,			  yVec.z,			0.0 },
+		{ zVec.x,			zVec.y,			  zVec.z,			0.0 },
+		{ upPosVec.x,		upPosVec.y,		  upPosVec.z,		1.0 }
+		} };
 	}
 	
-	MQuaternion quat_ik(angle_root, zVec);
-	MQuaternion quat_root = quat_rot_plane *  quat_ik;
+	// negative y
+	else if (secondaryAxisValue == 1)
+	{
+		_aimMat = { {
+		{ upToEffNormVec.x, upToEffNormVec.y,	upToEffNormVec.z,	0.0 },
+		{ -yVec.x,			-yVec.y,			-yVec.z,			0.0 },
+		{ zVec.x,			zVec.y,				zVec.z,				0.0 },
+		{ upPosVec.x,		upPosVec.y,			upPosVec.z,			1.0 }
+		} };
+	}
+	else if (secondaryAxisValue == 2)
+	{
+		_aimMat = { {
+		{ upToEffNormVec.x, upToEffNormVec.y, upToEffNormVec.z, 0.0 },
+		{ -zVec.x,			-zVec.y,			  -zVec.z,			0.0 },
+		{ yVec.x,			yVec.y,			  yVec.z,			0.0 },
+		{ upPosVec.x,		upPosVec.y,		  upPosVec.z,		1.0 }
+		} };
+	}
+	
+	else if (secondaryAxisValue == 3)
+	{
+		_aimMat = { {
+		{ upToEffNormVec.x, upToEffNormVec.y, upToEffNormVec.z, 0.0 },
+		{ zVec.x,			zVec.y,			  zVec.z,			0.0 },
+		{ yVec.x,			yVec.y,			  yVec.z,			0.0 },
+		{ upPosVec.x,		upPosVec.y,		  upPosVec.z,		1.0 }
+		} };
+	}
 
-	MVector yec_y_low = getVecSecondaryAxis(secondaryAxisValue);
-	MQuaternion quat_mid(angle_mid, yec_y_low);
+	MMatrix aimMat;
+	for (unsigned int i = 0; i < 4; ++i) {
+		for (unsigned int j = 0; j < 4; ++j) {
+			aimMat[i][j] = _aimMat[i][j];
+		}
+	}
 
-	MEulerRotation resultRootRot = quat_root.asEulerRotation();
-	MEulerRotation resultLowRot = quat_mid.asEulerRotation();
+	// get ik mat
+	double _rotateRoot = 0.0;
+	double _lenArm = _lenUp + _lenLow;
+	if (lenRootToEff < _lenArm) {
+		_rotateRoot = acos((_lenUp * _lenUp + lenRootToEff * lenRootToEff - _lenLow * _lenLow) / (2 * _lenUp * lenRootToEff));
+		if (isnan(_rotateRoot) == true) _rotateRoot = 0.0;
+
+	}
+	MQuaternion upQuat;
+	MMatrix upPlaneRotMat = upQuat.setAxisAngle(yVec, _rotateRoot).asMatrix();
+
+	// get up rot
+	MMatrix upRotMat = aimMat * upPlaneRotMat;
+	MTransformationMatrix upRotTransform(upRotMat);
+	double rotX = upRotTransform.eulerRotation().x;
+	double rotY = upRotTransform.eulerRotation().y;
+	double rotZ = upRotTransform.eulerRotation().z;
+	MEulerRotation upEulerRot;
+	upEulerRot.setValue(rotX, rotY, rotZ);
+
+	// add offset to up rot
+
+
+	MEulerRotation resultRootRot = upEulerRot;
+
+	// rotate low
+	double _rotateLow;
+	MEulerRotation _lowRot;
+	// これなきゃだめ
+	if (lenRootToEff > _lenArm) {
+		_rotateRoot = 0.0;
+		_rotateLow = 0.0;
+		_lowRot.setValue(0.0, 0.0, 0.0);
+	}
+	if (lenRootToEff < _lenArm) {
+		_rotateLow = acos((_lenUp * _lenUp + _lenLow * _lenLow - lenRootToEff * lenRootToEff) / (2 * _lenUp * _lenLow));
+		if (isnan(_rotateLow) == true) _rotateLow = 0.0;
+		_rotateLow = _rotateLow - M_PI;
+
+		MQuaternion lowQuat;
+		MVector yVector;
+		if (secondaryAxisValue == 0)
+		{
+			yVector.x = 0.0;
+			yVector.y = 1.0;
+			yVector.z = 0.0;
+		}
+		else if (secondaryAxisValue == 1)
+		{
+			yVector.x = 0.0;
+			yVector.y = -1.0;
+			yVector.z = 0.0;
+		}
+		else if (secondaryAxisValue == 2)
+		{
+			yVector.x = 0.0;
+			yVector.y = 0.0;
+			yVector.z = 1.0;
+		}
+		else if (secondaryAxisValue == 3)
+		{
+			yVector.x = 0.0;
+			yVector.y = 0.0;
+			yVector.z = -1.0;
+		}
+		lowQuat.setAxisAngle(yVector, _rotateLow);
+		_lowRot = lowQuat.asEulerRotation();
+	}
+
+	// add offset to low rot
+	MEulerRotation resultLowRot = _lowRot;
+
+
 
 
 	// output
@@ -269,68 +399,68 @@ MStatus IkTwoBone::compute(const MPlug& plug, MDataBlock& data)
 	MDataHandle outputHandleX = data.outputValue(rotateRootX);
 	MAngle x(resultRootRot.x, MAngle::kRadians);
 	outputHandleX.setMAngle(x);
-	outputHandleX.setClean();
+	//outputHandleX.setClean();
 
 	MDataHandle outputHandleY = data.outputValue(rotateRootY);
 	MAngle y(resultRootRot.y, MAngle::kRadians);
 	outputHandleY.setMAngle(y);
-	outputHandleY.setClean();
+	//outputHandleY.setClean();
 
 	MDataHandle outputHandleZ = data.outputValue(rotateRootZ);
 	MAngle z(resultRootRot.z, MAngle::kRadians);
 	outputHandleZ.setMAngle(z);
-	outputHandleZ.setClean();
+	//outputHandleZ.setClean();
 
 	if (plug == rotateRoot) {
 		MDataHandle outputHandleX = data.outputValue(rotateRootX);
 		MAngle x(resultRootRot.x, MAngle::kRadians);
 		outputHandleX.setMAngle(x);
-		outputHandleX.setClean();
+	//	outputHandleX.setClean();
 
 		MDataHandle outputHandleY = data.outputValue(rotateRootY);
 		MAngle y(resultRootRot.y, MAngle::kRadians);
 		outputHandleY.setMAngle(y);
-		outputHandleY.setClean();
+	//	outputHandleY.setClean();
 
 		MDataHandle outputHandleZ = data.outputValue(rotateRootZ);
 		MAngle z(resultRootRot.z, MAngle::kRadians);
 		outputHandleZ.setMAngle(z);
-		outputHandleZ.setClean();
+	//	outputHandleZ.setClean();
 	}
 
 
 	MDataHandle h_rotateLowX = data.outputValue(rotateLowX);
 	MAngle x_low(resultLowRot.x, MAngle::kRadians);
 	h_rotateLowX.setMAngle(x_low);
-	h_rotateLowX.setClean();
+	//h_rotateLowX.setClean();
 
 	MDataHandle h_rotateLowY = data.outputValue(rotateLowY);
 	MAngle y_low(resultLowRot.y, MAngle::kRadians);
 	h_rotateLowY.setMAngle(y_low);
-	h_rotateLowY.setClean();
+	//h_rotateLowY.setClean();
 
 	MDataHandle h_rotateLowZ = data.outputValue(rotateLowZ);
 	MAngle z_low(resultLowRot.z, MAngle::kRadians);
 	h_rotateLowZ.setMAngle(z_low);
-	h_rotateLowZ.setClean();
+	//h_rotateLowZ.setClean();
 
 	if (plug == rotateLow) {
 		MDataHandle h_rotateLowX = data.outputValue(rotateLowX);
 		MAngle x_low(resultLowRot.x, MAngle::kRadians);
 		h_rotateLowX.setMAngle(x_low);
-		h_rotateLowX.setClean();
+	//	h_rotateLowX.setClean();
 
 		MDataHandle h_rotateLowY = data.outputValue(rotateLowY);
 		MAngle y_low(resultLowRot.y, MAngle::kRadians);
 		h_rotateLowY.setMAngle(y_low);
-		h_rotateLowY.setClean();
+	//	h_rotateLowY.setClean();
 
 		MDataHandle h_rotateLowZ = data.outputValue(rotateLowZ);
 		MAngle z(resultLowRot.z, MAngle::kRadians);
 		h_rotateLowZ.setMAngle(z_low);
-		h_rotateLowZ.setClean();
+	//	h_rotateLowZ.setClean();
 	}
-
+	data.setClean(plug);
 	return MS::kSuccess;
 }
 
