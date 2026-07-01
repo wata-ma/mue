@@ -1,6 +1,9 @@
 #pragma once
 #include<maya/MPxNode.h>
 #include<maya/MFnNumericAttribute.h>
+#include <maya/MVector.h>
+#include <maya/MMatrix.h>
+#include <maya/MTypes.h>
 
 class IkTwoBone : public MPxNode
 {
@@ -19,7 +22,7 @@ public:
 	static MObject translatePv;
 	static MObject lenUp;
 	static MObject lenLow;
-	static MObject upVector;
+	static MObject secondaryAxis;
 	static MObject primaryAxis;
 	
 	// output
