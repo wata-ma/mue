@@ -9,14 +9,14 @@ class PrimaryAxis(Enum):
     NEGATIVE_X = 1
 
 
-def get_vec_root_to_eff_for_rotate_plane(primary_axis: PrimaryAxis, root_pos_vec, eff_pos_vec):
+def get_vec_root_to_eff_for_rotate_plane(primary_axis: PrimaryAxis, root_pos_vec: om2.MVector, eff_pos_vec: om2.MVector):
     if primary_axis == PrimaryAxis.POSITIVE_X:
         return (eff_pos_vec - root_pos_vec).normal()
     elif primary_axis == PrimaryAxis.NEGATIVE_X:
         return -(eff_pos_vec - root_pos_vec).normal()
 
 
-def get_vec_y(primary_axis: PrimaryAxis, vec_top_to_eff, vec_top_to_pv):
+def get_vec_y(primary_axis: PrimaryAxis, vec_top_to_eff: om2.MVector, vec_top_to_pv: om2.MVector):
     if primary_axis == PrimaryAxis.POSITIVE_X:
         return (vec_top_to_eff ^ vec_top_to_pv).normal()
     elif primary_axis == PrimaryAxis.NEGATIVE_X:
@@ -41,37 +41,37 @@ def get_vec_secondary_axis(secondary_axis: SecondaryAxis):
         return om2.MVector(0, 0, -1)
 
 
-def get_matrix_rotate_plane(secondary_axis: SecondaryAxis, vec_top_to_eff, vec_y, vec_z):
+def get_matrix_rotate_plane(secondary_axis: SecondaryAxis, vec_top_to_eff: om2.MVector, vec_y: om2.MVector, vec_z: om2.MVector):
     if secondary_axis == SecondaryAxis.POSITIVE_Y:
         return om2.MMatrix(
             [
-                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 1,
-                vec_y.x,          vec_y.y,          vec_y.z,          1,    
-                vec_z.x,          vec_z.y,          vec_z.z,          1,
+                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 0,
+                vec_y.x,          vec_y.y,          vec_y.z,          0,    
+                vec_z.x,          vec_z.y,          vec_z.z,          0,
                 0,                0,                0,                1
                 ])
     elif secondary_axis == SecondaryAxis.NEGATIVE_Y:
         return om2.MMatrix(
             [
-                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 1,
-                -vec_y.x,          -vec_y.y,        -vec_y.z,         1,
-                vec_z.x,          vec_z.y,          vec_z.z,          1,
+                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 0,
+                -vec_y.x,          -vec_y.y,        -vec_y.z,         0,
+                vec_z.x,          vec_z.y,          vec_z.z,          0,
                 0,                0,                0,                1
                 ])
     elif secondary_axis == SecondaryAxis.POSITIVE_Z:
         return om2.MMatrix(
             [
-                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 1,
-                -vec_z.x,         -vec_z.y,         -vec_z.z,         1,
-                vec_y.x,          vec_y.y,          vec_y.z,          1,
+                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 0,
+                -vec_z.x,         -vec_z.y,         -vec_z.z,         0,
+                vec_y.x,          vec_y.y,          vec_y.z,          0,
                 0,                0,                0,                1
                 ])
     elif secondary_axis == SecondaryAxis.NEGATIVE_Z:
         return om2.MMatrix(
             [
-                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 1,
-                vec_z.x,          vec_z.y,           vec_z.z,         1,
-                vec_y.x,          vec_y.y,          vec_y.z,          1,
+                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 0,
+                vec_z.x,          vec_z.y,           vec_z.z,         0,
+                vec_y.x,          vec_y.y,          vec_y.z,          0,
                 0,                0,                0,                1
                 ])
 

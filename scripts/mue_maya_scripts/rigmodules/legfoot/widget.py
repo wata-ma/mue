@@ -41,14 +41,30 @@ class LegFootWidget(QtWidgets.QWidget):
         self.target_root_parent_line_edit = QtWidgets.QLineEdit()
         self.target_root_parent_line_edit.setReadOnly(True)
         layout.addRow("Leg Parent Joint", self.target_root_parent_line_edit)
+        # Primary Axis Button
+        self.button_group_primary_axis = QtWidgets.QButtonGroup(self)
+        layout_radio = QtWidgets.QHBoxLayout()
+        self._buttons = {}
+        for enum_member in build_leg_foot.PrimaryAxis:
+            btn = QtWidgets.QRadioButton(enum_member.name)
+            self.button_group_primary_axis.addButton(
+                btn,
+                enum_member.value
+            )
+            self._buttons[enum_member] = btn
+            layout_radio.addWidget(btn)
+        self._buttons[
+            build_leg_foot.PrimaryAxis.POSITIVE_X
+        ].setChecked(True)
+        layout.addRow("Primary Axis", layout_radio)
 
         # Secondary Axis Button
-        self.button_group = QtWidgets.QButtonGroup(self)
+        self.button_group_secondary_axis = QtWidgets.QButtonGroup(self)
         layout_radio = QtWidgets.QHBoxLayout()
         self._buttons = {}
         for enum_member in build_leg_foot.SecondaryAxis:
             btn = QtWidgets.QRadioButton(enum_member.name)
-            self.button_group.addButton(
+            self.button_group_secondary_axis.addButton(
                 btn,
                 enum_member.value
             )
@@ -83,8 +99,9 @@ class LegFootWidget(QtWidgets.QWidget):
 
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end), cm.nt.Transform(text_ball))
-        upvector = build_leg_foot.SecondaryAxis(self.button_group.checkedId())
-        build_leg_foot.main(targets, cm.nt.Joint(text_toe), cm.nt.Joint(text_heel), cm.nt.Transform(text_root_parent), upvector)
+        primary_axis = build_leg_foot.SecondaryAxis(self.button_group_primary_axis.checkedId())
+        secondary_axis = build_leg_foot.SecondaryAxis(self.button_group_secondary_axis.checkedId())
+        build_leg_foot.main(targets, cm.nt.Joint(text_toe), cm.nt.Joint(text_heel), cm.nt.Transform(text_root_parent), primary_axis, secondary_axis)
 
 
     def on_swap_side_clicked(self):

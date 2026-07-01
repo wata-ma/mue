@@ -1,6 +1,6 @@
 //Maya ASCII 2023 scene
 //Name: biped.ma
-//Last modified: Sun, Jun 28, 2026 05:31:05 PM
+//Last modified: Wed, Jul 01, 2026 04:06:24 PM
 //Codeset: 932
 file -rdi 1 -ns "biped" -rfn "bipedRN" -op "v=0;" -typ "mayaAscii" "D:/mue-maya-scripts/tests/scenes/biped.ma";
 file -r -ns "biped" -dr 1 -rfn "bipedRN" -op "v=0;" -typ "mayaAscii" "D:/mue-maya-scripts/tests/scenes/biped.ma";
@@ -9,6 +9,7 @@ requires -nodeType "math_Multiply" -nodeType "math_SubtractVector" "mayaMathNode
 requires -nodeType "decomposeRotate" -nodeType "composeRotate" "rotationDriver.py" "1.1.20160920";
 requires -nodeType "mue_choiceTransform" -nodeType "mue_ikTwoBone" "mue_maya_plugins" "1.0";
 requires -nodeType "wm_catmullRomSplineInterpolation" "WMNodes" "1.0";
+requires -nodeType "exprespy" "exprespy" "3.0.1.20260417";
 requires "stereoCamera" "10.0";
 requires -nodeType "quatToEuler" -nodeType "eulerToQuat" -nodeType "axisAngleToQuat"
 		 -nodeType "quatInvert" -nodeType "quatProd" "quatNodes" "1.0";
@@ -20,17 +21,17 @@ fileInfo "product" "Maya 2023";
 fileInfo "version" "2023";
 fileInfo "cutIdentifier" "202511291957-757d6cf478";
 fileInfo "osv" "Windows 11 Home v2009 (Build: 26200)";
-fileInfo "UUID" "7F537572-42CD-94AF-0C0E-369A53E18614";
+fileInfo "UUID" "D5735BB2-48E6-4250-8360-A0AF151CC7A3";
 createNode transform -s -n "persp";
 	rename -uid "7BEC52D1-4687-192C-2DC1-DA808FE25D72";
 	setAttr ".v" no;
-	setAttr ".t" -type "double3" 84.253351001053062 185.22728645061522 186.71233079807655 ;
-	setAttr ".r" -type "double3" -23.138352729612819 -1.4000000000005708 4.4739905527069457e-16 ;
+	setAttr ".t" -type "double3" -40.7866688066281 166.60596340762652 61.153577471533929 ;
+	setAttr ".r" -type "double3" -41.738352729612984 -5.4000000000005235 0 ;
 createNode camera -s -n "perspShape" -p "persp";
 	rename -uid "CE89FF86-4B4F-C1DF-BE84-4B8107AB3775";
 	setAttr -k off ".v" no;
 	setAttr ".fl" 34.999999999999993;
-	setAttr ".coi" 147.95668065414037;
+	setAttr ".coi" 34.818586884108072;
 	setAttr ".imn" -type "string" "persp";
 	setAttr ".den" -type "string" "persp_depth";
 	setAttr ".man" -type "string" "persp_mask";
@@ -169,7 +170,7 @@ createNode joint -n "biped:upperarm_l_fk" -p "biped:arm_l_setup_grp";
 	setAttr ".oc" 6;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
-	setAttr ".jo" -type "double3" 0.0010687366966703217 -4.8032644764633119 0.0043035429590280623 ;
+	setAttr ".jo" -type "double3" 0.0010687366966703217 -4.8032644764633119 0.0043035429590280632 ;
 	setAttr ".is" -type "double3" 1 1.0000000000000016 0.99999999999997902 ;
 	setAttr ".bps" -type "matrix" 0.99980730684787822 1.2733809335944867e-05 -0.019630308490771409 0
 		 -1.2281047634998415e-05 0.99999999965581665 2.3184972895092715e-05 0 0.019630308779248012 -2.2939424555873478e-05 0.99980730666014539 0
@@ -197,7 +198,7 @@ createNode joint -n "biped:hand_l_fk" -p "biped:forearm_l_fk";
 	setAttr ".uoc" 1;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
-	setAttr ".jo" -type "double3" -0.0013123775517940367 1.9296188613996841 -0.004888141670178996 ;
+	setAttr ".jo" -type "double3" -0.0013123775517940369 1.9296188613996841 -0.004888141670178996 ;
 	setAttr ".bps" -type "matrix" 0.99999999733401357 -7.298358778341332e-05 2.3169687976207221e-06 0
 		 7.2983580407636899e-05 0.99999999733163214 3.183325747166237e-06 0 -2.3172011219541044e-06 -3.1831566379568808e-06 0.99999999999224876 0
 		 53.251756517806214 128.27648865794094 -0.58165339027893193 1;
@@ -281,7 +282,7 @@ createNode joint -n "biped:upperarm_l_ik" -p "biped:arm_l_setup_grp";
 	setAttr ".oc" 6;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
-	setAttr ".jo" -type "double3" 0.0010687366966703217 -4.8032644764633119 0.0043035429590280623 ;
+	setAttr ".jo" -type "double3" 0.0010687366966703217 -4.8032644764633119 0.0043035429590280632 ;
 	setAttr ".is" -type "double3" 1 1.0000000000000016 0.99999999999997902 ;
 	setAttr ".bps" -type "matrix" 0.99980730684787822 1.2733809335944867e-05 -0.019630308490771409 0
 		 -1.2281047634998415e-05 0.99999999965581665 2.3184972895092715e-05 0 0.019630308779248012 -2.2939424555873478e-05 0.99980730666014539 0
@@ -312,7 +313,7 @@ createNode joint -n "biped:hand_l_ik" -p "biped:forearm_l_ik";
 	setAttr ".s" -type "double3" 0.99999999999999978 0.99999999999999978 1 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
-	setAttr ".jo" -type "double3" -0.0013123775517940367 1.9296188613996841 -0.004888141670178996 ;
+	setAttr ".jo" -type "double3" -0.0013123775517940369 1.9296188613996841 -0.004888141670178996 ;
 	setAttr ".bps" -type "matrix" 0.99999999733401357 -7.298358778341332e-05 2.3169687976207221e-06 0
 		 7.2983580407636899e-05 0.99999999733163214 3.183325747166237e-06 0 -2.3172011219541044e-06 -3.1831566379568808e-06 0.99999999999224876 0
 		 53.251756517806214 128.27648865794094 -0.58165339027893193 1;
@@ -682,7 +683,7 @@ createNode joint -n "biped:ball_r_fk" -p "biped:foot_r_fk";
 	setAttr ".oc" 5;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
-	setAttr ".jo" -type "double3" 7.7559637082831446e-17 -40.215127656077655 1.7190943016018962e-16 ;
+	setAttr ".jo" -type "double3" 7.7559637082831446e-17 -40.215127656077655 1.7190943016018964e-16 ;
 	setAttr ".bps" -type "matrix" -5.3729216920525247e-06 3.2607980613869045e-05 0.99999999945391294 0
 		 0.99999999477505852 -0.0001020832116779938 5.3762503943079896e-06 0 0.0001020833869308819 0.99999999425787833 -3.2607431958602982e-05 0
 		 6.4388463482433282 3.3117992838214345 10.340023568384954 1;
@@ -762,7 +763,7 @@ createNode joint -n "biped:calf_r_fk_ctrl_offset" -p "biped:thigh_r_fk";
 	rename -uid "11256200-4950-2954-8B00-FE80201798A0";
 	setAttr ".t" -type "double3" 38.016957738064619 2.9711673237287073e-06 -5.0526771682157801e-06 ;
 	setAttr ".s" -type "double3" 1 1 1.0000000000000002 ;
-	setAttr ".jo" -type "double3" 0 6.4072535740119649 0 ;
+	setAttr ".jo" -type "double3" 0 6.4072535740119658 0 ;
 	setAttr ".ds" 2;
 createNode joint -n "biped:calf_r_fk_ctrl_dst" -p "biped:calf_r_fk_ctrl_offset";
 	rename -uid "FE7E558D-47EE-CD4C-4729-AAB2CCF38206";
@@ -845,7 +846,7 @@ createNode joint -n "biped:ball_r_ik" -p "biped:foot_r_ik";
 	setAttr ".s" -type "double3" 0.99999999999998712 1.0000000000000013 1.0000000000000093 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
-	setAttr ".jo" -type "double3" 7.7559637082831446e-17 -40.215127656077655 1.7190943016018962e-16 ;
+	setAttr ".jo" -type "double3" 7.7559637082831446e-17 -40.215127656077655 1.7190943016018964e-16 ;
 	setAttr ".bps" -type "matrix" -5.3729216920525247e-06 3.2607980613869045e-05 0.99999999945391294 0
 		 0.99999999477505852 -0.0001020832116779938 5.3762503943079896e-06 0 0.0001020833869308819 0.99999999425787833 -3.2607431958602982e-05 0
 		 6.4388463482433282 3.3117992838214345 10.340023568384954 1;
@@ -855,7 +856,7 @@ createNode joint -n "biped:calf_r_ik_ctrl_offset" -p "biped:thigh_r_ik";
 	rename -uid "EF496BCE-40B2-D791-A6A6-B99B3D0712AA";
 	setAttr ".t" -type "double3" 38.016957738064619 2.9711673237287073e-06 -5.0526771682157801e-06 ;
 	setAttr ".s" -type "double3" 1 1 1.0000000000000002 ;
-	setAttr ".jo" -type "double3" 0 6.4072535740119649 0 ;
+	setAttr ".jo" -type "double3" 0 6.4072535740119658 0 ;
 	setAttr ".ds" 2;
 createNode joint -n "biped:calf_r_ik_ctrl_dst" -p "biped:calf_r_ik_ctrl_offset";
 	rename -uid "6C1BACB5-4514-5D15-3D1E-1BAD19344ABF";
@@ -1104,7 +1105,7 @@ createNode nurbsCurve -n "curveShape43" -p "biped:forearm_r_ik_ctrl";
 createNode transform -n "transform2";
 	rename -uid "FD8BA28C-4E80-27F4-BC1D-39B34C216773";
 createNode fosterParent -n "bipedRNfosterParent1";
-	rename -uid "E9FF0E48-4F00-6008-BF29-31841A8F422C";
+	rename -uid "7F326C15-41AF-457A-651E-44B737E780DA";
 createNode joint -n "biped:pelvis_ctrl_offset" -p "bipedRNfosterParent1";
 	rename -uid "6F940B3D-422A-50E8-B990-55A511019C7B";
 	setAttr ".t" -type "double3" 0 94.220325459522059 1.5460460900255031 ;
@@ -1798,7 +1799,7 @@ createNode mesh -n "pCubeShape37" -p "pCube37";
 createNode joint -n "biped:thigh_l_fk_ctrl_offset" -p "bipedRNfosterParent1";
 	rename -uid "2CD19912-49C1-F3D4-1549-24870EAF1612";
 	setAttr ".t" -type "double3" 7.3349472623841985 -2.9198742324872597 -1.2776071890486995 ;
-	setAttr ".jo" -type "double3" 2.349165721379511e-05 -2.9411620027780567 -90.654913453094636 ;
+	setAttr ".jo" -type "double3" 2.3491657213795114e-05 -2.9411620027780567 -90.654913453094636 ;
 	setAttr ".ds" 2;
 createNode joint -n "biped:thigh_l_fk_ctrl_dst" -p "biped:thigh_l_fk_ctrl_offset";
 	rename -uid "3C86DCC0-4F7B-E8BE-7AEB-5F94C20B7E04";
@@ -1832,7 +1833,7 @@ createNode nurbsCurve -n "curveShape21" -p "biped:thigh_l_fk_ctrl";
 createNode joint -n "biped:thigh_l_ik_ctrl_offset" -p "bipedRNfosterParent1";
 	rename -uid "C395696E-4869-DCC7-B141-FAB86BA0564B";
 	setAttr ".t" -type "double3" 7.3349472623841985 -2.9198742324872597 -1.2776071890486995 ;
-	setAttr ".jo" -type "double3" 2.349165721379511e-05 -2.9411620027780567 -90.654913453094636 ;
+	setAttr ".jo" -type "double3" 2.3491657213795114e-05 -2.9411620027780567 -90.654913453094636 ;
 	setAttr ".ds" 2;
 createNode joint -n "biped:thigh_l_ik_ctrl_dst" -p "biped:thigh_l_ik_ctrl_offset";
 	rename -uid "2EF9AE72-4862-F291-9C2F-0CA084709E19";
@@ -3601,7 +3602,7 @@ createNode joint -n "biped:thumb_02_r" -p "biped:thumb_01_r";
 	setAttr ".s" -type "double3" 0.99999999999999556 1.0000000000000047 1.0000000000000242 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
-	setAttr ".jo" -type "double3" 0.2586907203189226 -13.686862571867675 11.540599985425773 ;
+	setAttr ".jo" -type "double3" 0.25869072031892265 -13.686862571867675 11.540599985425773 ;
 	setAttr ".bps" -type "matrix" 0.76394707492413216 5.4678549051613047e-06 0.64527890612118721 0
 		 -7.1314491968802775e-06 0.99999999997457567 -3.069238864060117e-08 0 -0.64527890610496441 -4.5783263763043286e-06 0.76394707494372116 0
 		 56.020748605751699 126.49868965224695 3.2485341906026246 1;
@@ -4402,6 +4403,7 @@ createNode transform -n "biped:arm_r_ik_eff_ctrl" -p "biped:arm_r_ik_eff_ctrl_ds
 	addAttr -uap -ci true -k true -sn "fk" -ln "fk" -min 0 -max 1 -at "bool";
 	setAttr ".ove" yes;
 	setAttr ".ovc" 13;
+	setAttr ".t" -type "double3" 0 -7.2424480511669986e-15 -1.7673511851050427e-16 ;
 	setAttr ".rp" -type "double3" 0 0 -1.1102230246251565e-16 ;
 	setAttr ".sp" -type "double3" 0 0 -1.1102230246251565e-16 ;
 	setAttr -k on ".stretch";
@@ -4618,7 +4620,7 @@ createNode joint -n "biped:upperarm_l_ctrl_offset" -p "biped:spine_04_dummy";
 	rename -uid "616308A7-43E6-99D5-68FA-0EB694947117";
 	setAttr ".t" -type "double3" 13.755006812134951 -7.6323608570177255 0.24491451622700566 ;
 	setAttr ".s" -type "double3" 0.99999999999999989 1.0000000000000013 0.99999999999997868 ;
-	setAttr ".jo" -type "double3" 19.212757669011435 1.0619196753954017 -89.629216479433268 ;
+	setAttr ".jo" -type "double3" 19.212757669011435 1.0619196753954019 -89.629216479433268 ;
 	setAttr ".ds" 2;
 createNode joint -n "biped:upperarm_l_ctrl_dst" -p "biped:upperarm_l_ctrl_offset";
 	rename -uid "31FB5D64-4A27-0969-8865-B8A0A5BD2949";
@@ -4918,21 +4920,21 @@ createNode nurbsCurve -n "curveShape10" -p "biped:head_ctrl";
 		0.74067677338191484 13.580155078380754 13.580155078380921
 		;
 createNode lightLinker -s -n "lightLinker1";
-	rename -uid "A023AFF9-49BB-A056-F1C0-C18F9FA8AF5F";
-	setAttr -s 184 ".lnk";
-	setAttr -s 184 ".slnk";
+	rename -uid "42EBE02B-4219-1787-AD47-019BACBEED13";
+	setAttr -s 93 ".lnk";
+	setAttr -s 93 ".slnk";
 createNode shapeEditorManager -n "shapeEditorManager";
-	rename -uid "F40E177B-4F6C-20DF-3CF0-BD8D41498BFF";
+	rename -uid "35995F51-4CE2-AD94-B228-9590E58F32C6";
 	setAttr ".bsdt[0].bscd" -type "Int32Array" 1 0 ;
 createNode poseInterpolatorManager -n "poseInterpolatorManager";
-	rename -uid "8055BC37-4E61-C591-F6C1-078CC245A250";
+	rename -uid "91ADA8D9-4F19-5268-24A9-B2880991447E";
 createNode displayLayerManager -n "layerManager";
-	rename -uid "F19D81C9-4562-6611-77AA-57807DCDD65E";
+	rename -uid "96FCDE20-4E41-143D-AA53-C397B2A54B27";
 createNode displayLayer -n "defaultLayer";
 	rename -uid "0B977802-4CB3-4D8B-CEC4-B093812FA438";
 	setAttr ".ufem" -type "stringArray" 0  ;
 createNode renderLayerManager -n "renderLayerManager";
-	rename -uid "4485DF2F-4371-EA94-1FC4-7CAC89A20C22";
+	rename -uid "F7055EAE-4620-EB85-2015-95954F1A5162";
 createNode renderLayer -n "defaultRenderLayer";
 	rename -uid "4CA2EB81-4370-FF6D-DAD6-D7BA78F5E3B1";
 	setAttr ".g" yes;
@@ -5528,7 +5530,6 @@ createNode multiplyDivide -n "biped:pelvis_ctrl_multiplyScaleCtrlCtrlParent_md";
 		-at "message";
 createNode multMatrix -n "biped:pelvis_ctrl_constrainR_mm";
 	rename -uid "A87D19F4-44C4-DFF8-21B9-B2B5A84ADF36";
-	setAttr -s 2 ".i";
 createNode decomposeMatrix -n "biped:pelvis_ctrl_constrainR_dm";
 	rename -uid "A39A6174-4FD9-735F-4884-A29213EB5BE6";
 	addAttr -s false -ci true -h true -sn "MUE_Module_AddControl" -ln "MUE_Module_AddControl" 
@@ -6380,7 +6381,7 @@ createNode multMatrix -n "biped:thigh_r_fk_ctrl_constrainR_mm";
 	rename -uid "4DC57780-4406-C82E-F892-67832A76FF6D";
 	setAttr -s 3 ".i";
 	setAttr ".i[2]" -type "matrix" 0.01141509084065943 0.99993467397446245 -0.00058607566513212334 0
-		 -0.99861751264517451 0.011430126133079333 0.051307072172818463 0 0.051310419404487419 -4.094666848850063e-07 0.99868275286017028 0
+		 -0.99861751264517451 0.011430126133079333 0.051307072172818463 0 0.051310419404487419 -4.0946668488500635e-07 0.99868275286017028 0
 		 0 0 0 1;
 createNode decomposeMatrix -n "biped:thigh_r_fk_ctrl_constrainR_dm";
 	rename -uid "05F299E4-4FD2-C62E-2042-E8BAE8226B69";
@@ -6489,7 +6490,7 @@ createNode multMatrix -n "multMatrix22";
 	rename -uid "71815060-4661-EB13-8E93-668FEDCCE762";
 	setAttr -s 2 ".i";
 	setAttr ".i[1]" -type "matrix" 0.01141509084065943 0.99993467397446245 -0.00058607566513212334 0
-		 -0.99861751264517451 0.011430126133079333 0.051307072172818463 0 0.051310419404487419 -4.094666848850063e-07 0.99868275286017028 0
+		 -0.99861751264517451 0.011430126133079333 0.051307072172818463 0 0.051310419404487419 -4.0946668488500635e-07 0.99868275286017028 0
 		 0 0 0 1;
 createNode decomposeMatrix -n "decomposeMatrix59";
 	rename -uid "838F2F3B-4AA4-D9FA-ECD2-CBA4B63D09DA";
@@ -6605,7 +6606,7 @@ createNode script -n "uiConfigurationScriptNode";
 		+ "            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 1\n            -height 1\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"modelPanel\" (localizedPanelLabel(\"Persp View\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tmodelPanel -edit -l (localizedPanelLabel(\"Persp View\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        modelEditor -e \n            -camera \"|persp\" \n            -useInteractiveMode 0\n            -displayLights \"default\" \n            -displayAppearance \"smoothShaded\" \n            -activeOnly 0\n            -ignorePanZoom 0\n            -wireframeOnShaded 0\n            -headsUpDisplay 1\n            -holdOuts 1\n            -selectionHiliteDisplay 1\n            -useDefaultMaterial 0\n            -bufferMode \"double\" \n            -twoSidedLighting 0\n"
 		+ "            -backfaceCulling 0\n            -xray 0\n            -jointXray 0\n            -activeComponentsXray 0\n            -displayTextures 0\n            -smoothWireframe 0\n            -lineWidth 1\n            -textureAnisotropic 0\n            -textureHilight 1\n            -textureSampling 2\n            -textureDisplay \"modulate\" \n            -textureMaxSize 32768\n            -fogging 0\n            -fogSource \"fragment\" \n            -fogMode \"linear\" \n            -fogStart 0\n            -fogEnd 100\n            -fogDensity 0.1\n            -fogColor 0.5 0.5 0.5 1 \n            -depthOfFieldPreview 1\n            -maxConstantTransparency 1\n            -rendererName \"vp2Renderer\" \n            -objectFilterShowInHUD 1\n            -isFiltered 0\n            -colorResolution 256 256 \n            -bumpResolution 512 512 \n            -textureCompression 0\n            -transparencyAlgorithm \"frontAndBackCull\" \n            -transpInShadows 0\n            -cullingOverride \"none\" \n            -lowQualityLighting 0\n            -maximumNumHardwareLights 1\n"
 		+ "            -occlusionCulling 0\n            -shadingModel 0\n            -useBaseRenderer 0\n            -useReducedRenderer 0\n            -smallObjectCulling 0\n            -smallObjectThreshold -1 \n            -interactiveDisableShadows 0\n            -interactiveBackFaceCull 0\n            -sortTransparent 1\n            -controllers 1\n            -nurbsCurves 1\n            -nurbsSurfaces 1\n            -polymeshes 1\n            -subdivSurfaces 1\n            -planes 1\n            -lights 1\n            -cameras 1\n            -controlVertices 1\n            -hulls 1\n            -grid 1\n            -imagePlane 1\n            -joints 1\n            -ikHandles 1\n            -deformers 1\n            -dynamics 1\n            -particleInstancers 1\n            -fluids 1\n            -hairSystems 1\n            -follicles 1\n            -nCloths 1\n            -nParticles 1\n            -nRigids 1\n            -dynamicConstraints 1\n            -locators 1\n            -manipulators 1\n            -pluginShapes 1\n            -dimensions 1\n"
-		+ "            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 935\n            -height 724\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"outlinerPanel\" (localizedPanelLabel(\"ToggledOutliner\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\toutlinerPanel -edit -l (localizedPanelLabel(\"ToggledOutliner\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        outlinerEditor -e \n            -docTag \"isolOutln_fromSeln\" \n            -showShapes 0\n            -showAssignedMaterials 0\n            -showTimeEditor 1\n            -showReferenceNodes 1\n            -showReferenceMembers 1\n"
+		+ "            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 691\n            -height 724\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"outlinerPanel\" (localizedPanelLabel(\"ToggledOutliner\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\toutlinerPanel -edit -l (localizedPanelLabel(\"ToggledOutliner\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        outlinerEditor -e \n            -docTag \"isolOutln_fromSeln\" \n            -showShapes 0\n            -showAssignedMaterials 0\n            -showTimeEditor 1\n            -showReferenceNodes 1\n            -showReferenceMembers 1\n"
 		+ "            -showAttributes 0\n            -showConnected 0\n            -showAnimCurvesOnly 0\n            -showMuteInfo 0\n            -organizeByLayer 1\n            -organizeByClip 1\n            -showAnimLayerWeight 1\n            -autoExpandLayers 1\n            -autoExpand 0\n            -showDagOnly 0\n            -showAssets 1\n            -showContainedOnly 1\n            -showPublishedAsConnected 0\n            -showParentContainers 0\n            -showContainerContents 1\n            -ignoreDagHierarchy 0\n            -expandConnections 0\n            -showUpstreamCurves 1\n            -showUnitlessCurves 1\n            -showCompounds 1\n            -showLeafs 1\n            -showNumericAttrsOnly 0\n            -highlightActive 1\n            -autoSelectNewObjects 0\n            -doNotSelectNewObjects 0\n            -dropIsParent 1\n            -transmitFilters 0\n            -setFilter \"defaultSetFilter\" \n            -showSetMembers 1\n            -allowMultiSelection 1\n            -alwaysToggleSelect 0\n            -directSelect 0\n"
 		+ "            -isSet 0\n            -isSetMember 0\n            -showUfeItems 1\n            -displayMode \"DAG\" \n            -expandObjects 0\n            -setsIgnoreFilters 1\n            -containersIgnoreFilters 0\n            -editAttrName 0\n            -showAttrValues 0\n            -highlightSecondary 0\n            -showUVAttrsOnly 0\n            -showTextureNodesOnly 0\n            -attrAlphaOrder \"default\" \n            -animLayerFilterOptions \"allAffecting\" \n            -sortOrder \"none\" \n            -longNames 0\n            -niceNames 1\n            -showNamespace 1\n            -showPinIcons 0\n            -mapMotionTrails 0\n            -ignoreHiddenAttribute 0\n            -ignoreOutlinerColor 0\n            -renderFilterVisible 0\n            -renderFilterIndex 0\n            -selectionOrder \"chronological\" \n            -expandAttribute 0\n            $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"outlinerPanel\" (localizedPanelLabel(\"Outliner\")) `;\n"
 		+ "\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\toutlinerPanel -edit -l (localizedPanelLabel(\"Outliner\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        outlinerEditor -e \n            -showShapes 0\n            -showAssignedMaterials 0\n            -showTimeEditor 1\n            -showReferenceNodes 0\n            -showReferenceMembers 0\n            -showAttributes 0\n            -showConnected 0\n            -showAnimCurvesOnly 0\n            -showMuteInfo 0\n            -organizeByLayer 1\n            -organizeByClip 1\n            -showAnimLayerWeight 1\n            -autoExpandLayers 1\n            -autoExpand 0\n            -showDagOnly 1\n            -showAssets 1\n            -showContainedOnly 1\n            -showPublishedAsConnected 0\n            -showParentContainers 0\n            -showContainerContents 1\n            -ignoreDagHierarchy 0\n            -expandConnections 0\n            -showUpstreamCurves 1\n            -showUnitlessCurves 1\n            -showCompounds 1\n            -showLeafs 1\n"
@@ -6620,19 +6621,20 @@ createNode script -n "uiConfigurationScriptNode";
 		+ "                $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"sequenceEditorPanel\" (localizedPanelLabel(\"Camera Sequencer\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Camera Sequencer\")) -mbv $menusOkayInPanels  $panelName;\n\n\t\t\t$editorName = sequenceEditorNameFromPanel($panelName);\n            clipEditor -e \n                -displayValues 0\n                -snapTime \"none\" \n                -snapValue \"none\" \n                -initialized 0\n                -manageSequencer 1 \n                $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"hyperGraphPanel\" (localizedPanelLabel(\"Hypergraph Hierarchy\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Hypergraph Hierarchy\")) -mbv $menusOkayInPanels  $panelName;\n"
 		+ "\n\t\t\t$editorName = ($panelName+\"HyperGraphEd\");\n            hyperGraph -e \n                -graphLayoutStyle \"hierarchicalLayout\" \n                -orientation \"horiz\" \n                -mergeConnections 0\n                -zoom 1\n                -animateTransition 0\n                -showRelationships 1\n                -showShapes 0\n                -showDeformers 0\n                -showExpressions 0\n                -showConstraints 0\n                -showConnectionFromSelected 0\n                -showConnectionToSelected 0\n                -showConstraintLabels 0\n                -showUnderworld 0\n                -showInvisible 0\n                -transitionFrames 1\n                -opaqueContainers 0\n                -freeform 0\n                -imagePosition 0 0 \n                -imageScale 1\n                -imageEnabled 0\n                -graphType \"DAG\" \n                -heatMapDisplay 0\n                -updateSelection 1\n                -updateNodeAdded 1\n                -useDrawOverrideColor 0\n                -limitGraphTraversal -1\n"
 		+ "                -range 0 0 \n                -iconSize \"smallIcons\" \n                -showCachedConnections 0\n                $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"hyperShadePanel\" (localizedPanelLabel(\"Hypershade\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Hypershade\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"visorPanel\" (localizedPanelLabel(\"Visor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Visor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"nodeEditorPanel\" (localizedPanelLabel(\"Node Editor\")) `;\n\tif ($nodeEditorPanelVisible || $nodeEditorWorkspaceControlOpen) {\n"
-		+ "\t\tif (\"\" == $panelName) {\n\t\t\tif ($useSceneConfig) {\n\t\t\t\t$panelName = `scriptedPanel -unParent  -type \"nodeEditorPanel\" -l (localizedPanelLabel(\"Node Editor\")) -mbv $menusOkayInPanels `;\n\n\t\t\t$editorName = ($panelName+\"NodeEditorEd\");\n            nodeEditor -e \n                -allAttributes 0\n                -allNodes 0\n                -autoSizeNodes 1\n                -consistentNameSize 1\n                -createNodeCommand \"nodeEdCreateNodeCommand\" \n                -connectNodeOnCreation 0\n                -connectOnDrop 0\n                -copyConnectionsOnPaste 0\n                -connectionStyle \"bezier\" \n                -defaultPinnedState 0\n                -additiveGraphingMode 0\n                -connectedGraphingMode 1\n                -settingsChangedCallback \"nodeEdSyncControls\" \n                -traversalDepthLimit -1\n                -keyPressCommand \"nodeEdKeyPressCommand\" \n                -nodeTitleMode \"name\" \n                -gridSnap 0\n                -gridVisibility 1\n                -crosshairOnEdgeDragging 0\n"
-		+ "                -popupMenuScript \"nodeEdBuildPanelMenus\" \n                -showNamespace 1\n                -showShapes 1\n                -showSGShapes 0\n                -showTransforms 1\n                -useAssets 1\n                -syncedSelection 1\n                -extendToShapes 1\n                -showUnitConversions 0\n                -editorMode \"default\" \n                -hasWatchpoint 0\n                $editorName;\n\t\t\t}\n\t\t} else {\n\t\t\t$label = `panel -q -label $panelName`;\n\t\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Node Editor\")) -mbv $menusOkayInPanels  $panelName;\n\n\t\t\t$editorName = ($panelName+\"NodeEditorEd\");\n            nodeEditor -e \n                -allAttributes 0\n                -allNodes 0\n                -autoSizeNodes 1\n                -consistentNameSize 1\n                -createNodeCommand \"nodeEdCreateNodeCommand\" \n                -connectNodeOnCreation 0\n                -connectOnDrop 0\n                -copyConnectionsOnPaste 0\n                -connectionStyle \"bezier\" \n                -defaultPinnedState 0\n"
-		+ "                -additiveGraphingMode 0\n                -connectedGraphingMode 1\n                -settingsChangedCallback \"nodeEdSyncControls\" \n                -traversalDepthLimit -1\n                -keyPressCommand \"nodeEdKeyPressCommand\" \n                -nodeTitleMode \"name\" \n                -gridSnap 0\n                -gridVisibility 1\n                -crosshairOnEdgeDragging 0\n                -popupMenuScript \"nodeEdBuildPanelMenus\" \n                -showNamespace 1\n                -showShapes 1\n                -showSGShapes 0\n                -showTransforms 1\n                -useAssets 1\n                -syncedSelection 1\n                -extendToShapes 1\n                -showUnitConversions 0\n                -editorMode \"default\" \n                -hasWatchpoint 0\n                $editorName;\n\t\t\tif (!$useSceneConfig) {\n\t\t\t\tpanel -e -l $label $panelName;\n\t\t\t}\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"createNodePanel\" (localizedPanelLabel(\"Create Node\")) `;\n\tif (\"\" != $panelName) {\n"
-		+ "\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Create Node\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"polyTexturePlacementPanel\" (localizedPanelLabel(\"UV Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"UV Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"renderWindowPanel\" (localizedPanelLabel(\"Render View\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Render View\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"shapePanel\" (localizedPanelLabel(\"Shape Editor\")) `;\n\tif (\"\" != $panelName) {\n"
-		+ "\t\t$label = `panel -q -label $panelName`;\n\t\tshapePanel -edit -l (localizedPanelLabel(\"Shape Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"posePanel\" (localizedPanelLabel(\"Pose Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tposePanel -edit -l (localizedPanelLabel(\"Pose Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"dynRelEdPanel\" (localizedPanelLabel(\"Dynamic Relationships\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Dynamic Relationships\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"relationshipPanel\" (localizedPanelLabel(\"Relationship Editor\")) `;\n"
-		+ "\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Relationship Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"referenceEditorPanel\" (localizedPanelLabel(\"Reference Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Reference Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"dynPaintScriptedPanelType\" (localizedPanelLabel(\"Paint Effects\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Paint Effects\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"scriptEditorPanel\" (localizedPanelLabel(\"Script Editor\")) `;\n"
-		+ "\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Script Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"profilerPanel\" (localizedPanelLabel(\"Profiler Tool\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Profiler Tool\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"contentBrowserPanel\" (localizedPanelLabel(\"Content Browser\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Content Browser\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"Stereo\" (localizedPanelLabel(\"Stereo\")) `;\n"
-		+ "\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Stereo\")) -mbv $menusOkayInPanels  $panelName;\n{ string $editorName = ($panelName+\"Editor\");\n            stereoCameraView -e \n                -camera \"|:persp\" \n                -useInteractiveMode 0\n                -displayLights \"default\" \n                -displayAppearance \"wireframe\" \n                -activeOnly 0\n                -ignorePanZoom 0\n                -wireframeOnShaded 0\n                -headsUpDisplay 1\n                -holdOuts 1\n                -selectionHiliteDisplay 1\n                -useDefaultMaterial 0\n                -bufferMode \"double\" \n                -twoSidedLighting 1\n                -backfaceCulling 0\n                -xray 0\n                -jointXray 0\n                -activeComponentsXray 0\n                -displayTextures 0\n                -smoothWireframe 0\n                -lineWidth 1\n                -textureAnisotropic 0\n                -textureHilight 1\n                -textureSampling 2\n"
-		+ "                -textureDisplay \"modulate\" \n                -textureMaxSize 32768\n                -fogging 0\n                -fogSource \"fragment\" \n                -fogMode \"linear\" \n                -fogStart 0\n                -fogEnd 100\n                -fogDensity 0.1\n                -fogColor 0.5 0.5 0.5 1 \n                -depthOfFieldPreview 1\n                -maxConstantTransparency 1\n                -objectFilterShowInHUD 1\n                -isFiltered 0\n                -colorResolution 4 4 \n                -bumpResolution 4 4 \n                -textureCompression 0\n                -transparencyAlgorithm \"frontAndBackCull\" \n                -transpInShadows 0\n                -cullingOverride \"none\" \n                -lowQualityLighting 0\n                -maximumNumHardwareLights 0\n                -occlusionCulling 0\n                -shadingModel 0\n                -useBaseRenderer 0\n                -useReducedRenderer 0\n                -smallObjectCulling 0\n                -smallObjectThreshold -1 \n                -interactiveDisableShadows 0\n"
-		+ "                -interactiveBackFaceCull 0\n                -sortTransparent 1\n                -controllers 1\n                -nurbsCurves 1\n                -nurbsSurfaces 1\n                -polymeshes 1\n                -subdivSurfaces 1\n                -planes 1\n                -lights 1\n                -cameras 1\n                -controlVertices 1\n                -hulls 1\n                -grid 1\n                -imagePlane 1\n                -joints 1\n                -ikHandles 1\n                -deformers 1\n                -dynamics 1\n                -particleInstancers 1\n                -fluids 1\n                -hairSystems 1\n                -follicles 1\n                -nCloths 1\n                -nParticles 1\n                -nRigids 1\n                -dynamicConstraints 1\n                -locators 1\n                -manipulators 1\n                -pluginShapes 1\n                -dimensions 1\n                -handles 1\n                -pivots 1\n                -textures 1\n                -strokes 1\n                -motionTrails 1\n"
-		+ "                -clipGhosts 1\n                -bluePencil 1\n                -greasePencils 0\n                -shadows 0\n                -captureSequenceNumber -1\n                -width 0\n                -height 0\n                -sceneRenderFilter 0\n                -displayMode \"centerEye\" \n                -viewColor 0 0 0 1 \n                -useCustomBackground 1\n                $editorName;\n            stereoCameraView -e -viewSelected 0 $editorName; };\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\tif ($useSceneConfig) {\n        string $configName = `getPanel -cwl (localizedPanelLabel(\"Current Layout\"))`;\n        if (\"\" != $configName) {\n\t\t\tpanelConfiguration -edit -label (localizedPanelLabel(\"Current Layout\")) \n\t\t\t\t-userCreated false\n\t\t\t\t-defaultImage \"vacantCell.xP:/\"\n\t\t\t\t-image \"\"\n\t\t\t\t-sc false\n\t\t\t\t-configString \"global string $gMainPane; paneLayout -e -cn \\\"single\\\" -ps 1 100 100 $gMainPane;\"\n\t\t\t\t-removeAllPanels\n\t\t\t\t-ap false\n\t\t\t\t\t(localizedPanelLabel(\"Persp View\")) \n\t\t\t\t\t\"modelPanel\"\n"
-		+ "\t\t\t\t\t\"$panelName = `modelPanel -unParent -l (localizedPanelLabel(\\\"Persp View\\\")) -mbv $menusOkayInPanels `;\\n$editorName = $panelName;\\nmodelEditor -e \\n    -cam `findStartUpCamera persp` \\n    -useInteractiveMode 0\\n    -displayLights \\\"default\\\" \\n    -displayAppearance \\\"smoothShaded\\\" \\n    -activeOnly 0\\n    -ignorePanZoom 0\\n    -wireframeOnShaded 0\\n    -headsUpDisplay 1\\n    -holdOuts 1\\n    -selectionHiliteDisplay 1\\n    -useDefaultMaterial 0\\n    -bufferMode \\\"double\\\" \\n    -twoSidedLighting 0\\n    -backfaceCulling 0\\n    -xray 0\\n    -jointXray 0\\n    -activeComponentsXray 0\\n    -displayTextures 0\\n    -smoothWireframe 0\\n    -lineWidth 1\\n    -textureAnisotropic 0\\n    -textureHilight 1\\n    -textureSampling 2\\n    -textureDisplay \\\"modulate\\\" \\n    -textureMaxSize 32768\\n    -fogging 0\\n    -fogSource \\\"fragment\\\" \\n    -fogMode \\\"linear\\\" \\n    -fogStart 0\\n    -fogEnd 100\\n    -fogDensity 0.1\\n    -fogColor 0.5 0.5 0.5 1 \\n    -depthOfFieldPreview 1\\n    -maxConstantTransparency 1\\n    -rendererName \\\"vp2Renderer\\\" \\n    -objectFilterShowInHUD 1\\n    -isFiltered 0\\n    -colorResolution 256 256 \\n    -bumpResolution 512 512 \\n    -textureCompression 0\\n    -transparencyAlgorithm \\\"frontAndBackCull\\\" \\n    -transpInShadows 0\\n    -cullingOverride \\\"none\\\" \\n    -lowQualityLighting 0\\n    -maximumNumHardwareLights 1\\n    -occlusionCulling 0\\n    -shadingModel 0\\n    -useBaseRenderer 0\\n    -useReducedRenderer 0\\n    -smallObjectCulling 0\\n    -smallObjectThreshold -1 \\n    -interactiveDisableShadows 0\\n    -interactiveBackFaceCull 0\\n    -sortTransparent 1\\n    -controllers 1\\n    -nurbsCurves 1\\n    -nurbsSurfaces 1\\n    -polymeshes 1\\n    -subdivSurfaces 1\\n    -planes 1\\n    -lights 1\\n    -cameras 1\\n    -controlVertices 1\\n    -hulls 1\\n    -grid 1\\n    -imagePlane 1\\n    -joints 1\\n    -ikHandles 1\\n    -deformers 1\\n    -dynamics 1\\n    -particleInstancers 1\\n    -fluids 1\\n    -hairSystems 1\\n    -follicles 1\\n    -nCloths 1\\n    -nParticles 1\\n    -nRigids 1\\n    -dynamicConstraints 1\\n    -locators 1\\n    -manipulators 1\\n    -pluginShapes 1\\n    -dimensions 1\\n    -handles 1\\n    -pivots 1\\n    -textures 1\\n    -strokes 1\\n    -motionTrails 1\\n    -clipGhosts 1\\n    -bluePencil 1\\n    -greasePencils 0\\n    -shadows 0\\n    -captureSequenceNumber -1\\n    -width 935\\n    -height 724\\n    -sceneRenderFilter 0\\n    $editorName;\\nmodelEditor -e -viewSelected 0 $editorName\"\n"
-		+ "\t\t\t\t\t\"modelPanel -edit -l (localizedPanelLabel(\\\"Persp View\\\")) -mbv $menusOkayInPanels  $panelName;\\n$editorName = $panelName;\\nmodelEditor -e \\n    -cam `findStartUpCamera persp` \\n    -useInteractiveMode 0\\n    -displayLights \\\"default\\\" \\n    -displayAppearance \\\"smoothShaded\\\" \\n    -activeOnly 0\\n    -ignorePanZoom 0\\n    -wireframeOnShaded 0\\n    -headsUpDisplay 1\\n    -holdOuts 1\\n    -selectionHiliteDisplay 1\\n    -useDefaultMaterial 0\\n    -bufferMode \\\"double\\\" \\n    -twoSidedLighting 0\\n    -backfaceCulling 0\\n    -xray 0\\n    -jointXray 0\\n    -activeComponentsXray 0\\n    -displayTextures 0\\n    -smoothWireframe 0\\n    -lineWidth 1\\n    -textureAnisotropic 0\\n    -textureHilight 1\\n    -textureSampling 2\\n    -textureDisplay \\\"modulate\\\" \\n    -textureMaxSize 32768\\n    -fogging 0\\n    -fogSource \\\"fragment\\\" \\n    -fogMode \\\"linear\\\" \\n    -fogStart 0\\n    -fogEnd 100\\n    -fogDensity 0.1\\n    -fogColor 0.5 0.5 0.5 1 \\n    -depthOfFieldPreview 1\\n    -maxConstantTransparency 1\\n    -rendererName \\\"vp2Renderer\\\" \\n    -objectFilterShowInHUD 1\\n    -isFiltered 0\\n    -colorResolution 256 256 \\n    -bumpResolution 512 512 \\n    -textureCompression 0\\n    -transparencyAlgorithm \\\"frontAndBackCull\\\" \\n    -transpInShadows 0\\n    -cullingOverride \\\"none\\\" \\n    -lowQualityLighting 0\\n    -maximumNumHardwareLights 1\\n    -occlusionCulling 0\\n    -shadingModel 0\\n    -useBaseRenderer 0\\n    -useReducedRenderer 0\\n    -smallObjectCulling 0\\n    -smallObjectThreshold -1 \\n    -interactiveDisableShadows 0\\n    -interactiveBackFaceCull 0\\n    -sortTransparent 1\\n    -controllers 1\\n    -nurbsCurves 1\\n    -nurbsSurfaces 1\\n    -polymeshes 1\\n    -subdivSurfaces 1\\n    -planes 1\\n    -lights 1\\n    -cameras 1\\n    -controlVertices 1\\n    -hulls 1\\n    -grid 1\\n    -imagePlane 1\\n    -joints 1\\n    -ikHandles 1\\n    -deformers 1\\n    -dynamics 1\\n    -particleInstancers 1\\n    -fluids 1\\n    -hairSystems 1\\n    -follicles 1\\n    -nCloths 1\\n    -nParticles 1\\n    -nRigids 1\\n    -dynamicConstraints 1\\n    -locators 1\\n    -manipulators 1\\n    -pluginShapes 1\\n    -dimensions 1\\n    -handles 1\\n    -pivots 1\\n    -textures 1\\n    -strokes 1\\n    -motionTrails 1\\n    -clipGhosts 1\\n    -bluePencil 1\\n    -greasePencils 0\\n    -shadows 0\\n    -captureSequenceNumber -1\\n    -width 935\\n    -height 724\\n    -sceneRenderFilter 0\\n    $editorName;\\nmodelEditor -e -viewSelected 0 $editorName\"\n"
+		+ "\t\tif (\"\" == $panelName) {\n\t\t\tif ($useSceneConfig) {\n\t\t\t\t$panelName = `scriptedPanel -unParent  -type \"nodeEditorPanel\" -l (localizedPanelLabel(\"Node Editor\")) -mbv $menusOkayInPanels `;\n\n\t\t\t$editorName = ($panelName+\"NodeEditorEd\");\n            nodeEditor -e \n                -allAttributes 0\n                -allNodes 0\n                -autoSizeNodes 1\n                -consistentNameSize 1\n                -createNodeCommand \"nodeEdCreateNodeCommand\" \n                -connectNodeOnCreation 0\n                -connectOnDrop 0\n                -copyConnectionsOnPaste 0\n                -connectionStyle \"bezier\" \n                -connectionMinSegment 0.03\n                -connectionOffset 0.03\n                -connectionRoundness 0.8\n                -connectionTension -100\n                -defaultPinnedState 0\n                -additiveGraphingMode 0\n                -connectedGraphingMode 1\n                -settingsChangedCallback \"nodeEdSyncControls\" \n                -traversalDepthLimit 1\n                -keyPressCommand \"nodeEdKeyPressCommand\" \n"
+		+ "                -nodeTitleMode \"name\" \n                -gridSnap 0\n                -gridVisibility 1\n                -crosshairOnEdgeDragging 0\n                -popupMenuScript \"nodeEdBuildPanelMenus\" \n                -showNamespace 1\n                -showShapes 1\n                -showSGShapes 0\n                -showTransforms 1\n                -useAssets 1\n                -syncedSelection 1\n                -extendToShapes 1\n                -showUnitConversions 0\n                -editorMode \"default\" \n                -hasWatchpoint 0\n                $editorName;\n\t\t\t}\n\t\t} else {\n\t\t\t$label = `panel -q -label $panelName`;\n\t\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Node Editor\")) -mbv $menusOkayInPanels  $panelName;\n\n\t\t\t$editorName = ($panelName+\"NodeEditorEd\");\n            nodeEditor -e \n                -allAttributes 0\n                -allNodes 0\n                -autoSizeNodes 1\n                -consistentNameSize 1\n                -createNodeCommand \"nodeEdCreateNodeCommand\" \n                -connectNodeOnCreation 0\n"
+		+ "                -connectOnDrop 0\n                -copyConnectionsOnPaste 0\n                -connectionStyle \"bezier\" \n                -connectionMinSegment 0.03\n                -connectionOffset 0.03\n                -connectionRoundness 0.8\n                -connectionTension -100\n                -defaultPinnedState 0\n                -additiveGraphingMode 0\n                -connectedGraphingMode 1\n                -settingsChangedCallback \"nodeEdSyncControls\" \n                -traversalDepthLimit 1\n                -keyPressCommand \"nodeEdKeyPressCommand\" \n                -nodeTitleMode \"name\" \n                -gridSnap 0\n                -gridVisibility 1\n                -crosshairOnEdgeDragging 0\n                -popupMenuScript \"nodeEdBuildPanelMenus\" \n                -showNamespace 1\n                -showShapes 1\n                -showSGShapes 0\n                -showTransforms 1\n                -useAssets 1\n                -syncedSelection 1\n                -extendToShapes 1\n                -showUnitConversions 0\n"
+		+ "                -editorMode \"default\" \n                -hasWatchpoint 0\n                $editorName;\n\t\t\tif (!$useSceneConfig) {\n\t\t\t\tpanel -e -l $label $panelName;\n\t\t\t}\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"createNodePanel\" (localizedPanelLabel(\"Create Node\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Create Node\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"polyTexturePlacementPanel\" (localizedPanelLabel(\"UV Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"UV Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"renderWindowPanel\" (localizedPanelLabel(\"Render View\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n"
+		+ "\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Render View\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"shapePanel\" (localizedPanelLabel(\"Shape Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tshapePanel -edit -l (localizedPanelLabel(\"Shape Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"posePanel\" (localizedPanelLabel(\"Pose Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tposePanel -edit -l (localizedPanelLabel(\"Pose Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"dynRelEdPanel\" (localizedPanelLabel(\"Dynamic Relationships\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Dynamic Relationships\")) -mbv $menusOkayInPanels  $panelName;\n"
+		+ "\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"relationshipPanel\" (localizedPanelLabel(\"Relationship Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Relationship Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"referenceEditorPanel\" (localizedPanelLabel(\"Reference Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Reference Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"dynPaintScriptedPanelType\" (localizedPanelLabel(\"Paint Effects\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Paint Effects\")) -mbv $menusOkayInPanels  $panelName;\n"
+		+ "\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"scriptEditorPanel\" (localizedPanelLabel(\"Script Editor\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Script Editor\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"profilerPanel\" (localizedPanelLabel(\"Profiler Tool\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Profiler Tool\")) -mbv $menusOkayInPanels  $panelName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"contentBrowserPanel\" (localizedPanelLabel(\"Content Browser\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Content Browser\")) -mbv $menusOkayInPanels  $panelName;\n"
+		+ "\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextScriptedPanel \"Stereo\" (localizedPanelLabel(\"Stereo\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tscriptedPanel -edit -l (localizedPanelLabel(\"Stereo\")) -mbv $menusOkayInPanels  $panelName;\n{ string $editorName = ($panelName+\"Editor\");\n            stereoCameraView -e \n                -camera \"|persp\" \n                -useInteractiveMode 0\n                -displayLights \"default\" \n                -displayAppearance \"wireframe\" \n                -activeOnly 0\n                -ignorePanZoom 0\n                -wireframeOnShaded 0\n                -headsUpDisplay 1\n                -holdOuts 1\n                -selectionHiliteDisplay 1\n                -useDefaultMaterial 0\n                -bufferMode \"double\" \n                -twoSidedLighting 1\n                -backfaceCulling 0\n                -xray 0\n                -jointXray 0\n                -activeComponentsXray 0\n                -displayTextures 0\n"
+		+ "                -smoothWireframe 0\n                -lineWidth 1\n                -textureAnisotropic 0\n                -textureHilight 1\n                -textureSampling 2\n                -textureDisplay \"modulate\" \n                -textureMaxSize 32768\n                -fogging 0\n                -fogSource \"fragment\" \n                -fogMode \"linear\" \n                -fogStart 0\n                -fogEnd 100\n                -fogDensity 0.1\n                -fogColor 0.5 0.5 0.5 1 \n                -depthOfFieldPreview 1\n                -maxConstantTransparency 1\n                -objectFilterShowInHUD 1\n                -isFiltered 0\n                -colorResolution 4 4 \n                -bumpResolution 4 4 \n                -textureCompression 0\n                -transparencyAlgorithm \"frontAndBackCull\" \n                -transpInShadows 0\n                -cullingOverride \"none\" \n                -lowQualityLighting 0\n                -maximumNumHardwareLights 0\n                -occlusionCulling 0\n                -shadingModel 0\n"
+		+ "                -useBaseRenderer 0\n                -useReducedRenderer 0\n                -smallObjectCulling 0\n                -smallObjectThreshold -1 \n                -interactiveDisableShadows 0\n                -interactiveBackFaceCull 0\n                -sortTransparent 1\n                -controllers 1\n                -nurbsCurves 1\n                -nurbsSurfaces 1\n                -polymeshes 1\n                -subdivSurfaces 1\n                -planes 1\n                -lights 1\n                -cameras 1\n                -controlVertices 1\n                -hulls 1\n                -grid 1\n                -imagePlane 1\n                -joints 1\n                -ikHandles 1\n                -deformers 1\n                -dynamics 1\n                -particleInstancers 1\n                -fluids 1\n                -hairSystems 1\n                -follicles 1\n                -nCloths 1\n                -nParticles 1\n                -nRigids 1\n                -dynamicConstraints 1\n                -locators 1\n                -manipulators 1\n"
+		+ "                -pluginShapes 1\n                -dimensions 1\n                -handles 1\n                -pivots 1\n                -textures 1\n                -strokes 1\n                -motionTrails 1\n                -clipGhosts 1\n                -bluePencil 1\n                -greasePencils 0\n                -shadows 0\n                -captureSequenceNumber -1\n                -width 0\n                -height 0\n                -sceneRenderFilter 0\n                -displayMode \"centerEye\" \n                -viewColor 0 0 0 1 \n                -useCustomBackground 1\n                $editorName;\n            stereoCameraView -e -viewSelected 0 $editorName; };\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\tif ($useSceneConfig) {\n        string $configName = `getPanel -cwl (localizedPanelLabel(\"Current Layout\"))`;\n        if (\"\" != $configName) {\n\t\t\tpanelConfiguration -edit -label (localizedPanelLabel(\"Current Layout\")) \n\t\t\t\t-userCreated false\n\t\t\t\t-defaultImage \"vacantCell.xP:/\"\n\t\t\t\t-image \"\"\n\t\t\t\t-sc false\n"
+		+ "\t\t\t\t-configString \"global string $gMainPane; paneLayout -e -cn \\\"single\\\" -ps 1 100 100 $gMainPane;\"\n\t\t\t\t-removeAllPanels\n\t\t\t\t-ap false\n\t\t\t\t\t(localizedPanelLabel(\"Persp View\")) \n\t\t\t\t\t\"modelPanel\"\n"
+		+ "\t\t\t\t\t\"$panelName = `modelPanel -unParent -l (localizedPanelLabel(\\\"Persp View\\\")) -mbv $menusOkayInPanels `;\\n$editorName = $panelName;\\nmodelEditor -e \\n    -cam `findStartUpCamera persp` \\n    -useInteractiveMode 0\\n    -displayLights \\\"default\\\" \\n    -displayAppearance \\\"smoothShaded\\\" \\n    -activeOnly 0\\n    -ignorePanZoom 0\\n    -wireframeOnShaded 0\\n    -headsUpDisplay 1\\n    -holdOuts 1\\n    -selectionHiliteDisplay 1\\n    -useDefaultMaterial 0\\n    -bufferMode \\\"double\\\" \\n    -twoSidedLighting 0\\n    -backfaceCulling 0\\n    -xray 0\\n    -jointXray 0\\n    -activeComponentsXray 0\\n    -displayTextures 0\\n    -smoothWireframe 0\\n    -lineWidth 1\\n    -textureAnisotropic 0\\n    -textureHilight 1\\n    -textureSampling 2\\n    -textureDisplay \\\"modulate\\\" \\n    -textureMaxSize 32768\\n    -fogging 0\\n    -fogSource \\\"fragment\\\" \\n    -fogMode \\\"linear\\\" \\n    -fogStart 0\\n    -fogEnd 100\\n    -fogDensity 0.1\\n    -fogColor 0.5 0.5 0.5 1 \\n    -depthOfFieldPreview 1\\n    -maxConstantTransparency 1\\n    -rendererName \\\"vp2Renderer\\\" \\n    -objectFilterShowInHUD 1\\n    -isFiltered 0\\n    -colorResolution 256 256 \\n    -bumpResolution 512 512 \\n    -textureCompression 0\\n    -transparencyAlgorithm \\\"frontAndBackCull\\\" \\n    -transpInShadows 0\\n    -cullingOverride \\\"none\\\" \\n    -lowQualityLighting 0\\n    -maximumNumHardwareLights 1\\n    -occlusionCulling 0\\n    -shadingModel 0\\n    -useBaseRenderer 0\\n    -useReducedRenderer 0\\n    -smallObjectCulling 0\\n    -smallObjectThreshold -1 \\n    -interactiveDisableShadows 0\\n    -interactiveBackFaceCull 0\\n    -sortTransparent 1\\n    -controllers 1\\n    -nurbsCurves 1\\n    -nurbsSurfaces 1\\n    -polymeshes 1\\n    -subdivSurfaces 1\\n    -planes 1\\n    -lights 1\\n    -cameras 1\\n    -controlVertices 1\\n    -hulls 1\\n    -grid 1\\n    -imagePlane 1\\n    -joints 1\\n    -ikHandles 1\\n    -deformers 1\\n    -dynamics 1\\n    -particleInstancers 1\\n    -fluids 1\\n    -hairSystems 1\\n    -follicles 1\\n    -nCloths 1\\n    -nParticles 1\\n    -nRigids 1\\n    -dynamicConstraints 1\\n    -locators 1\\n    -manipulators 1\\n    -pluginShapes 1\\n    -dimensions 1\\n    -handles 1\\n    -pivots 1\\n    -textures 1\\n    -strokes 1\\n    -motionTrails 1\\n    -clipGhosts 1\\n    -bluePencil 1\\n    -greasePencils 0\\n    -shadows 0\\n    -captureSequenceNumber -1\\n    -width 691\\n    -height 724\\n    -sceneRenderFilter 0\\n    $editorName;\\nmodelEditor -e -viewSelected 0 $editorName\"\n"
+		+ "\t\t\t\t\t\"modelPanel -edit -l (localizedPanelLabel(\\\"Persp View\\\")) -mbv $menusOkayInPanels  $panelName;\\n$editorName = $panelName;\\nmodelEditor -e \\n    -cam `findStartUpCamera persp` \\n    -useInteractiveMode 0\\n    -displayLights \\\"default\\\" \\n    -displayAppearance \\\"smoothShaded\\\" \\n    -activeOnly 0\\n    -ignorePanZoom 0\\n    -wireframeOnShaded 0\\n    -headsUpDisplay 1\\n    -holdOuts 1\\n    -selectionHiliteDisplay 1\\n    -useDefaultMaterial 0\\n    -bufferMode \\\"double\\\" \\n    -twoSidedLighting 0\\n    -backfaceCulling 0\\n    -xray 0\\n    -jointXray 0\\n    -activeComponentsXray 0\\n    -displayTextures 0\\n    -smoothWireframe 0\\n    -lineWidth 1\\n    -textureAnisotropic 0\\n    -textureHilight 1\\n    -textureSampling 2\\n    -textureDisplay \\\"modulate\\\" \\n    -textureMaxSize 32768\\n    -fogging 0\\n    -fogSource \\\"fragment\\\" \\n    -fogMode \\\"linear\\\" \\n    -fogStart 0\\n    -fogEnd 100\\n    -fogDensity 0.1\\n    -fogColor 0.5 0.5 0.5 1 \\n    -depthOfFieldPreview 1\\n    -maxConstantTransparency 1\\n    -rendererName \\\"vp2Renderer\\\" \\n    -objectFilterShowInHUD 1\\n    -isFiltered 0\\n    -colorResolution 256 256 \\n    -bumpResolution 512 512 \\n    -textureCompression 0\\n    -transparencyAlgorithm \\\"frontAndBackCull\\\" \\n    -transpInShadows 0\\n    -cullingOverride \\\"none\\\" \\n    -lowQualityLighting 0\\n    -maximumNumHardwareLights 1\\n    -occlusionCulling 0\\n    -shadingModel 0\\n    -useBaseRenderer 0\\n    -useReducedRenderer 0\\n    -smallObjectCulling 0\\n    -smallObjectThreshold -1 \\n    -interactiveDisableShadows 0\\n    -interactiveBackFaceCull 0\\n    -sortTransparent 1\\n    -controllers 1\\n    -nurbsCurves 1\\n    -nurbsSurfaces 1\\n    -polymeshes 1\\n    -subdivSurfaces 1\\n    -planes 1\\n    -lights 1\\n    -cameras 1\\n    -controlVertices 1\\n    -hulls 1\\n    -grid 1\\n    -imagePlane 1\\n    -joints 1\\n    -ikHandles 1\\n    -deformers 1\\n    -dynamics 1\\n    -particleInstancers 1\\n    -fluids 1\\n    -hairSystems 1\\n    -follicles 1\\n    -nCloths 1\\n    -nParticles 1\\n    -nRigids 1\\n    -dynamicConstraints 1\\n    -locators 1\\n    -manipulators 1\\n    -pluginShapes 1\\n    -dimensions 1\\n    -handles 1\\n    -pivots 1\\n    -textures 1\\n    -strokes 1\\n    -motionTrails 1\\n    -clipGhosts 1\\n    -bluePencil 1\\n    -greasePencils 0\\n    -shadows 0\\n    -captureSequenceNumber -1\\n    -width 691\\n    -height 724\\n    -sceneRenderFilter 0\\n    $editorName;\\nmodelEditor -e -viewSelected 0 $editorName\"\n"
 		+ "\t\t\t\t$configName;\n\n            setNamedPanelLayout (localizedPanelLabel(\"Current Layout\"));\n        }\n\n        panelHistory -e -clear mainPanelHistory;\n        sceneUIReplacement -clear;\n\t}\n\n\ngrid -spacing 1 -size 100 -divisions 1 -displayAxes yes -displayGridLines yes -displayDivisionLines yes -displayPerspectiveLabels no -displayOrthographicLabels no -displayAxesBold yes -perspectiveLabelPosition axis -orthographicLabelPosition edge;\nviewManip -drawCompass 0 -compassAngle 0 -frontParameters \"\" -homeParameters \"\" -selectionLockParameters \"\";\n}\n");
 	setAttr ".st" 3;
 createNode script -n "sceneConfigurationScriptNode";
@@ -6722,41 +6724,6 @@ createNode multMatrix -n "biped:upperarm_r_ik_ctrl_constrainT_mm";
 createNode decomposeMatrix -n "biped:upperarm_r_ik_ctrl_constrainT_dm";
 	rename -uid "4C8217B0-4668-6511-16D4-15B91E497B19";
 	addAttr -s false -ci true -h true -sn "MUE_Module_Arm" -ln "MUE_Module_Arm" -at "message";
-createNode decomposeMatrix -n "decomposeMatrix66";
-	rename -uid "01B62F9C-4E32-D3F8-7EFA-7C9C9752FBFC";
-createNode decomposeMatrix -n "decomposeMatrix67";
-	rename -uid "055D299B-4402-F5C7-5571-19AB2C15CFEA";
-createNode decomposeMatrix -n "decomposeMatrix68";
-	rename -uid "110D4FAE-4AAE-F86B-A395-14821098FEF1";
-createNode mue_ikTwoBone -n "mue_ikTwoBone4";
-	rename -uid "40056AAF-48AD-328C-9025-D084D49AB79F";
-	setAttr ".sa" 1;
-createNode math_Multiply -n "len_up3";
-	rename -uid "ABD83419-4178-53A8-BC97-57B1FA6CCD4C";
-	setAttr ".input2" 22.797632736613611;
-createNode math_Multiply -n "len_low3";
-	rename -uid "EE537841-4C7F-25A5-389D-D49A970218C0";
-	setAttr ".input2" 22.839152812323331;
-createNode composeMatrix -n "composeMatrix10";
-	rename -uid "049FC3C7-4CDC-B747-7236-E2A2124C34C6";
-createNode multMatrix -n "multMatrix26";
-	rename -uid "E508E56A-4582-EEE1-201B-369FCE64A333";
-	setAttr -s 2 ".i";
-	setAttr ".i[1]" -type "matrix" 0.9964880872038433 -7.6672893737712527e-05 0.083734617584923093 0
-		 7.4847211013467655e-05 0.99999999688788666 2.4942364627471123e-05 0 -0.083734619236734767 -1.8587466626458742e-05 0.99648808984141146 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "decomposeMatrix69";
-	rename -uid "6CD1CEF8-4437-266B-C13D-1FB7340A3F76";
-createNode composeMatrix -n "composeMatrix11";
-	rename -uid "5236C062-4F28-893D-929E-44BC635384A6";
-createNode multMatrix -n "multMatrix27";
-	rename -uid "69E0101A-4B07-9E05-398F-A0A31C5EDD25";
-	setAttr -s 2 ".i";
-	setAttr ".i[1]" -type "matrix" 0.99857926818151443 -1.6272932612486807e-09 0.053286444411980306 0
-		 -6.2038545941477076e-25 0.99999999999999956 3.0538597183692343e-08 0 -0.053286444411980327 -3.049521002698155e-08 0.99857926818151399 0
-		 0 0 0 1;
-createNode decomposeMatrix -n "decomposeMatrix70";
-	rename -uid "D7D9472B-4F4D-E8B0-C924-6FAFBE9A648F";
 createNode multMatrix -n "biped:hand_r_ik_ctrl_constrainR_mm";
 	rename -uid "B70E5D13-4129-DF4D-170F-3AA6B81F58DB";
 	setAttr -s 6 ".i";
@@ -6825,6 +6792,50 @@ createNode mue_choiceTransform -n "mue_choiceTransform26";
 	setAttr -s 2 ".s";
 createNode reverse -n "reverse4";
 	rename -uid "55693A2D-4A1E-FDD5-9EEA-9F88482AAD35";
+createNode exprespy -n "exprespy1";
+	rename -uid "5DD10C9B-4630-2D08-56EC-9DA57575C556";
+	setAttr ".cd" -type "string" (
+		"import math\nfrom enum import Enum\n\nimport maya.api.OpenMaya as om2\n\n\nclass PrimaryAxis(Enum):\n    POSITIVE_X = 0    \n    NEGATIVE_X = 1\n\n\ndef get_vec_root_to_eff_for_rotate_plane(primary_axis: PrimaryAxis, root_pos_vec: om2.MVector, eff_pos_vec: om2.MVector):\n    if primary_axis == PrimaryAxis.POSITIVE_X:\n        return (eff_pos_vec - root_pos_vec).normal()\n    elif primary_axis == PrimaryAxis.NEGATIVE_X:\n        return -(eff_pos_vec - root_pos_vec).normal()\n\n\ndef get_vec_y(primary_axis: PrimaryAxis, vec_top_to_eff: om2.MVector, vec_top_to_pv: om2.MVector):\n    if primary_axis == PrimaryAxis.POSITIVE_X:\n        return (vec_top_to_eff ^ vec_top_to_pv).normal()\n    elif primary_axis == PrimaryAxis.NEGATIVE_X:\n        return (vec_top_to_pv ^ vec_top_to_eff).normal()\n\n\nclass SecondaryAxis(Enum):\n    POSITIVE_Y = 0    \n    NEGATIVE_Y = 1\n    POSITIVE_Z = 2\n    NEGATIVE_Z = 3\n\n\ndef get_vec_secondary_axis(secondary_axis: SecondaryAxis):\n    if secondary_axis == SecondaryAxis.POSITIVE_Y:\n        return om2.MVector(0, 1, 0)\n"
+		+ "    elif secondary_axis == SecondaryAxis.NEGATIVE_Y:\n        return om2.MVector(0, -1, 0)\n    elif secondary_axis == SecondaryAxis.POSITIVE_Z:\n        return om2.MVector(0, 0, 1)\n    elif secondary_axis == SecondaryAxis.NEGATIVE_Z:\n        return om2.MVector(0, 0, -1)\n\n\ndef get_matrix_rotate_plane(secondary_axis: SecondaryAxis, vec_top_to_eff: om2.MVector, vec_y: om2.MVector, vec_z: om2.MVector):\n    if secondary_axis == SecondaryAxis.POSITIVE_Y:\n        return om2.MMatrix(\n            [\n                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 0,\n                vec_y.x,          vec_y.y,          vec_y.z,          0,    \n                vec_z.x,          vec_z.y,          vec_z.z,          0,\n                0,                0,                0,                1\n                ])\n    elif secondary_axis == SecondaryAxis.NEGATIVE_Y:\n        return om2.MMatrix(\n            [\n                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 0,\n                -vec_y.x,          -vec_y.y,        -vec_y.z,         0,\n"
+		+ "                vec_z.x,          vec_z.y,          vec_z.z,          0,\n                0,                0,                0,                1\n                ])\n    elif secondary_axis == SecondaryAxis.POSITIVE_Z:\n        return om2.MMatrix(\n            [\n                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 0,\n                -vec_z.x,         -vec_z.y,         -vec_z.z,         0,\n                vec_y.x,          vec_y.y,          vec_y.z,          0,\n                0,                0,                0,                1\n                ])\n    elif secondary_axis == SecondaryAxis.NEGATIVE_Z:\n        return om2.MMatrix(\n            [\n                vec_top_to_eff.x, vec_top_to_eff.y, vec_top_to_eff.z, 0,\n                vec_z.x,          vec_z.y,           vec_z.z,         0,\n                vec_y.x,          vec_y.y,          vec_y.z,          0,\n                0,                0,                0,                1\n                ])\n\n\n# --------------------------------------------\n# Input\n"
+		+ "# --------------------------------------------\nprimary_axis = PrimaryAxis.POSITIVE_X\nsecondary_axis = SecondaryAxis.NEGATIVE_Y\nlen_up = 22.797632736613611\nlen_rw = 22.839152812323331\n\nroot_mat = IN[3]\nroot_offset_mat = IN[4]\n\neff_mat = IN[1]\neff_offset_mat = IN[2]\n\npv_mat = IN[5]\npv_offset_mat = IN[6]\n\nroot_joint_orient = IN[0]\nmid_joint_orient = IN[7]\n# --------------------------------------------\n# Compute vectors\n# --------------------------------------------\nroot_matrix_sum = root_mat * root_offset_mat\neff_matrix_sum = eff_mat * eff_offset_mat\npv_matrix_sum = pv_mat * pv_offset_mat\n\nroot_pos_vec = om2.MTransformationMatrix(root_matrix_sum).translation(om2.MSpace.kTransform)\neff_pos_vec = om2.MTransformationMatrix(eff_matrix_sum).translation(om2.MSpace.kTransform)\npv_pos_vec = om2.MTransformationMatrix(pv_matrix_sum).translation(om2.MSpace.kTransform)\n# --------------------------------------------\n# Compute rotate plane\n# --------------------------------------------\nvec_top_to_eff = get_vec_root_to_eff_for_rotate_plane(primary_axis, root_pos_vec, eff_pos_vec)\n"
+		+ "vec_top_to_pv = (pv_pos_vec - root_pos_vec).normal()   \n### angle\nvec_y = get_vec_y(primary_axis, vec_top_to_eff, vec_top_to_pv)\nvec_z = (vec_top_to_eff ^ vec_y).normal()\n\nmat_rot_plane = get_matrix_rotate_plane(secondary_axis, vec_top_to_eff, vec_y, vec_z)\n\n### Ç±ÇÍÇcompute ik Ç≈åvéZÇµÇΩquat Ç∆çáëÃÇ≥ÇπÇÈÅB\nquat_rot_plane = om2.MTransformationMatrix(mat_rot_plane).rotation(asQuaternion=True)\n\n# --------------------------------------------\n# Compute ik\n# --------------------------------------------\nvec_top_to_eff = eff_pos_vec - root_pos_vec\nlen_top_to_eff = vec_top_to_eff.length()\nif (len_top_to_eff < len_up + len_rw):\n    angle_root = math.acos((len_top_to_eff * len_up/(len_up+len_rw))/ len_up)\n    angle_end = math.acos((len_top_to_eff * len_rw/(len_up+len_rw))/ len_rw)\n    angle_mid = (angle_root + angle_end) * -1\nelse:\n    angle_root = 0\n    angle_mid = 0\n\nquat_ik = om2.MQuaternion(angle_root, vec_y)\n# --------------------------------------------\n# Rotate plane Ç∆ik ÇçáëÃÇ≥ÇπÇÈÅB\n# --------------------------------------------\n"
+		+ "jo5 = om2.MEulerRotation(root_joint_orient.x, root_joint_orient.y, root_joint_orient.z).asQuaternion()\njo5_inv = jo5.inverse()\nquat_root = quat_rot_plane *  quat_ik * jo5.inverse()\neuler_root = quat_root.asEulerRotation()\n\njo6 = om2.MEulerRotation(mid_joint_orient.x, mid_joint_orient.y, mid_joint_orient.z).asQuaternion()\njo6_inv = jo6.inverse()\nquat_mid = om2.MQuaternion(angle_mid, get_vec_secondary_axis(secondary_axis)) * jo6.inverse()\neuler_mid = quat_mid.asEulerRotation()\n# --------------------------------------------\n# Output\n# --------------------------------------------\nOUT[0] = euler_root\nOUT[1] = euler_mid");
+	setAttr -s 8 ".i";
+	setAttr -s 2 ".o";
+createNode nodeGraphEditorInfo -n "MayaNodeEditorSavedTabsInfo";
+	rename -uid "22158FBE-4BB4-F419-0427-95ABFC8445C2";
+	setAttr ".tgi[0].tn" -type "string" "Untitled_1";
+	setAttr ".tgi[0].vl" -type "double2" 288.44052755468567 -168.29594661014889 ;
+	setAttr ".tgi[0].vh" -type "double2" 929.84607813807293 123.9701293945965 ;
+	setAttr -s 9 ".tgi[0].ni";
+	setAttr ".tgi[0].ni[0].x" 483.6124267578125;
+	setAttr ".tgi[0].ni[0].y" 149.67106628417969;
+	setAttr ".tgi[0].ni[0].nvs" 18305;
+	setAttr ".tgi[0].ni[1].x" 114.28571319580078;
+	setAttr ".tgi[0].ni[1].y" -68.571426391601562;
+	setAttr ".tgi[0].ni[1].nvs" 18304;
+	setAttr ".tgi[0].ni[2].x" 114.28571319580078;
+	setAttr ".tgi[0].ni[2].y" -560;
+	setAttr ".tgi[0].ni[2].nvs" 18304;
+	setAttr ".tgi[0].ni[3].x" 114.28571319580078;
+	setAttr ".tgi[0].ni[3].y" -191.42857360839844;
+	setAttr ".tgi[0].ni[3].nvs" 18304;
+	setAttr ".tgi[0].ni[4].x" 114.28571319580078;
+	setAttr ".tgi[0].ni[4].y" -314.28570556640625;
+	setAttr ".tgi[0].ni[4].nvs" 18304;
+	setAttr ".tgi[0].ni[5].x" 114.28571319580078;
+	setAttr ".tgi[0].ni[5].y" 54.285713195800781;
+	setAttr ".tgi[0].ni[5].nvs" 18304;
+	setAttr ".tgi[0].ni[6].x" 114.28571319580078;
+	setAttr ".tgi[0].ni[6].y" 442.85714721679688;
+	setAttr ".tgi[0].ni[6].nvs" 18305;
+	setAttr ".tgi[0].ni[7].x" 114.28571319580078;
+	setAttr ".tgi[0].ni[7].y" -437.14285278320312;
+	setAttr ".tgi[0].ni[7].nvs" 18304;
+	setAttr ".tgi[0].ni[8].x" 114.28571319580078;
+	setAttr ".tgi[0].ni[8].y" 177.14285278320312;
+	setAttr ".tgi[0].ni[8].nvs" 18304;
 select -ne :time1;
 	setAttr ".o" 1.25;
 	setAttr ".unw" 1.25;
@@ -6898,8 +6909,8 @@ connectAttr "decomposeMatrix19.otz" "bipedRN.phl[26]";
 connectAttr "quatToEuler9.orx" "bipedRN.phl[27]";
 connectAttr "quatToEuler9.ory" "bipedRN.phl[28]";
 connectAttr "quatToEuler9.orz" "bipedRN.phl[29]";
-connectAttr "bipedRN.phl[30]" "multMatrix5.i[2]";
-connectAttr "bipedRN.phl[31]" "multMatrix4.i[2]";
+connectAttr "bipedRN.phl[30]" "multMatrix4.i[2]";
+connectAttr "bipedRN.phl[31]" "multMatrix5.i[2]";
 connectAttr "bipedRN.phl[32]" "multMatrix7.i[2]";
 connectAttr "bipedRN.phl[33]" "multMatrix8.i[2]";
 connectAttr "bipedRN.phl[34]" "multMatrix10.i[2]";
@@ -6910,8 +6921,8 @@ connectAttr "decomposeMatrix21.otz" "bipedRN.phl[38]";
 connectAttr "quatToEuler10.orx" "bipedRN.phl[39]";
 connectAttr "quatToEuler10.ory" "bipedRN.phl[40]";
 connectAttr "quatToEuler10.orz" "bipedRN.phl[41]";
-connectAttr "bipedRN.phl[42]" "multMatrix8.i[3]";
-connectAttr "bipedRN.phl[43]" "multMatrix7.i[3]";
+connectAttr "bipedRN.phl[42]" "multMatrix7.i[3]";
+connectAttr "bipedRN.phl[43]" "multMatrix8.i[3]";
 connectAttr "bipedRN.phl[44]" "multMatrix10.i[3]";
 connectAttr "bipedRN.phl[45]" "multMatrix11.i[3]";
 connectAttr "decomposeMatrix23.otx" "bipedRN.phl[46]";
@@ -6920,8 +6931,8 @@ connectAttr "decomposeMatrix23.otz" "bipedRN.phl[48]";
 connectAttr "quatToEuler11.orx" "bipedRN.phl[49]";
 connectAttr "quatToEuler11.ory" "bipedRN.phl[50]";
 connectAttr "quatToEuler11.orz" "bipedRN.phl[51]";
-connectAttr "bipedRN.phl[52]" "multMatrix11.i[4]";
-connectAttr "bipedRN.phl[53]" "multMatrix10.i[4]";
+connectAttr "bipedRN.phl[52]" "multMatrix10.i[4]";
+connectAttr "bipedRN.phl[53]" "multMatrix11.i[4]";
 connectAttr "bipedRN.phl[54]" "biped:clavicle_r.is";
 connectAttr "bipedRN.phl[55]" "biped:neck_ctrl_offset.is";
 connectAttr "bipedRN.phl[56]" "biped:neck_ctrl_multiplyScaleCtrlCtrlParent_md.i1"
@@ -7323,14 +7334,10 @@ connectAttr "biped:upperarm_r_ik_ctrl_constrainT_dm.oty" "biped:upperarm_r_ik.ty
 		;
 connectAttr "biped:upperarm_r_ik_ctrl_constrainT_dm.otz" "biped:upperarm_r_ik.tz"
 		;
-connectAttr "decomposeMatrix69.orx" "biped:upperarm_r_ik.rx";
-connectAttr "decomposeMatrix69.ory" "biped:upperarm_r_ik.ry";
-connectAttr "decomposeMatrix69.orz" "biped:upperarm_r_ik.rz";
+connectAttr "exprespy1.o[0]" "biped:upperarm_r_ik.r";
 connectAttr "biped:upperarm_r_ik.s" "biped:forearm_r_ik.is";
 connectAttr "mue_choiceTransform23.osx" "biped:forearm_r_ik.sx";
-connectAttr "decomposeMatrix70.orx" "biped:forearm_r_ik.rx";
-connectAttr "decomposeMatrix70.ory" "biped:forearm_r_ik.ry";
-connectAttr "decomposeMatrix70.orz" "biped:forearm_r_ik.rz";
+connectAttr "exprespy1.o[1]" "biped:forearm_r_ik.r";
 connectAttr "biped:forearm_r_ik.s" "biped:hand_r_ik.is";
 connectAttr "biped:hand_r_ik_ctrl_constrainR_dm.orx" "biped:hand_r_ik.rx";
 connectAttr "biped:hand_r_ik_ctrl_constrainR_dm.ory" "biped:hand_r_ik.ry";
@@ -8378,22 +8385,6 @@ connectAttr "biped:upperarm_r_ik_ctrl.matrixSum" "biped:upperarm_r_ik_ctrl_const
 		;
 connectAttr "biped:upperarm_r_ik_ctrl_constrainT_mm.o" "biped:upperarm_r_ik_ctrl_constrainT_dm.imat"
 		;
-connectAttr "biped:upperarm_r_ik_ctrl.matrixSum" "decomposeMatrix66.imat";
-connectAttr "biped:arm_r_ik_eff_ctrl.matrixSum" "decomposeMatrix67.imat";
-connectAttr "biped:arm_r_ik_pv_ctrl.matrixSum" "decomposeMatrix68.imat";
-connectAttr "decomposeMatrix66.ot" "mue_ikTwoBone4.tup";
-connectAttr "decomposeMatrix67.ot" "mue_ikTwoBone4.teff";
-connectAttr "decomposeMatrix68.ot" "mue_ikTwoBone4.tpv";
-connectAttr "len_up3.output" "mue_ikTwoBone4.lenup";
-connectAttr "len_low3.output" "mue_ikTwoBone4.lenlow";
-connectAttr "biped:upperarm_r_ik.sx" "len_up3.input1";
-connectAttr "biped:forearm_r_ik.sx" "len_low3.input1";
-connectAttr "mue_ikTwoBone4.rroot" "composeMatrix10.ir";
-connectAttr "composeMatrix10.omat" "multMatrix26.i[0]";
-connectAttr "multMatrix26.o" "decomposeMatrix69.imat";
-connectAttr "mue_ikTwoBone4.rmid" "composeMatrix11.ir";
-connectAttr "composeMatrix11.omat" "multMatrix27.i[0]";
-connectAttr "multMatrix27.o" "decomposeMatrix70.imat";
 connectAttr "biped:hand_r_ik_ctrl.matrixSum" "biped:hand_r_ik_ctrl_constrainR_mm.i[0]"
 		;
 connectAttr "biped:arm_r_ik_eff_ctrl.matrixSum" "biped:hand_r_ik_ctrl_constrainR_mm.i[1]"
@@ -8449,6 +8440,31 @@ connectAttr "biped:hand_r_fk.r" "mue_choiceTransform26.r[1]";
 connectAttr "biped:hand_r_ik.s" "mue_choiceTransform26.s[0]";
 connectAttr "biped:hand_r_fk.s" "mue_choiceTransform26.s[1]";
 connectAttr "biped:upperarm_r_fk_ctrl.fk" "reverse4.ix";
+connectAttr "biped:upperarm_r_ik.jo" "exprespy1.i[0]";
+connectAttr "biped:arm_r_ik_eff_ctrl.m" "exprespy1.i[1]";
+connectAttr "biped:arm_r_ik_eff_ctrl_offset.m" "exprespy1.i[2]";
+connectAttr "biped:upperarm_r_ik_ctrl.m" "exprespy1.i[3]";
+connectAttr "biped:upperarm_r_ik_ctrl_offset.m" "exprespy1.i[4]";
+connectAttr "biped:arm_r_ik_pv_ctrl.m" "exprespy1.i[5]";
+connectAttr "biped:arm_r_ik_pv_ctrl_offset.m" "exprespy1.i[6]";
+connectAttr "biped:forearm_r_ik.jo" "exprespy1.i[7]";
+connectAttr "exprespy1.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[0].dn";
+connectAttr "biped:arm_r_ik_pv_ctrl_offset.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[1].dn"
+		;
+connectAttr "biped:arm_r_ik_eff_ctrl.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[2].dn"
+		;
+connectAttr "biped:upperarm_r_ik_ctrl_offset.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[3].dn"
+		;
+connectAttr "biped:arm_r_ik_pv_ctrl.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[4].dn"
+		;
+connectAttr "biped:forearm_r_ik.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[5].dn"
+		;
+connectAttr "biped:upperarm_r_ik.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[6].dn"
+		;
+connectAttr "biped:upperarm_r_ik_ctrl.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[7].dn"
+		;
+connectAttr "biped:arm_r_ik_eff_ctrl_offset.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[8].dn"
+		;
 connectAttr "defaultRenderLayer.msg" ":defaultRenderingList1.r" -na;
 connectAttr "pCubeShape39.iog" ":initialShadingGroup.dsm" -na;
 connectAttr "pCubeShape42.iog" ":initialShadingGroup.dsm" -na;

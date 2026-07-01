@@ -3,7 +3,7 @@ from PySide2 import QtWidgets, QtCore
 
 import cymel.main as cm
 
-from . import build as arm_build
+from . import build as build_arm
 from .. import ui
 
 
@@ -30,20 +30,37 @@ class ArmWidget(QtWidgets.QWidget):
         self.target_root_parent_line_edit.setReadOnly(True)
         layout.addRow("Upper Arm Parent Joint", self.target_root_parent_line_edit)
 
-        # Secondary Axis Button
-        self.button_group = QtWidgets.QButtonGroup(self)
+        # Primary Axis Button
+        self.button_group_primary_axis = QtWidgets.QButtonGroup(self)
         layout_radio = QtWidgets.QHBoxLayout()
         self._buttons = {}
-        for enum_member in arm_build.SecondaryAxis:
+        for enum_member in build_arm.PrimaryAxis:
             btn = QtWidgets.QRadioButton(enum_member.name)
-            self.button_group.addButton(
+            self.button_group_primary_axis.addButton(
                 btn,
                 enum_member.value
             )
             self._buttons[enum_member] = btn
             layout_radio.addWidget(btn)
         self._buttons[
-            arm_build.SecondaryAxis.POSITIVE_Y
+            build_arm.PrimaryAxis.POSITIVE_X
+        ].setChecked(True)
+        layout.addRow("Primary Axis", layout_radio)
+
+        # Secondary Axis Button
+        self.button_group_secondary_axis = QtWidgets.QButtonGroup(self)
+        layout_radio = QtWidgets.QHBoxLayout()
+        self._buttons = {}
+        for enum_member in build_arm.SecondaryAxis:
+            btn = QtWidgets.QRadioButton(enum_member.name)
+            self.button_group_secondary_axis.addButton(
+                btn,
+                enum_member.value
+            )
+            self._buttons[enum_member] = btn
+            layout_radio.addWidget(btn)
+        self._buttons[
+            build_arm.SecondaryAxis.POSITIVE_Y
         ].setChecked(True)
         layout.addRow("Secondary Axis", layout_radio)
 
@@ -65,8 +82,9 @@ class ArmWidget(QtWidgets.QWidget):
         text_end = self.target_end_line_edit.text()
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
-        upvector = arm_build.SecondaryAxis(self.button_group.checkedId())
-        arm_build.main(targets, cm.nt.Transform(text_root_parent), upvector)
+        primary_axis = build_arm.SecondaryAxis(self.button_group_primary_axis.checkedId())
+        secondary_axis = build_arm.SecondaryAxis(self.button_group_secondary_axis.checkedId())
+        build_arm.main(targets, cm.nt.Transform(text_root_parent), primary_axis,secondary_axis)
 
 
     def on_swap_side_clicked(self):
