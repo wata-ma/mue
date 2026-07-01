@@ -259,7 +259,17 @@ MStatus IkTwoBone::compute(const MPlug& plug, MDataBlock& data)
 	{
 		_aimMat = { {
 		{ upToEffNormVec.x, upToEffNormVec.y, upToEffNormVec.z, 0.0 },
-		{ -zVec.x,			-zVec.y,			  -zVec.z,			0.0 },
+		{ -zVec.x,			-zVec.y,			-zVec.z,			0.0 },
+		{ yVec.x,			yVec.y,			  yVec.z,			0.0 },
+		{ upPosVec.x,		upPosVec.y,		  upPosVec.z,		1.0 }
+		} };
+	}
+
+	else if (upVectorValue == 3)
+	{
+		_aimMat = { {
+		{ upToEffNormVec.x, upToEffNormVec.y, upToEffNormVec.z, 0.0 },
+		{ zVec.x,			zVec.y,			  zVec.z,			0.0 },
 		{ yVec.x,			yVec.y,			  yVec.z,			0.0 },
 		{ upPosVec.x,		upPosVec.y,		  upPosVec.z,		1.0 }
 		} };
