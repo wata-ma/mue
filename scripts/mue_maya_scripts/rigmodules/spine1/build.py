@@ -1,0 +1,172 @@
+from maya import cmds
+import cymel.main as cm
+
+import mue_maya_scripts.control as mue_ctrl
+
+import mue_maya_scripts.riggimmicks.constraint as constraint
+import mue_maya_scripts.riggimmicks.stretchSplineIk as stretch_spline_ik
+import mue_maya_scripts.riggimmicks.target as mue_target
+import mue_maya_scripts.utils.joint_chain as joint_chain
+
+import importlib
+
+importlib.reload(mue_ctrl)
+importlib.reload(stretch_spline_ik)
+importlib.reload(joint_chain)
+
+def main(driven_jnt_chain, driven_parent):
+    ik_joint_chain = joint_chain.duplicate(driven_jnt_chain, "_ik")
+    root_ik_jnt = ik_joint_chain[0]
+    end_ik_jnt = ik_joint_chain[-1]
+    setup_grp = cm.O(cmds.createNode("transform", name="spine1_setup_grp"))
+    cmds.parent(root_ik_jnt, setup_grp)
+    
+    # ------------------------------------------------------------------
+    # Create controller
+    # ------------------------------------------------------------------
+    control_chain_names = [jnt.name() + "_fk_ctrl" for jnt in driven_jnt_chain]
+    controller_chain = mue_ctrl.create_controller_chain(control_chain_names, driven_jnt_chain, driven_parent, "cuboid")
+    root_ik_ctrl = mue_ctrl.Control.createNode(root_ik_jnt.name() + "_ik_ctrl", root_ik_jnt, driven_parent)
+    root_ik_ctrl.apply_shapes("hexagon_plane")
+
+    end_ik_ctrl = mue_ctrl.Control.createNode(end_ik_jnt.name() + "_ik_ctrl", end_ik_jnt, driven_parent)
+    end_ik_ctrl.apply_shapes("hexagon_plane")
+
+
+    # ------------------------------------------------------------------
+    # Setup ik
+    # ------------------------------------------------------------------
+    root_inf_curve = root_ik_jnt.name().replace("_ik", "_crvInf")
+    end_inf_curve = end_ik_jnt.name().replace("_ik", "_crvInf")
+
+    stretch_spline_ik.build(ik_joint_chain, root_ik_ctrl, end_ik_ctrl, setup_grp, root_inf_curve, end_inf_curve)
+    
+    # ik jnt rot to fk ctrl input rot
+    for ik, ctrl in zip(ik_joint_chain, controller_chain):
+        ik.rotateX.connectTo(ctrl.dst.rotateX)
+        ik.rotateY.connectTo(ctrl.dst.rotateY)
+        ik.rotateZ.connectTo(ctrl.dst.rotateZ)
+        
+    
+    # ------------------------------------------------------------------
+    # Setup fk
+    # ------------------------------------------------------------------
+    # root
+    attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(driven_parent)
+    constrain_R(controller_chain[0], driven_jnt_chain[0], attr_out_scale_mat_target_parent_)
+    constraint.constrain_T(controller_chain[0], driven_jnt_chain[0])
+    
+    # jnt chain under root
+
+    for i,(ctrl, rig) in enumerate(zip(controller_chain[1:], driven_jnt_chain[1:]), start=1):
+        attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(driven_jnt_chain[i-1])
+        constrain_R(ctrl, rig, attr_out_scale_mat_target_parent_)
+
+    for i, (ctrl, rig) in enumerate(zip(controller_chain[1:], driven_jnt_chain[1:]), start=1):
+        parent_driven = driven_jnt_chain[i -1]
+        parent_driven_s_mat = cm.O(cmds.createNode("composeMatrix"))
+        parent_driven.sy.connectTo(parent_driven_s_mat.inputScaleY)
+        parent_driven.sz.connectTo(parent_driven_s_mat.inputScaleZ)
+        inv_mat = cm.O(cmds.createNode("inverseMatrix"))
+        parent_driven_s_mat.outputMatrix.connectTo(inv_mat.inputMatrix)
+        
+        mm = cm.O(cmds.createNode("math_MultiplyMatrix"))
+        ctrl.matrixSum.connectTo(mm.input1)
+        inv_mat.outputMatrix.connectTo(mm.input2)
+        
+        dm = cm.O(cmds.createNode("decomposeMatrix"))
+        mm.output.connectTo(dm.inputMatrix)
+        dm.outputTranslateX.connectTo(rig.tx)
+        dm.outputTranslateY.connectTo(rig.ty)
+        dm.outputTranslateZ.connectTo(rig.tz)
+
+    
+
+
+    
+    # ------------------------------------------------------------------
+    # Scale constraint
+    # ------------------------------------------------------------------
+    for i, (ctrl, jnt, jnt_ik) in enumerate(zip(controller_chain, driven_jnt_chain, ik_joint_chain)):
+        try:
+            ctrl_child_parent_scale = cm.O(controller_chain[i + 1].name() + "_parent_scale")
+        except:
+            ctrl_child_parent_scale = None
+        if i == 0:
+            # Root
+
+            constrain_S_x(driven_parent, ctrl, jnt_ik, jnt, ctrl_child_parent_scale)
+            constrain_S_yz(driven_parent, ctrl, jnt)
+        else:
+            constrain_S_x(driven_jnt_chain[i -1], ctrl, jnt_ik, jnt, ctrl_child_parent_scale)
+            constrain_S_yz(driven_jnt_chain[i -1], ctrl, jnt)
+    
+    root_fk_ctrl = controller_chain[0]
+    mm = cm.O(cmds.createNode("multMatrix"))
+    root_ik_ctrl.matrixSum.connectTo(mm.matrixIn[0])
+    root_fk_ctrl.offset.inverseMatrix.connectTo(mm.matrixIn[1])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+    dm.outputTranslateX.connectTo(root_fk_ctrl.dst.translateX)
+    dm.outputTranslateY.connectTo(root_fk_ctrl.dst.translateY)
+    dm.outputTranslateZ.connectTo(root_fk_ctrl.dst.translateZ)
+
+
+def constrain_S_x(jnt_parent, ctrl_fk, jnt_ik, jnt, ctrl_fk_child_parent_scale=None):
+    # To spine01_rig and spine02_rig_fk_ctrl_crl_parent
+
+    mult_ik_fk = cm.O(cmds.createNode("math_Multiply", name="mult_ik_fk"))
+    ctrl_fk.sx.connectTo(mult_ik_fk.input1)
+    jnt_ik.sx.connectTo(mult_ik_fk.input2)
+
+
+    mult_parent = cm.O(cmds.createNode("math_Multiply", name="mult_parent"))
+    mult_ik_fk.output.connectTo(mult_parent.input1)
+    jnt_parent.sx.connectTo(mult_parent.input2)
+    
+    mult_ik_fk.output.connectTo(jnt.sx)
+    if ctrl_fk_child_parent_scale:
+        jnt.sx.connectTo(ctrl_fk_child_parent_scale.scaleX)
+
+
+def constrain_S_yz(jnt_parent, ctrl_fk, jnt):
+    # To spine01_rig and spine02_rig_fk_ctrl_crl_parent
+
+    mult_parent_fk = cm.O(cmds.createNode("multiplyDivide", name="mult_parent_fk"))
+    ctrl_fk.sy.connectTo(mult_parent_fk.input1Y)
+    jnt_parent.sy.connectTo(mult_parent_fk.input2Y)
+    ctrl_fk.sz.connectTo(mult_parent_fk.input1Z)
+    jnt_parent.sz.connectTo(mult_parent_fk.input2Z)
+    
+    mult_parent_fk.oy.connectTo(jnt.sy)
+    mult_parent_fk.oz.connectTo(jnt.sz)
+
+
+def constrain_R(ctrl, target, attr_out_scale_mat_target_parent):
+    """_summary_
+
+    Args:
+        ctrl (_type_): _description_
+        target (_type_): _description_
+        attr_out_scale_mat_target_parent (cm.Plug): target_parent.scale->composeMatrix.inputScale したcomposeMatrix.outputMatrix
+    """
+    mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainR_mm"))
+    ctrl.matrixSum.connectTo(mm.matrixIn[0])
+    attr_out_scale_mat_target_parent.connectTo(mm.matrixIn[1])
+    target_jo_inv = mue_target.get_joint_orient_inverse_matrix(target)
+    mm.matrixIn[2].set(target_jo_inv)
+    dm = cm.O(cmds.createNode("decomposeMatrix", name=ctrl.name() + "_constrainR_dm"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+    dm.orx.connectTo(target.rx)
+    dm.ory.connectTo(target.ry)
+    dm.orz.connectTo(target.rz)
+    cmds.addAttr(dm, ln='MUE_Gimmick_fkChain', at='message', hidden=True)
+
+def attr_out_scale_mat_target_parent(target_parent):
+    compose_scale_mat = cm.O(cmds.createNode("composeMatrix", name=target_parent.name() + "_composeScaleMatrix_cm"))
+    target_parent.scale.connectTo(compose_scale_mat.inputScale)
+    return compose_scale_mat.outputMatrix
+
+
+rig_jnt_chain = cm.selection
+main(rig_jnt_chain, cm.O("pelvis"))

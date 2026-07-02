@@ -1,6 +1,25 @@
 from maya import cmds
 import maya.api.OpenMaya as om
 
+import cymel.main as cm
+import mue_maya_scripts.utils.transform as mue_transform
+
+
+def duplicate(joint_chain, suffix):
+    # duplicateHierarchy
+    rig_joint_chain = []
+    for hook_joint in joint_chain:
+        rig_joint = hook_joint.name() + "_" + suffix
+
+        mue_transform.duplicate_transform(hook_joint, rig_joint)
+        rig_joint_chain.append(cm.O(rig_joint))
+        
+    rig_joint_chain_top = rig_joint_chain[0]
+    for i, rig_joint in enumerate(rig_joint_chain[2:]):
+        cmds.parent(rig_joint, rig_joint_chain[i + 1])
+    cmds.parent(rig_joint_chain[1], rig_joint_chain_top)
+    return rig_joint_chain
+
 
 def get_world_position(node):
     pos = cmds.xform(node, q=True, ws=True, t=True)
