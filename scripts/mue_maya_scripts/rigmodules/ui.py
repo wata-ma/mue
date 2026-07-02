@@ -32,7 +32,7 @@ def swap_side_lineedits(lineedits):
 def create_module_buttons(
     on_set_clicked,
     on_build_clicked,
-    on_swap_side_clicked
+    on_swap_side_clicked=None
 ):
     set_button = QtWidgets.QPushButton("Set")
     build_button = QtWidgets.QPushButton("Build")
@@ -43,13 +43,14 @@ def create_module_buttons(
     for btn in (set_button, build_button, swap_side_button):
         btn.setSizePolicy(policy, policy)
 
-    set_button.clicked.connect(Callback(on_set_clicked))
-    build_button.clicked.connect(Callback(on_build_clicked))
-    swap_side_button.clicked.connect(on_swap_side_clicked)
-
     button_layout = QtWidgets.QHBoxLayout()
+    set_button.clicked.connect(Callback(on_set_clicked))
     button_layout.addWidget(set_button)
+    build_button.clicked.connect(Callback(on_build_clicked))
     button_layout.addWidget(build_button)
-    button_layout.addWidget(swap_side_button)
+    if on_swap_side_clicked:
+        swap_side_button.clicked.connect(Callback(on_swap_side_clicked))
+        button_layout.addWidget(swap_side_button)
+
 
     return button_layout

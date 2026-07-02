@@ -4,6 +4,7 @@ from PySide2 import QtWidgets, QtCore
 import cymel.main as cm
 
 from . import build as build_spine
+from .. import ui
 
 
 class SpineWidget(QtWidgets.QWidget):
@@ -33,25 +34,8 @@ class SpineWidget(QtWidgets.QWidget):
         self.seg1_jnt_nun_spinbox.setValue(2)
         layout.addRow("Num chain segment 1", self.seg1_jnt_nun_spinbox)
 
-
-
-        self.set_button = QtWidgets.QPushButton("Set")
-        self.build_button = QtWidgets.QPushButton("Build")
-        policy = QtWidgets.QSizePolicy.Expanding
-        self.set_button.setSizePolicy(policy, policy)
-        self.build_button.setSizePolicy(policy, policy)
-        button_layout = QtWidgets.QHBoxLayout()
-        button_layout.addWidget(self.set_button)
-        button_layout.addWidget(self.build_button)
+        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked)
         layout.addRow("", button_layout)
-
-
-
-
-
-
-        self.set_button.clicked.connect(self.on_set_clicked)
-        self.build_button.clicked.connect(self.on_build_clicked)
             
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
