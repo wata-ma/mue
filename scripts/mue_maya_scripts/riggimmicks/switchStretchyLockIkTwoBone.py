@@ -174,9 +174,9 @@ def build(
     attr_lock_or_not = cm.Plug(pole_vector_controller + ".lock")
 
     # stretchy
-    default_up_length = mid_ik_joint.tx.get()
-    default_low_length = end_ik_joint.tx.get()
-    default_full_length = mid_ik_joint.tx.get() + end_ik_joint.tx.get()
+    default_up_length = abs(mid_ik_joint.tx.get())
+    default_low_length = abs(end_ik_joint.tx.get())
+    default_full_length = abs(mid_ik_joint.tx.get() + end_ik_joint.tx.get())
     # ik length
     dist_ik_root_to_end = distance_ik(root_ik_controller, end_ik_controller)
     attr_out_stretch_up, attr_out_stretch_low = compute_stretchy_value(
