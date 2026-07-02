@@ -14,8 +14,13 @@ def main(target):
     mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_global, "global")
     mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root, "root")
 
+    mm = cm.O(cmds.createNode("multMatrix"))
+    root_rot_mat = cm.E(target.r.get()).asM()
+    mm.matrixIn[0].set(root_rot_mat)
+    ctrl_local.worldMatrix.connectTo(mm.matrixIn[1])
+    
     dm = cm.O(cmds.createNode("decomposeMatrix"))
-    ctrl_local.worldMatrix.connectTo(dm.inputMatrix)
+    mm.matrixSum.connectTo(dm.inputMatrix)
     dm.otx.connectTo(target.tx)
     dm.oty.connectTo(target.ty)
     dm.otz.connectTo(target.tz)
@@ -26,9 +31,7 @@ def main(target):
 
     # scale
     md = cm.O(cmds.createNode("multiplyDivide"))
-    
     ctrl_root.s.connectTo(md.input1)
-
 
     ctrl_global.s.connectTo(md.input2)
     md1 = cm.O(cmds.createNode("multiplyDivide"))
