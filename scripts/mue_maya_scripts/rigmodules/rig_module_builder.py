@@ -6,6 +6,7 @@ from shiboken2 import wrapInstance
 from . root import widget as widget_root
 from . addcontrol import widget as widget_addctrl
 from . spine import widget as widget_spine
+from . spine1 import widget as widget_spine1
 from . clavicle import widget as widget_clavicle
 from . arm import widget as widget_arm
 from . hand import widget as widget_hand
@@ -32,6 +33,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ("Root", widget_root.RootWidget),
             ("Add Control", widget_addctrl.AddControlWidget),
             ("Spine", widget_spine.SpineWidget),
+            ("Spine1", widget_spine1.Spine1Widget),
             ("Clavicle", widget_clavicle.ClavicleWidget),
             ("Arm", widget_arm.ArmWidget),
             ("Hand", widget_hand.HandWidget),

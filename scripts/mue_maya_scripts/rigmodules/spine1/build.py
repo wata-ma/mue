@@ -166,7 +166,3 @@ def attr_out_scale_mat_target_parent(target_parent):
     compose_scale_mat = cm.O(cmds.createNode("composeMatrix", name=target_parent.name() + "_composeScaleMatrix_cm"))
     target_parent.scale.connectTo(compose_scale_mat.inputScale)
     return compose_scale_mat.outputMatrix
-
-
-rig_jnt_chain = cm.selection
-main(rig_jnt_chain, cm.O("pelvis"))
