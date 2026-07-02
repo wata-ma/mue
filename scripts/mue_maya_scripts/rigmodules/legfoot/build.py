@@ -37,28 +37,32 @@ def main(targets, target_toe, target_heel, ctrl_parent, primary_axis: PrimaryAxi
     grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
     cmds.matchTransform(grp_setup, ctrl_parent)
 
-    # fk
+    # ----------------------------------------------------------------
+    # Setup fk
+    # ----------------------------------------------------------------
     targets_fk = _duplicate_joint_chain(targets, "_fk")
-    ctrls_fk = create_controls_fk(*targets_fk, ctrl_parent)
+    ctrls_fk = create_controls_fk(*targets, ctrl_parent)
     cmds.parent(targets_fk[0], grp_setup)
     setup_fk(targets_fk, ctrls_fk, ctrl_parent)
     for ctrl in ctrls_fk:
         mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "fk", "legfoot")
-    # ik
+    
+    # ----------------------------------------------------------------
+    # Setup ik
+    # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     target_pv = cm.O(cmds.createNode("transform"))
-    target_pv_pos = joint_chain.calculate_pole_vector_position(targets_ik[0], targets_ik[1], targets_ik[2])
+    target_pv_pos = joint_chain.calculate_pole_vector_position(targets[0], targets[1], targets[2])
     cmds.xform(
         target_pv,
         ws=True,
         t=(target_pv_pos.x, target_pv_pos.y, target_pv_pos.z)
     )
-    ctrls_ik = create_controls_ik(*targets_ik[0:3], target_pv, ctrl_parent)
+    ctrls_ik = create_controls_ik(*targets[0:3], target_pv, ctrl_parent)
     cmds.delete(target_pv)
 
     ctrls_ik_foot = create_controls_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[-2])
     cmds.parent(targets_ik[0], grp_setup)
-
 
     setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, primary_axis, secondary_axis)
     
@@ -79,43 +83,43 @@ def _duplicate_joint_chain(joint_chain, suffix):
     return rig_joint_chain
 
 
-def create_controls_fk(target_fk_root, target_fk_mid, target_fk_end, target_fk_ball, ctrl_parent):
-    ctrl_root_fk_name = target_fk_root.name() + "_ctrl"
-    ctrl_mid_fk_name = target_fk_mid.name() + "_ctrl"
-    ctrl_end_fk_name = target_fk_end.name() + "_ctrl"
-    ctrl_ball_fk_name = target_fk_ball.name() + "_ctrl"
+def create_controls_fk(target_root, target_mid, target_end, target_ball, target_parent):
+    ctrl_root_fk_name = target_root.name() + "_fk_ctrl"
+    ctrl_mid_fk_name = target_mid.name() + "_fk_ctrl"
+    ctrl_end_fk_name = target_end.name() + "_fk_ctrl"
+    ctrl_ball_fk_name = target_ball.name() + "_fk_ctrl"
 
     fk_ctrl_name_ls = [ctrl_root_fk_name, ctrl_mid_fk_name, ctrl_end_fk_name, ctrl_ball_fk_name]
-    target_limb = [target_fk_root, target_fk_mid, target_fk_end, target_fk_ball]
-    return mue_ctrl.create_controller_chain(fk_ctrl_name_ls, target_limb, ctrl_parent)    # TODO: apply_shape
+    target_limb = [target_root, target_mid, target_end, target_ball]
+    return mue_ctrl.create_controller_chain(fk_ctrl_name_ls, target_limb, target_parent)    # TODO: apply_shape
 
 
 def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
     mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
 
-def create_controls_ik(target_ik_root, target_ik_mid, target_ik_end, target_pv, ctrl_parent):
+def create_controls_ik(target_root, target_mid, target_end, target_pv, target_parent):
     """
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
     """
-    ctrl_root_ik_name = target_ik_root.name() + "_ctrl"
-    ctrl_mid_ik_name = target_ik_mid.name() + "_ctrl"
+    ctrl_root_ik_name = target_root.name() + "_ik_ctrl"
+    ctrl_mid_ik_name = target_mid.name() + "_ik_ctrl"
 
     limb_value = "leg"
     parts_end = "foot"
-    ctrl_end_ik_eff_name = target_ik_end.name().replace(parts_end, limb_value) + "_eff_ctrl"    # pos
-    ctrl_end_ik_name = target_ik_end.name() + "_ctrl"    # scale and rot
-    ctrl_pv_ik_name = target_ik_end.name().replace(parts_end, limb_value) + "_pv_ctrl"    # pos
+    ctrl_end_ik_eff_name = target_end.name().replace(parts_end, limb_value) + "_eff_ik_ctrl"    # pos
+    ctrl_end_ik_name = target_end.name() + "_ik_ctrl"    # scale and rot
+    ctrl_pv_ik_name = target_end.name().replace(parts_end, limb_value) + "_pv_ik_ctrl"    # pos
 
-    ctrl_root_ik, ctrl_mid_ik = mue_ctrl.create_controller_chain((ctrl_root_ik_name, ctrl_mid_ik_name), (target_ik_root, target_ik_mid), ctrl_parent)    # TODO: apply_shape
+    ctrl_root_ik, ctrl_mid_ik = mue_ctrl.create_controller_chain((ctrl_root_ik_name, ctrl_mid_ik_name), (target_root, target_mid), target_parent)    # TODO: apply_shape
     # TODO: ctrl_eff はワールド軸か？
     # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
     #       別関数、またはクラスで定義するか？
     #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
-    ctrl_ik_eff = mue_ctrl.Control.createNode(ctrl_end_ik_eff_name, target_ik_end, ctrl_parent)
-    ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_ik_end, ctrl_ik_eff)
+    ctrl_ik_eff = mue_ctrl.Control.createNode(ctrl_end_ik_eff_name, target_end, target_parent)
+    ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_end, ctrl_ik_eff)
     # TODO: ctrl_pv の位置を決める関数
-    ctrl_ik_pv = mue_ctrl.Control.createNode(ctrl_pv_ik_name, target_pv, ctrl_parent)
+    ctrl_ik_pv = mue_ctrl.Control.createNode(ctrl_pv_ik_name, target_pv, target_parent)
     
     mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root_ik, "ik", "legfoot")
     mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_mid_ik, "ik", "legfoot")
@@ -138,11 +142,11 @@ def create_controls_ik_foot(target_ball, target_toe, target_heel, ctrl_foot):
     # reverse foot のコントロール階層は、separated なので、
     # control chain で作れない。
     # TODO: inverseScale
-    ctrl_heel_name = target_heel.name() + "_ctrl"
+    ctrl_heel_name = target_heel.name() + "_ik_ctrl"
     ctrl_heel = mue_ctrl.Control.createNode(ctrl_heel_name, target_heel, ctrl_foot)
-    ctrl_toe_name = target_toe.name() + "_ctrl"
+    ctrl_toe_name = target_toe.name() + "_ik_ctrl"
     ctrl_toe = mue_ctrl.Control.createNode(ctrl_toe_name, target_toe, ctrl_heel)
-    ctrl_ball_name = target_ball.name() + "_ctrl"
+    ctrl_ball_name = target_ball.name() + "_ik_ctrl"
     ctrl_ball = mue_ctrl.Control.createNode(ctrl_ball_name, target_ball, ctrl_toe)
     
     return ctrl_ball, ctrl_toe, ctrl_heel
