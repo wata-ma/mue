@@ -8,7 +8,7 @@ def build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets):
     limb_ctrls = ctrls_fk + ctrls_ik
     switch_attr = add_switch_attr(limb_ctrls, ctrls_fk[0], attr_name)
     switch_ik_fk_rig(switch_attr, targets_ik, targets_fk, targets)
-    switch_ik_fk_vis(switch_attr, ctrls_fk[0], ctrls_ik)
+    switch_ik_fk_vis(switch_attr, ctrls_fk, ctrls_ik)
 
 
 def add_switch_attr(limb_ctrls: list, ctrl_fk_root, attr_name):
@@ -42,10 +42,11 @@ def switch_ik_fk_rig(selector_attr: cm.Plug, limb_ik_joints, limb_fk_joints, lim
         choice_node.outScaleZ.connectTo(rig_jnt.sz)
 
 
-def switch_ik_fk_vis(selector_attr: cm.Plug, fk_up_ctrl, ik_ctrl_ls: list):
+def switch_ik_fk_vis(selector_attr: cm.Plug, fk_ctrl_ls: list, ik_ctrl_ls: list):
     # off(0) = fk
     # on(1) = ik
-    selector_attr.connectTo(fk_up_ctrl.visibility)
+    for fk_ctrl in fk_ctrl_ls:
+        selector_attr.connectTo(fk_ctrl.visibility)
     rv = cm.O(cmds.createNode("reverse"))
     selector_attr.connectTo(rv.inputX)
     for ik_ctrl in ik_ctrl_ls:
