@@ -11,36 +11,35 @@ class LegFootWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(LegFootWidget, self).__init__(*args, **kwargs)
 
-        layout = QtWidgets.QFormLayout()
-        self.setLayout(layout)
+        module_layout = QtWidgets.QFormLayout()
 
         self.target_root_line_edit = QtWidgets.QLineEdit()
         self.target_root_line_edit.setReadOnly(True)
-        layout.addRow("Thigh Joint", self.target_root_line_edit)
+        module_layout.addRow("Thigh Joint", self.target_root_line_edit)
 
         self.target_mid_line_edit = QtWidgets.QLineEdit()
         self.target_mid_line_edit.setReadOnly(True)
-        layout.addRow("Calf Joint", self.target_mid_line_edit)
+        module_layout.addRow("Calf Joint", self.target_mid_line_edit)
 
         self.target_end_line_edit = QtWidgets.QLineEdit()
         self.target_end_line_edit.setReadOnly(True)
-        layout.addRow("Foot Joint", self.target_end_line_edit)
+        module_layout.addRow("Foot Joint", self.target_end_line_edit)
 
         self.target_ball_line_edit = QtWidgets.QLineEdit()
         self.target_ball_line_edit.setReadOnly(True)
-        layout.addRow("Ball Joint", self.target_ball_line_edit)
+        module_layout.addRow("Ball Joint", self.target_ball_line_edit)
 
         self.target_toe_line_edit = QtWidgets.QLineEdit()
         self.target_toe_line_edit.setReadOnly(True)
-        layout.addRow("Toe Joint", self.target_toe_line_edit)
+        module_layout.addRow("Toe Joint", self.target_toe_line_edit)
 
         self.target_heel_line_edit = QtWidgets.QLineEdit()
         self.target_heel_line_edit.setReadOnly(True)
-        layout.addRow("heel Joint", self.target_heel_line_edit)
+        module_layout.addRow("heel Joint", self.target_heel_line_edit)
 
         self.target_root_parent_line_edit = QtWidgets.QLineEdit()
         self.target_root_parent_line_edit.setReadOnly(True)
-        layout.addRow("Leg Parent Joint", self.target_root_parent_line_edit)
+        module_layout.addRow("Leg Parent Joint", self.target_root_parent_line_edit)
         # Primary Axis Button
         self.button_group_primary_axis = QtWidgets.QButtonGroup(self)
         layout_radio = QtWidgets.QHBoxLayout()
@@ -56,7 +55,7 @@ class LegFootWidget(QtWidgets.QWidget):
         self._buttons[
             build_leg_foot.PrimaryAxis.POSITIVE_X
         ].setChecked(True)
-        layout.addRow("Primary Axis", layout_radio)
+        module_layout.addRow("Primary Axis", layout_radio)
 
         # Secondary Axis Button
         self.button_group_secondary_axis = QtWidgets.QButtonGroup(self)
@@ -73,10 +72,13 @@ class LegFootWidget(QtWidgets.QWidget):
         self._buttons[
             build_leg_foot.SecondaryAxis.POSITIVE_Y
         ].setChecked(True)
-        layout.addRow("Secondary Axis", layout_radio)
+        module_layout.addRow("Secondary Axis", layout_radio)
 
-        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
-        layout.addRow("", button_layout)
+       
+        ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+
+
+
 
 
     def on_set_clicked(self):

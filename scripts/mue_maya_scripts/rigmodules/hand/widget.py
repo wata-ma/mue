@@ -13,19 +13,19 @@ from .. import ui
 class HandWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(HandWidget, self).__init__(*args, **kwargs)
-        layout = QtWidgets.QFormLayout()
-        self.setLayout(layout)
+        module_layout = QtWidgets.QFormLayout()
+
 
         self.targets_line_edit = QtWidgets.QLineEdit()
         self.targets_line_edit.setReadOnly(True)
-        layout.addRow("Fingers thumb root joints", self.targets_line_edit)
+        module_layout.addRow("Fingers thumb root joints", self.targets_line_edit)
         
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
         self.targets_parent_line_edit.setReadOnly(True)
-        layout.addRow("Fingers thumb parent joint", self.targets_parent_line_edit)
+        module_layout.addRow("Fingers thumb parent joint", self.targets_parent_line_edit)
 
-        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
-        layout.addRow("", button_layout)
+        
+        ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
     def on_set_clicked(self):

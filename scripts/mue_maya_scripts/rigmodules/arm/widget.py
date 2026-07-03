@@ -12,7 +12,6 @@ class ArmWidget(QtWidgets.QWidget):
         super(ArmWidget, self).__init__(*args, **kwargs)
 
         layout = QtWidgets.QFormLayout()
-        self.setLayout(layout)
 
         self.target_root_line_edit = QtWidgets.QLineEdit()
         self.target_root_line_edit.setReadOnly(True)
@@ -64,8 +63,8 @@ class ArmWidget(QtWidgets.QWidget):
         ].setChecked(True)
         layout.addRow("Secondary Axis", layout_radio)
 
-        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
-        layout.addRow("", button_layout)
+        
+        ui.build_module_base_layout(self, layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
     def on_set_clicked(self):

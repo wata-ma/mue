@@ -6,23 +6,23 @@ import cymel.main as cm
 from . import build as add_ctrl_build
 from .. import ui
 
+
 class AddControlWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(AddControlWidget, self).__init__(*args, **kwargs)
 
-        layout = QtWidgets.QFormLayout()
-        self.setLayout(layout)
+        form_layout = QtWidgets.QFormLayout()
 
         self.target_line_edit = QtWidgets.QLineEdit()
         self.target_line_edit.setReadOnly(True)
-        layout.addRow("Joint", self.target_line_edit)
+        form_layout.addRow("Joint", self.target_line_edit)
 
         self.target_parent_line_edit = QtWidgets.QLineEdit()
         self.target_parent_line_edit.setReadOnly(True)
-        layout.addRow("Parent Joint", self.target_parent_line_edit)
+        form_layout.addRow("Parent Joint", self.target_parent_line_edit)
 
-        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
-        layout.addRow("", button_layout)
+        
+        ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
     def on_set_clicked(self):

@@ -6,19 +6,19 @@ import cymel.main as cm
 from . import build as build_root
 from .. import ui
 
+
 class RootWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(RootWidget, self).__init__(*args, **kwargs)
 
-        layout = QtWidgets.QFormLayout()
-        self.setLayout(layout)
 
+        form_layout = QtWidgets.QFormLayout()
         self.target_root_line_edit = QtWidgets.QLineEdit()
         self.target_root_line_edit.setReadOnly(True)
-        layout.addRow("Root Transform", self.target_root_line_edit)
+        form_layout.addRow("Root Transform", self.target_root_line_edit)
 
-        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked)
-        layout.addRow("", button_layout)
+        ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
+
             
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)

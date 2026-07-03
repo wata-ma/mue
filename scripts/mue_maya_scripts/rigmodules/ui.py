@@ -1,8 +1,57 @@
 from maya import cmds
 
-from PySide2 import QtWidgets
+from PySide2 import QtWidgets, QtCore
 
 from ..utils import naming
+
+
+def build_module_base_layout(widget, module_layout, on_set_clicked, on_build_clicked, on_swap_side_clicked=None):
+        base_layout = QtWidgets.QVBoxLayout()
+
+        base_layout.addLayout(module_layout)
+        base_layout.addStretch()
+        module_widget = ModuleButtonWidget(
+            on_set_clicked,
+            on_build_clicked,
+            on_swap_side_clicked
+        )
+
+        base_layout.addWidget(module_widget)
+        widget.setLayout(base_layout)
+
+
+class ModuleButtonWidget(QtWidgets.QWidget):
+    def __init__(self, on_set_clicked, on_build_clicked, on_swap_side_clicked=None, *args, **kwargs):
+        super(ModuleButtonWidget, self).__init__(*args, **kwargs)
+
+        main_layout = QtWidgets.QGridLayout()
+        self.setLayout(main_layout)
+
+        set_button = QtWidgets.QPushButton("Set")
+        set_button.clicked.connect(Callback(on_set_clicked))
+        set_button.setSizePolicy(
+                QtWidgets.QSizePolicy.Expanding,
+                QtWidgets.QSizePolicy.Fixed
+            )
+        main_layout.addWidget(set_button, 1, 0)
+
+        build_button = QtWidgets.QPushButton("Build")
+        build_button.clicked.connect(Callback(on_build_clicked))
+        build_button.setSizePolicy(
+                QtWidgets.QSizePolicy.Expanding,
+                QtWidgets.QSizePolicy.Fixed
+            )
+        main_layout.addWidget(build_button, 1, 1)
+        
+        if on_swap_side_clicked:
+            swap_side_button = QtWidgets.QPushButton("L ↔ R")
+            swap_side_button.clicked.connect(Callback(on_swap_side_clicked))
+            swap_side_button.setSizePolicy(
+                QtWidgets.QSizePolicy.Expanding,
+                QtWidgets.QSizePolicy.Fixed
+            )
+            main_layout.addWidget(swap_side_button, 1, 2)
+        
 
 
 class Callback:
@@ -38,10 +87,11 @@ def create_module_buttons(
     build_button = QtWidgets.QPushButton("Build")
     swap_side_button = QtWidgets.QPushButton("L ↔ R")
 
-    policy = QtWidgets.QSizePolicy.Expanding
-
     for btn in (set_button, build_button, swap_side_button):
-        btn.setSizePolicy(policy, policy)
+        btn.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding,
+            QtWidgets.QSizePolicy.Fixed
+)
 
     button_layout = QtWidgets.QHBoxLayout()
     set_button.clicked.connect(Callback(on_set_clicked))

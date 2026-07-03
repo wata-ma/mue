@@ -10,33 +10,31 @@ from .. import ui
 class SpineWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(SpineWidget, self).__init__(*args, **kwargs)
-        layout = QtWidgets.QFormLayout()
-        self.setLayout(layout)
-
+        module_layout = QtWidgets.QFormLayout()
 
         self.targets_line_edit = QtWidgets.QLineEdit()
         self.targets_line_edit.setReadOnly(True)
-        layout.addRow("Spine joints", self.targets_line_edit)
+        module_layout.addRow("Spine joints", self.targets_line_edit)
         
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
         self.targets_parent_line_edit.setReadOnly(True)
-        layout.addRow("Spine parent joint", self.targets_parent_line_edit)
+        module_layout.addRow("Spine parent joint", self.targets_parent_line_edit)
 
         self.seg0_jnt_nun_spinbox = QtWidgets.QSpinBox()
         self.seg0_jnt_nun_spinbox.setMinimum(2)
         self.seg0_jnt_nun_spinbox.setMaximum(100)
         self.seg0_jnt_nun_spinbox.setValue(2)
-        layout.addRow("Num chain segment 0", self.seg0_jnt_nun_spinbox)
+        module_layout.addRow("Num chain segment 0", self.seg0_jnt_nun_spinbox)
 
         self.seg1_jnt_nun_spinbox = QtWidgets.QSpinBox()
         self.seg1_jnt_nun_spinbox.setMinimum(2)
         self.seg1_jnt_nun_spinbox.setMaximum(100)
         self.seg1_jnt_nun_spinbox.setValue(2)
-        layout.addRow("Num chain segment 1", self.seg1_jnt_nun_spinbox)
+        module_layout.addRow("Num chain segment 1", self.seg1_jnt_nun_spinbox)
 
-        button_layout = ui.create_module_buttons(self.on_set_clicked, self.on_build_clicked)
-        layout.addRow("", button_layout)
-            
+        ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked)
+
+
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
         self.targets_line_edit.setText(", ".join(selection[:-1]))
