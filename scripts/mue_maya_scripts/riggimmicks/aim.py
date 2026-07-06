@@ -21,7 +21,7 @@ def constrain_T(ctrl: mue_ctrl.Control, target):
     cmds.addAttr(dm, ln='MUE_Module_AddControl', at='message', hidden=True)
 
 
-def build(ctrl_root, ctrl_end, target_root, ctrl_parent):
+def build(ctrl_root, ctrl_end, target_root, ctrl_parent, attr_twist: cm.Plug):
     # ctrl_parent がスケールした際、ctrl_end がtarget_end の位置と一致しなくなるのを防ぐ。
     # dummy はmatrix を使わない。
     # ctrl_root_dummy はctrl_root と同じ階層、同じ位置
@@ -72,7 +72,7 @@ def build(ctrl_root, ctrl_end, target_root, ctrl_parent):
     # q twist attr
     Q_twist = cm.O(cmds.createNode("axisAngleToQuat"))
     Q_twist.inputAxisX.set(1)
-    ctrl_end.twist.connectTo(Q_twist.inputAngle)
+    attr_twist.connectTo(Q_twist.inputAngle)
 
     # quatProd(q twist attr, q bend aim)
     Q_aim_and_twist = cm.O(cmds.createNode("quatProd"))
