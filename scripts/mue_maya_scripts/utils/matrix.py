@@ -117,7 +117,7 @@ def localize_matrix_in_same_space_as(
 def offset_matrix(driven, driver) -> list:
     """referenceNode と同一空間にしたときのtransform_ のmatrix を取得する"""
     nodeToGetOffsetMatrix = "tmp"
-    transform.duplicate_transform(driven, nodeToGetOffsetMatrix)
+    transform.duplicate(driven, nodeToGetOffsetMatrix)
     try:
         
         cmds.parent(nodeToGetOffsetMatrix, driver)

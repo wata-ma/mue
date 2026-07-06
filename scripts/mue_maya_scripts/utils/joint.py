@@ -31,7 +31,7 @@ def duplicate_joint_chain(joint_chain, replaceChar, toChar):
     for hook_joint in joint_chain:
         rig_joint = hook_joint.name().replace(replaceChar, toChar)
 
-        transform.duplicate_transform(hook_joint, rig_joint)
+        transform.duplicate(hook_joint, rig_joint)
         rig_joint_chain.append(cm.O(rig_joint))
         
     rig_joint_chain_top = rig_joint_chain[0]

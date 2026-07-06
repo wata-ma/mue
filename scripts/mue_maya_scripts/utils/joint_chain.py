@@ -11,7 +11,7 @@ def duplicate(joint_chain, suffix):
     for hook_joint in joint_chain:
         rig_joint = hook_joint.name() + "_" + suffix
 
-        mue_transform.duplicate_transform(hook_joint, rig_joint)
+        mue_transform.duplicate(hook_joint, rig_joint)
         rig_joint_chain.append(cm.O(rig_joint))
         
     rig_joint_chain_top = rig_joint_chain[0]

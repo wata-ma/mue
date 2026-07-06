@@ -27,7 +27,7 @@ def duplicate_target_chain(target_root: str, suffix="_sdk"):
     targets_dup = []
     for target in target_chain:
         name = target + suffix
-        mue_transform.duplicate_transform(target, name)
+        mue_transform.duplicate(target, name)
         targets_dup.append(cm.nt.Joint(name))
     for i, target in enumerate(targets_dup[1:]):
         cmds.parent(target, targets_dup[i])

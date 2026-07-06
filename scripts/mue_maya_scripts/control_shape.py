@@ -121,7 +121,7 @@ def mirror_shape(shape: str):
 
 def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
     dup_transform_curve = ctrl_left + "_DUP"
-    mue_transform.duplicate_transform(ctrl_left, dup_transform_curve)
+    mue_transform.duplicate(ctrl_left, dup_transform_curve)
     
     dup_nurbs_curve = cmds.listRelatives(dup_transform_curve, shapes=True, children=True)[0]
     mirror_shape(dup_nurbs_curve)
