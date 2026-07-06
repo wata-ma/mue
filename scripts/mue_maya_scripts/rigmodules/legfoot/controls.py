@@ -106,9 +106,9 @@ def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl
     tz = ctrl_ik_pv.getMatrix(ws=True).asT().z
     epsilon = 1e-6
     if tz > epsilon:
-        mue_ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, -scale_value * 1/2), False)
+        mue_ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, -scale_value * 1/2), True)
     else:
-        mue_ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, scale_value * 1/2), False)
+        mue_ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, scale_value * 1/2), True)
     dist_lw = mue_transform.get_distance(ctrl_ik_eff, target_ball)
     scale_value = dist_lw * scale_multiplier
     mue_ctrl_shape.apply_to_control(ctrl_ik_end, "cuboid_flat", (scale_value, scale_value, scale_value), False)

@@ -19,8 +19,6 @@ def apply_curves_to_fk(controller_chain):
     scale_values = []
     scale_multiplier = 0.8 * 1/2
     for ctrl_pairs in pairNextToEachOther(controller_chain):
-        print(ctrl_pairs)
-
         dist_up = mue_transform.get_distance(ctrl_pairs[0], ctrl_pairs[1])
         scale_value = dist_up * scale_multiplier
         scale_values.append(scale_value)

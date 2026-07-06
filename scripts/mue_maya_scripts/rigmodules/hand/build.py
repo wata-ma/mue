@@ -9,6 +9,7 @@ import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 import mue_maya_scripts.riggimmicks.target as mue_target
 import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
 
+from . import controls as mue_hand_ctrls
 
 def main(targets_root, target_parent):
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
@@ -17,14 +18,13 @@ def main(targets_root, target_parent):
         targets = [cm.nt.Joint(target) for target in targets_]
         targets_sdk = mue_target.duplicate_target_chain(target_root.name())
         cmds.parent(targets_sdk[0], setup_grp)
-        ctrls_name = [target.name() + "_ctrl" for target in targets]
-        ctrls = mue_ctrl.create_controller_chain(ctrls_name, targets, target_parent)
-        for ctrl in ctrls:
-            mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "hand", "hand")
-        ctrls_sdk_name = [target.name() + "_sdk_ctrl" for target in targets]
-        ctrls_sdk = mue_ctrl.create_controller_chain(ctrls_sdk_name, targets_sdk, setup_grp)
-        for ctrl in ctrls_sdk:
-            mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "hand", "hand")
+
+        ctrls = mue_hand_ctrls.create(targets, target_parent)
+        mue_hand_ctrls.apply_curves(ctrls)
+
+        ctrls_sdk = mue_hand_ctrls.create_sdk(targets_sdk, setup_grp)
+        mue_hand_ctrls.apply_curves(ctrls_sdk)
+
         mue_fk_sdk_chain.build(ctrls, ctrls_sdk, targets, targets_sdk, target_parent, setup_grp)
 
 
