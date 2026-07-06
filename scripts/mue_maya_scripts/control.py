@@ -183,7 +183,7 @@ class ControlSDK(cm.nt.Transform):
         cmds.delete(shape_name)
             
 
-def create_controller_chain(ctrl_name_ls, jnt_ls, parent, shape_name="hexagon_plane"):
+def create_controller_chain(ctrl_name_ls, jnt_ls, parent):
     ctrl_chain = []
     for i, (ctrl_name, jnt) in enumerate(zip(ctrl_name_ls, jnt_ls)):
         if i == 0:
@@ -195,6 +195,4 @@ def create_controller_chain(ctrl_name_ls, jnt_ls, parent, shape_name="hexagon_pl
         ctrl_chain.append(ctrl)
         if not "joint" == cmds.nodeType(parent_):
             parent_.scale.connectTo(ctrl.offset.inverseScale)
-        if shape_name:
-            ctrl.apply_shapes(shape_name)
     return ctrl_chain

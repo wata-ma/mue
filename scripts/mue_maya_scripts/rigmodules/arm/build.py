@@ -4,24 +4,26 @@ from maya import cmds
 
 import cymel.main as cm
 
-from mue_maya_scripts.utils import joint_chain
-
-import cymel.main as cm
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 
+from . import controls as mue_arm_ctrls
+
+
 class PrimaryAxis(Enum):
     POSITIVE_X = 0
     NEGATIVE_X = 1
+
 
 class SecondaryAxis(Enum):
     POSITIVE_Y = 0
     NEGATIVE_Y = 1
     POSITIVE_Z = 2
     NEGATIVE_Z = 3
+
 
 def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
     end_parts_name = "hand"
@@ -36,8 +38,8 @@ def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: Seco
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
-    ctrls_fk = create_controls_fk(*targets, target_parent)
-    [mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl, "fk", "arm") for ctrl in ctrls_fk]
+    ctrls_fk = mue_arm_ctrls.create_fk(*targets, target_parent)
+    mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk)
     setup_fk(targets_fk, ctrls_fk, target_parent)
 
     # ----------------------------------------------------------------
@@ -45,17 +47,10 @@ def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: Seco
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], grp_setup)
-    target_pv = cm.O(cmds.createNode("transform"))
-    target_pv_pos = joint_chain.calculate_pole_vector_position(targets_ik[0], targets_ik[1], targets_ik[2])
-    cmds.xform(
-        target_pv,
-        ws=True,
-        t=(target_pv_pos.x, target_pv_pos.y, target_pv_pos.z)
-    )
-    ctrls_ik = create_controls_ik(*targets, target_pv, target_parent)
-    # up vector is positive y
+    ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent)
+    mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik)
+
     setup_ik(*targets_ik, *ctrls_ik, primary_axis, secondary_axis)
-    cmds.delete(target_pv)
 
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
 
@@ -74,47 +69,8 @@ def _duplicate_joint_chain(joint_chain, suffix):
     return rig_joint_chain
 
 
-def create_controls_fk(target_root, target_mid, target_end, target_parent):
-    ctrl_root_fk_name = target_root.name() + "_fk_ctrl"
-    ctrl_mid_fk_name = target_mid.name() + "_fk_ctrl"
-    ctrl_end_fk_name = target_end.name() + "_fk_ctrl"
-
-    fk_ctrl_name_ls = [ctrl_root_fk_name, ctrl_mid_fk_name, ctrl_end_fk_name]
-    target_limb = [target_root, target_mid, target_end]
-    return mue_ctrl.create_controller_chain(fk_ctrl_name_ls, target_limb, target_parent)
-
-
 def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
     mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
-
-def create_controls_ik(target_root, target_mid, target_end, target_pv, ctrl_parent):
-    ctrl_root_ik_name = target_root.name() + "_ik_ctrl"
-    ctrl_mid_ik_name = target_mid.name() + "_ik_ctrl"
-
-    limb_value = "arm"
-    end_parts = "hand"
-    ctrl_end_ik_eff_name = target_end.name().replace(end_parts, limb_value) + "_eff_ik_ctrl"    # pos
-    ctrl_end_ik_name = target_end.name() + "_ik_ctrl"    # scale and rot
-    ctrl_pv_ik_name = target_end.name().replace(end_parts, limb_value) + "_pv_ik_ctrl"    # pos
-
-    ctrl_root_ik, ctrl_mid_ik = mue_ctrl.create_controller_chain((ctrl_root_ik_name, ctrl_mid_ik_name), (target_root, target_mid), ctrl_parent)    # TODO: apply_shape
-    # TODO: ctrl_eff はワールド軸か？
-    # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
-    #       別関数、またはクラスで定義するか？
-    #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
-    ctrl_ik_eff = mue_ctrl.Control.createNode(ctrl_end_ik_eff_name, target_end, ctrl_parent)
-    ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_end, ctrl_ik_eff)
-    # TODO: ctrl_pv の位置を決める関数
-    ctrl_ik_pv = mue_ctrl.Control.createNode(ctrl_pv_ik_name, target_pv, ctrl_parent)
-
-    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_root_ik, "ik", "arm")
-    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_mid_ik, "ik", "arm")
-    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_end, "ik", "arm")
-    
-    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_eff, "effector", "arm")
-    mue_ctrl_shape_module.apply_control_shapes_to_control(ctrl_ik_pv, "polevector", "arm")
-    
-    return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
 
 
 def setup_ik(

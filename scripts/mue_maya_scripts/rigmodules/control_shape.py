@@ -5,7 +5,6 @@ import mue_maya_scripts.control_shape as mue_ctrl_shape
 
 
 def make_curves_dir(module):
-    module="arm"
     dir_path = (
         Path(__file__).resolve().parent
         / module

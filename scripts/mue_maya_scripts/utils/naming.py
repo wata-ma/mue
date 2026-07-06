@@ -26,8 +26,8 @@ parts = {"hip": "hip",
          "toe": "toe",
          }
 
-side_suffix = {"left": "_L",
-               "right": "_R",
+side_suffix = {"left": "_l",
+               "right": "_r",
                "center": ""}
 
 controller_function_suffix = {"rig": "_rig",
@@ -43,6 +43,7 @@ type_suffix = {"joint": "_jnt",
                "ik_effector": "_ikEffector"}
 
 space_node_suffix = "_space"
+
 
 
 def swap_side(text: str):
