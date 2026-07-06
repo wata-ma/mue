@@ -8,11 +8,8 @@ import mue_maya_scripts.riggimmicks.stretchSplineIk as stretch_spline_ik
 import mue_maya_scripts.riggimmicks.target as mue_target
 import mue_maya_scripts.utils.joint_chain as joint_chain
 
-import importlib
+from . import controls as mue_spine1_ctrls
 
-importlib.reload(mue_ctrl)
-importlib.reload(stretch_spline_ik)
-importlib.reload(joint_chain)
 
 def main(driven_jnt_chain, driven_parent):
     ik_joint_chain = joint_chain.duplicate(driven_jnt_chain, "_ik")
@@ -24,15 +21,11 @@ def main(driven_jnt_chain, driven_parent):
     # ------------------------------------------------------------------
     # Create controller
     # ------------------------------------------------------------------
-    control_chain_names = [jnt.name() + "_fk_ctrl" for jnt in driven_jnt_chain]
-    controller_chain = mue_ctrl.create_controller_chain(control_chain_names, driven_jnt_chain, driven_parent, "cuboid")
-    root_ik_ctrl = mue_ctrl.Control.createNode(root_ik_jnt.name() + "_ik_ctrl", root_ik_jnt, driven_parent)
-    root_ik_ctrl.apply_shapes("hexagon_plane")
+    controller_chain = mue_spine1_ctrls.create_fk(driven_jnt_chain, driven_parent)
+    mue_spine1_ctrls.apply_curves_to_fk(controller_chain)
 
-    end_ik_ctrl = mue_ctrl.Control.createNode(end_ik_jnt.name() + "_ik_ctrl", end_ik_jnt, driven_parent)
-    end_ik_ctrl.apply_shapes("hexagon_plane")
-
-
+    root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(driven_jnt_chain[0], driven_jnt_chain[-1], driven_parent)
+    mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl)
     # ------------------------------------------------------------------
     # Setup ik
     # ------------------------------------------------------------------
