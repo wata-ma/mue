@@ -34,8 +34,9 @@ def apply_space_node(transform, node_type, name):
         cmds.setAttr(tmp + ".drawStyle", 2)  # 2=None
         cmds.makeIdentity(tmp, apply=True)
     cmds.rename(tmp, name)
-    
-def duplicate_transform(transform: str, name: str):
+
+
+def duplicate(transform: str, name: str):
     """transformのシェイプを除く子階層を無視して複製"""
     
     if cmds.objExists(name):
@@ -45,89 +46,7 @@ def duplicate_transform(transform: str, name: str):
     if len(duplicatedNodes) == 1:
         return
     cmds.delete(duplicatedNodes[1:])
-
-class WMTransform(cm.nt.Transform):
-    def __init__(self, name: str):
-        self.name = name
-    
-    def apply_space_node(self, node_type, name):
-        tmp = self.name + "TMP"
-        cmds.createNode(node_type, name=tmp)
-        cmds.matchTransform(tmp, self.name)
-        # TODO  transform_ がworld 空間の場合エラー
-        makeSameParentAs(self.name, tmp)
-        cmds.parent(self.name, tmp)
-        if node_type == "joint":
-            # TODO jointOrient に数値を入れないとき
-            cmds.setAttr(tmp + ".drawStyle", 2)  # 2=None
-            cmds.makeIdentity(tmp, apply=True)
-        cmds.rename(tmp, name)
-        
-    def delete(self):
-        """
-        引数で選択したノードだけを削除する。
-        そのノードの子は削除されず、階層は削除されるノードの親に移る。
-        
-        shapeは削除されないの?ていうツッコミがある。
-        →ノードの子がシェイプの場合にはそのシェイプは削除されない。
-        っていう矛盾。
-        """
-        children = list_transform_children(self.name)
-        origParent = dagNode.listParents(self.name)
-        for child in children:
-            if origParent:
-                cmds.parent(child, origParent[0])
-            else:
-                cmds.parent(child, world=True)
-        cmds.delete(self.name)
-
-
-    def duplicate(self, name: str):
-        """transformのシェイプを除く子階層を無視して複製"""
-        
-        if cmds.objExists(name):
-            return
-        # transformがシェイプを持っていてもduplicatedNodesには含まれない
-        duplicatedNodes = cmds.duplicate(self.name, name=name, renameChildren=True)
-        if len(duplicatedNodes) == 1:
-            return
-        cmds.delete(duplicatedNodes[1:])
-
-def matrix_constrain_transform(ctrl, driven):
-    cons_translation_node = "CONSTRAIN_TRANSLATION_" + driven
-    mm = cmds.createNode("multMatrix")
-    dm = cmds.createNode("decomposeMatrix")
-    matrix.localize_matrix_in_same_space_as(driven, ctrl, mm)
-    cmds.connectAttr(mm + ".matrixSum", dm + ".inputMatrix")
-    attribute.connect_attr_xyz(dm + ".outputTranslate", driven + ".translate")
-    
-    mm = cmds.createNode("multMatrix")
-    dm = cmds.createNode("decomposeMatrix")
-    
-    matrix.localize_matrix_in_same_space_as(driven, ctrl, mm)
-    cmds.connectAttr(mm + ".matrixSum", dm + ".inputMatrix")
-
-    attribute.connect_attr_xyz(dm + ".outputRotate", driven + ".rotate")
-    attribute.connect_attr_xyz(dm + ".outputScale", driven + ".scale")
-    
-
-
-
-
-
-        
-
-
-"""子にnurbsCurveを持つtransform, またはjointのためのモジュール"""
-
-
-def create_transform_curve(shape="circle", parent=None) -> str:
-    transformCurves_ = _makeFromJson(shape)
-    combine_transform_curves(transformCurves_, "name")
-    nurbsCurves_ = nurbsCurves.get_nurbs_curves("name")
-    nurbsCurves.changeParentFor(parent, nurbsCurves_)
-    nurbsCurves.rename(nurbsCurves_)
-    cmds.delete("name")
+    return cm.O(duplicatedNodes[0])
 
 
 def create_transform_curve_text(nodeName, text="Hello Maya!!"):
@@ -146,63 +65,6 @@ def create_transform_curve_text(nodeName, text="Hello Maya!!"):
         cmds.delete(child)
     return renamedTextTransform
 
-def create_transform_curve_from_json(curve_info_json):
-    with open(f"{curve_info_json}", "r") as f:
-        jsn = json.load(f)[0]
-        curve_name = jsn["name"]
-        if jsn["form"] == 0:
-            per = False
-        else:
-            per = True
-        if cmds.objExists(curve_name):
-            curve_name_tmp = curve_name + "TMP"
-            cmds.curve(
-                name=curve_name_tmp,
-                per=per,
-                p=jsn["points"],
-                d=jsn["degree"],
-                k=jsn["knots"])
-            shapes = cmds.listRelatives(curve_name_tmp, shapes=True, children=True)
-            cmds.parent(shapes, curve_name, s=True, r=True)
-            cmds.delete(curve_name_tmp)
-        else:
-            cmds.curve(
-                name=curve_name,
-                per=per,
-                p=jsn["points"],
-                d=jsn["degree"],
-                k=jsn["knots"])
-        shapes = cmds.listRelatives(curve_name, shapes=True, children=True)
-        for shape in shapes:
-            cmds.rename(shape, curve_name + "Shape")
-
-def _makeFromJson(shape="circle"):
-    """
-    mayaのシーン上に呼び出す
-    coneを引数に入れれば、cone1.json,cone2.json,...が呼び出される
-    Returns:
-        list: ["transform", "transform", "transform",...]
-    """
-    curves = []
-    for curve_file in nurbsCurve.curveInfoFiles(shape):
-        print(curve_file)
-        with open(f"{curve_file}", "r") as f:
-            jsn = json.load(f)[0]
-            if jsn["form"] == 0:
-                curve = cmds.curve(name=jsn["name"],
-                                   per=False,
-                                   p=jsn["points"],
-                                   d=jsn["degree"],
-                                   k=jsn["knots"])             
-                curves.append(curve)            
-            else:
-                curve = cmds.curve(name=jsn["name"],
-                                   per=True,
-                                   p=jsn["points"],
-                                   d=jsn["degree"],
-                                   k=jsn["knots"])
-                curves.append(curve)
-    return curves
 
 """
 def combine_transform_curves(transformCurves, combinedNodeName):
@@ -250,20 +112,8 @@ def delete_transform(transform: str):
     cmds.delete(transform)
 
 
-def duplicate_transform(transform: str, name: str):
-    """transformのシェイプを除く子階層を無視して複製"""
-    
-    if cmds.objExists(name):
-        return
-    # transformがシェイプを持っていてもduplicatedNodesには含まれない
-    duplicatedNodes = cmds.duplicate(transform, name=name, renameChildren=True)
-    if len(duplicatedNodes) == 1:
-        return
-    cmds.delete(duplicatedNodes[1:])
-
-
 def mirror_transform(target, name):
-    duplicate_transform(target, name)
+    duplicate(target, name)
     matrix = cmds.getAttr(name + ".matrix")
     cmMatrix = cm.Matrix(matrix)
     cmMirroredMatrix = cmMatrix.mirror()
@@ -327,23 +177,6 @@ def matchTo(dstTransform, transform):
         cmds.parent(transform, world=True)
         return
     cmds.parent(transform, origParent[0])
-
-
-def rotate_transforms_evenly(rotateAttr, destTransforms):
-
-    numTransforms = len(destTransforms)
-
-    for i, dstNode in enumerate(destTransforms, start=1):
-        pairBlend = "" + dstNode + "_blendRotation_pb"
-        cmds.createNode("pairBlend", pairBlend)
-
-        cmds.connectAttr(rotateAttr, pairBlend + ".inRotate1")
-        attribute.connect_attr_xyz(pairBlend + ".outRotate", dstNode + ".rotate")
-
-        cmds.setAttr(pairBlend + ".weight",
-                     (numTransforms + 1 - i)/(numTransforms + 1))
-        cmds.setAttr(pairBlend + ".rotInterpolation", 1)
-        i += 1
 
 
 def reset(transform):
