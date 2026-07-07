@@ -42,31 +42,32 @@ class DecomposedRotation:
 
     def to_half_bend(
         self,
-        transform: str,
-        destTransform: str = None):
+        dst_bend: str = None,
+        twist=False):
         """回転から曲げ回転を半分にした値を抽出する
-        ツイストしない
         主に首、肩、上腕、大腿
         Args:
             transform (str: nodeType=transform or joint): 回転が曲げに分解されるノード
             destTransform (str: nodeType=transform or joint, optional): 曲げ回転の半分の値を受け取るノード。Defaults to None.
         """
-        nodeHalvingBend = "halve_" + transform + "_bend"
-        cmds.createNode("pairBlend", name=nodeHalvingBend)
+        nodeHalvingBend = cm.O(cmds.createNode("pairBlend"))
         
-        cmds.setAttr(nodeHalvingBend + ".rotInterpolation", 1)  # quaternions
-        cmds.setAttr(nodeHalvingBend + ".weight", 0.5)
+        nodeHalvingBend.rotInterpolation.set(1)  # quaternions
+        nodeHalvingBend.weight.set(0.5)
         
-        cmds.connectAttr(self.decompose_rotation.name() + ".outBendH", nodeHalvingBend + ".inRotateX1")
-        cmds.connectAttr(self.decompose_rotation.name() + ".outBendV", nodeHalvingBend + ".inRotateY1")
-
+        self.decompose_rotation.outBendH.connectTo(nodeHalvingBend.inRotateX1)
+        self.decompose_rotation.outBendV.connectTo(nodeHalvingBend.inRotateY1)
         
+        cr = cm.O(cmds.createNode("composeRotate"))
+        nodeHalvingBend.outRotateX.connectTo(cr.bendH)
+        nodeHalvingBend.outRotateY.connectTo(cr.bendV)
 
-        cr = cmds.createNode("composeRotate")
-        cmds.connectAttr(nodeHalvingBend + ".outRotateX", cr + ".bendH")
-        cmds.connectAttr(nodeHalvingBend + ".outRotateY", cr + ".bendV")
+        cr.orx.connectTo(dst_bend.rx)
+        cr.ory.connectTo(dst_bend.ry)
+        cr.orz.connectTo(dst_bend.rz)
 
-        attribute.connect_attr_xyz(cr + ".outRotate", destTransform + ".rotate")
+        if twist:
+            self.decompose_rotation.outRoll.connectTo(cr.roll)
 
 
 def setup_twist_distribution(rotateAttr, destTransforms):

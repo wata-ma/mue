@@ -11,15 +11,16 @@ def build(src, src_end, num_twist_joints, parent, reverse_order=False):
     num_ls = [f"{num:02}" for num in range(1, num_twist_joints + 1)]
     twist_joints = [cm.O(cmds.createNode("joint", name=src.name() + "_" + num + "_twist")) for num in num_ls]
     if reverse_order:
-        distributeTransformsBetween(src_end.name(), src.name(), twist_joints)
+        _distributeTransformsBetween(src_end.name(), src.name(), twist_joints)
     else:
-        distributeTransformsBetween(src.name(), src_end.name(), twist_joints)
+        _distributeTransformsBetween(src.name(), src_end.name(), twist_joints)
     dr.to_twists(twist_joints)
     cmds.parent(twist_joints, parent)
+    [jnt.jointOrient.set((0, 0, 0)) for jnt in twist_joints]
     return twist_joints
 
 
-def distributeTransformsBetween(fromNode, toNode, transforms_):
+def _distributeTransformsBetween(fromNode, toNode, transforms_):
     srcWorldPos = cmds.xform(fromNode, translation=True, query=True, worldSpace=True)
     srcVec = om2.MVector(srcWorldPos)
 
