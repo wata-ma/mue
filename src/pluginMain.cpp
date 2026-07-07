@@ -2,11 +2,11 @@
 
 #include "choiceTransform.h"
 #include "ikTwoBone.h"
-#include "rotatePlaneMatrix.h"
+#include "bendDriver.h"
 
 MTypeId ChoiceTransform::id(0x80000);
 MTypeId IkTwoBone::id(0x80001);
-MTypeId RotatePlaneMatrix::id(0x80002);
+MTypeId BendDriver::id(0x80002);
 
 MStatus initializePlugin(MObject obj)
 {
@@ -31,10 +31,10 @@ MStatus initializePlugin(MObject obj)
 		return status;
 	}
 	status = plugin.registerNode(
-		"mue_rotatePlaneMatrix",
-		RotatePlaneMatrix::id,
-		RotatePlaneMatrix::creator,
-		RotatePlaneMatrix::initialize);
+		"mue_bendDriver",
+		BendDriver::id,
+		BendDriver::creator,
+		BendDriver::initialize);
 	if (status != MStatus::kSuccess) {
 		return status;
 	}
@@ -48,7 +48,7 @@ MStatus uninitializePlugin(MObject obj)
 	MFnPlugin plugin(obj);
 	plugin.deregisterNode(ChoiceTransform::id);
 	plugin.deregisterNode(IkTwoBone::id);
-	plugin.deregisterNode(RotatePlaneMatrix::id);
+	plugin.deregisterNode(BendDriver::id);
 	return MStatus::kSuccess;
 }
 
