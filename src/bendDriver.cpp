@@ -1,4 +1,4 @@
-
+#include <algorithm>
 #include <maya/MTypeId.h>
 #include <maya/MDataBlock.h>
 #include <maya/MDataHandle.h>
@@ -135,16 +135,26 @@ MStatus BendDriver::compute(const MPlug& plug, MDataBlock& data)
     MVector xAxisRotated = xAxis.rotateBy(qRelative_axisOrient);
     MVector xAxisAdjusted = xAxisRotated.rotateBy(q_axisOrient);
 
+
+	auto clamp = [](double v)
+	{
+		return std::max(-1.0, std::min(1.0, v));
+	};
+	double x = xAxisAdjusted.x;
+	double y = clamp(xAxisAdjusted.y);
+	double z = clamp(xAxisAdjusted.z);;
+	double bendV = atan2(y, x + 1) * 2 * (180.0 / 3.14159265359);
+	double bendH = atan2(-z, x + 1) * 2 * (180.0 / 3.14159265359);
    // output
 	if (plug == outBendV)
 	{
 		MDataHandle outH_bendV = data.outputValue(outBendV);
-		outH_bendV.setDouble(xAxisAdjusted.y);
+		outH_bendV.setDouble(bendV);
 	}
 	else if (plug == outBendH)
 	{
 		MDataHandle outH_bendH = data.outputValue(outBendH);
-		outH_bendH.setDouble(xAxisAdjusted.z);
+		outH_bendH.setDouble(bendH);
     }
 	data.setClean(plug);
 	return MStatus::kSuccess;
