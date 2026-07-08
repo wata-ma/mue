@@ -12,6 +12,7 @@ add_library(mue_maya_plugins SHARED
     src/choiceTransform.cpp
     src/ikTwoBone.cpp
     src/bendDriver.cpp
+    src/SDKRotate.cpp
 )
 
 target_include_directories(mue_maya_plugins PRIVATE

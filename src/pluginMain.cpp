@@ -3,10 +3,12 @@
 #include "choiceTransform.h"
 #include "ikTwoBone.h"
 #include "bendDriver.h"
+#include "SDKRotate.h"
 
 MTypeId ChoiceTransform::id(0x80000);
 MTypeId IkTwoBone::id(0x80001);
 MTypeId BendDriver::id(0x80002);
+MTypeId SDKRotate::id(0x80003);
 
 MStatus initializePlugin(MObject obj)
 {
@@ -39,6 +41,15 @@ MStatus initializePlugin(MObject obj)
 		return status;
 	}
 	
+	status = plugin.registerNode(
+		"mue_sdkRotate",
+		SDKRotate::id,
+		SDKRotate::creator,
+		SDKRotate::initialize);
+	if (status != MStatus::kSuccess) {
+		return status;
+	}
+	
 	return MStatus::kSuccess;
 
 }
@@ -49,6 +60,7 @@ MStatus uninitializePlugin(MObject obj)
 	plugin.deregisterNode(ChoiceTransform::id);
 	plugin.deregisterNode(IkTwoBone::id);
 	plugin.deregisterNode(BendDriver::id);
+	plugin.deregisterNode(SDKRotate::id);
 	return MStatus::kSuccess;
 }
 
