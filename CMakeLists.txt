@@ -13,6 +13,8 @@ add_library(mue_maya_plugins SHARED
     src/ikTwoBone.cpp
     src/bendDriver.cpp
     src/SDKRotate.cpp
+    src/greaterThan.cpp
+    src/if.cpp
 )
 
 target_include_directories(mue_maya_plugins PRIVATE

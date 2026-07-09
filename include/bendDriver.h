@@ -1,6 +1,5 @@
 #pragma once
 #include<maya/MPxNode.h>
-#include<maya/MFnNumericAttribute.h>
 #include <maya/MTypes.h>
 
 class BendDriver : public MPxNode

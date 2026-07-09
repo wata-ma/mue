@@ -135,17 +135,12 @@ MStatus BendDriver::compute(const MPlug& plug, MDataBlock& data)
     MVector xAxisRotated = xAxis.rotateBy(qRelative_axisOrient);
     MVector xAxisAdjusted = xAxisRotated.rotateBy(q_axisOrient);
 
-
-	auto clamp = [](double v)
-	{
-		return std::max(-1.0, std::min(1.0, v));
-	};
 	double x = xAxisAdjusted.x;
-	double y = clamp(xAxisAdjusted.y);
-	double z = clamp(xAxisAdjusted.z);
+	double y = xAxisAdjusted.y;
+	double z = xAxisAdjusted.z;
+	double bendV = atan2(y, x + 1) * 2 * (180.0 / 3.14159265359);
+	double bendH = atan2(-z, x + 1) * 2 * (180.0 / 3.14159265359);
 
-	double bendV = atan2(y, sqrt(x*x + z*z));
-	double bendH = atan2(z, x);
    // output
 	if (plug == outBendV)
 	{
