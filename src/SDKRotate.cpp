@@ -222,20 +222,7 @@ MStatus SDKRotate::compute(
             keyT_,
             euler.asQuaternion()
         });
-
-            char buf[256];
-    sprintf_s(
-        buf,
-        "key[%u] t=%f rx=%f ry=%f rz=%f",
-        i,
-        keyT_,
-        rx,
-        ry,
-        rz);
-
-    MGlobal::displayInfo(buf);
     }
-
     //------------------------------------------------------
     // clamp
     //------------------------------------------------------
