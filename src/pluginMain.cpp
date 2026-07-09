@@ -6,6 +6,7 @@
 #include "SDKRotate.h"
 #include "greaterThan.h"
 #include "if.h"
+#include "SDKVector.h"
 
 MTypeId ChoiceTransform::id(0x80000);
 MTypeId IkTwoBone::id(0x80001);
@@ -13,6 +14,7 @@ MTypeId BendDriver::id(0x80002);
 MTypeId SDKRotate::id(0x80003);
 MTypeId GreaterThan::id(0x80004);
 MTypeId If::id(0x80005);
+MTypeId SDKVector::id(0x80006);
 
 MStatus initializePlugin(MObject obj)
 {
@@ -69,6 +71,14 @@ MStatus initializePlugin(MObject obj)
 	if (status != MStatus::kSuccess) {
 		return status;
 	}
+	status = plugin.registerNode(
+		"mue_sdkVector",
+		SDKVector::id,
+		SDKVector::creator,
+		SDKVector::initialize);
+	if (status != MStatus::kSuccess) {
+		return status;
+	}
 	return MStatus::kSuccess;
 }
 
@@ -81,6 +91,7 @@ MStatus uninitializePlugin(MObject obj)
 	plugin.deregisterNode(SDKRotate::id);
 	plugin.deregisterNode(GreaterThan::id);
 	plugin.deregisterNode(If::id);
+	plugin.deregisterNode(SDKVector::id);
 	return MStatus::kSuccess;
 }
 

@@ -15,6 +15,7 @@ add_library(mue_maya_plugins SHARED
     src/SDKRotate.cpp
     src/greaterThan.cpp
     src/if.cpp
+    src/SDKVector.cpp
 )
 
 target_include_directories(mue_maya_plugins PRIVATE
