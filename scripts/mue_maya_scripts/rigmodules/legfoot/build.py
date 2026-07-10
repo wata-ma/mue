@@ -41,7 +41,7 @@ def main(targets, target_toe, target_heel, ctrl_parent, primary_axis: PrimaryAxi
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], grp_setup)
 
-    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:3], ctrl_parent)
+    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], ctrl_parent)
     mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk)
     setup_fk(targets_fk, ctrls_fk, ctrl_parent)
 
