@@ -112,4 +112,13 @@ def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl
     dist_lw = mue_transform.get_distance(ctrl_ik_eff, target_ball)
     scale_value = dist_lw * scale_multiplier
     mue_ctrl_shape.apply_to_control(ctrl_ik_end, "cuboid_flat", (scale_value, scale_value, scale_value), False)
+
+
+def apply_curves_to_ik_foot(ctrl_ball, ctrl_toe, ctrl_heal):
+    scale_multiplier = 0.25
     
+    dist_up = mue_transform.get_distance(ctrl_ball, ctrl_toe)
+    scale_value = dist_up * scale_multiplier
+    mue_ctrl_shape.apply_to_control(ctrl_ball, "cube", (scale_value, scale_value, scale_value), False)
+    mue_ctrl_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value), False)
+    mue_ctrl_shape.apply_to_control(ctrl_heal, "cube", (scale_value, scale_value, scale_value), False)

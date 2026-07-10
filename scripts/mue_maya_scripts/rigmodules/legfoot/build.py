@@ -52,6 +52,7 @@ def main(targets, target_toe, target_heel, ctrl_parent, primary_axis: PrimaryAxi
     ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], ctrl_parent)
     ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
     mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1])
+    mue_legfoot_ctrls.apply_curves_to_ik_foot(*ctrls_ik_foot)
     setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, primary_axis, secondary_axis)
     
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
