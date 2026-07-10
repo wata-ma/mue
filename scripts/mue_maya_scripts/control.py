@@ -19,7 +19,7 @@ CURVE_INFO_PATH = "C:\\Users\\test_\\Documents\\maya\\scripts\\curveInfo"
 class Control(cm.nt.Transform):
     @staticmethod
     def _verifyNode(mfn, name):
-        return mfn.hasAttribute('Control')
+        return mfn.hasAttribute('mueControlTag')
 
     @classmethod
     def createNode(cls, name, target, parent, **kwargs):
@@ -41,7 +41,7 @@ class Control(cm.nt.Transform):
         cmds.makeIdentity(offset_node, apply=True)
 
         # add attr
-        cmds.addAttr(ctrl, ln='Control', at='message', hidden=True)
+        cmds.addAttr(ctrl, ln='mueControlTag', at='message', hidden=True)
         cmds.addAttr(ctrl, ln='matrixSum', dt='matrix', keyable=False)
 
         # connect
@@ -78,11 +78,15 @@ class Control(cm.nt.Transform):
         self.matrixSum.connectTo(dm.inputMatrix)
         return dm
 
+
+cm.nt.registerNodeClass(Control, 'transform')
+
+
 class ControlRoot(cm.nt.Transform):
 
     @staticmethod
     def _verifyNode(mfn, name):
-        return mfn.hasAttribute("ControlsRoot")
+        return mfn.hasAttribute("mueControlsRootTag")
 
 
 def create_controls_root(**kwargs):
@@ -99,29 +103,32 @@ def create_controls_root(**kwargs):
     """
     root_ctrl = cm.O(cmds.createNode("transform", **kwargs))
     root_ctrl.rename("root_ctrl")
-    cmds.addAttr(root_ctrl, ln="ControlsRoot", at="message", hidden=True)
+    cmds.addAttr(root_ctrl, ln="mueControlsRootTag", at="message", hidden=True)
     root_ctrl = ControlRoot(root_ctrl)
 
     global_ctrl = cm.O(cmds.createNode("transform", **kwargs))
     global_ctrl.rename("global_ctrl")
     global_ctrl.setParent(root_ctrl)
-    cmds.addAttr(global_ctrl, ln="ControlsRoot", at="message", hidden=True)
+    cmds.addAttr(global_ctrl, ln="mueControlsRootTag", at="message", hidden=True)
     global_ctrl = ControlRoot(global_ctrl)
 
     local_ctrl = cm.O(cmds.createNode("transform", **kwargs))
     local_ctrl.rename("local_ctrl")
     local_ctrl.setParent(global_ctrl)
-    cmds.addAttr(local_ctrl, ln="ControlsRoot", at="message", hidden=True)
+    cmds.addAttr(local_ctrl, ln="mueControlsRootTag", at="message", hidden=True)
     local_ctrl = ControlRoot(local_ctrl)
 
     return root_ctrl, global_ctrl, local_ctrl
-    
+
+
+
+cm.nt.registerNodeClass(ControlRoot, 'transform')
 
 
 class ControlSDK(cm.nt.Transform):
     @staticmethod
     def _verifyNode(mfn, name):
-        return mfn.hasAttribute('ControlSDK')
+        return mfn.hasAttribute('mueControlSDKTag')
 
     @classmethod
     def createNode(cls, name, target, parent, **kwargs):
@@ -142,7 +149,7 @@ class ControlSDK(cm.nt.Transform):
         cmds.makeIdentity(offset_node, apply=True)
 
         # add attr
-        cmds.addAttr(ctrl, ln='ControlSDK', at='message', hidden=True)
+        cmds.addAttr(ctrl, ln='mueControlSDKTag', at='message', hidden=True)
         cmds.addAttr(ctrl, ln='matrixSum', dt='matrix', keyable=False)
         cmds.addAttr(ctrl, ln='matrixSumInverse', dt='matrix', keyable=False)
         # connect
@@ -182,6 +189,9 @@ class ControlSDK(cm.nt.Transform):
             cmds.rename(s, self + "Shape")
         cmds.delete(shape_name)
             
+
+cm.nt.registerNodeClass(ControlSDK, 'transform')
+
 
 def create_controller_chain(ctrl_name_ls, jnt_ls, parent):
     ctrl_chain = []
