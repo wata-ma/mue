@@ -48,9 +48,7 @@ def create_ik(target_root, target_mid, target_end, target_parent):
     ctrl_root_ik = mue_ctrl.Control.createNode(ctrl_root_ik_name, target_root, target_parent)
     ctrl_mid_ik = mue_ctrl.Control.createNode(ctrl_mid_ik_name, target_mid, target_mid)
 
-    # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
-    #       別関数、またはクラスで定義するか？
-    #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
+    # TODO: なぜctrl_chain じゃなくて個別で作っているか説明できる？
     ctrl_ik_eff = mue_ctrl.Control.createNode(ctrl_end_ik_eff_name, target_end, target_parent)
     cmds.xform(ctrl_ik_eff.offset.name(), rotation=(0.0, 0.0, 0.0), worldSpace=True)
     ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_end, ctrl_ik_eff)
@@ -82,8 +80,14 @@ def create_ik_foot(target_ball, target_toe, target_heel, ctrl_foot):
     # TODO: inverseScale
     ctrl_heel_name = target_heel.name() + "_ik_ctrl"
     ctrl_heel = mue_ctrl.Control.createNode(ctrl_heel_name, target_heel, ctrl_foot)
+    cmds.matchTransform(ctrl_heel.offset, target_ball, position=False, rotation=True)
+    cmds.makeIdentity(ctrl_heel.offset, apply=True)
+
     ctrl_toe_name = target_toe.name() + "_ik_ctrl"
     ctrl_toe = mue_ctrl.Control.createNode(ctrl_toe_name, target_toe, ctrl_heel)
+    cmds.matchTransform(ctrl_toe.offset, target_ball, position=False, rotation=True)
+    cmds.makeIdentity(ctrl_toe.offset, apply=True)
+
     ctrl_ball_name = target_ball.name() + "_ik_ctrl"
     ctrl_ball = mue_ctrl.Control.createNode(ctrl_ball_name, target_ball, ctrl_toe)
     
