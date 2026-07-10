@@ -33,6 +33,50 @@ def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, primary_axis="POSITIVE_X")
     
 
 def create_ik(target_root, target_mid, target_end, target_parent):
+    limb_value = "arm"
+    end_parts = "hand"
+    #--------------------------------------------------------------------------------------------
+    # root, mid control
+    #--------------------------------------------------------------------------------------------
+    # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
+    #       別関数、またはクラスで定義するか？
+    #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
+    ctrl_root_ik_name = target_root.name() + "_ik_ctrl"
+    ctrl_root_ik = mue_ctrl.Control.createNode(ctrl_root_ik_name, target_root, target_parent)
+    ctrl_mid_ik_name = target_mid.name() + "_ik_ctrl"    
+    ctrl_mid_ik = mue_ctrl.Control.createNode(ctrl_mid_ik_name, target_mid, target_mid)
+
+    #--------------------------------------------------------------------------------------------
+    # effector control
+    #--------------------------------------------------------------------------------------------
+    ctrl_end_ik_eff_name = target_end.name().replace(end_parts, limb_value) + "_eff_ik_ctrl"    # pos
+    ctrl_ik_eff = mue_ctrl.Control.createNode(ctrl_end_ik_eff_name, target_end, target_parent)
+    #----------------
+    # dummy space
+    #----------------
+    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_end_ik_eff_name + "_dummy")
+    cmds.matchTransform(ctrl_root_dummy, target_root)
+    cmds.makeIdentity(ctrl_root_dummy, apply=True)
+    cmds.parent(ctrl_root_dummy, target_parent)
+
+    # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
+    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_end_ik_eff_name + "_parent_dummy")
+    cmds.matchTransform(ctrl_parent_dummy, target_parent)
+    cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
+    cmds.parent(ctrl_ik_eff.offset, ctrl_parent_dummy)
+
+    cmds.xform(ctrl_ik_eff.offset.name(), rotation=(0.0, 0.0, 0.0), worldSpace=True)
+
+    #--------------------------------------------------------------------------------------------
+    # hand control
+    #--------------------------------------------------------------------------------------------
+    ctrl_end_ik_name = target_end.name() + "_ik_ctrl"    # scale and rot
+    ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_end, ctrl_ik_eff)
+    # TODO: ctrl_pv の位置を決める関数
+    
+    #--------------------------------------------------------------------------------------------
+    # pole vector control
+    #--------------------------------------------------------------------------------------------
     target_pv = cm.O(cmds.createNode("transform"))
     target_pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
     cmds.xform(
@@ -40,27 +84,23 @@ def create_ik(target_root, target_mid, target_end, target_parent):
         ws=True,
         t=(target_pv_pos.x, target_pv_pos.y, target_pv_pos.z)
     )
-    ctrl_root_ik_name = target_root.name() + "_ik_ctrl"
-    ctrl_mid_ik_name = target_mid.name() + "_ik_ctrl"
-
-    limb_value = "arm"
-    end_parts = "hand"
-    ctrl_end_ik_eff_name = target_end.name().replace(end_parts, limb_value) + "_eff_ik_ctrl"    # pos
-    ctrl_end_ik_name = target_end.name() + "_ik_ctrl"    # scale and rot
     ctrl_pv_ik_name = target_end.name().replace(end_parts, limb_value) + "_pv_ik_ctrl"    # pos
-    ctrl_root_ik = mue_ctrl.Control.createNode(ctrl_root_ik_name, target_root, target_parent)
-    ctrl_mid_ik = mue_ctrl.Control.createNode(ctrl_mid_ik_name, target_mid, target_mid)
-    # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
-    #       別関数、またはクラスで定義するか？
-    #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
-    ctrl_ik_eff = mue_ctrl.Control.createNode(ctrl_end_ik_eff_name, target_end, target_parent)
-    cmds.xform(ctrl_ik_eff.offset.name(), rotation=(0.0, 0.0, 0.0), worldSpace=True)
-    ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_end, ctrl_ik_eff)
-    # TODO: ctrl_pv の位置を決める関数
     ctrl_ik_pv = mue_ctrl.Control.createNode(ctrl_pv_ik_name, target_pv, target_parent)
-
-    # up vector is positive y
     cmds.delete(target_pv)
+
+    #----------------
+    # dummy space
+    #----------------
+    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_pv_ik_name + "_dummy")
+    cmds.matchTransform(ctrl_root_dummy, target_root)
+    cmds.makeIdentity(ctrl_root_dummy, apply=True)
+    cmds.parent(ctrl_root_dummy, target_parent)
+
+    # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
+    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_pv_ik_name + "_parent_dummy")
+    cmds.matchTransform(ctrl_parent_dummy, target_parent)
+    cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
+    cmds.parent(ctrl_ik_pv.offset, ctrl_parent_dummy)
 
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
 
