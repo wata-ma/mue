@@ -47,12 +47,12 @@ def create_ik(target_root, target_mid, target_end, target_parent):
     
     ctrl_root_ik = mue_ctrl.Control.createNode(ctrl_root_ik_name, target_root, target_parent)
     ctrl_mid_ik = mue_ctrl.Control.createNode(ctrl_mid_ik_name, target_mid, target_mid)
-    
-    # TODO: ctrl_eff はワールド軸か？
+
     # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
     #       別関数、またはクラスで定義するか？
     #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
     ctrl_ik_eff = mue_ctrl.Control.createNode(ctrl_end_ik_eff_name, target_end, target_parent)
+    cmds.xform(ctrl_ik_eff.offset.name(), rotation=(0.0, 0.0, 0.0), worldSpace=True)
     ctrl_ik_end = mue_ctrl.Control.createNode(ctrl_end_ik_name, target_end, ctrl_ik_eff)
  
     target_pv = cm.O(cmds.createNode("transform"))
