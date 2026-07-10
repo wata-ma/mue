@@ -83,20 +83,26 @@ def setup_ik(root_ik_jnt, mid_ik_jnt, end_ik_jnt, target_ball,
     dm_root = ctrl_root_ik.decompose_matrix_sum()
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
     
+    eff_name = end_ik_jnt.name().replace("foot", "leg") + "_eff"
+    eff = create_effector(eff_name, end_ik_jnt, ctrl_ball)
+    attr_mm_sum = matrix_sum_ctrls_eff_foot(eff, ctrl_ball, ctrl_toe, ctrl_heel, ctrl_ik_end, ctrl_ik_eff)
+    cmds.addAttr(eff, ln='matrixSum', dt='matrix', keyable=False)
+    attr_mm_sum.connectTo(eff.matrixSum)
 
     constrain_R_ik_leg_ball(
         dm_root, dm_pv,
         root_ik_jnt, mid_ik_jnt, end_ik_jnt, target_ball,
-        ctrl_ball, ctrl_toe, ctrl_heel, ctrl_ik_end, ctrl_ik_eff,
+        eff, ctrl_toe, ctrl_heel, ctrl_ik_end, ctrl_ik_eff,
         primary_axis,
         secondary_axis)
     
     constrain_T_ik_root(ctrl_root_ik, root_ik_jnt)
 
     # constrain_S_ik_leg
+    
     mue_switch_stretchy_lock.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
-        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv)
+        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, eff)
 
 
 def constrain_R_ik_leg_ball(
@@ -106,7 +112,7 @@ def constrain_R_ik_leg_ball(
     target_mid,
     target_end,
     target_ball,
-    ctrl_ball,
+    effector,
     ctrl_toe,
     ctrl_heel,
     ctrl_end,
@@ -114,14 +120,8 @@ def constrain_R_ik_leg_ball(
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis
     ):
-
-    eff_name = target_end.name().replace("foot", "leg") + "_eff"
-
-    eff = create_effector(eff_name, target_end, ctrl_ball)
-    attr_mm_sum = matrix_sum_ctrls_eff_foot(eff, ctrl_ball, ctrl_toe, ctrl_heel, ctrl_end, ctrl_eff)
-    
     # cons_R(root, mid)
-    ik_ = ik_two_bone(attr_mm_sum, ctrl_root_matrix_sum_decomposed, ctrl_pv_matrix_sum_decomposed, target_root, target_mid, target_end, primary_axis, secondary_axis)
+    ik_ = ik_two_bone(effector.matrixSum, ctrl_root_matrix_sum_decomposed, ctrl_pv_matrix_sum_decomposed, target_root, target_mid, target_end, primary_axis, secondary_axis)
     mm_root = multiply_ik_rot_mat_and_target_jo_inv_mat(ik_.rotateRoot, target_root)
     dm_root = cm.O(cmds.createNode("decomposeMatrix"))
     mm_root.matrixSum.connectTo(dm_root.inputMatrix)
@@ -139,7 +139,7 @@ def constrain_R_ik_leg_ball(
     # cons_R(end, ball)
     # reverse foot
     # 関数名reverse foot だと分かるように
-    constrain_R_ik_end(attr_mm_sum, target_root, target_mid, target_end)
+    constrain_R_ik_end(effector.matrixSum, target_root, target_mid, target_end)
     constrain_R_ik_ball(ctrl_toe, ctrl_heel, ctrl_end, ctrl_eff, target_root, target_mid, target_end, target_ball)
 
 
@@ -267,7 +267,7 @@ def create_effector(name, target_end, ctrl_ball):
 
 
 def matrix_sum_ctrls_eff_foot(effector, ctrl_ball, ctrl_toe, ctrl_heel, ctrl_end, ctrl_eff) -> cm.Plug:
-    """effector.matrix * ctrl_ball, ctrl_toe, ctrl_heel, ctrl_end, ctrl_eff 全てのmatrixSum
+    """effector.matrix * ctrl_ball * ctrl_toe * ctrl_heel * ctrl_end * ctrl_eff
     
     """
     ctrls_foot = [ctrl_ball, ctrl_toe, ctrl_heel]

@@ -156,7 +156,8 @@ def build(
     root_ik_controller,
     mid_ik_controller,
     end_ik_controller,
-    pole_vector_controller
+    pole_vector_controller,
+    eff=None
     ):
     """
     limb ikに伸縮性と肘膝固定機能を追加する。
@@ -178,7 +179,10 @@ def build(
     default_low_length = abs(end_ik_joint.tx.get())
     default_full_length = abs(mid_ik_joint.tx.get() + end_ik_joint.tx.get())
     # ik length
-    dist_ik_root_to_end = distance_ik(root_ik_controller, end_ik_controller)
+    if eff:
+        dist_ik_root_to_end = distance_ik(root_ik_controller, eff)
+    else:
+        dist_ik_root_to_end = distance_ik(root_ik_controller, end_ik_controller)
     attr_out_stretch_up, attr_out_stretch_low = compute_stretchy_value(
         attr_stretch_or_not,
         attr_stretch_up,
@@ -187,8 +191,10 @@ def build(
         default_full_length)
 
     dist_root_to_pv = distance_ik(root_ik_controller, pole_vector_controller)
-    
-    dist_pv_to_end = distance_ik(pole_vector_controller, end_ik_controller)
+    if eff:
+        dist_pv_to_end = distance_ik(pole_vector_controller, eff)
+    else:
+        dist_pv_to_end = distance_ik(pole_vector_controller, end_ik_controller)
     attr_out_sx_root, attr_out_sx_mid = compute_lock_value(
         attr_out_stretch_up,
         attr_out_stretch_low,

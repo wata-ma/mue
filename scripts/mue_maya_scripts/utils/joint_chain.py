@@ -26,7 +26,7 @@ def get_world_position(node):
     return om.MVector(pos)
 
 
-def calculate_pole_vector_position(root_jnt, mid_jnt, end_jnt, scale=1.0):
+def calculate_pole_vector_position(root, mid, end, scale=1.0):
     """
     root-mid-end の3ジョイントから
     Pole Vector の推奨位置を返す
@@ -35,9 +35,9 @@ def calculate_pole_vector_position(root_jnt, mid_jnt, end_jnt, scale=1.0):
         om.MVector(world space)
     """
 
-    root_pos = get_world_position(root_jnt)
-    mid_pos = get_world_position(mid_jnt)
-    end_pos = get_world_position(end_jnt)
+    root_pos = get_world_position(root)
+    mid_pos = get_world_position(mid)
+    end_pos = get_world_position(end)
 
     # root→end
     root_to_end = end_pos - root_pos
