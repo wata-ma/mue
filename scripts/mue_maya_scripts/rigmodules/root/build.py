@@ -12,7 +12,7 @@ def main(target):
     ctrl_local = ctrls_root[2]
     mue_ctrl_shape.apply_to_control(ctrl_root, "octagon", (17, 17, 17), True)
     mue_ctrl_shape.apply_to_control(ctrl_global, "octagon", (170, 170, 170), True)
-    mue_ctrl_shape.apply_to_control(ctrl_global, "octagon", ((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), True)
+    mue_ctrl_shape.apply_to_control(ctrl_local, "octagon", ((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), True)
     
     mm = cm.O(cmds.createNode("multMatrix"))
     root_rot_mat = (cm.M(target.worldMatrix.get()).asE()).asM()
