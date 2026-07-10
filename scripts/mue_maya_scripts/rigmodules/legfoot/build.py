@@ -49,6 +49,7 @@ def main(targets, target_toe, target_heel, ctrl_parent, primary_axis: PrimaryAxi
     # Setup ik
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
+    cmds.parent(targets_ik[0], grp_setup)
     ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], ctrl_parent)
     ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
     mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1])
