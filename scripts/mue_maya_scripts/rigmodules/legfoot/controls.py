@@ -148,7 +148,7 @@ def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl
     scale_value = dist_lw * scale_multiplier
     mue_ctrl_shape.apply_to_control(ctrl_mid_ik, "cuboid_tall", (scale_value, scale_value, scale_value), False)
     
-    mue_ctrl_shape.apply_to_control(ctrl_ik_eff, "ik_effector", (scale_value, scale_value, scale_value), True)
+    mue_ctrl_shape.apply_to_control(ctrl_ik_eff, "ik_effector", (scale_value, scale_value, scale_value), False)
 
     tz = ctrl_ik_pv.getMatrix(ws=True).asT().z
     epsilon = 1e-6

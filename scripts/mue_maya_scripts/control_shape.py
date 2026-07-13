@@ -49,10 +49,23 @@ def apply_to_control(ctrl: cm.nt.Transform, curve_name, scale=(1.0, 1.0, 1.0), w
 
     tx = ctrl.getMatrix(ws=True).asT().x
     epsilon = 1e-6
-    if world_axis:
-        attach_shape_keep_orientation(shape, ctrl.name())
+
+    is_right = "_r" in ctrl.name()
+    if is_right:
+        if cmds.objExists(ctrl.name().replace("_r", "_l")):
+            print(1)
+            shape = duplicate_and_mirror_shape(cm.O(ctrl.name().replace("_r", "_l")), ctrl)
+        else:
+            print(3)
+            cmds.parent(shape, ctrl.name(), s=True, r=True)
+        if world_axis:
+            attach_shape_keep_orientation(shape, ctrl.name())
     else:
-        cmds.parent(shape, ctrl.name(), s=True, r=True)
+        if world_axis:
+            attach_shape_keep_orientation(shape, ctrl.name())
+        else:
+            cmds.parent(shape, ctrl.name(), s=True, r=True)
+
     cmds.delete(curve_transform)
     if tx > epsilon:
         set_shapes_color(OverrideColor.BLUE, shape)    
@@ -93,7 +106,7 @@ def attach_shape_keep_orientation(shape: str, ctrl: str):
     rot_offset = curve_rot * ctrl_rot.inverse()
 
 
-    cvs = cmds.ls(f"{shape}.cv[*]", fl=True)
+    cvs = cmds.ls(f"{shape.name()}.cv[*]", fl=True)
 
     for cv in cvs:
 
@@ -111,59 +124,32 @@ def attach_shape_keep_orientation(shape: str, ctrl: str):
     cmds.parent(shape, ctrl, s=True, r=True)
 
 
-def mirror_shape(shape: str):
-    cvs = cmds.ls(shape + ".cv[*]", fl=True)
+def mirror_shape(shape):
+    cvs = cmds.ls(shape.name() + ".cv[*]", fl=True)
 
     for cv in cvs:
-        x, y, z = cmds.xform(cv, q=True, os=True, t=True)
-        cmds.xform(cv, os=True, t=(-x, y, z))
+        x, y, z = cmds.xform(cv, q=True, ws=True, t=True)
+        cmds.xform(cv, ws=True, t=(-x, y, z))
+        
 
 
 def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
-    dup_transform_curve = ctrl_left + "_DUP"
-    mue_transform.duplicate(ctrl_left, dup_transform_curve)
+    ctrl_left_dup = cm.O(cmds.duplicate(ctrl_left, name=ctrl_left.name() + "DUP")[0])
+    ctrl_left_dup_shape = cm.nt.Shape(cmds.listRelatives(ctrl_left_dup, shapes=True, children=True)[0])
+
+    cvs = cmds.ls(ctrl_left_dup_shape.name() + ".cv[*]", fl=True)
+    for cv in cvs:
+        x, y, z = cmds.xform(cv, q=True, ws=True, t=True)
+        cmds.xform(cv, ws=True, t=(-x, y, z))
+
+    ctrl_left_dup.setParent(ctrl_right)
+    cmds.makeIdentity(ctrl_left_dup, apply=True)
+    cmds.makeIdentity(ctrl_left_dup)
+    ctrl_left_dup_shape.setParent(ctrl_right, r=True)
+    result_nurbs_curve = ctrl_left_dup_shape.name().replace("_l", "_r").replace("DUP", "")
+    cmds.delete(ctrl_left_dup)
     
-    dup_nurbs_curve = cmds.listRelatives(dup_transform_curve, shapes=True, children=True)[0]
-    mirror_shape(dup_nurbs_curve)
-    attach_shape_keep_orientation(dup_transform_curve, ctrl_right)
-    result_nurbs_curve = dup_nurbs_curve.replace("_l1", "_r")
-    cmds.rename(dup_nurbs_curve, result_nurbs_curve)
-    cmds.delete(dup_transform_curve)
-    return result_nurbs_curve
-
-
-
-def is_negative_x_joint(joint: str) -> bool:
-    """
-    Joint のローカルX軸が子方向を向いているか調べる。
-
-    Returns:
-        True  : -X が子方向
-        False : +X が子方向
-    """
-    children = cmds.listRelatives(joint, children=True, type="joint") or []
-
-    if not children:
-        raise RuntimeError(f"{joint} has no child joint.")
-
-    child = children[0]
-
-    # Joint のワールド行列
-    mat = om2.MMatrix(cmds.getAttr(f"{joint}.worldMatrix[0]"))
-
-    # Joint のローカルX軸（ワールド空間）
-    x_axis = om2.MVector(mat[0], mat[1], mat[2]).normal()
-
-    # Joint → Child 方向
-    joint_pos = om2.MVector(cmds.xform(joint, q=True, ws=True, t=True))
-    child_pos = om2.MVector(cmds.xform(child, q=True, ws=True, t=True))
-
-    child_dir = (child_pos - joint_pos).normal()
-
-    # 内積
-    dot = x_axis * child_dir
-
-    return dot < 0
+    return cm.O(ctrl_left_dup_shape.rename(result_nurbs_curve))
 
 
 def import_from_json(curve_info_json):

@@ -13,9 +13,6 @@ from . utils import nurbsCurve
 # 今後、rigutils に置くかも。
 
 
-# TODO: ハードコード
-CURVE_INFO_PATH = "C:\\Users\\test_\\Documents\\maya\\scripts\\curveInfo"
-
 class Control(cm.nt.Transform):
     @staticmethod
     def _verifyNode(mfn, name):
@@ -61,17 +58,6 @@ class Control(cm.nt.Transform):
     def offset(self):
         return cm.O(cmds.listRelatives(self.dst, parent=True)[0])
     
-    def apply_shapes(self, shape_name="hexagon_plane"):
-    
-        curve_info_dir = CURVE_INFO_PATH + "\\" + shape_name
-        curve_json_ls = nurbsCurve.get_curve_info_json_files(curve_info_dir)
-        for curve_json in curve_json_ls:
-            mue_transform.create_transform_curve_from_json(curve_json)
-        shapes = cmds.listRelatives(shape_name, children=True, shapes=True)
-        cmds.parent(shapes, self, s=True, r=True)
-        for s in shapes:
-            cmds.rename(s, self + "Shape")
-        cmds.delete(shape_name)
 
     def decompose_matrix_sum(self):
         dm = cm.O(cmds.createNode("decomposeMatrix"))
