@@ -26,6 +26,7 @@ def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: Seco
     ctrls_fk = mue_arm_ctrls.create_fk(*targets, target_parent)
     mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk)
     mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
+    mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     setup_fk(targets_fk, ctrls_fk, target_parent)
 
     # ----------------------------------------------------------------

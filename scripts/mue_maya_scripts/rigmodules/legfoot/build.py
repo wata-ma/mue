@@ -34,6 +34,7 @@ def main(targets, target_toe, target_heel, ctrl_parent, primary_axis: PrimaryAxi
     ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], ctrl_parent)
     mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk)
     mue_legfoot_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
+    mue_legfoot_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     setup_fk(targets_fk, ctrls_fk, ctrl_parent)
 
     # ----------------------------------------------------------------
