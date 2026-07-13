@@ -8,7 +8,7 @@ import maya.api.OpenMaya as om2
 
 import cymel.main as cm
 
-import mue_maya_scripts.utils.transform as mue_transform
+import mue_maya_scripts.utils.transform as transform
 
 
 def get_curve_dir_path(world_axis=False):
@@ -53,10 +53,8 @@ def apply_to_control(ctrl: cm.nt.Transform, curve_name, scale=(1.0, 1.0, 1.0), w
     is_right = "_r" in ctrl.name()
     if is_right:
         if cmds.objExists(ctrl.name().replace("_r", "_l")):
-            print(1)
             shape = duplicate_and_mirror_shape(cm.O(ctrl.name().replace("_r", "_l")), ctrl)
         else:
-            print(3)
             cmds.parent(shape, ctrl.name(), s=True, r=True)
         if world_axis:
             attach_shape_keep_orientation(shape, ctrl.name())
@@ -134,7 +132,13 @@ def mirror_shape(shape):
 
 
 def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
-    ctrl_left_dup = cm.O(cmds.duplicate(ctrl_left, name=ctrl_left.name() + "DUP")[0])
+    # わざわざ新たなノードを作るのは、transformLimits がセットされた状態で複製されると、
+    # makeIdentity する際、シェイプが正しくミラーされない。
+
+    ctrl_left_dup = cm.O(cmds.createNode("transform", name=ctrl_left.name() + "DUP"))
+    cmds.matchTransform(ctrl_left_dup, ctrl_left)
+    ctrl_left_dup_shape = _duplicate_shape(ctrl_left)
+    cmds.parent(ctrl_left_dup_shape, ctrl_left_dup, s=True, r=True)
     ctrl_left_dup_shape = cm.nt.Shape(cmds.listRelatives(ctrl_left_dup, shapes=True, children=True)[0])
 
     cvs = cmds.ls(ctrl_left_dup_shape.name() + ".cv[*]", fl=True)
@@ -146,10 +150,21 @@ def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
     cmds.makeIdentity(ctrl_left_dup, apply=True)
     cmds.makeIdentity(ctrl_left_dup)
     ctrl_left_dup_shape.setParent(ctrl_right, r=True)
-    result_nurbs_curve = ctrl_left_dup_shape.name().replace("_l", "_r").replace("DUP", "")
+    result_nurbs_curve = ctrl_left_dup_shape.name().replace("_l", "_r").replace("DUPShape", "")
     cmds.delete(ctrl_left_dup)
     
     return cm.O(ctrl_left_dup_shape.rename(result_nurbs_curve))
+
+
+def _duplicate_shape(transform_curve: str, suffix = "DUPShape"):
+    dup_transform_curve = transform_curve + "_DUP"
+    transform.duplicate(transform_curve, dup_transform_curve)
+    dup_nurbs_curve = cmds.listRelatives(dup_transform_curve, shapes=True, children=True)[0]
+    cmds.parent(dup_nurbs_curve, transform_curve, shape=True, relative=True)
+    result_nurbs_curve = dup_nurbs_curve.replace("_DUP", suffix)
+    cmds.rename(dup_nurbs_curve, result_nurbs_curve)
+    transform.delete(dup_transform_curve)
+    return result_nurbs_curve
 
 
 def import_from_json(curve_info_json):

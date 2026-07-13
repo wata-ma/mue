@@ -2,6 +2,7 @@ from maya import cmds
 
 import cymel.main as cm
 
+from mue_maya_scripts.constants import SecondaryAxis
 from mue_maya_scripts.utils import joint_chain
 import mue_maya_scripts.utils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
@@ -169,3 +170,29 @@ def apply_curves_to_ik_foot(ctrl_ball, ctrl_toe, ctrl_heal):
     mue_ctrl_shape.apply_to_control(ctrl_ball, "cube", (scale_value, scale_value, scale_value), False)
     mue_ctrl_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value), False)
     mue_ctrl_shape.apply_to_control(ctrl_heal, "cube", (scale_value, scale_value, scale_value), False)
+
+
+def limit_transform_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
+    jo = cmds.getAttr(ctrl_fk_mid.offset.name() + ".jointOrientY")
+    if secondary_axis == SecondaryAxis.POSITIVE_Y:
+        min = -jo - 180
+        max = -jo
+        cmds.transformLimits(ctrl_fk_mid, rotationY = [min, max], enableRotationY = [True, True])
+        return
+    if secondary_axis == SecondaryAxis.NEGATIVE_Y:
+        max = 180 - jo
+        min = -jo
+        cmds.transformLimits(ctrl_fk_mid, rotationY = [min, max], enableRotationY = [True, True])
+        return
+
+    jo = cmds.getAttr(ctrl_fk_mid.offset.name() + ".jointOrientZ")
+    if secondary_axis == SecondaryAxis.POSITIVE_Z:
+        min = -jo - 180
+        max = -jo
+        cmds.transformLimits(ctrl_fk_mid, rotationZ = [min, max], enableRotationZ = [True, True])
+        return
+    if secondary_axis == SecondaryAxis.NEGATIVE_Z:
+        print("- z")  
+        max = 180 - jo
+        min = -jo
+        cmds.transformLimits(ctrl_fk_mid, rotationZ = [min, max], enableRotationZ = [True, True])

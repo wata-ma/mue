@@ -124,5 +124,5 @@ def offset_matrix(driven, driver) -> list:
     except:
         pass
     offsetMatrix = cmds.getAttr(nodeToGetOffsetMatrix + ".matrix")
-    transform.delete_transform(nodeToGetOffsetMatrix)
+    transform.delete(nodeToGetOffsetMatrix)
     return offsetMatrix

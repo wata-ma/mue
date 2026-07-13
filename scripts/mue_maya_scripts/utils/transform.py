@@ -93,7 +93,7 @@ def combine_transform_curves(transformCurves, result_node_name):
 
 
 
-def delete_transform(transform: str):
+def delete(transform: str):
     """
     引数で選択したノードだけを削除する。
     そのノードの子は削除されず、階層は削除されるノードの親に移る。

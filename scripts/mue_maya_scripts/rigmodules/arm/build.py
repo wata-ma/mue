@@ -1,28 +1,13 @@
-from enum import Enum
-
 from maya import cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.rigmodules.control_shape as mue_ctrl_shape_module
+from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 
 from . import controls as mue_arm_ctrls
-
-
-class PrimaryAxis(Enum):
-    POSITIVE_X = 0
-    NEGATIVE_X = 1
-
-
-class SecondaryAxis(Enum):
-    POSITIVE_Y = 0
-    NEGATIVE_Y = 1
-    POSITIVE_Z = 2
-    NEGATIVE_Z = 3
 
 
 def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
@@ -40,6 +25,7 @@ def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: Seco
     # ----------------------------------------------------------------
     ctrls_fk = mue_arm_ctrls.create_fk(*targets, target_parent)
     mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk)
+    mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     setup_fk(targets_fk, ctrls_fk, target_parent)
 
     # ----------------------------------------------------------------
