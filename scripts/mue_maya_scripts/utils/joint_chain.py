@@ -9,7 +9,7 @@ def duplicate(joint_chain, suffix):
     # duplicateHierarchy
     rig_joint_chain = []
     for hook_joint in joint_chain:
-        rig_joint = hook_joint.name() + "_" + suffix
+        rig_joint = hook_joint.name() + suffix
 
         mue_transform.duplicate(hook_joint, rig_joint)
         rig_joint_chain.append(cm.O(rig_joint))
