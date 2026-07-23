@@ -18,6 +18,16 @@ import rotation
 import matrix
 
 
+def mirror_pos(target, target_opposite, target_parent):
+
+    target_opposite_mat = cm.Matrix(target_opposite.worldMatrix.get())
+    target_mat = target_opposite_mat.mirror()
+    target_parent_mat = cm.Matrix(target_parent.worldInverseMatrix.get())
+    target_pos = (target_mat * target_parent_mat).asT()
+    target.t.set(target_pos)
+
+
+
 def get_distance(node_a, node_b) -> float:
     return (cm.Matrix(node_b.worldMatrix.get()).asT() - cm.Matrix(node_a.worldMatrix.get()).asT()).length()
 
