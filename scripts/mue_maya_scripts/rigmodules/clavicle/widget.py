@@ -1,5 +1,8 @@
 from maya import cmds
-from PySide2 import QtWidgets, QtCore
+try:
+  from PySide6 import QtWidgets
+except ImportError:
+  from PySide2 import QtWidgets
 
 import cymel.main as cm
 

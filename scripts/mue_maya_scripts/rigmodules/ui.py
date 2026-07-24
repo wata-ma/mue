@@ -1,8 +1,25 @@
-from maya import cmds
+try:
+  from PySide6 import QtWidgets
+except ImportError:
+  from PySide2 import QtWidgets
 
-from PySide2 import QtWidgets, QtCore
+try:
+  from shiboken6 import wrapInstance
+except ImportError:
+  from shiboken2 import wrapInstance
+
+
+from maya import cmds
+from maya import OpenMayaUI
 
 from ..utils import naming
+
+
+def get_maya_main_window():
+    OpenMayaUI.MQtUtil.mainWindow()
+    ptr = OpenMayaUI.MQtUtil.mainWindow()
+    widget = wrapInstance(int(ptr), QtWidgets.QWidget)
+    return widget
 
 
 def build_module_base_layout(widget, module_layout, on_set_clicked, on_build_clicked, on_swap_side_clicked=None):
