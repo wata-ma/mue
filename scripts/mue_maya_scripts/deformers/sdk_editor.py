@@ -1,17 +1,15 @@
-
-
-from PySide6 import QtCore, QtWidgets
+try:
+  from PySide6 import QtWidgets
+except ImportError:
+  from PySide2 import QtWidgets
 
 import maya.cmds as cmds
-
+import cymel.main as cm
 from mue_maya_scripts.rigmodules import ui
 
 
 class KeyItemWidget(QtWidgets.QFrame):
     """Key1つ分"""
-
-    deleteRequested = QtCore.Signal(object)
-
     def __init__(self, index=0, parent=None):
         super().__init__(parent)
 
@@ -59,12 +57,13 @@ class KeyItemWidget(QtWidgets.QFrame):
         )
     
 class KeysWidget(QtWidgets.QWidget):
-    """Keys配列"""
+    """Keys配列。右上"""
 
-    def __init__(self, load_button):
-        super(KeysWidget, self).__init__(load_button)
+    def __init__(self, sdk_node_list_widget: SDKNodeListWidget, load_button, parent=None):
+        super(KeysWidget, self).__init__(parent)
 
         self.items = []
+        self.sdk_node_list_widget = sdk_node_list_widget
 
         layout = QtWidgets.QVBoxLayout(self)
         title = QtWidgets.QLabel("Keys")
@@ -108,6 +107,7 @@ class KeysWidget(QtWidgets.QWidget):
         load_button.clicked.connect(self.load)
 
     def load(self):
+        sdk_node = cm.O(self.sdk_node_list_widget.selected())
         print("Load Keys")
 
     def sort_keys(self):
@@ -148,37 +148,110 @@ class KeysWidget(QtWidgets.QWidget):
             item.setIndex(i)
 
 class SDKNodeListWidget(QtWidgets.QWidget):
-    """Keys配列"""
+    """左上"""
 
-    def __init__(self, load_button):
-        super(SDKNodeListWidget, self).__init__(load_button)
+    def __init__(
+            self,
+            driven_node_widget: DrivenNodeWidget,
+            driven_attr_widget: DrivenAttributeWidget,
+            load_driven_button,
+            parent=None):
+        super(SDKNodeListWidget, self).__init__(parent)
 
+        self.driven_node_widget = driven_node_widget
+        self.driven_attr_widget = driven_attr_widget
         layout = QtWidgets.QVBoxLayout(self)
 
         title = QtWidgets.QLabel("SDK Nodes")
         
         self.list_widget = QtWidgets.QListWidget()
-        self.list_widget.addItems(["SDK Node 1", "SDK Node 2", "SDK Node 3", "SDK Node 4"])
-        
 
         layout.addWidget(title)
         layout.addWidget(self.list_widget)
+        load_driven_button.clicked.connect(self.load)
+
+    def load(self):
+        t = self.driven_attr_widget.translate_is_checked()
+        r = self.driven_attr_widget.rotate_is_checked()
+        s = self.driven_attr_widget.scale_is_checked()
+        sdk_nodes = get_sdk_nodes(cm.O(self.driven_node_widget.driven_node()), t, r, s)
+        self.list_widget.clear()
+        self.list_widget.addItems(sdk_nodes)
+        print("Load SDK Nodes")
+
+    def selected(self):
+        return self.list_widget.selectedItems()[0].text()
+
+class DrivenNodeWidget(QtWidgets.QWidget):
+    """Keys配列"""
+
+
+    def __init__(self, load_button, parent=None):
+        super(DrivenNodeWidget, self).__init__(parent)
+
+        # driven node layout
+
+
+        layout = QtWidgets.QVBoxLayout(self)
+        title = QtWidgets.QLabel("Driven Node")
+        
+        self.driven_node_line_edit = QtWidgets.QLineEdit()
+
+        layout.addWidget(title)
+        layout.addWidget(self.driven_node_line_edit)
+
         load_button.clicked.connect(self.load)
 
     def load(self):
-        print("Load SDK Nodes")
-
-class DrivenWidget(QtWidgets.QWidget):
-    """Keys配列"""
-
-    def __init__(self):
-        super().__init__()
-
-        layout = QtWidgets.QHBoxLayout(self)
+        self.driven_node_line_edit.setText(cmds.ls(selection=True)[0])
 
 
-        
 
+    def driven_node(self):
+        return self.driven_node_line_edit.text()
+
+class DrivenAttributeWidget(QtWidgets.QWidget):
+
+
+    def __init__(self, parent=None):
+        super(DrivenAttributeWidget, self).__init__(parent)
+
+        layout = QtWidgets.QVBoxLayout(self)
+        title = QtWidgets.QLabel("Driven Attribute")
+
+        button_layout = QtWidgets.QHBoxLayout()
+        button_widget = QtWidgets.QWidget()
+        button_widget.setLayout(button_layout)
+
+        layout.addWidget(title)
+        layout.addWidget(button_widget)
+
+        self.button_group = QtWidgets.QButtonGroup()
+
+        for i, name in enumerate(("Translate", "Rotate", "Scale")):
+            btn = QtWidgets.QRadioButton(name)
+            self.button_group.addButton(btn, i)
+            button_layout.addWidget(btn)
+
+        self.button_group.button(0).setChecked(True)
+
+
+    def translate_is_checked(self):
+        return self.button_group.checkedId() == 0
+
+    
+    def rotate_is_checked(self):
+        return self.button_group.checkedId() == 1
+
+    def scale_is_checked(self):
+        return self.button_group.checkedId() == 2
+
+def get_sdk_nodes(driven_node, t=False, r=False, s=False):
+    if t:
+        return cmds.listConnections(driven_node.tx, s=True, d=False) or []
+    if r:
+        return cmds.listConnections(driven_node.rx, s=True, d=False) or []
+    return cmds.listConnections(driven_node.sx, s=True, d=False) or []
 
 class MainWindow(QtWidgets.QMainWindow):
 
@@ -209,22 +282,6 @@ class MainWindow(QtWidgets.QMainWindow):
                         
         self.key_btn = QtWidgets.QPushButton("Key")
         btn_layout.addWidget(self.key_btn)
-
-        ###################################################################
-        # driver
-        ###################################################################
-        
-        driver_layout = QtWidgets.QHBoxLayout()
-        driver_group.setLayout(driver_layout)
-
-        # load ボタンを渡してクラス内で更新処理を書く
-        driver_widget = SDKNodeListWidget(self.load_driven_btn)
-        driver_widget.setFixedWidth(300)
-        driver_layout.addWidget(driver_widget)
-
-        keys = KeysWidget(self.load_btn)
-        driver_layout.addWidget(keys)
-
         ###################################################################
         # driven
         ###################################################################
@@ -233,35 +290,35 @@ class MainWindow(QtWidgets.QMainWindow):
         driven_group.setLayout(driven_layout)
 
         # driven node layout
-        form = QtWidgets.QFormLayout()
-        driven_widget = QtWidgets.QWidget()
-        driven_widget.setFixedWidth(300)
-        driven_widget.setLayout(form)
-        driven_layout.addWidget(driven_widget)
-        self.driven_node_line_edit = QtWidgets.QLineEdit()
-        form.addRow("Driven Node", self.driven_node_line_edit)
+        # load ボタンを渡してクラス内で更新処理を書く
+        driven_node_widget = DrivenNodeWidget(self.load_driven_btn)
+
+        
+        driven_node_widget.setFixedWidth(300)
+        driven_layout.addWidget(driven_node_widget)
 
         # driven attribute layout
-        form = QtWidgets.QFormLayout()
-                
-        radio_layout = QtWidgets.QHBoxLayout()
-        radio_widget = QtWidgets.QWidget()
-        radio_widget.setLayout(radio_layout)
-        form.addRow("Driven Attribute", radio_widget)
-        radio_form_widget = QtWidgets.QWidget()
-        radio_form_widget.setLayout(form)
+        driven_attr_widget = DrivenAttributeWidget()
+        driven_layout.addWidget(driven_attr_widget)
+        
+        ###################################################################
+        # driver
+        ###################################################################
+        
+        driver_layout = QtWidgets.QHBoxLayout()
+        driver_group.setLayout(driver_layout)
 
-        driven_layout.addWidget(radio_form_widget)
 
-        translate = QtWidgets.QRadioButton("Translate")
-        translate.setChecked(True)
-        radio_layout.addWidget(translate)
+        driver_widget = SDKNodeListWidget(driven_node_widget, driven_attr_widget, self.load_driven_btn)
+        driver_widget.setFixedWidth(300)
+        driver_layout.addWidget(driver_widget)
 
-        rotate = QtWidgets.QRadioButton("Rotate")
-        radio_layout.addWidget(rotate)
+        keys = KeysWidget(driver_widget, self.load_btn)
+        driver_layout.addWidget(keys)
 
-        scale = QtWidgets.QRadioButton("Scale")
-        radio_layout.addWidget(scale)
+
+
+
                 
 
 
