@@ -48,6 +48,15 @@ def build_bend_joint(target, bend_joint=None):
 
 
 def build_half_bend_joint(target, twist=False):
+    """_summary_
+
+    Args:
+        target (cm.nt.Transform): _description_
+        twist (bool, optional): _description_. Defaults to False.
+
+    Returns:
+        _type_: _description_
+    """
     dr = rotation.decompose(target)
     target_bend = transform.duplicate(target.name(), target.name() + "_half_bend")
     dr.to_half_bend(target_bend, twist)

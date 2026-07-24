@@ -26,7 +26,7 @@ def create(name, parent):
 
 
 
-#######################
+"""#######################
 # sdk rotation driver # 
 #######################
 
@@ -96,13 +96,13 @@ sdk_driver = sdk.initialize_bend_driver(driver_node, driver_ry, driver_rz)
 sdk_driven = sdk.initialize_bend_driven(sdk_driver, aux, driven_s, driven_t)
 
 
-########################################################################
+###############################
 # mirror sdk value
-########################################################################
+###############################
 is_right = "R_" in aux.name()
 if is_right:
     if cmds.objExists(aux.name().replace("R_", "L_")):
         sdk_driven_opp = cm.O(sdk_driven.name().replace("R_", "L_"))
         sdk.mirror_sdk_value_behavior(sdk_driven, sdk_driven_opp)
     else:
-        pass
+        pass"""
