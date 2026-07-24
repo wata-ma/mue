@@ -2,7 +2,7 @@
 
 from PySide6 import QtCore, QtWidgets
 
-
+import maya.cmds as cmds
 
 from mue_maya_scripts.rigmodules import ui
 
@@ -61,8 +61,8 @@ class KeyItemWidget(QtWidgets.QFrame):
 class KeysWidget(QtWidgets.QWidget):
     """Keys配列"""
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, load_button):
+        super(KeysWidget, self).__init__(load_button)
 
         self.items = []
 
@@ -70,6 +70,9 @@ class KeysWidget(QtWidgets.QWidget):
         title = QtWidgets.QLabel("Keys")
         layout.addWidget(title)
 
+        ###############################################################
+        # button layout
+        ###############################################################
         button_layout = QtWidgets.QHBoxLayout(self)
         self.btn_add = QtWidgets.QPushButton("Add Key")
         button_layout.addWidget(self.btn_add)
@@ -80,10 +83,7 @@ class KeysWidget(QtWidgets.QWidget):
 
         self.btn_delete = QtWidgets.QPushButton("Delete Last Key")
         button_layout.addWidget(self.btn_delete)
-        self.btn_delete.clicked.connect(
-            #lambda: self.items[-1].deleteRequested.emit(self)
-            self.removeItem
-        )
+        self.btn_delete.clicked.connect(self.removeItem)
 
         self.btn_set = QtWidgets.QPushButton("Set To SDK Node")
         button_layout.addWidget(self.btn_set)
@@ -91,10 +91,24 @@ class KeysWidget(QtWidgets.QWidget):
 
         layout.addLayout(button_layout)
 
+        ###############################################################
+        # keys layout
+        ###############################################################
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QtWidgets.QFrame.Box)
+    
         self.items_layout = QtWidgets.QVBoxLayout()
-        layout.addLayout(self.items_layout)
-        layout.addStretch()
+        widget = QtWidgets.QWidget()
+        widget.setLayout(self.items_layout)
+        scroll.setWidget(widget)
+
+        layout.addWidget(scroll)
         self.btn_add.clicked.connect(self.addItem)
+        load_button.clicked.connect(self.load)
+
+    def load(self):
+        print("Load Keys")
 
     def sort_keys(self):
         self.items.sort(key=lambda k: k.keyT())
@@ -136,25 +150,34 @@ class KeysWidget(QtWidgets.QWidget):
 class SDKNodeListWidget(QtWidgets.QWidget):
     """Keys配列"""
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, load_button):
+        super(SDKNodeListWidget, self).__init__(load_button)
 
         layout = QtWidgets.QVBoxLayout(self)
 
         title = QtWidgets.QLabel("SDK Nodes")
         
         self.list_widget = QtWidgets.QListWidget()
-        self.list_widget.addItems(["項目 1", "項目 2", "項目 3", "項目 4"])
-
-
-    
-        button = QtWidgets.QPushButton("選択内容を表示")
-
+        self.list_widget.addItems(["SDK Node 1", "SDK Node 2", "SDK Node 3", "SDK Node 4"])
         
-        # レイアウトに追加
+
         layout.addWidget(title)
         layout.addWidget(self.list_widget)
-        layout.addWidget(button)
+        load_button.clicked.connect(self.load)
+
+    def load(self):
+        print("Load SDK Nodes")
+
+class DrivenWidget(QtWidgets.QWidget):
+    """Keys配列"""
+
+    def __init__(self):
+        super().__init__()
+
+        layout = QtWidgets.QHBoxLayout(self)
+
+
+        
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -169,19 +192,82 @@ class MainWindow(QtWidgets.QMainWindow):
 
         driver_group = QtWidgets.QGroupBox("Driver")
         grid_layout.addWidget(driver_group, 0, 0)
+        driven_group = QtWidgets.QGroupBox("Driven")
+        grid_layout.addWidget(driven_group, 1, 0)
 
+        btn_layout = QtWidgets.QHBoxLayout()
+        btn_widget = QtWidgets.QWidget()
+        btn_widget.setLayout(btn_layout)
+        grid_layout.addWidget(btn_widget, 2, 0)
+
+        self.load_driven_btn = QtWidgets.QPushButton("Load Driven")
+        btn_layout.addWidget(self.load_driven_btn)
+
+        self.load_btn = QtWidgets.QPushButton("Load Driver")
+        btn_layout.addWidget(self.load_btn)
+
+                        
+        self.key_btn = QtWidgets.QPushButton("Key")
+        btn_layout.addWidget(self.key_btn)
+
+        ###################################################################
+        # driver
+        ###################################################################
+        
         driver_layout = QtWidgets.QHBoxLayout()
         driver_group.setLayout(driver_layout)
-        list_widget = SDKNodeListWidget()
-        driver_layout.addWidget(list_widget)
 
-        scroll = QtWidgets.QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
-        keys = KeysWidget()
-        scroll.setWidget(keys)
-        driver_layout.addWidget(scroll)
+        # load ボタンを渡してクラス内で更新処理を書く
+        driver_widget = SDKNodeListWidget(self.load_driven_btn)
+        driver_widget.setFixedWidth(300)
+        driver_layout.addWidget(driver_widget)
 
+        keys = KeysWidget(self.load_btn)
+        driver_layout.addWidget(keys)
+
+        ###################################################################
+        # driven
+        ###################################################################
+
+        driven_layout = QtWidgets.QHBoxLayout()
+        driven_group.setLayout(driven_layout)
+
+        # driven node layout
+        form = QtWidgets.QFormLayout()
+        driven_widget = QtWidgets.QWidget()
+        driven_widget.setFixedWidth(300)
+        driven_widget.setLayout(form)
+        driven_layout.addWidget(driven_widget)
+        self.driven_node_line_edit = QtWidgets.QLineEdit()
+        form.addRow("Driven Node", self.driven_node_line_edit)
+
+        # driven attribute layout
+        form = QtWidgets.QFormLayout()
+                
+        radio_layout = QtWidgets.QHBoxLayout()
+        radio_widget = QtWidgets.QWidget()
+        radio_widget.setLayout(radio_layout)
+        form.addRow("Driven Attribute", radio_widget)
+        radio_form_widget = QtWidgets.QWidget()
+        radio_form_widget.setLayout(form)
+
+        driven_layout.addWidget(radio_form_widget)
+
+        translate = QtWidgets.QRadioButton("Translate")
+        translate.setChecked(True)
+        radio_layout.addWidget(translate)
+
+        rotate = QtWidgets.QRadioButton("Rotate")
+        radio_layout.addWidget(rotate)
+
+        scale = QtWidgets.QRadioButton("Scale")
+        radio_layout.addWidget(scale)
+                
+
+
+        ####################################################################
+        # combine
+        ####################################################################
         central_widget = QtWidgets.QWidget(self)
         central_widget.setLayout(grid_layout)
         self.setCentralWidget(central_widget)
