@@ -8,179 +8,25 @@ import cymel.main as cm
 from mue_maya_scripts.rigmodules import ui
 
 
-class KeyItemWidget(QtWidgets.QFrame):
-    """Key1つ分"""
-    def __init__(self, index=0, parent=None):
-        super().__init__(parent)
-
-        self.setFrameShape(QtWidgets.QFrame.Box)
-
-        layout = QtWidgets.QFormLayout(self)
-
-        self.label_index = QtWidgets.QLabel(f"Keys[{index}]")
-        font = self.label_index.font()
-        font.setBold(True)
-        self.label_index.setFont(font)
-        layout.addRow(self.label_index)
-
-        self.spin_t = QtWidgets.QDoubleSpinBox()
-        self.spin_t.setRange(-180, 180)
+def get_sdk_nodes(driven_node, t=False, r=False, s=False):
+    if t:
+        return cmds.listConnections(driven_node.tx, s=True, d=False) or []
+    if r:
+        return cmds.listConnections(driven_node.rx, s=True, d=False) or []
+    return cmds.listConnections(driven_node.sx, s=True, d=False) or []
 
 
-        layout.addRow("Key T", self.spin_t)
+def _clear_layout(layout):
+    while layout.count():
+        item = layout.takeAt(0)
 
-        # Key Vector
-        vector_layout = QtWidgets.QHBoxLayout()
+        widget = item.widget()
+        if widget is not None:
+            widget.deleteLater()
 
-        self.spin_x = QtWidgets.QDoubleSpinBox()
-        self.spin_y = QtWidgets.QDoubleSpinBox()
-        self.spin_z = QtWidgets.QDoubleSpinBox()
-
-        for spin in (self.spin_x, self.spin_y, self.spin_z):
-            spin.setDecimals(3)
-            vector_layout.addWidget(spin)
-
-        layout.addRow("Key Vector", vector_layout)
-
-
-    def setIndex(self, index):
-        self.label_index.setText(f"Keys[{index}]")
-
-    def keyT(self):
-        return self.spin_t.value()
-
-    def keyVector(self):
-        return (
-            self.spin_x.value(),
-            self.spin_y.value(),
-            self.spin_z.value(),
-        )
-    
-class KeysWidget(QtWidgets.QWidget):
-    """Keys配列。右上"""
-
-    def __init__(self, sdk_node_list_widget: SDKNodeListWidget, load_button, parent=None):
-        super(KeysWidget, self).__init__(parent)
-
-        self.items = []
-        self.sdk_node_list_widget = sdk_node_list_widget
-
-        layout = QtWidgets.QVBoxLayout(self)
-        title = QtWidgets.QLabel("Keys")
-        layout.addWidget(title)
-
-        ###############################################################
-        # button layout
-        ###############################################################
-        button_layout = QtWidgets.QHBoxLayout(self)
-        self.btn_add = QtWidgets.QPushButton("Add Key")
-        button_layout.addWidget(self.btn_add)
-
-        self.btn_sort = QtWidgets.QPushButton("Sort Keys")
-        button_layout.addWidget(self.btn_sort)
-        self.btn_sort.clicked.connect(self.sort_keys)
-
-        self.btn_delete = QtWidgets.QPushButton("Delete Last Key")
-        button_layout.addWidget(self.btn_delete)
-        self.btn_delete.clicked.connect(self.removeItem)
-
-        self.btn_set = QtWidgets.QPushButton("Set To SDK Node")
-        button_layout.addWidget(self.btn_set)
-        self.btn_set.clicked.connect(self.set_to_sdk_node)
-
-        layout.addLayout(button_layout)
-
-        ###############################################################
-        # keys layout
-        ###############################################################
-        scroll = QtWidgets.QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QtWidgets.QFrame.Box)
-    
-        self.items_layout = QtWidgets.QVBoxLayout()
-        widget = QtWidgets.QWidget()
-        widget.setLayout(self.items_layout)
-        scroll.setWidget(widget)
-
-        layout.addWidget(scroll)
-        self.btn_add.clicked.connect(self.addItem)
-        load_button.clicked.connect(self.load)
-
-    def load(self):
-        sdk_node = cm.O(self.sdk_node_list_widget.selected())
-        print("Load Keys")
-
-    def sort_keys(self):
-        self.items.sort(key=lambda k: k.keyT())
-
-        for key in self.items:
-            self.items_layout.addWidget(key)
-
-            self.updateIndices()
-
-            
-    def set_to_sdk_node(self):
-        print("######################################################")
-        for key in self.items:
-            print(key, key.keyT())
-            print(key, key.keyVector())
-
-        print("######################################################")
-
-
-    def addItem(self):
-
-        key = KeyItemWidget(len(self.items))
-        self.items.append(key)
-        self.items_layout.addWidget(key)
-
-        self.updateIndices()
-
-    def removeItem(self):
-        widget = self.items.pop()
-        self.items_layout.removeWidget(widget)
-        widget.deleteLater()
-        self.updateIndices()
-
-    def updateIndices(self):
-
-        for i, item in enumerate(self.items):
-            item.setIndex(i)
-
-class SDKNodeListWidget(QtWidgets.QWidget):
-    """左上"""
-
-    def __init__(
-            self,
-            driven_node_widget: DrivenNodeWidget,
-            driven_attr_widget: DrivenAttributeWidget,
-            load_driven_button,
-            parent=None):
-        super(SDKNodeListWidget, self).__init__(parent)
-
-        self.driven_node_widget = driven_node_widget
-        self.driven_attr_widget = driven_attr_widget
-        layout = QtWidgets.QVBoxLayout(self)
-
-        title = QtWidgets.QLabel("SDK Nodes")
-        
-        self.list_widget = QtWidgets.QListWidget()
-
-        layout.addWidget(title)
-        layout.addWidget(self.list_widget)
-        load_driven_button.clicked.connect(self.load)
-
-    def load(self):
-        t = self.driven_attr_widget.translate_is_checked()
-        r = self.driven_attr_widget.rotate_is_checked()
-        s = self.driven_attr_widget.scale_is_checked()
-        sdk_nodes = get_sdk_nodes(cm.O(self.driven_node_widget.driven_node()), t, r, s)
-        self.list_widget.clear()
-        self.list_widget.addItems(sdk_nodes)
-        print("Load SDK Nodes")
-
-    def selected(self):
-        return self.list_widget.selectedItems()[0].text()
+##################################################
+# DRIVEN
+##################################################
 
 class DrivenNodeWidget(QtWidgets.QWidget):
     """Keys配列"""
@@ -246,12 +92,231 @@ class DrivenAttributeWidget(QtWidgets.QWidget):
     def scale_is_checked(self):
         return self.button_group.checkedId() == 2
 
-def get_sdk_nodes(driven_node, t=False, r=False, s=False):
-    if t:
-        return cmds.listConnections(driven_node.tx, s=True, d=False) or []
-    if r:
-        return cmds.listConnections(driven_node.rx, s=True, d=False) or []
-    return cmds.listConnections(driven_node.sx, s=True, d=False) or []
+
+##################################################
+# DRIVER
+##################################################
+
+
+class SDKNodeListWidget(QtWidgets.QWidget):
+    """左上"""
+
+    def __init__(
+            self,
+            driven_node_widget: DrivenNodeWidget,
+            driven_attr_widget: DrivenAttributeWidget,
+            load_driven_button,
+            parent=None):
+        super(SDKNodeListWidget, self).__init__(parent)
+
+        self.driven_node_widget = driven_node_widget
+        self.driven_attr_widget = driven_attr_widget
+        layout = QtWidgets.QVBoxLayout(self)
+
+        title = QtWidgets.QLabel("SDK Nodes")
+        
+        self.list_widget = QtWidgets.QListWidget()
+
+        layout.addWidget(title)
+        layout.addWidget(self.list_widget)
+        load_driven_button.clicked.connect(self.load)
+
+    def load(self):
+        t = self.driven_attr_widget.translate_is_checked()
+        r = self.driven_attr_widget.rotate_is_checked()
+        s = self.driven_attr_widget.scale_is_checked()
+        sdk_nodes = get_sdk_nodes(cm.O(self.driven_node_widget.driven_node()), t, r, s)
+        self.list_widget.clear()
+        self.list_widget.addItems(sdk_nodes)
+        print("Load SDK Nodes")
+
+    def selected(self):
+        return self.list_widget.selectedItems()[0].text()
+
+
+class KeyItemWidget(QtWidgets.QFrame):
+    """Key1つ分"""
+    def __init__(self, index=0, parent=None):
+        super().__init__(parent)
+
+        self.setFrameShape(QtWidgets.QFrame.Box)
+
+        layout = QtWidgets.QFormLayout(self)
+
+        self.label_index = QtWidgets.QLabel(f"Keys[{index}]")
+        font = self.label_index.font()
+        font.setBold(True)
+        self.label_index.setFont(font)
+        layout.addRow(self.label_index)
+
+        self.spin_t = QtWidgets.QDoubleSpinBox()
+        self.spin_t.setRange(-180, 180)
+
+
+        layout.addRow("Key T", self.spin_t)
+
+        # Key Vector
+        vector_layout = QtWidgets.QHBoxLayout()
+
+        self.spin_x = QtWidgets.QDoubleSpinBox()
+        self.spin_y = QtWidgets.QDoubleSpinBox()
+        self.spin_z = QtWidgets.QDoubleSpinBox()
+
+        for spin in (self.spin_x, self.spin_y, self.spin_z):
+            spin.setDecimals(3)
+            vector_layout.addWidget(spin)
+
+        layout.addRow("Key Vector", vector_layout)
+
+
+    def setIndex(self, index):
+        self.label_index.setText(f"Keys[{index}]")
+
+    def setKeyT(self, value):
+        self.spin_t.setValue(value)
+
+    def setKeyVector(self, vx, vy, vz):
+        self.spin_x.setValue(vx)
+        self.spin_y.setValue(vy)
+        self.spin_z.setValue(vz)
+
+    def keyT(self):
+        return self.spin_t.value()
+
+    def keyVector(self):
+        return (
+            self.spin_x.value(),
+            self.spin_y.value(),
+            self.spin_z.value(),
+        )
+
+class KeysWidget(QtWidgets.QWidget):
+    """Keys配列。右上"""
+
+    def __init__(self, sdk_node_list_widget: SDKNodeListWidget, load_keys_button, key_button, parent=None):
+        super(KeysWidget, self).__init__(parent)
+
+        self.items = []
+        self.sdk_node_list_widget = sdk_node_list_widget
+
+        layout = QtWidgets.QVBoxLayout(self)
+        title = QtWidgets.QLabel("Keys")
+        layout.addWidget(title)
+
+        ###############################################################
+        # button layout
+        ###############################################################
+        button_layout = QtWidgets.QHBoxLayout(self)
+        self.btn_add = QtWidgets.QPushButton("Add Key")
+        button_layout.addWidget(self.btn_add)
+        self.btn_add.clicked.connect(self.addItem)
+
+        self.btn_sort = QtWidgets.QPushButton("Sort Keys")
+        button_layout.addWidget(self.btn_sort)
+        self.btn_sort.clicked.connect(self.sort_keys)
+
+        self.btn_delete = QtWidgets.QPushButton("Delete Last Key")
+        button_layout.addWidget(self.btn_delete)
+        self.btn_delete.clicked.connect(self.removeItem)
+
+        self.btn_set = QtWidgets.QPushButton("Set To SDK Node")
+        button_layout.addWidget(self.btn_set)
+        self.btn_set.clicked.connect(self.set_to_sdk_node)
+
+        layout.addLayout(button_layout)
+
+        ###############################################################
+        # keys layout
+        ###############################################################
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QtWidgets.QFrame.Box)
+    
+        self.items_layout = QtWidgets.QVBoxLayout()
+        widget = QtWidgets.QWidget()
+        widget.setLayout(self.items_layout)
+        scroll.setWidget(widget)
+
+        layout.addWidget(scroll)
+        
+        load_keys_button.clicked.connect(self.on_load_keys_clicked)
+        key_button.clicked.connect(self.on_keys_clicked)
+
+    def addItem(self):
+
+        key = KeyItemWidget(len(self.items))
+        self.items.append(key)
+        self.items_layout.addWidget(key)
+
+        self.updateIndices()
+
+
+
+                
+    def on_load_keys_clicked(self):
+        self.items.clear()
+        _clear_layout(self.items_layout)
+        sdk_node = cm.O(self.sdk_node_list_widget.selected())
+        sdk_plug = sdk_node.keys
+        for i, elem in enumerate(sdk_plug.elements()):
+            key_t = elem.child(0).get()
+            key_vector = elem.child(1).get()
+            key = KeyItemWidget(i)
+            key.setKeyT(key_t)
+            key.setKeyVector(key_vector[0], key_vector[1], key_vector[2])
+            self.items.append(key)
+            self.items_layout.addWidget(key)
+            self.updateIndices()
+
+
+    def on_keys_clicked(self):
+        sdk_node = cm.O(self.sdk_node_list_widget.selected())
+        sdk_plug = sdk_node.keys
+
+        
+        indices = cmds.getAttr(f"{sdk_node.name()}.keys", multiIndices=True) or []
+
+        for i in reversed(indices):
+            cmds.removeMultiInstance(f"{sdk_node.name()}.keys[{i}]", b=True)
+
+        for i, key in enumerate(self.items):
+            key_t = key.keyT()
+            key_vec = key.keyVector()
+            sdk_plug[i].get()
+            
+            sdk_plug.elements()[i].child(0).set(key_t)
+            sdk_plug.elements()[i].child(1).set(key_vec)
+            
+
+    def sort_keys(self):
+        self.items.sort(key=lambda k: k.keyT())
+        for key in self.items:
+            self.items_layout.addWidget(key)
+            self.updateIndices()
+
+            
+    def set_to_sdk_node(self):
+        print("######################################################")
+        for key in self.items:
+            print(key, key.keyT())
+            print(key, key.keyVector())
+
+        print("######################################################")
+
+    def removeItem(self):
+        widget = self.items.pop()
+        self.items_layout.removeWidget(widget)
+        widget.deleteLater()
+        self.updateIndices()
+
+    def updateIndices(self):
+
+        for i, item in enumerate(self.items):
+            item.setIndex(i)
+
+
+
+
 
 class MainWindow(QtWidgets.QMainWindow):
 
@@ -276,7 +341,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.load_driven_btn = QtWidgets.QPushButton("Load Driven")
         btn_layout.addWidget(self.load_driven_btn)
 
-        self.load_btn = QtWidgets.QPushButton("Load Driver")
+        self.load_btn = QtWidgets.QPushButton("Load Keys")
         btn_layout.addWidget(self.load_btn)
 
                         
@@ -313,7 +378,7 @@ class MainWindow(QtWidgets.QMainWindow):
         driver_widget.setFixedWidth(300)
         driver_layout.addWidget(driver_widget)
 
-        keys = KeysWidget(driver_widget, self.load_btn)
+        keys = KeysWidget(driver_widget, self.load_btn, self.key_btn)
         driver_layout.addWidget(keys)
 
 
@@ -331,9 +396,9 @@ class MainWindow(QtWidgets.QMainWindow):
 
 
 
-
-parent=ui.get_maya_main_window()
-window = MainWindow(parent=parent)
-window.show()
+def show():
+    parent=ui.get_maya_main_window()
+    window = MainWindow(parent=parent)
+    window.show()
 
 
