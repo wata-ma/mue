@@ -1,10 +1,11 @@
+import math
 from maya import cmds
 
 import maya.api.OpenMaya as om
 
 import cymel.main as cm
 
-from mue_maya_scripts.riggimmicks import control
+from mue_maya_scripts import control
 
 """
 TODO:(refac) build rig とconstrain srt が別々になっている
@@ -12,7 +13,58 @@ TODO:(refac) build rig とconstrain srt が別々になっている
              constrain srt がtargetに対しての処理
 """
 
-def build():
+
+def pos_ctrl_master(pos_main_l, pos_main_r):
+
+
+    # 中点
+    mx = (pos_main_l[0] + pos_main_r[0]) * 0.5
+    my = (pos_main_l[1] + pos_main_r[1]) * 0.5
+    mz = (pos_main_l[2] + pos_main_r[2]) * 0.5
+
+    return mx, my, mz
+def pos_ctrl_main_side(up, bottom, side = "Left" or "Right"):
+    up_pos = cmds.xform(up, q=True, ws=True, t=True)
+    bottom_pos = cmds.xform(bottom, q=True, ws=True, t=True)
+    
+    # ベクトル AB
+    vx = bottom_pos[0] - up_pos[0]
+    vy = bottom_pos[1] - up_pos[1]
+    
+    # 長さ
+    length = math.sqrt(vx * vx + vy * vy)
+    
+    # 中点
+    mx = (up_pos[0] + bottom_pos[0]) * 0.5
+    my = (up_pos[1] + bottom_pos[1]) * 0.5
+    
+    # ABに垂直な単位ベクトル
+    nx = -vy / length
+    ny =  vx / length
+    
+    # 頂点までの距離
+    h = length * math.sqrt(3) * 0.5
+    
+    c1 = (
+        mx + nx * h,
+        my + ny * h,
+        up_pos[2]
+    )
+
+    c2 = (
+        mx - nx * h,
+        my - ny * h,
+        up_pos[2]
+    )
+
+    if side == "Left":
+        return c1
+    elif side == "Right":
+        return c2
+
+
+
+def build(targets_all, target_jaw, ctrl_parent):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
 
@@ -23,18 +75,24 @@ def build():
     targets_bottom→         ○○○◎○○○    
                                ↑
                            target_top
-    """
 
-    delete = False
+
     targets_all = cm.selection
-
-    target_corner_l = cm.O("lip_l")
+    target_corner_l = cm.O("lip_l")   # locator
     target_corner_r = cm.O("lip_r")   # locator
     target_jaw = cm.O("jaw")
-    target_mouth_master = cm.O("locator3")
+    target_mouth_master = cm.O("locator3")    # locator
 
-    ctrl_mouth_master_name = "mouth_master_ctrl"
-    root_ctrl = cm.O("root_ctrl")
+
+
+    """
+
+    targets_up, targets_bottom = split_list_up_bottom(targets_all)
+
+    target_up_top, targets_up_l, targets_up_r = split_list_top_l_r(targets_up)
+    target_bottom_top, targets_bottom_l, targets_bottom_r = split_list_top_l_r(targets_bottom)
+    
+ 
     grp_sdk = cm.O("SDK_grp")    
     ############################################################
     ### create controls        
@@ -42,47 +100,58 @@ def build():
     #######################
     # master
     #######################
-    # TODO: 配置方法
 
-    ctrl_master = control.Control.createNode(ctrl_mouth_master_name, target_mouth_master, root_ctrl)
-    ctrl_master.apply_shapes()
+    pos_left = pos_ctrl_main_side(targets_up_l[-1], targets_bottom_l[-1], side="Left")    
+    pos_right = pos_ctrl_main_side(targets_up_r[-1], targets_bottom_r[-1], side="Right")
+    pos_master = pos_ctrl_master(pos_left, pos_right)
+
+    target_master = cm.O(cmds.createNode("transform"))
+    target_master.t.set(pos_master)
+
+    ctrl_mouth_master_name = "mouth_master_ctrl"
+    ctrl_master = control.Control.createNode(ctrl_mouth_master_name, target_master, ctrl_parent)
+    cmds.delete(target_master)
+
     ctrl_master_mat_scale_inv_ = ctrl_master_mat_scale_inv(ctrl_master)
     #######################
     # jaw
     #######################
     ctrl_jaw_name = target_jaw.name() + "_ctrl"
     ctrl_jaw = control.Control.createNode(ctrl_jaw_name, target_jaw, ctrl_master)
-    ctrl_jaw.apply_shapes()
+
     cmds.addAttr(ctrl_jaw, ln="fixLip", at="double", keyable=True)
    
     #######################
     # main corner l, r
     #######################
     # corner はup, low 共通で使うから先に作る
-    # TODO: 配置方法
-    ctrl_main_corner_l_name = target_corner_l.name() + "_main_ctrl"
+
+
+    target_corner_l = cm.O(cmds.createNode("transform"))
+    target_corner_l.t.set(pos_left)
+
+    ctrl_main_corner_l_name =  "lip_l_main_ctrl"
     ctrl_main_corner_l = control.Control.createNode(ctrl_main_corner_l_name, target_corner_l, ctrl_master)
-    ctrl_main_corner_l.apply_shapes()
-        
-    ctrl_main_corner_r_name = target_corner_r.name() + "_main_ctrl"
+    cmds.delete(target_corner_l)
+
+
+    target_corner_r = cm.O(cmds.createNode("transform"))
+    target_corner_r.t.set(pos_right)
+
+    ctrl_main_corner_r_name =  "lip_r_main_ctrl"
     ctrl_main_corner_r = control.Control.createNode(ctrl_main_corner_r_name, target_corner_r, ctrl_master)
-    ctrl_main_corner_r.apply_shapes()
-    
+    cmds.delete(target_corner_r)
 
     #######################
     # main top up, low
     #######################
-    targets_up, targets_bottom = split_list_up_bottom(targets_all)
 
-    target_up_top, targets_up_l, targets_up_r = split_list_top_l_r(targets_up)
     ctrl_main_up_top_name = target_up_top.name() + "_main_ctrl"
     ctrl_main_up_top = control.Control.createNode(ctrl_main_up_top_name, target_up_top, ctrl_master)
-    ctrl_main_up_top.apply_shapes()
 
-    target_bottom_top, targets_bottom_l, targets_bottom_r = split_list_top_l_r(targets_bottom)
+
     ctrl_main_bottom_top_name = target_bottom_top.name() + "_main_ctrl"
     ctrl_main_bottom_top = control.Control.createNode(ctrl_main_bottom_top_name, target_bottom_top, ctrl_master)
-    ctrl_main_bottom_top.apply_shapes()
 
     #######################
     # tweak up, low, l, r
@@ -167,11 +236,7 @@ def build():
     constrain_targets_T(ctrls_up_r, ctrl_master, targets_up_r)
     constrain_targets_T(ctrls_bottom_r, ctrl_master, targets_bottom_r)
 
-    ############################################################
-    ### delete rig
-    ############################################################
-    if delete:
-        delete_rig(ctrl_master, ctrls_sdk)
+
 
 
 # TODO: editSDK で可視性制御
@@ -187,7 +252,15 @@ def ctrl_master_mat_scale_inv(ctrl_master):
     return inv_scale_mat
 
 
-def split_list_up_bottom(targets_all):
+def split_list_up_bottom(targets_all: list):
+    """ targets_all 内の全要素を targets_up と targets_bottom に分けて出力する。
+
+    Args:
+        targets_all (list): _description_
+
+    Returns:
+        (list, list): _description_
+    """
     targets_up = []
     targets_bottom = []
     for target in targets_all:
@@ -200,7 +273,8 @@ def split_list_up_bottom(targets_all):
     return targets_up, targets_bottom
 
 
-def exclude_elements(a, b, c): 
+def exclude_elements(a, b, c):
+    """ a から b と c の要素を除外したリストを返す。"""
     b_set = set(b)
     c_set = set(c)
     return [x for x in a if x not in b_set and x not in c_set]
@@ -234,7 +308,6 @@ def create_control_master():
 def create_control_tweak_top(target_top, ctrl_parent):
     ctrl_name = target_top.name() + "_ctrl"
     ctrl = control.Control.createNode(ctrl_name, target_top, ctrl_parent)
-    ctrl.apply_shapes()
     # TODO: default Value, min max value
     cmds.addAttr(ctrl_name, ln="wtJaw", at="double", keyable=True)
     return ctrl
@@ -248,7 +321,6 @@ def create_controls_tweak_side(targets_side, ctrl_parent):
     for target in targets_side:
         ctrl_name = target.name() + "_ctrl"
         ctrl = control.Control.createNode(ctrl_name, target, ctrl_parent)
-        ctrl.apply_shapes()
         ctrls.append(ctrl)
         # TODO: default Value, min max value
         cmds.addAttr(ctrl_name, ln="wtCorner", at="double", keyable=True)
@@ -261,7 +333,6 @@ def create_controls_sdk(targets_all, grp_sdk):
     for target in targets_all:
         ctrl_name = target.name() + "_sdk_ctrl"
         ctrl = control.Control.createNode(ctrl_name, target, grp_sdk)
-        ctrl.apply_shapes()
         ctrls_sdk_all.append(ctrl)
     return ctrls_sdk_all
 
