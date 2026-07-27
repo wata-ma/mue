@@ -212,19 +212,15 @@ class KeysWidget(QtWidgets.QWidget):
         button_layout = QtWidgets.QHBoxLayout(self)
         self.btn_add = QtWidgets.QPushButton("Add Key")
         button_layout.addWidget(self.btn_add)
-        self.btn_add.clicked.connect(self.addItem)
+        self.btn_add.clicked.connect(self.on_add_key_clicked)
 
         self.btn_sort = QtWidgets.QPushButton("Sort Keys")
         button_layout.addWidget(self.btn_sort)
-        self.btn_sort.clicked.connect(self.sort_keys)
+        self.btn_sort.clicked.connect(self.on_sort_keys_clicked)
 
         self.btn_delete = QtWidgets.QPushButton("Delete Last Key")
         button_layout.addWidget(self.btn_delete)
         self.btn_delete.clicked.connect(self.removeItem)
-
-        self.btn_set = QtWidgets.QPushButton("Set To SDK Node")
-        button_layout.addWidget(self.btn_set)
-        self.btn_set.clicked.connect(self.set_to_sdk_node)
 
         layout.addLayout(button_layout)
 
@@ -243,68 +239,54 @@ class KeysWidget(QtWidgets.QWidget):
         layout.addWidget(scroll)
         
         load_keys_button.clicked.connect(self.on_load_keys_clicked)
-        key_button.clicked.connect(self.on_keys_clicked)
+        key_button.clicked.connect(self.on_key_clicked)
 
-    def addItem(self):
+    def on_add_key_clicked(self):
 
         key = KeyWidget(len(self.items))
         self.items.append(key)
         self.items_layout.addWidget(key)
-
         self.updateIndices()
 
 
-
-                
     def on_load_keys_clicked(self):
         self.items.clear()
         _clear_layout(self.items_layout)
         sdk_node = cm.O(self.sdk_node_list_widget.selected())
         sdk_plug = sdk_node.keys
-        for i, elem in enumerate(sdk_plug.elements()):
-            key_t = elem.child(0).get()
-            key_vector = elem.child(1).get()
+        for i, key in enumerate(sdk_plug.elements()):
+            key_t = cmds.getAttr(key.child(0))
+            key_value = cmds.getAttr(key.child(1))
             key = KeyWidget(i)
             key.setKeyT(key_t)
-            key.setKeyVector(key_vector[0], key_vector[1], key_vector[2])
+            key.setKeyVector(key_value[0], key_value[1], key_value[2])
             self.items.append(key)
             self.items_layout.addWidget(key)
             self.updateIndices()
 
 
-    def on_keys_clicked(self):
+    def on_key_clicked(self):
         sdk_node = cm.O(self.sdk_node_list_widget.selected())
         sdk_plug = sdk_node.keys
-
-        
         indices = cmds.getAttr(f"{sdk_node.name()}.keys", multiIndices=True) or []
-
         for i in reversed(indices):
             cmds.removeMultiInstance(f"{sdk_node.name()}.keys[{i}]", b=True)
-
         for i, key in enumerate(self.items):
-            key_t = key.keyT()
+            key_t_value = key.keyT()
             key_vec = key.keyVector()
-            sdk_plug[i].get()
-            
-            sdk_plug.elements()[i].child(0).set(key_t)
-            sdk_plug.elements()[i].child(1).set(key_vec)
-            
+            sdk_plug[i].get()    # setAttr できるようにするため。
+            key = sdk_plug.elements()[i]
+            key_t = key.child(0)
+            key_t.set(key_t_value)
+            cmds.setAttr(key.child(1).name(), *key_vec)
 
-    def sort_keys(self):
+            
+    def on_sort_keys_clicked(self):
         self.items.sort(key=lambda k: k.keyT())
         for key in self.items:
             self.items_layout.addWidget(key)
             self.updateIndices()
 
-            
-    def set_to_sdk_node(self):
-        print("######################################################")
-        for key in self.items:
-            print(key, key.keyT())
-            print(key, key.keyVector())
-
-        print("######################################################")
 
     def removeItem(self):
         widget = self.items.pop()
@@ -312,13 +294,10 @@ class KeysWidget(QtWidgets.QWidget):
         widget.deleteLater()
         self.updateIndices()
 
-    def updateIndices(self):
 
+    def updateIndices(self):
         for i, item in enumerate(self.items):
             item.setIndex(i)
-
-
-
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -331,15 +310,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
         grid_layout = QtWidgets.QGridLayout(self)
 
-        driver_group = QtWidgets.QGroupBox("Driver")
-        grid_layout.addWidget(driver_group, 0, 0)
-        driven_group = QtWidgets.QGroupBox("Driven")
-        grid_layout.addWidget(driven_group, 1, 0)
+
 
         btn_layout = QtWidgets.QHBoxLayout()
         btn_widget = QtWidgets.QWidget()
         btn_widget.setLayout(btn_layout)
-        grid_layout.addWidget(btn_widget, 2, 0)
 
         self.load_driven_btn = QtWidgets.QPushButton("Load Driven")
         btn_layout.addWidget(self.load_driven_btn)
@@ -354,41 +329,44 @@ class MainWindow(QtWidgets.QMainWindow):
         # driven
         ###################################################################
 
-        driven_layout = QtWidgets.QHBoxLayout()
-        driven_group.setLayout(driven_layout)
-
+        driver_label = QtWidgets.QLabel("Driven")
+        driver_label.setFixedHeight(20)
+        driver_label.setStyleSheet("""
+        QLabel {
+            background: rgb(95, 95, 95);
+            color: rgb(230, 230, 230);
+            font-weight: bold;
+            padding-left: 6px;
+        }
+        """)
         # driven node layout
         # load ボタンを渡してクラス内で更新処理を書く
         driven_node_widget = DrivenNodeWidget(self.load_driven_btn)
 
         
         driven_node_widget.setFixedWidth(300)
-        driven_layout.addWidget(driven_node_widget)
 
         # driven attribute layout
         driven_attr_widget = DrivenAttributeWidget()
-        driven_layout.addWidget(driven_attr_widget)
-        
         ###################################################################
         # driver
         ###################################################################
         
-        driver_layout = QtWidgets.QHBoxLayout()
-        driver_group.setLayout(driver_layout)
 
-
+        driven_label = QtWidgets.QLabel("Driver")
+        driven_label.setFixedHeight(20)
+        driven_label.setStyleSheet("""
+        QLabel {
+            background: rgb(95, 95, 95);
+            color: rgb(230, 230, 230);
+            font-weight: bold;
+            padding-left: 6px;
+        }
+        """)
         driver_widget = SDKNodeListWidget(driven_node_widget, driven_attr_widget, self.load_driven_btn)
         driver_widget.setFixedWidth(300)
-        driver_layout.addWidget(driver_widget)
 
         keys = KeysWidget(driver_widget, self.load_btn, self.key_btn)
-        driver_layout.addWidget(keys)
-
-
-
-
-                
-
 
         ####################################################################
         # combine
@@ -397,11 +375,16 @@ class MainWindow(QtWidgets.QMainWindow):
         central_widget.setLayout(grid_layout)
         self.setCentralWidget(central_widget)
 
+        grid_layout.addWidget(driver_label, 0, 0, 1, 2)
+        grid_layout.addWidget(driven_node_widget, 1, 0)
+        grid_layout.addWidget(driven_attr_widget, 1, 1)
+        grid_layout.addWidget(driven_label, 2, 0, 1, 2)
+        grid_layout.addWidget(driver_widget, 3, 0)
+        grid_layout.addWidget(keys, 3, 1)
+        grid_layout.addWidget(btn_widget, 4, 0, 1, 2)
 
 
 def show():
     parent=ui.get_maya_main_window()
     window = MainWindow(parent=parent)
     window.show()
-
-

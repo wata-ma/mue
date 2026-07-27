@@ -19,11 +19,11 @@ class Widget(QtWidgets.QWidget):
 
         form_layout = QtWidgets.QFormLayout()
 
-        self.driver_attr_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Driver Attribute", self.driver_attr_line_edit)
 
         self.sdk_control_line_edit = QtWidgets.QLineEdit()
         form_layout.addRow("SDK Control Name", self.sdk_control_line_edit)
+        self.driver_attr_line_edit = QtWidgets.QLineEdit()
+        form_layout.addRow("Driver Attribute", self.driver_attr_line_edit)
 
 
         # Driven Attribute
@@ -52,8 +52,8 @@ class Widget(QtWidgets.QWidget):
     def on_set_clicked(self):
         sl = cmds.ls(sl=True)
         attr_name = cmds.channelBox("mainChannelBox", query=True, selectedMainAttributes=True)[0]
-        self.driver_attr_line_edit.setText(sl[0] + "." + attr_name)
-        sdk_control = sl[1]
+        self.driver_attr_line_edit.setText(sl[1] + "." + attr_name)
+        sdk_control = sl[0]
         self.sdk_control_line_edit.setText(sdk_control)
                 
 
