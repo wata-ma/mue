@@ -6,7 +6,7 @@ import cymel.main as cm
 #################################################################################
 # One axis
 #################################################################################
-def initialize_sdk(driver_attr: cm.Plug, aux_joint, s=False, t=False):
+def initialize_sdk(driver_attr: cm.Plug, driven_node, s=False, r=False, t=False):
     """ _one axis_
 
         aux_joint の初期値を mue_sdkDriver.keys[0].keyVector にセットする。
@@ -15,24 +15,33 @@ def initialize_sdk(driver_attr: cm.Plug, aux_joint, s=False, t=False):
         driver_attr (_type_): _description_
         aux_joint (cm.nt.Joint): _description_
     """
-    if not s and not t:
+    if not s and not r and not t:
         return False
     if s:
-        mue_sdk_name = aux_joint.name() + "_sdk_scale"
+        mue_sdk_name = driven_node.name() + "_sdk_scale"
         mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
         driver_attr.connectTo(mue_sdk.inputT)
     
-        mue_sdk.outVectorX.connectTo(aux_joint.sx)
-        mue_sdk.outVectorY.connectTo(aux_joint.sy)
-        mue_sdk.outVectorZ.connectTo(aux_joint.sz)
+        mue_sdk.outVectorX.connectTo(driven_node.sx)
+        mue_sdk.outVectorY.connectTo(driven_node.sy)
+        mue_sdk.outVectorZ.connectTo(driven_node.sz)
+    if r:
+        mue_sdk_name = driven_node.name() + "_sdk_rot"
+        mue_sdk = cm.O(cmds.createNode("mue_sdkRotate", name=mue_sdk_name))
+        driver_attr.connectTo(mue_sdk.inputT)
+    
+        mue_sdk.outRotateX.connectTo(driven_node.rx)
+        mue_sdk.outRotateY.connectTo(driven_node.ry)
+        mue_sdk.outRotateZ.connectTo(driven_node.rz)
+
     if t:
-        mue_sdk_name = aux_joint.name() + "_sdk_pos"
+        mue_sdk_name = driven_node.name() + "_sdk_pos"
         mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
         driver_attr.connectTo(mue_sdk.inputT)
     
-        mue_sdk.outVectorX.connectTo(aux_joint.tx)
-        mue_sdk.outVectorY.connectTo(aux_joint.ty)
-        mue_sdk.outVectorZ.connectTo(aux_joint.tz)
+        mue_sdk.outVectorX.connectTo(driven_node.tx)
+        mue_sdk.outVectorY.connectTo(driven_node.ty)
+        mue_sdk.outVectorZ.connectTo(driven_node.tz)
     
     return mue_sdk
 

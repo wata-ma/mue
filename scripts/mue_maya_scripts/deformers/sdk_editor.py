@@ -134,7 +134,7 @@ class SDKNodeListWidget(QtWidgets.QWidget):
         return self.list_widget.selectedItems()[0].text()
 
 
-class KeyItemWidget(QtWidgets.QFrame):
+class KeyWidget(QtWidgets.QFrame):
     """Key1つ分"""
     def __init__(self, index=0, parent=None):
         super().__init__(parent)
@@ -159,8 +159,11 @@ class KeyItemWidget(QtWidgets.QFrame):
         vector_layout = QtWidgets.QHBoxLayout()
 
         self.spin_x = QtWidgets.QDoubleSpinBox()
+        self.spin_x.setRange(-999, 999)
         self.spin_y = QtWidgets.QDoubleSpinBox()
+        self.spin_y.setRange(-999, 999)
         self.spin_z = QtWidgets.QDoubleSpinBox()
+        self.spin_z.setRange(-999, 999)
 
         for spin in (self.spin_x, self.spin_y, self.spin_z):
             spin.setDecimals(3)
@@ -244,7 +247,7 @@ class KeysWidget(QtWidgets.QWidget):
 
     def addItem(self):
 
-        key = KeyItemWidget(len(self.items))
+        key = KeyWidget(len(self.items))
         self.items.append(key)
         self.items_layout.addWidget(key)
 
@@ -261,7 +264,7 @@ class KeysWidget(QtWidgets.QWidget):
         for i, elem in enumerate(sdk_plug.elements()):
             key_t = elem.child(0).get()
             key_vector = elem.child(1).get()
-            key = KeyItemWidget(i)
+            key = KeyWidget(i)
             key.setKeyT(key_t)
             key.setKeyVector(key_vector[0], key_vector[1], key_vector[2])
             self.items.append(key)
