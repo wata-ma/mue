@@ -1,30 +1,34 @@
+# eyeball を処理する必要がないのがeye.py との違い
+
 from maya import cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.riggimmicks.control as mue_ctrl
+import mue_maya_scripts.utils.transform as transform
+import mue_maya_scripts.control as mue_ctrl
+import mue_maya_scripts.control_shape as control_shape
 
 
-# eyeball を処理する必要がないのがeye.py との違い
+# TODO: (feat) eyeball の制御が手つかず
 
 
-def build(main_target, targets, frames, ctrl_parent, setup_grp, driver_attrs=None):
+def build(main_target, targets, ctrl_parent, setup_grp, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
+    
     main_ctrl_name = targets[0].name().replace("_up_01", "_main")
     main_ctrl = mue_ctrl.Control.createNode(main_ctrl_name, main_target, ctrl_parent)
-    main_ctrl.apply_shapes()
+    radius = transform.get_distance(main_target, targets[0])
+    control_shape.apply_to_control(main_ctrl, "octagon_z", scale=(radius * 1.5, radius * 1.5, 1), world_axis=True)
     for target in targets:
         ctrl_name = target.name() + "_ctrl"
         ctrl = mue_ctrl.Control.createNode(ctrl_name, target, main_ctrl)
-        ctrl.apply_shapes()
-        
+        control_shape.apply_to_control(ctrl, "octagon_z", world_axis=True)
         sdk_ctrl_name = ctrl_name.replace("_ctrl", "_sdk_ctrl")
         sdk_ctrl = mue_ctrl.Control.createNode(sdk_ctrl_name, target, setup_grp)
-        sdk_ctrl.apply_shapes()
-
-
-        retarget_parent_constraint(target, sdk_ctrl, frames)
+        control_shape.apply_to_control(sdk_ctrl, "octagon_z", world_axis=True)
+        if frames:
+            retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl.dst)
         ctrl_constrain_target(main_ctrl, ctrl, sdk_ctrl, target, ctrl_parent)
 

@@ -1,6 +1,6 @@
 //Maya ASCII 2023 scene
 //Name: mouth.ma
-//Last modified: Mon, Jul 27, 2026 10:03:45 PM
+//Last modified: Tue, Jul 28, 2026 03:15:12 PM
 //Codeset: 932
 requires maya "2023";
 requires -nodeType "math_LerpMatrix" -nodeType "math_LerpVector" "mayaMathNodes" "1.6.0";
@@ -14,23 +14,22 @@ fileInfo "product" "Maya 2023";
 fileInfo "version" "2023";
 fileInfo "cutIdentifier" "202511291957-757d6cf478";
 fileInfo "osv" "Windows 11 Home v2009 (Build: 26200)";
-fileInfo "UUID" "F7EFC2AC-4BF7-4478-BE44-82BD4CC74118";
+fileInfo "UUID" "CBAACE5C-4C25-DDD8-E3DF-259ED95BED41";
 createNode transform -s -n "persp";
 	rename -uid "EDBBE740-427E-03CF-0085-98A43A89FBF0";
 	setAttr ".v" no;
-	setAttr ".t" -type "double3" -12.613238525571386 26.637527415234356 34.2434823482455 ;
-	setAttr ".r" -type "double3" -17.800404298142272 -30.255468819708067 -9.2052587834936175e-16 ;
+	setAttr ".t" -type "double3" -9.0529084873138963 24.632671024226696 53.844433615551083 ;
+	setAttr ".r" -type "double3" -7.6004042981437836 -17.855468819708872 -2.0884405965578588e-16 ;
 	setAttr ".rp" -type "double3" 0 3.5527136788005009e-15 0 ;
 	setAttr ".rpt" -type "double3" 8.3814939335035767e-16 2.2649896461719454e-15 3.1297134667874818e-15 ;
 createNode camera -s -n "perspShape" -p "persp";
 	rename -uid "5D75C733-49D1-1FFE-F02D-1DA9418A7AA6";
 	setAttr -k off ".v" no;
 	setAttr ".fl" 34.999999999999979;
-	setAttr ".coi" 40.656393034292073;
+	setAttr ".coi" 60.481929401493673;
 	setAttr ".imn" -type "string" "persp";
 	setAttr ".den" -type "string" "persp_depth";
 	setAttr ".man" -type "string" "persp_mask";
-	setAttr ".tp" -type "double3" -6.1030185985786334e-15 23.703690081043625 2.5896636846529608 ;
 	setAttr ".hc" -type "string" "viewSet -p %camera";
 createNode transform -s -n "top";
 	rename -uid "16C90456-4E50-DDCD-0EB5-4F9B200BD093";
@@ -128,102 +127,6 @@ createNode joint -n "lip_bottom" -p "root";
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".dla" yes;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 0 20.17436745852568 7.1966298427834978 1;
-createNode transform -n "pCone1" -p "lip_bottom";
-	rename -uid "2B2BADE8-4D3E-0D51-D59E-EC98DC030619";
-createNode mesh -n "pConeShape1" -p "pCone1";
-	rename -uid "E1BC3B3F-4F7A-2011-C950-5FA3E13975C2";
-	setAttr -k off ".v";
-	setAttr ".vir" yes;
-	setAttr ".vif" yes;
-	setAttr -s 2 ".gtag";
-	setAttr ".gtag[0].gtagnm" -type "string" "bottom";
-	setAttr ".gtag[0].gtagcmp" -type "componentList" 1 "f[0]";
-	setAttr ".gtag[1].gtagnm" -type "string" "sides";
-	setAttr ".gtag[1].gtagcmp" -type "componentList" 1 "f[1:20]";
-	setAttr ".pv" -type "double2" 0.49999997019767761 0.49999994039535522 ;
-	setAttr ".uvst[0].uvsn" -type "string" "map1";
-	setAttr -s 42 ".uvst[0].uvsp[0:41]" -type "float2" 0.7377643 0.1727457
-		 0.70225441 0.1030536 0.64694643 0.04774563 0.5772543 0.012235746 0.5 -1.1920929e-07
-		 0.4227457 0.012235761 0.35305363 0.047745675 0.2977457 0.10305364 0.26223582 0.17274573
-		 0.24999994 0.25 0.26223582 0.32725427 0.2977457 0.39694634 0.35305366 0.4522543 0.42274573
-		 0.48776418 0.5 0.5 0.57725424 0.48776415 0.64694631 0.45225427 0.70225424 0.39694631
-		 0.73776412 0.32725424 0.75 0.25 0.25 0.5 0.27500001 0.5 0.30000001 0.5 0.32500002
-		 0.5 0.35000002 0.5 0.37500003 0.5 0.40000004 0.5 0.42500004 0.5 0.45000005 0.5 0.47500005
-		 0.5 0.50000006 0.5 0.52500004 0.5 0.55000001 0.5 0.57499999 0.5 0.59999996 0.5 0.62499994
-		 0.5 0.64999992 0.5 0.67499989 0.5 0.69999987 0.5 0.72499985 0.5 0.74999982 0.5 0.5
-		 1;
-	setAttr ".cuvs" -type "string" "map1";
-	setAttr ".dcc" -type "string" "Ambient+Diffuse";
-	setAttr ".covm[0]"  0 1 1;
-	setAttr ".cdvm[0]"  0 1 1;
-	setAttr -s 21 ".pt[0:20]" -type "float3"  2.0980835e-05 -7.6293945e-06 
-		-7.1525574e-06 -8.5830688e-06 -7.6293945e-06 6.6757202e-06 -6.6757202e-06 -7.6293945e-06 
-		8.5830688e-06 7.6293945e-06 -7.6293945e-06 5.7220459e-06 0 -7.6293945e-06 -1.9073486e-06 
-		-7.6293945e-06 -7.6293945e-06 4.7683716e-06 -2.8610229e-06 -7.6293945e-06 5.7220459e-06 
-		5.7220459e-06 -7.6293945e-06 2.8610229e-06 3.1471252e-05 -7.6293945e-06 -5.2452087e-06 
-		-6.6757202e-06 -7.6293945e-06 0 3.1471252e-05 -7.6293945e-06 5.2452087e-06 5.7220459e-06 
-		-7.6293945e-06 -1.9073486e-06 1.9073486e-06 -7.6293945e-06 -2.8610229e-06 -5.2452087e-06 
-		-7.6293945e-06 -1.4305115e-05 -2.2737368e-13 -7.6293945e-06 6.6757202e-06 -9.059906e-06 
-		-7.6293945e-06 -1.4305115e-05 -9.5367432e-07 -7.6293945e-06 -1.5258789e-05 -1.5258789e-05 
-		-7.6293945e-06 -1.9073486e-06 -1.4305115e-05 -7.6293945e-06 -1.9073486e-06 7.6293945e-06 
-		-7.6293945e-06 0 0 7.6293945e-06 0;
-	setAttr -s 21 ".vt[0:20]"  0.95105714 -1 -0.30901718 0.80901754 -1 -0.5877856
-		 0.5877856 -1 -0.80901748 0.30901715 -1 -0.95105702 0 -1 -1.000000476837 -0.30901715 -1 -0.95105696
-		 -0.58778548 -1 -0.8090173 -0.80901724 -1 -0.58778542 -0.95105678 -1 -0.30901706 -1.000000238419 -1 0
-		 -0.95105678 -1 0.30901706 -0.80901718 -1 0.58778536 -0.58778536 -1 0.80901712 -0.30901706 -1 0.95105666
-		 -2.9802322e-08 -1 1.000000119209 0.30901697 -1 0.9510566 0.58778524 -1 0.80901706
-		 0.809017 -1 0.5877853 0.95105654 -1 0.309017 1 -1 0 0 1 0;
-	setAttr -s 40 ".ed[0:39]"  0 1 0 1 2 0 2 3 0 3 4 0 4 5 0 5 6 0 6 7 0
-		 7 8 0 8 9 0 9 10 0 10 11 0 11 12 0 12 13 0 13 14 0 14 15 0 15 16 0 16 17 0 17 18 0
-		 18 19 0 19 0 0 0 20 1 1 20 1 2 20 1 3 20 1 4 20 1 5 20 1 6 20 1 7 20 1 8 20 1 9 20 1
-		 10 20 1 11 20 1 12 20 1 13 20 1 14 20 1 15 20 1 16 20 1 17 20 1 18 20 1 19 20 1;
-	setAttr -s 21 -ch 80 ".fc[0:20]" -type "polyFaces" 
-		f 20 -20 -19 -18 -17 -16 -15 -14 -13 -12 -11 -10 -9 -8 -7 -6 -5 -4 -3 -2 -1
-		mu 0 20 0 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1
-		f 3 0 21 -21
-		mu 0 3 20 21 41
-		f 3 1 22 -22
-		mu 0 3 21 22 41
-		f 3 2 23 -23
-		mu 0 3 22 23 41
-		f 3 3 24 -24
-		mu 0 3 23 24 41
-		f 3 4 25 -25
-		mu 0 3 24 25 41
-		f 3 5 26 -26
-		mu 0 3 25 26 41
-		f 3 6 27 -27
-		mu 0 3 26 27 41
-		f 3 7 28 -28
-		mu 0 3 27 28 41
-		f 3 8 29 -29
-		mu 0 3 28 29 41
-		f 3 9 30 -30
-		mu 0 3 29 30 41
-		f 3 10 31 -31
-		mu 0 3 30 31 41
-		f 3 11 32 -32
-		mu 0 3 31 32 41
-		f 3 12 33 -33
-		mu 0 3 32 33 41
-		f 3 13 34 -34
-		mu 0 3 33 34 41
-		f 3 14 35 -35
-		mu 0 3 34 35 41
-		f 3 15 36 -36
-		mu 0 3 35 36 41
-		f 3 16 37 -37
-		mu 0 3 36 37 41
-		f 3 17 38 -38
-		mu 0 3 37 38 41
-		f 3 18 39 -39
-		mu 0 3 38 39 41
-		f 3 19 20 -40
-		mu 0 3 39 40 41;
-	setAttr ".cd" -type "dataPolyComponent" Index_Data Edge 0 ;
-	setAttr ".cvd" -type "dataPolyComponent" Index_Data Vertex 0 ;
-	setAttr ".pd[0]" -type "dataPolyComponent" Index_Data UV 0 ;
-	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 createNode joint -n "lip_bottom_01_l" -p "root";
 	rename -uid "4DD9C1EE-4CE5-580A-9D86-D19AD5B6B3A2";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
@@ -232,90 +135,6 @@ createNode joint -n "lip_bottom_01_l" -p "root";
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 2.2769640479360862 20.613781573039653 6.9315978436432442 1;
-createNode transform -n "pCone3" -p "lip_bottom_01_l";
-	rename -uid "065C618A-4178-D884-BCBA-BEB57F2093E7";
-createNode mesh -n "pConeShape3" -p "pCone3";
-	rename -uid "A535AF8D-4148-FA15-5BC8-C1A398E43D06";
-	setAttr -k off ".v";
-	setAttr ".vir" yes;
-	setAttr ".vif" yes;
-	setAttr -s 2 ".gtag";
-	setAttr ".gtag[0].gtagnm" -type "string" "bottom";
-	setAttr ".gtag[0].gtagcmp" -type "componentList" 1 "f[0]";
-	setAttr ".gtag[1].gtagnm" -type "string" "sides";
-	setAttr ".gtag[1].gtagcmp" -type "componentList" 1 "f[1:20]";
-	setAttr ".uvst[0].uvsn" -type "string" "map1";
-	setAttr -s 42 ".uvst[0].uvsp[0:41]" -type "float2" 0.7377643 0.1727457
-		 0.70225441 0.1030536 0.64694643 0.04774563 0.5772543 0.012235746 0.5 -1.1920929e-07
-		 0.4227457 0.012235761 0.35305363 0.047745675 0.2977457 0.10305364 0.26223582 0.17274573
-		 0.24999994 0.25 0.26223582 0.32725427 0.2977457 0.39694634 0.35305366 0.4522543 0.42274573
-		 0.48776418 0.5 0.5 0.57725424 0.48776415 0.64694631 0.45225427 0.70225424 0.39694631
-		 0.73776412 0.32725424 0.75 0.25 0.25 0.5 0.27500001 0.5 0.30000001 0.5 0.32500002
-		 0.5 0.35000002 0.5 0.37500003 0.5 0.40000004 0.5 0.42500004 0.5 0.45000005 0.5 0.47500005
-		 0.5 0.50000006 0.5 0.52500004 0.5 0.55000001 0.5 0.57499999 0.5 0.59999996 0.5 0.62499994
-		 0.5 0.64999992 0.5 0.67499989 0.5 0.69999987 0.5 0.72499985 0.5 0.74999982 0.5 0.5
-		 1;
-	setAttr ".cuvs" -type "string" "map1";
-	setAttr ".dcc" -type "string" "Ambient+Diffuse";
-	setAttr ".covm[0]"  0 1 1;
-	setAttr ".cdvm[0]"  0 1 1;
-	setAttr -s 21 ".vt[0:20]"  0.95105714 -1 -0.30901718 0.80901754 -1 -0.5877856
-		 0.5877856 -1 -0.80901748 0.30901715 -1 -0.95105702 0 -1 -1.000000476837 -0.30901715 -1 -0.95105696
-		 -0.58778548 -1 -0.8090173 -0.80901724 -1 -0.58778542 -0.95105678 -1 -0.30901706 -1.000000238419 -1 0
-		 -0.95105678 -1 0.30901706 -0.80901718 -1 0.58778536 -0.58778536 -1 0.80901712 -0.30901706 -1 0.95105666
-		 -2.9802322e-08 -1 1.000000119209 0.30901697 -1 0.9510566 0.58778524 -1 0.80901706
-		 0.809017 -1 0.5877853 0.95105654 -1 0.309017 1 -1 0 0 1 0;
-	setAttr -s 40 ".ed[0:39]"  0 1 0 1 2 0 2 3 0 3 4 0 4 5 0 5 6 0 6 7 0
-		 7 8 0 8 9 0 9 10 0 10 11 0 11 12 0 12 13 0 13 14 0 14 15 0 15 16 0 16 17 0 17 18 0
-		 18 19 0 19 0 0 0 20 1 1 20 1 2 20 1 3 20 1 4 20 1 5 20 1 6 20 1 7 20 1 8 20 1 9 20 1
-		 10 20 1 11 20 1 12 20 1 13 20 1 14 20 1 15 20 1 16 20 1 17 20 1 18 20 1 19 20 1;
-	setAttr -s 21 -ch 80 ".fc[0:20]" -type "polyFaces" 
-		f 20 -20 -19 -18 -17 -16 -15 -14 -13 -12 -11 -10 -9 -8 -7 -6 -5 -4 -3 -2 -1
-		mu 0 20 0 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1
-		f 3 0 21 -21
-		mu 0 3 20 21 41
-		f 3 1 22 -22
-		mu 0 3 21 22 41
-		f 3 2 23 -23
-		mu 0 3 22 23 41
-		f 3 3 24 -24
-		mu 0 3 23 24 41
-		f 3 4 25 -25
-		mu 0 3 24 25 41
-		f 3 5 26 -26
-		mu 0 3 25 26 41
-		f 3 6 27 -27
-		mu 0 3 26 27 41
-		f 3 7 28 -28
-		mu 0 3 27 28 41
-		f 3 8 29 -29
-		mu 0 3 28 29 41
-		f 3 9 30 -30
-		mu 0 3 29 30 41
-		f 3 10 31 -31
-		mu 0 3 30 31 41
-		f 3 11 32 -32
-		mu 0 3 31 32 41
-		f 3 12 33 -33
-		mu 0 3 32 33 41
-		f 3 13 34 -34
-		mu 0 3 33 34 41
-		f 3 14 35 -35
-		mu 0 3 34 35 41
-		f 3 15 36 -36
-		mu 0 3 35 36 41
-		f 3 16 37 -37
-		mu 0 3 36 37 41
-		f 3 17 38 -38
-		mu 0 3 37 38 41
-		f 3 18 39 -39
-		mu 0 3 38 39 41
-		f 3 19 20 -40
-		mu 0 3 39 40 41;
-	setAttr ".cd" -type "dataPolyComponent" Index_Data Edge 0 ;
-	setAttr ".cvd" -type "dataPolyComponent" Index_Data Vertex 0 ;
-	setAttr ".pd[0]" -type "dataPolyComponent" Index_Data UV 0 ;
-	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 createNode joint -n "lip_bottom_02_l" -p "root";
 	rename -uid "6FF9609A-40DA-14E4-7CF6-DF873D24B921";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
@@ -385,6 +204,7 @@ createNode joint -n "jaw" -p "root";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".uoc" 1;
 	setAttr ".oc" 1;
+	setAttr ".t" -type "double3" 0 21.338128624816161 0.32196966617824962 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".jo" -type "double3" 90 -61.771223818630467 -90 ;
@@ -399,25 +219,6 @@ createNode joint -n "jaw_tip" -p "jaw";
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".radi" 0.80581632838317041;
-createNode parentConstraint -n "jaw_parentConstraint1" -p "jaw";
-	rename -uid "418477C1-4936-D7A0-D5BB-56A9B6508A35";
-	addAttr -dcb 0 -ci true -k true -sn "w0" -ln "jaw_ctrlW0" -dv 1 -min 0 -at "double";
-	setAttr -k on ".nds";
-	setAttr -k off ".v";
-	setAttr -k off ".tx";
-	setAttr -k off ".ty";
-	setAttr -k off ".tz";
-	setAttr -k off ".rx";
-	setAttr -k off ".ry";
-	setAttr -k off ".rz";
-	setAttr -k off ".sx";
-	setAttr -k off ".sy";
-	setAttr -k off ".sz";
-	setAttr ".erp" yes;
-	setAttr ".tg[0].tot" -type "double3" -1.7763568394002505e-15 0 0 ;
-	setAttr ".tg[0].tor" -type "double3" 0 0 3.1805546814635168e-15 ;
-	setAttr ".rst" -type "double3" 0 21.338128624816161 0.32196966617824962 ;
-	setAttr -k on ".w0";
 createNode transform -n "null1";
 	rename -uid "EF031E09-4A28-B962-DF9E-EF934F720EA4";
 createNode joint -n "root_ctrl_offset" -p "null1";
@@ -447,1003 +248,771 @@ createNode nurbsCurve -n "root_ctrlShape" -p "root_ctrl";
 		-21.180214934403622 3.0198066269804258e-14 10.709802336647106
 		;
 createNode joint -n "mouth_master_ctrl_offset" -p "root_ctrl";
-	rename -uid "606009EE-4994-5435-9A40-499639661A12";
-	setAttr ".t" -type "double3" 0 23.703690081043622 2.503697395324707 ;
-	setAttr ".s" -type "double3" 1 1.0000000000000029 1 ;
+	rename -uid "F0DE4F27-4613-67FE-4807-6FB4013F3C47";
+	setAttr ".t" -type "double3" 4.0432751727159655e-05 23.769503872232388 4.795678680195917 ;
 	setAttr ".ds" 2;
 createNode joint -n "mouth_master_ctrl_dst" -p "mouth_master_ctrl_offset";
-	rename -uid "05ED9ECC-47DA-07F2-50FE-89B64B8F12FE";
+	rename -uid "1247038B-4E93-EDFF-0727-66A217E390D6";
 	setAttr ".ds" 2;
 createNode transform -n "mouth_master_ctrl" -p "mouth_master_ctrl_dst";
-	rename -uid "3DF80979-44B9-69CC-ADCE-C78547327605";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "0828328F-4C76-5EC5-8AA2-7DA388B9A82A";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 createNode nurbsCurve -n "mouth_master_ctrlShape" -p "mouth_master_ctrl";
-	rename -uid "A2E69AA7-4B37-B7F0-2DCB-C397C0AB12EE";
+	rename -uid "CCFDC351-440E-6EB7-3AB5-7098F8F67CC7";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 17;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 8 0 no 3
+		9 0 1 2 3 4 5 6 7 8
+		9
+		0 9.0527602971423349 4.4408920985006262e-16
+		-6.4012681945656906 6.4012681945656906 3.1401849173675503e-16
+		-9.0527602971423349 5.543216960671801e-16 2.7192621468937821e-32
+		-6.4012681945656906 -6.4012681945656897 -3.1401849173675498e-16
+		-1.1086433921343602e-15 -9.0527602971423349 -4.4408920985006262e-16
+		6.4012681945656897 -6.4012681945656915 -3.1401849173675508e-16
+		9.0527602971423349 -1.6629650882015403e-15 -8.1577864406813458e-32
+		6.4012681945656915 6.401268194565688 3.1401849173675493e-16
+		0 9.0527602971423349 4.4408920985006262e-16
 		;
 createNode joint -n "jaw_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "4716468B-4F80-4E97-A2AE-BD983F228EA3";
-	setAttr ".t" -type "double3" 0 -2.3655614562274607 -2.1817277291464574 ;
+	rename -uid "A857D757-4D6C-16F7-233D-A6AE730CDCB3";
+	setAttr ".t" -type "double3" -4.0432751727159655e-05 -2.4313752474162271 -4.4737090140176674 ;
 	setAttr ".jo" -type "double3" 90 -61.771223818630467 -90 ;
 	setAttr ".ds" 2;
 createNode joint -n "jaw_ctrl_dst" -p "jaw_ctrl_offset";
-	rename -uid "0BDAAB95-4FA3-E7D3-D9EB-9DA9D40B1913";
+	rename -uid "E9665FD4-4636-1CEE-0D50-F382DE877C81";
 	setAttr ".t" -type "double3" 0 3.5527136788005009e-15 0 ;
 	setAttr ".ds" 2;
 createNode transform -n "jaw_ctrl" -p "jaw_ctrl_dst";
-	rename -uid "E09E3027-48AC-1DF5-8E83-1EA67019D261";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "C17A5E5D-449B-337E-88B9-2CB1C11148AA";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "fixLip" -ln "fixLip" -at "double";
 	setAttr ".rp" -type "double3" 1.7763568394002505e-15 -3.5527136788005009e-15 0 ;
 	setAttr ".sp" -type "double3" 1.7763568394002505e-15 -3.5527136788005009e-15 0 ;
 	setAttr -k on ".fixLip";
 createNode nurbsCurve -n "jaw_ctrlShape" -p "jaw_ctrl";
-	rename -uid "7C3489E5-4FF3-FA12-D52D-8D9A8CC1AD0A";
+	rename -uid "AE133496-4C73-FE25-96DB-34A14E0A305C";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 17;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-6.704306489151153e-16 -1.4382674709732168 0.72726175674128835
-		-6.7043064891511816e-16 -1.4382674709732159 -0.55532917808478388
-		-6.7043064891511816e-16 -1.8036423936643376e-15 -1.1966246454978204
-		-6.7043064891511816e-16 1.4382674709732162 -0.55532917808478366
-		-6.7043064891511668e-16 1.4382674709732146 0.72726175674128779
-		-6.704306489151153e-16 -1.7433295907286084e-15 1.3685572241543278
-		-6.704306489151153e-16 -1.4382674709732168 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		0 -3.0175867657141118 -3.0175867657141118
+		20.737347046223888 -3.0175867657141118 -3.0175867657141118
+		20.737347046223888 -3.0175867657141118 3.0175867657141118
+		0 -3.0175867657141118 3.0175867657141118
+		0 -3.0175867657141118 -3.0175867657141118
+		0 3.0175867657141118 -3.0175867657141118
+		0 3.0175867657141118 3.0175867657141118
+		20.737347046223888 3.0175867657141118 3.0175867657141118
+		20.737347046223888 3.0175867657141118 -3.0175867657141118
+		0 3.0175867657141118 -3.0175867657141118
+		20.737347046223888 3.0175867657141118 -3.0175867657141118
+		20.737347046223888 -3.0175867657141118 -3.0175867657141118
+		20.737347046223888 -3.0175867657141118 3.0175867657141118
+		20.737347046223888 3.0175867657141118 3.0175867657141118
+		0 3.0175867657141118 3.0175867657141118
+		0 -3.0175867657141118 3.0175867657141118
 		;
 createNode joint -n "lip_l_main_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "19CBD113-41EE-1D25-EFA0-609289C9B5B4";
-	setAttr ".t" -type "double3" 8.4599859217225948 0 9.836756564851612e-08 ;
+	rename -uid "849D17A5-4B10-6E6E-4C3A-28A92FA685B4";
+	setAttr ".t" -type "double3" 9.0527602968718703 6.9977771318008308e-05 8.8817841970012523e-16 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_l_main_ctrl_dst" -p "lip_l_main_ctrl_offset";
-	rename -uid "75C3AA92-4BD1-D542-1259-E28C73525B17";
+	rename -uid "3119509D-418C-16D0-0153-18ADB020C3DA";
 	setAttr ".ds" 2;
 createNode transform -n "lip_l_main_ctrl" -p "lip_l_main_ctrl_dst";
-	rename -uid "FD30A5CA-41DD-F6A1-2197-D29EC17ADC89";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "A9D8F469-4197-3FD0-0E37-92A3CA8003D3";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 createNode nurbsCurve -n "lip_l_main_ctrlShape" -p "lip_l_main_ctrl";
-	rename -uid "9CE6D6C3-4DE5-771D-9877-E29FFBF2F3A9";
+	rename -uid "54204567-40AF-9377-48B7-28A96240C021";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 8 0 no 3
+		9 0 1 2.0005554082040669 3.0011108164081337 4.0014810885441783 5.0018513606802228
+		 6.0022216328162674 7.002591904952312 8.0029621770883566
+		9
+		1.7333333492279053 -1 0
+		1.7333333492279053 1 0
+		0 0 0
+		1.7333333492279053 -1 0
+		1.7333333492279053 0 0
+		1.7333333492279053 0 1
+		0 0 0
+		1.7333333492279053 0 -1
+		1.7333333492279053 0 0
 		;
 createNode joint -n "lip_r_main_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "B362F0C2-4CD5-3C69-2A4D-D8B56B366737";
-	setAttr ".t" -type "double3" -8.4599859217225948 0 9.836756564851612e-08 ;
+	rename -uid "4ADE25BF-406C-20E7-D801-1FA8D984A4C0";
+	setAttr ".t" -type "double3" -9.0527602968718703 -6.9977771318008308e-05 -8.8817841970012523e-16 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_r_main_ctrl_dst" -p "lip_r_main_ctrl_offset";
-	rename -uid "7805AC09-495F-5162-44AF-2BBB07D9E3A4";
+	rename -uid "EE36BD94-4B12-0E4C-C61C-A5A35A14D66C";
 	setAttr ".ds" 2;
 createNode transform -n "lip_r_main_ctrl" -p "lip_r_main_ctrl_dst";
-	rename -uid "9DD7E16B-45F8-E5AB-6F4F-D091B3A02FB7";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "D3A9D9AF-4085-CB3F-819F-12BCB2EB9706";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 createNode nurbsCurve -n "lip_r_main_ctrlShape" -p "lip_r_main_ctrl";
-	rename -uid "E4ED8A13-4A77-FD71-A8DB-5E8B7448B94D";
+	rename -uid "C2BC4DAA-4750-8BE7-28E7-FB9F2A8627BC";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 13;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 8 0 no 3
+		9 0 1 2.0005554082040669 3.0011108164081337 4.0014810885441783 5.0018513606802228
+		 6.0022216328162674 7.002591904952312 8.0029621770883566
+		9
+		-1.7333333492279053 -1 0
+		-1.7333333492279053 1 0
+		0 0 0
+		-1.7333333492279053 -1 0
+		-1.7333333492279053 0 0
+		-1.7333333492279053 0 1
+		0 0 0
+		-1.7333333492279053 0 -1
+		-1.7333333492279053 0 0
 		;
 createNode joint -n "lip_up_main_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "C541666E-4D7E-26D1-741F-2E97DAA3780B";
-	setAttr ".t" -type "double3" 0 3.9806640619028215 4.6929324474587872 ;
+	rename -uid "22C9F54E-43A1-5C36-8294-61B7A2E1AD9D";
+	setAttr ".t" -type "double3" -4.0432751727159655e-05 3.9148502707140551 2.4009511625875772 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_up_main_ctrl_dst" -p "lip_up_main_ctrl_offset";
-	rename -uid "A6329F1E-48A6-F067-A896-E4B923E59AC9";
+	rename -uid "8A880A05-4951-E460-18D3-B69CC35A0441";
 	setAttr ".ds" 2;
 createNode transform -n "lip_up_main_ctrl" -p "lip_up_main_ctrl_dst";
-	rename -uid "165D8D9B-49AB-EF9C-2BA1-14AFC35886DB";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "02A66D74-44F3-B1C2-DE38-6D9964606829";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 createNode nurbsCurve -n "lip_up_main_ctrlShape" -p "lip_up_main_ctrl";
-	rename -uid "0D5FABE2-41BC-3718-B046-E6B1E2A354F7";
+	rename -uid "CDCDAEDD-407F-7E1B-38B4-6BAA26877ADA";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 17;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 1.8345656606968186 0.72726175674128746
-		-2.3261618824439053e-15 1.834565660696819 -0.55532917808478477
-		-2.3261618824439053e-15 3.2728331316700352 -1.1966246454978213
-		-2.3261618824439053e-15 4.7111006026432509 -0.55532917808478455
-		-2.3261618824439053e-15 4.71110060264325 0.7272617567412869
-		-2.3261618824439033e-15 3.2728331316700352 1.3685572241543269
-		-2.3261618824439033e-15 1.8345656606968186 0.72726175674128746
+		1 8 0 no 3
+		9 0 1 2.0005554082040669 3.0011108164081337 4.0014810885441783 5.0018513606802228
+		 6.0022216328162674 7.002591904952312 8.0029621770883566
+		9
+		1.0000000000000002 1.7333333492279051 0
+		-0.99999999999999978 1.7333333492279055 0
+		0 0 0
+		1.0000000000000002 1.7333333492279051 0
+		2.1227211379873155e-16 1.7333333492279053 0
+		2.1227211379873155e-16 1.7333333492279053 1
+		0 0 0
+		2.1227211379873155e-16 1.7333333492279053 -1
+		2.1227211379873155e-16 1.7333333492279053 0
 		;
 createNode joint -n "lip_bottom_main_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "3CDA0C39-4A3B-86E0-A61D-74853C85638D";
-	setAttr ".t" -type "double3" 0 -3.5293226225179417 4.692932447458789 ;
+	rename -uid "88D259CC-4F94-9AF9-EC16-EF89F102AB88";
+	setAttr ".t" -type "double3" -4.0432751727159655e-05 -3.5951364137067081 2.4009511625875808 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_bottom_main_ctrl_dst" -p "lip_bottom_main_ctrl_offset";
-	rename -uid "30C97232-4445-BA9E-DA6A-779093CB50B7";
+	rename -uid "9B92AA8A-4C2E-8149-2CA8-58A85A3A4F20";
 	setAttr ".ds" 2;
 createNode transform -n "lip_bottom_main_ctrl" -p "lip_bottom_main_ctrl_dst";
-	rename -uid "5CA605B4-45B1-86D5-A32F-01AD57648C87";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "40D9049A-4094-9B3D-6452-5AA65C914BF0";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 createNode nurbsCurve -n "lip_bottom_main_ctrlShape" -p "lip_bottom_main_ctrl";
-	rename -uid "94418D1B-424C-08B2-6987-82A476DA102F";
+	rename -uid "B99B7FA6-407C-5138-F276-50B09EBD3F92";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 17;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -4.9392170673225335 0.72726175674128835
-		-2.3261618824439053e-15 -4.9392170673225326 -0.55532917808478388
-		-2.3261618824439053e-15 -3.5009495963493169 -1.1966246454978204
-		-2.3261618824439053e-15 -2.0626821253761012 -0.55532917808478366
-		-2.3261618824439053e-15 -2.0626821253761021 0.72726175674128779
-		-2.3261618824439033e-15 -3.5009495963493169 1.3685572241543278
-		-2.3261618824439033e-15 -4.9392170673225335 0.72726175674128835
+		1 8 0 no 3
+		9 0 1 2.0005554082040669 3.0011108164081337 4.0014810885441783 5.0018513606802228
+		 6.0022216328162674 7.002591904952312 8.0029621770883566
+		9
+		-1 -1.7333333492279053 0
+		1 -1.7333333492279053 0
+		0 0 0
+		-1 -1.7333333492279053 0
+		0 -1.7333333492279053 0
+		0 -1.7333333492279053 1
+		0 0 0
+		0 -1.7333333492279053 -1
+		0 -1.7333333492279053 0
 		;
 createNode joint -n "lip_up_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "3B8F76F4-4671-C29D-E6F4-E786A2E09FC4";
-	setAttr ".t" -type "double3" 0 3.9806640619028215 4.6929324474587872 ;
+	rename -uid "D76B4B22-43D2-6133-3517-C29E723B4251";
+	setAttr ".t" -type "double3" -4.0432751727159655e-05 3.9148502707140551 2.4009511625875772 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_up_ctrl_dst" -p "lip_up_ctrl_offset";
-	rename -uid "A92B693C-4944-785B-C794-8598D7F2BC90";
+	rename -uid "E22B2D14-48BA-9D07-02BB-3DAB731BC895";
 	setAttr ".ds" 2;
 createNode transform -n "lip_up_ctrl" -p "lip_up_ctrl_dst";
-	rename -uid "2A29E8D7-492F-1D24-ECA4-74B6B613432C";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "64FF8F34-4A40-9AE7-E033-59990F42B59C";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
 	setAttr -k on ".wtJaw";
 createNode nurbsCurve -n "lip_up_ctrlShape" -p "lip_up_ctrl";
-	rename -uid "9D63A91A-4121-E63A-14C3-D1BDF2BD9A6F";
+	rename -uid "F54FCAF8-4A38-4CFA-3F17-2794A113C327";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 17;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		-1 -1 -1
+		1 -1 -1
+		1 -1 1
+		-1 -1 1
+		-1 -1 -1
+		-1 1 -1
+		-1 1 1
+		1 1 1
+		1 1 -1
+		-1 1 -1
+		1 1 -1
+		1 -1 -1
+		1 -1 1
+		1 1 1
+		-1 1 1
+		-1 -1 1
 		;
 createNode joint -n "lip_bottom_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "48FFC4DA-45F5-9670-3212-248A9ABF29EC";
-	setAttr ".t" -type "double3" 0 -3.5293226225179417 4.692932447458789 ;
+	rename -uid "0E18AE6B-4BDE-B17B-4616-C7BC0F76C6B6";
+	setAttr ".t" -type "double3" -4.0432751727159655e-05 -3.5951364137067081 2.4009511625875808 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_bottom_ctrl_dst" -p "lip_bottom_ctrl_offset";
-	rename -uid "5E25395E-4032-67B3-B085-02B209095FDA";
+	rename -uid "279EB8D4-483A-01C4-9684-AA948DAC5FB0";
 	setAttr ".ds" 2;
 createNode transform -n "lip_bottom_ctrl" -p "lip_bottom_ctrl_dst";
-	rename -uid "750EC6A3-4526-B90F-3B03-90B4A5D57EAE";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "801B13CA-406C-D9D5-B67E-CA8470B8C7FF";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
 	setAttr -k on ".wtJaw" 1;
 createNode nurbsCurve -n "lip_bottom_ctrlShape" -p "lip_bottom_ctrl";
-	rename -uid "B3E74B5F-497F-AD34-D630-A5A2238C7502";
+	rename -uid "714E7653-4EED-BFAE-F408-A8ACF1EDF3F9";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 17;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		-1 -1 -1
+		1 -1 -1
+		1 -1 1
+		-1 -1 1
+		-1 -1 -1
+		-1 1 -1
+		-1 1 1
+		1 1 1
+		1 1 -1
+		-1 1 -1
+		1 1 -1
+		1 -1 -1
+		1 -1 1
+		1 1 1
+		-1 1 1
+		-1 -1 1
 		;
 createNode joint -n "lip_up_01_l_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "DE49B2BE-4238-568C-8D6A-50AEE8DA2C6E";
-	setAttr ".t" -type "double3" 2.1571238348868174 3.7010368981212025 4.4279004483185327 ;
+	rename -uid "96508B9B-42C6-40FD-91A4-03B53AC0D584";
+	setAttr ".t" -type "double3" 2.1570834021350902 3.6352231069324361 2.1359191634473227 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_up_01_l_ctrl_dst" -p "lip_up_01_l_ctrl_offset";
-	rename -uid "123E2D2C-4272-6018-B5B5-BE8E4EB670EC";
+	rename -uid "6BA373C3-4067-CE3B-EFE9-6493B94DFD28";
 	setAttr ".ds" 2;
 createNode transform -n "lip_up_01_l_ctrl" -p "lip_up_01_l_ctrl_dst";
-	rename -uid "459EF71F-4E70-C2C4-51C3-928B5549F4AD";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "31BE8590-4FB7-1294-4C39-3BBA6F507DDD";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
-	setAttr -k on ".wtCorner" 0.18299999999999994;
-	setAttr -k on ".wtJaw";
+	setAttr -k on ".wtCorner" 0.25;
+	setAttr -k on ".wtJaw" 0.1111111111111111;
 createNode nurbsCurve -n "lip_up_01_l_ctrlShape" -p "lip_up_01_l_ctrl";
-	rename -uid "0FCBBE40-4857-5BFB-EBDC-03A2F9BFD1B2";
+	rename -uid "EE97BC40-4A0B-914C-1CE5-688C26247CF6";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		-1 -1 -1
+		1 -1 -1
+		1 -1 1
+		-1 -1 1
+		-1 -1 -1
+		-1 1 -1
+		-1 1 1
+		1 1 1
+		1 1 -1
+		-1 1 -1
+		1 1 -1
+		1 -1 -1
+		1 -1 1
+		1 1 1
+		-1 1 1
+		-1 -1 1
 		;
 createNode joint -n "lip_up_02_l_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "BCB108E5-4F78-5DCF-2DDE-7894A65B3B05";
-	setAttr ".t" -type "double3" 4.4340878828229044 2.9420488821425081 3.6197634178980547 ;
+	rename -uid "30188C5F-43C0-5D24-DEFE-6BB10411183C";
+	setAttr ".t" -type "double3" 4.4340474500711773 2.8762350909537417 1.3277821330268447 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_up_02_l_ctrl_dst" -p "lip_up_02_l_ctrl_offset";
-	rename -uid "9489890C-47C5-2DC2-B8AF-5DA3C46825A5";
+	rename -uid "02490217-4DF2-6713-6A61-0D8584BF36F8";
 	setAttr ".ds" 2;
 createNode transform -n "lip_up_02_l_ctrl" -p "lip_up_02_l_ctrl_dst";
-	rename -uid "1239F29F-4A7F-0308-9BE2-8795EADD4E6D";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "99522CC0-4008-9314-1F7A-938FFBBC7BB5";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
-	setAttr -k on ".wtCorner" 0.44399999999999995;
-	setAttr -k on ".wtJaw" 0.044999999999999971;
+	setAttr -k on ".wtCorner" 0.5;
+	setAttr -k on ".wtJaw" 0.22222222222222221;
 createNode nurbsCurve -n "lip_up_02_l_ctrlShape" -p "lip_up_02_l_ctrl";
-	rename -uid "7F86E3E5-4566-1696-0119-AFBA43DFE155";
+	rename -uid "BD5C0638-4003-8B65-126D-948C0E987761";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		-1 -1 -1
+		1 -1 -1
+		1 -1 1
+		-1 -1 1
+		-1 -1 -1
+		-1 1 -1
+		-1 1 1
+		1 1 1
+		1 1 -1
+		-1 1 -1
+		1 1 -1
+		1 -1 -1
+		1 -1 1
+		1 1 1
+		-1 1 1
+		-1 -1 1
 		;
 createNode joint -n "lip_up_03_l_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "D412B1AB-4F86-E59A-1FA5-9AAEB106806E";
-	setAttr ".t" -type "double3" 6.6311584553928107 1.4640195878682079 2.2919812848712109 ;
+	rename -uid "FC303C75-44EB-4FC8-3207-9CA7B7450CD5";
+	setAttr ".t" -type "double3" 6.6311180226410835 1.3982057966794414 8.8817841970012523e-16 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_up_03_l_ctrl_dst" -p "lip_up_03_l_ctrl_offset";
-	rename -uid "BAA119CA-4CE2-ECFD-AB90-A29FDCD052AE";
+	rename -uid "5F827402-409E-A595-14DE-2B9CC8AFA7CD";
 	setAttr ".ds" 2;
 createNode transform -n "lip_up_03_l_ctrl" -p "lip_up_03_l_ctrl_dst";
-	rename -uid "5D00E170-48C7-DFCD-3A1B-5B83340552D3";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "7470F8A4-4F79-9E8F-BD8B-89BA45616C68";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
-	setAttr -k on ".wtCorner" 0.66399999999999992;
-	setAttr -k on ".wtJaw" 0.23799999999999996;
+	setAttr -k on ".wtCorner" 0.75;
+	setAttr -k on ".wtJaw" 0.33333333333333331;
 createNode nurbsCurve -n "lip_up_03_l_ctrlShape" -p "lip_up_03_l_ctrl";
-	rename -uid "174153D0-479D-3020-67D1-35948C17DB54";
+	rename -uid "8E60A389-4162-DE29-4A46-678E96909D99";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		-1 -1 -1
+		1 -1 -1
+		1 -1 1
+		-1 -1 1
+		-1 -1 -1
+		-1 1 -1
+		-1 1 1
+		1 1 1
+		1 1 -1
+		-1 1 -1
+		1 1 -1
+		1 -1 -1
+		1 -1 1
+		1 1 1
+		-1 1 1
+		-1 -1 1
 		;
 createNode joint -n "lip_bottom_01_l_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "C1167A78-4128-9850-A45E-A0A8B2FEE9E8";
-	setAttr ".t" -type "double3" 2.2769640479360853 -3.0899085080039654 4.4279004483185354 ;
+	rename -uid "AD44407C-4580-9A64-9FAD-94ADDDDFAEAA";
+	setAttr ".t" -type "double3" 2.276923615184359 -3.1557222991927354 2.1359191634473271 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_bottom_01_l_ctrl_dst" -p "lip_bottom_01_l_ctrl_offset";
-	rename -uid "76021007-49A5-EDF3-0EFE-2CABA32BE4DF";
+	rename -uid "1D8EEA4D-4F83-77DB-514D-4AB8FAE2D30C";
 	setAttr ".ds" 2;
 createNode transform -n "lip_bottom_01_l_ctrl" -p "lip_bottom_01_l_ctrl_dst";
-	rename -uid "3A13E85F-405B-1B23-D647-9EB68CCAAE3B";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "B48C04DF-430B-0529-B972-B18B1206B940";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
-	setAttr -k on ".wtCorner";
-	setAttr -k on ".wtJaw" 1;
+	setAttr -k on ".wtCorner" 0.25;
+	setAttr -k on ".wtJaw" 0.88888888888888884;
 createNode nurbsCurve -n "lip_bottom_01_l_ctrlShape" -p "lip_bottom_01_l_ctrl";
-	rename -uid "6AA47507-4678-2408-67C6-B4BB4C2B5740";
+	rename -uid "842E9363-4E1F-9CD9-190F-9FBE3CBABE1F";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		-1 -1 -1
+		1 -1 -1
+		1 -1 1
+		-1 -1 1
+		-1 -1 -1
+		-1 1 -1
+		-1 1 1
+		1 1 1
+		1 1 -1
+		-1 1 -1
+		1 1 -1
+		1 -1 -1
+		1 -1 1
+		1 1 1
+		-1 1 1
+		-1 -1 1
 		;
 createNode joint -n "lip_bottom_02_l_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "9DEED455-41D6-46FD-243F-DF877D63BDCB";
-	setAttr ".t" -type "double3" 4.5938748335552617 -2.6105476558068936 3.6197634178980556 ;
+	rename -uid "3AFD3BD7-4E33-949E-6F7A-84B0BF6C3B50";
+	setAttr ".t" -type "double3" 4.5938344008035346 -2.67636144699566 1.3277821330268464 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_bottom_02_l_ctrl_dst" -p "lip_bottom_02_l_ctrl_offset";
-	rename -uid "00DD5A7F-4FEC-B066-58CC-F1BB63B231CC";
+	rename -uid "11D63F42-4ADB-A261-A37A-3783B4E8ECEB";
 	setAttr ".ds" 2;
 createNode transform -n "lip_bottom_02_l_ctrl" -p "lip_bottom_02_l_ctrl_dst";
-	rename -uid "09C504F7-4A78-37D0-55F4-CA947BFA2753";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "8E5F7383-47E6-B63E-8670-8DB37922BCBF";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
-	setAttr -k on ".wtCorner" 0.13899999999999998;
-	setAttr -k on ".wtJaw" 0.95500000000000007;
+	setAttr -k on ".wtCorner" 0.5;
+	setAttr -k on ".wtJaw" 0.77777777777777779;
 createNode nurbsCurve -n "lip_bottom_02_l_ctrlShape" -p "lip_bottom_02_l_ctrl";
-	rename -uid "ED045AE3-4C2A-86B4-BE4A-16B22B9B96C4";
+	rename -uid "0CEA1CE4-4456-BAAE-93B9-FAB0A78BC706";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		-1 -1 -1
+		1 -1 -1
+		1 -1 1
+		-1 -1 1
+		-1 -1 -1
+		-1 1 -1
+		-1 1 1
+		1 1 1
+		1 1 -1
+		-1 1 -1
+		1 1 -1
+		1 -1 -1
+		1 -1 1
+		1 1 1
+		-1 1 1
+		-1 -1 1
 		;
 createNode joint -n "lip_bottom_03_l_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "9A859D00-47B6-744D-892C-678A480E6A66";
-	setAttr ".t" -type "double3" 6.6311584553928107 -1.332252049948039 2.2919812848712091 ;
+	rename -uid "4FB3F255-459F-F8B6-D181-5F8A90191603";
+	setAttr ".t" -type "double3" 6.6311180226410835 -1.3980658411368054 8.8817841970012523e-16 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_bottom_03_l_ctrl_dst" -p "lip_bottom_03_l_ctrl_offset";
-	rename -uid "B382FF68-46D9-3C05-7F95-2C9823071FEB";
+	rename -uid "D44C6D94-42A2-E896-2CB5-6081ECD44255";
 	setAttr ".ds" 2;
 createNode transform -n "lip_bottom_03_l_ctrl" -p "lip_bottom_03_l_ctrl_dst";
-	rename -uid "44A01B4B-4A22-4150-613F-C7870F3964CA";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "BD3DCD39-44F0-0898-0E29-1DAEF493F4B5";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
-	setAttr -k on ".wtCorner" 0.46199999999999997;
-	setAttr -k on ".wtJaw" 0.762;
+	setAttr -k on ".wtCorner" 0.75;
+	setAttr -k on ".wtJaw" 0.66666666666666674;
 createNode nurbsCurve -n "lip_bottom_03_l_ctrlShape" -p "lip_bottom_03_l_ctrl";
-	rename -uid "92428EC9-44BA-6704-C59C-6994DA167C9C";
+	rename -uid "A637B3E2-464F-E106-2C64-A4AF3D34271A";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 6;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		-1 -1 -1
+		1 -1 -1
+		1 -1 1
+		-1 -1 1
+		-1 -1 -1
+		-1 1 -1
+		-1 1 1
+		1 1 1
+		1 1 -1
+		-1 1 -1
+		1 1 -1
+		1 -1 -1
+		1 -1 1
+		1 1 1
+		-1 1 1
+		-1 -1 1
 		;
 createNode joint -n "lip_up_01_r_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "B446F66E-4896-0294-15B8-178DA0DB6BFD";
-	setAttr ".t" -type "double3" -2.15712 3.7010368049121425 4.4279004483185318 ;
+	rename -uid "43EF2DD5-41C6-82C2-9423-4E9106E04992";
+	setAttr ".t" -type "double3" -2.1571604327517266 3.6352230137233761 2.1359191634473218 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_up_01_r_ctrl_dst" -p "lip_up_01_r_ctrl_offset";
-	rename -uid "11DA092E-4C8C-C63A-D9EA-5991FD4C8E5B";
+	rename -uid "CD5CC5AC-43BD-7E3A-8021-AEA3C12CFCB8";
 	setAttr ".ds" 2;
 createNode transform -n "lip_up_01_r_ctrl" -p "lip_up_01_r_ctrl_dst";
-	rename -uid "4BA7BD2C-48D7-0551-8B28-22BD1D2F169E";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "49756562-43A5-77DB-1D9D-3BA1DFE4BFCE";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
 	setAttr -k on ".wtCorner" 0.25;
-	setAttr -k on ".wtJaw" 0.03;
+	setAttr -k on ".wtJaw" 0.1111111111111111;
 createNode nurbsCurve -n "lip_up_01_r_ctrlShape" -p "lip_up_01_r_ctrl";
-	rename -uid "5E90493B-48D1-8B6A-8098-E49EDF89DA7A";
+	rename -uid "D644872B-41AC-A0A7-AD00-988D7F4B4411";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 13;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		0.99999616511318212 -0.99999990679093997 -0.99999999999999911
+		-1.0000038348868179 -0.99999990679093997 -0.99999999999999911
+		-1.0000038348868179 -0.99999990679093997 1.0000000000000009
+		0.99999616511318212 -0.99999990679093997 1.0000000000000009
+		0.99999616511318212 -0.99999990679093997 -0.99999999999999911
+		0.99999616511318212 1.00000009320906 -0.99999999999999911
+		0.99999616511318212 1.00000009320906 1.0000000000000009
+		-1.0000038348868179 1.00000009320906 1.0000000000000009
+		-1.0000038348868179 1.00000009320906 -0.99999999999999911
+		0.99999616511318212 1.00000009320906 -0.99999999999999911
+		-1.0000038348868179 1.00000009320906 -0.99999999999999911
+		-1.0000038348868179 -0.99999990679093997 -0.99999999999999911
+		-1.0000038348868179 -0.99999990679093997 1.0000000000000009
+		-1.0000038348868179 1.00000009320906 1.0000000000000009
+		0.99999616511318212 1.00000009320906 1.0000000000000009
+		0.99999616511318212 -0.99999990679093997 1.0000000000000009
 		;
 createNode joint -n "lip_up_02_r_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "3D156B81-4400-0AB1-8753-84B14C493AAA";
-	setAttr ".t" -type "double3" -4.43409 2.9420468049121453 3.6197634178980547 ;
+	rename -uid "06A151C6-48A5-0D6A-54AA-53BC44E179CA";
+	setAttr ".t" -type "double3" -4.4341304327517275 2.8762330137233789 1.3277821330268447 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_up_02_r_ctrl_dst" -p "lip_up_02_r_ctrl_offset";
-	rename -uid "25E1787D-45D0-B1AE-BE1C-A58ED94E848A";
+	rename -uid "F69AF612-413C-1256-2FEE-D398FBFEBC69";
 	setAttr ".ds" 2;
 createNode transform -n "lip_up_02_r_ctrl" -p "lip_up_02_r_ctrl_dst";
-	rename -uid "EFBC7EDF-4771-9823-47EF-56987042F975";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "8B242353-4401-4A96-98F3-58BF329B0E07";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
 	setAttr -k on ".wtCorner" 0.5;
-	setAttr -k on ".wtJaw" 0.095999999999999974;
+	setAttr -k on ".wtJaw" 0.22222222222222221;
 createNode nurbsCurve -n "lip_up_02_r_ctrlShape" -p "lip_up_02_r_ctrl";
-	rename -uid "3934FB15-4B50-DFEA-7C0F-11999E6060F2";
+	rename -uid "A02B6342-4E4C-C843-1717-61A20662641A";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 13;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		1.0000021171770967 -0.99999792276963717 -1
+		-0.99999788282290325 -0.99999792276963717 -1
+		-0.99999788282290325 -0.99999792276963717 1
+		1.0000021171770967 -0.99999792276963717 1
+		1.0000021171770967 -0.99999792276963717 -1
+		1.0000021171770967 1.0000020772303628 -1
+		1.0000021171770967 1.0000020772303628 1
+		-0.99999788282290325 1.0000020772303628 1
+		-0.99999788282290325 1.0000020772303628 -1
+		1.0000021171770967 1.0000020772303628 -1
+		-0.99999788282290325 1.0000020772303628 -1
+		-0.99999788282290325 -0.99999792276963717 -1
+		-0.99999788282290325 -0.99999792276963717 1
+		-0.99999788282290325 1.0000020772303628 1
+		1.0000021171770967 1.0000020772303628 1
+		1.0000021171770967 -0.99999792276963717 1
 		;
 createNode joint -n "lip_up_03_r_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "7373930C-4264-7E90-D402-D2BC1B6E1A85";
-	setAttr ".t" -type "double3" -6.63116 1.4640168049121485 2.2919812848712091 ;
+	rename -uid "EF4197EB-4A41-87AB-867B-8C8753D88A4A";
+	setAttr ".t" -type "double3" -6.6312004327517275 1.3982030137233821 -8.8817841970012523e-16 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_up_03_r_ctrl_dst" -p "lip_up_03_r_ctrl_offset";
-	rename -uid "14A13E93-45C8-912A-884B-739EB0984816";
+	rename -uid "2D6D810C-4919-F466-FA4D-6BB6F84EFF4B";
 	setAttr ".ds" 2;
 createNode transform -n "lip_up_03_r_ctrl" -p "lip_up_03_r_ctrl_dst";
-	rename -uid "AAFF3CDE-45FD-30FE-0CA2-14AF400BA63C";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "37D238E2-4A28-9F4B-CF9A-ABA63C7743E0";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
 	setAttr -k on ".wtCorner" 0.75;
-	setAttr -k on ".wtJaw" 0.26299999999999996;
+	setAttr -k on ".wtJaw" 0.33333333333333331;
 createNode nurbsCurve -n "lip_up_03_r_ctrlShape" -p "lip_up_03_r_ctrl";
-	rename -uid "97A0C276-4D40-7B10-CA05-7B81AE1CD084";
+	rename -uid "36C9EE57-4D9E-41B3-B5A8-91AF94549773";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 13;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		1.0000015446071906 -0.99999721704394062 -0.99999999999999822
+		-0.9999984553928094 -0.99999721704394062 -0.99999999999999822
+		-0.9999984553928094 -0.99999721704394062 1.0000000000000018
+		1.0000015446071906 -0.99999721704394062 1.0000000000000018
+		1.0000015446071906 -0.99999721704394062 -0.99999999999999822
+		1.0000015446071906 1.0000027829560594 -0.99999999999999822
+		1.0000015446071906 1.0000027829560594 1.0000000000000018
+		-0.9999984553928094 1.0000027829560594 1.0000000000000018
+		-0.9999984553928094 1.0000027829560594 -0.99999999999999822
+		1.0000015446071906 1.0000027829560594 -0.99999999999999822
+		-0.9999984553928094 1.0000027829560594 -0.99999999999999822
+		-0.9999984553928094 -0.99999721704394062 -0.99999999999999822
+		-0.9999984553928094 -0.99999721704394062 1.0000000000000018
+		-0.9999984553928094 1.0000027829560594 1.0000000000000018
+		1.0000015446071906 1.0000027829560594 1.0000000000000018
+		1.0000015446071906 -0.99999721704394062 1.0000000000000018
 		;
 createNode joint -n "lip_bottom_01_r_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "EB6D4D2D-4FC1-8C18-8EFA-87B22217BE61";
-	setAttr ".t" -type "double3" -2.277 -3.0899085080039654 4.4279004483185354 ;
+	rename -uid "3A2D9112-4266-4BDC-2CBE-5EBA8AD8EA7E";
+	setAttr ".t" -type "double3" -2.2770404327517282 -3.1557222991927318 2.1359191634473254 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_bottom_01_r_ctrl_dst" -p "lip_bottom_01_r_ctrl_offset";
-	rename -uid "E254EC59-4FE0-BC95-80D5-59B1D8BB20FC";
+	rename -uid "1427794E-491C-343F-BEFC-7FB18674CB28";
 	setAttr ".ds" 2;
 createNode transform -n "lip_bottom_01_r_ctrl" -p "lip_bottom_01_r_ctrl_dst";
-	rename -uid "1FC2E325-4DED-3500-D442-34BF057917F3";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "8D11291D-4B1B-6B46-A026-F5B949EEECF9";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
 	setAttr -k on ".wtCorner" 0.25;
-	setAttr -k on ".wtJaw" 0.97;
+	setAttr -k on ".wtJaw" 0.88888888888888884;
 createNode nurbsCurve -n "lip_bottom_01_r_ctrlShape" -p "lip_bottom_01_r_ctrl";
-	rename -uid "6047C374-4A6A-E375-CB4A-A7AFE12D4404";
+	rename -uid "284FB245-46A0-ADC1-E915-EAAA43B1CEE2";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 13;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		1.0000359520639153 -1.0000000000000036 -0.99999999999999822
+		-0.99996404793608473 -1.0000000000000036 -0.99999999999999822
+		-0.99996404793608473 -1.0000000000000036 1.0000000000000018
+		1.0000359520639153 -1.0000000000000036 1.0000000000000018
+		1.0000359520639153 -1.0000000000000036 -0.99999999999999822
+		1.0000359520639153 0.99999999999999645 -0.99999999999999822
+		1.0000359520639153 0.99999999999999645 1.0000000000000018
+		-0.99996404793608473 0.99999999999999645 1.0000000000000018
+		-0.99996404793608473 0.99999999999999645 -0.99999999999999822
+		1.0000359520639153 0.99999999999999645 -0.99999999999999822
+		-0.99996404793608473 0.99999999999999645 -0.99999999999999822
+		-0.99996404793608473 -1.0000000000000036 -0.99999999999999822
+		-0.99996404793608473 -1.0000000000000036 1.0000000000000018
+		-0.99996404793608473 0.99999999999999645 1.0000000000000018
+		1.0000359520639153 0.99999999999999645 1.0000000000000018
+		1.0000359520639153 -1.0000000000000036 1.0000000000000018
 		;
 createNode joint -n "lip_bottom_02_r_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "E9DEF5AF-4873-10C4-7885-009C9259B22C";
-	setAttr ".t" -type "double3" -4.594 -2.6105476558068936 3.6197634178980556 ;
+	rename -uid "1D4CE4B7-415E-CC98-E767-B58920501D39";
+	setAttr ".t" -type "double3" -4.5940404327517275 -2.67636144699566 1.3277821330268464 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_bottom_02_r_ctrl_dst" -p "lip_bottom_02_r_ctrl_offset";
-	rename -uid "A0FE369A-44C9-8A54-D5C5-36AA791A1651";
+	rename -uid "B1CB7FD4-4925-0026-9C1C-00808961A61E";
 	setAttr ".ds" 2;
 createNode transform -n "lip_bottom_02_r_ctrl" -p "lip_bottom_02_r_ctrl_dst";
-	rename -uid "F4F64BB1-43FF-E0A9-2A29-3793FBF39EFE";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "1D570E3E-491E-2841-24A6-63A8C32939DE";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
 	setAttr -k on ".wtCorner" 0.5;
-	setAttr -k on ".wtJaw" 0.904;
+	setAttr -k on ".wtJaw" 0.77777777777777779;
 createNode nurbsCurve -n "lip_bottom_02_r_ctrlShape" -p "lip_bottom_02_r_ctrl";
-	rename -uid "3379580A-4A9C-2053-4D79-64B09A211C2F";
+	rename -uid "32B027D1-47C4-4229-CE4C-6D9B592DC60F";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 13;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		1.0001251664447395 -1 -1
+		-0.99987483355526052 -1 -1
+		-0.99987483355526052 -1 1
+		1.0001251664447395 -1 1
+		1.0001251664447395 -1 -1
+		1.0001251664447395 1 -1
+		1.0001251664447395 1 1
+		-0.99987483355526052 1 1
+		-0.99987483355526052 1 -1
+		1.0001251664447395 1 -1
+		-0.99987483355526052 1 -1
+		-0.99987483355526052 -1 -1
+		-0.99987483355526052 -1 1
+		-0.99987483355526052 1 1
+		1.0001251664447395 1 1
+		1.0001251664447395 -1 1
 		;
 createNode joint -n "lip_bottom_03_r_ctrl_offset" -p "mouth_master_ctrl";
-	rename -uid "1DF9EC79-4042-C555-86FD-969A3C7C75D2";
-	setAttr ".t" -type "double3" -6.6309999999999993 -1.332252049948039 2.2919812848712091 ;
+	rename -uid "EF28EBD7-43E2-F155-96F9-2980253981FF";
+	setAttr ".t" -type "double3" -6.6310404327517265 -1.3980658411368054 8.8817841970012523e-16 ;
 	setAttr ".ds" 2;
 createNode joint -n "lip_bottom_03_r_ctrl_dst" -p "lip_bottom_03_r_ctrl_offset";
-	rename -uid "6D482956-4518-84AC-E3D2-AC8DC2E8C734";
+	rename -uid "465F2B3A-4D77-760B-F496-99B615C706AB";
 	setAttr ".ds" 2;
 createNode transform -n "lip_bottom_03_r_ctrl" -p "lip_bottom_03_r_ctrl_dst";
-	rename -uid "7DA40A1B-4CBF-312F-CB29-9B870403B616";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
+	rename -uid "FBA3A8F6-42ED-DC33-8C3D-96BC812AB616";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
 	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
 	addAttr -ci true -k true -sn "wtCorner" -ln "wtCorner" -at "double";
 	addAttr -ci true -k true -sn "wtJaw" -ln "wtJaw" -at "double";
 	setAttr -k on ".wtCorner" 0.75;
-	setAttr -k on ".wtJaw" 0.7370000000000001;
+	setAttr -k on ".wtJaw" 0.66666666666666674;
 createNode nurbsCurve -n "lip_bottom_03_r_ctrlShape" -p "lip_bottom_03_r_ctrl";
-	rename -uid "45052C45-45EC-DD12-E2DE-7795A77BAF28";
+	rename -uid "17FBEFB4-4070-5EC1-43D5-BFB36945101E";
 	setAttr -k off ".v";
+	setAttr ".ove" yes;
+	setAttr ".ovc" 13;
 	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		-2.3261618824439053e-15 -1.4382674709732144 -0.55532917808478388
-		-2.3261618824439053e-15 1.5078200733932445e-15 -1.1966246454978204
-		-2.3261618824439053e-15 1.4382674709732175 -0.55532917808478366
-		-2.3261618824439053e-15 1.4382674709732164 0.72726175674128779
-		-2.3261618824439033e-15 1.5681328763289732e-15 1.3685572241543278
-		-2.3261618824439033e-15 -1.4382674709732148 0.72726175674128835
-		;
-createNode transform -n "lip_l";
-	rename -uid "098F31D4-4B68-53C3-F95D-7AAF8088592F";
-	setAttr ".t" -type "double3" 8.4599859217225948 23.703690081043622 2.5036974936922727 ;
-createNode locator -n "lip_lShape" -p "lip_l";
-	rename -uid "0823FDFE-43AF-E527-B6C3-29A4442953F0";
-	setAttr -k off ".v";
-createNode transform -n "lip_r";
-	rename -uid "E58BCF59-41C6-730C-2925-8FAA105551E4";
-	setAttr ".t" -type "double3" -8.4599859217225948 23.703690081043622 2.5036974936922727 ;
-createNode locator -n "lip_rShape" -p "lip_r";
-	rename -uid "ADEE3515-4555-8435-0E97-8CAA9412BDE8";
-	setAttr -k off ".v";
-createNode transform -n "locator3";
-	rename -uid "6381085E-4C91-6F05-1839-B083BD887BAB";
-	setAttr ".t" -type "double3" 0 23.703690081043622 2.503697395324707 ;
-	setAttr ".s" -type "double3" 1 1.0000000000000029 1 ;
-createNode locator -n "locatorShape3" -p "locator3";
-	rename -uid "02FB6120-466B-A62C-524C-BE98F1C3D968";
-	setAttr -k off ".v";
-createNode transform -n "SDK_grp";
-	rename -uid "91720339-4253-A9F2-6C24-E3A1DD705556";
-	setAttr ".v" no;
-createNode joint -n "lip_up_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "10335834-4732-B3E5-35D3-119B298B50E6";
-	setAttr ".t" -type "double3" 0 27.684354142946443 7.1966298427834943 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_up_sdk_ctrl_dst" -p "lip_up_sdk_ctrl_offset";
-	rename -uid "D002E51E-48CE-07EA-9B4F-AA9985B81440";
-	setAttr ".ds" 2;
-createNode transform -n "lip_up_sdk_ctrl" -p "lip_up_sdk_ctrl_dst";
-	rename -uid "5791B7B1-43FE-950D-71FA-7AB87337CC90";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_up_sdk_ctrlShape" -p "lip_up_sdk_ctrl";
-	rename -uid "C885BC38-41A1-B86F-5FCB-9CA411BF84A8";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_up_01_l_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "CBFAB22F-4511-D494-B252-79AFAD966975";
-	setAttr ".t" -type "double3" 2.1571238348868174 27.404726979164824 6.9315978436432397 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_up_01_l_sdk_ctrl_dst" -p "lip_up_01_l_sdk_ctrl_offset";
-	rename -uid "7371F81D-450A-06C5-2864-11978079B5F4";
-	setAttr ".ds" 2;
-createNode transform -n "lip_up_01_l_sdk_ctrl" -p "lip_up_01_l_sdk_ctrl_dst";
-	rename -uid "81489D42-4476-D9E8-BD68-B5B53163360B";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_up_01_l_sdk_ctrlShape" -p "lip_up_01_l_sdk_ctrl";
-	rename -uid "B0BC90F5-4B2F-10C4-342B-4A8108C45B73";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_up_02_l_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "6B0DBCFD-4F52-0705-BFD0-349D9F4C182A";
-	setAttr ".t" -type "double3" 4.4340878828229044 26.64573896318613 6.1234608132227617 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_up_02_l_sdk_ctrl_dst" -p "lip_up_02_l_sdk_ctrl_offset";
-	rename -uid "E683F38F-4190-12B5-3466-7594BECE4BDE";
-	setAttr ".ds" 2;
-createNode transform -n "lip_up_02_l_sdk_ctrl" -p "lip_up_02_l_sdk_ctrl_dst";
-	rename -uid "F9992B1F-4DCA-4D09-FFA9-0B951E374277";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_up_02_l_sdk_ctrlShape" -p "lip_up_02_l_sdk_ctrl";
-	rename -uid "66D0A437-4235-721A-65FC-FE9569BDD451";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_up_03_l_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "C03C0205-4E41-C750-4223-D786CE58CC19";
-	setAttr ".t" -type "double3" 6.6311584553928107 25.167709668911829 4.7956786801959179 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_up_03_l_sdk_ctrl_dst" -p "lip_up_03_l_sdk_ctrl_offset";
-	rename -uid "C1AF25DA-4F98-5EE2-8D5F-9E98B6252663";
-	setAttr ".ds" 2;
-createNode transform -n "lip_up_03_l_sdk_ctrl" -p "lip_up_03_l_sdk_ctrl_dst";
-	rename -uid "4897410B-4789-E6E4-9301-D195E668453A";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_up_03_l_sdk_ctrlShape" -p "lip_up_03_l_sdk_ctrl";
-	rename -uid "C80FC4AD-49DD-B648-30CC-639165200E89";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_bottom_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "1D4EBB82-4FCB-3ACC-3DC9-6F8920570BEE";
-	setAttr ".t" -type "double3" 0 20.17436745852568 7.196629842783496 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_bottom_sdk_ctrl_dst" -p "lip_bottom_sdk_ctrl_offset";
-	rename -uid "5CA765CC-4E45-435C-B9EB-03AB3D21FCF0";
-	setAttr ".ds" 2;
-createNode transform -n "lip_bottom_sdk_ctrl" -p "lip_bottom_sdk_ctrl_dst";
-	rename -uid "99590425-4DE9-1D9A-12D2-C2A4B2BA8A77";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_bottom_sdk_ctrlShape" -p "lip_bottom_sdk_ctrl";
-	rename -uid "702F7E15-401C-B39F-2E8A-E1A3C7B536AD";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_bottom_01_l_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "D985ED34-46FD-224B-71A6-B898C02DA5C6";
-	setAttr ".t" -type "double3" 2.2769640479360853 20.613781573039656 6.9315978436432424 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_bottom_01_l_sdk_ctrl_dst" -p "lip_bottom_01_l_sdk_ctrl_offset";
-	rename -uid "E978F0C7-4B35-EDDE-2289-D1A5ACF43AD3";
-	setAttr ".ds" 2;
-createNode transform -n "lip_bottom_01_l_sdk_ctrl" -p "lip_bottom_01_l_sdk_ctrl_dst";
-	rename -uid "5166A1AA-4FB5-926A-13BF-BEBB085E1059";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_bottom_01_l_sdk_ctrlShape" -p "lip_bottom_01_l_sdk_ctrl";
-	rename -uid "003073C2-41CC-64F2-83DB-FA92C9CBBA15";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_bottom_02_l_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "2CBE07EE-470F-3453-B500-7B85B1E3D310";
-	setAttr ".t" -type "double3" 4.5938748335552617 21.093142425236728 6.1234608132227626 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_bottom_02_l_sdk_ctrl_dst" -p "lip_bottom_02_l_sdk_ctrl_offset";
-	rename -uid "5A9D267B-4DC6-E24E-5BB5-2DA217386306";
-	setAttr ".ds" 2;
-createNode transform -n "lip_bottom_02_l_sdk_ctrl" -p "lip_bottom_02_l_sdk_ctrl_dst";
-	rename -uid "F926122E-481B-A235-A02C-8096276793F3";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_bottom_02_l_sdk_ctrlShape" -p "lip_bottom_02_l_sdk_ctrl";
-	rename -uid "AC1A72AE-4297-9085-B397-00843A17936C";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_bottom_03_l_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "EC12A677-42D6-D9E1-0DBE-4B90FEA742D8";
-	setAttr ".t" -type "double3" 6.6311584553928107 22.371438031095582 4.7956786801959161 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_bottom_03_l_sdk_ctrl_dst" -p "lip_bottom_03_l_sdk_ctrl_offset";
-	rename -uid "4644764F-4DD7-C524-E859-82A9A58B06DA";
-	setAttr ".ds" 2;
-createNode transform -n "lip_bottom_03_l_sdk_ctrl" -p "lip_bottom_03_l_sdk_ctrl_dst";
-	rename -uid "35030230-4A19-240F-F88F-CAA395B85C1C";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_bottom_03_l_sdk_ctrlShape" -p "lip_bottom_03_l_sdk_ctrl";
-	rename -uid "8568322B-4D6B-968B-DB02-B2B095C27CC0";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_up_01_r_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "148B88C3-44EA-0BF5-2163-D885750F064F";
-	setAttr ".t" -type "double3" -2.15712 27.404726885955764 6.9315978436432388 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_up_01_r_sdk_ctrl_dst" -p "lip_up_01_r_sdk_ctrl_offset";
-	rename -uid "10676873-4EC2-4352-B5CD-44A9EDB6ABC4";
-	setAttr ".ds" 2;
-createNode transform -n "lip_up_01_r_sdk_ctrl" -p "lip_up_01_r_sdk_ctrl_dst";
-	rename -uid "6BA3E086-4367-C948-FCFD-0EA07F62EB69";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_up_01_r_sdk_ctrlShape" -p "lip_up_01_r_sdk_ctrl";
-	rename -uid "66E7B319-4323-B74B-109D-7A9EE7BEB4B1";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_up_02_r_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "F6F3CDDA-4587-C5C7-1946-AE9386E4E10F";
-	setAttr ".t" -type "double3" -4.43409 26.645736885955767 6.1234608132227617 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_up_02_r_sdk_ctrl_dst" -p "lip_up_02_r_sdk_ctrl_offset";
-	rename -uid "227B4A06-41CF-342A-7FA8-599D8248AB6B";
-	setAttr ".ds" 2;
-createNode transform -n "lip_up_02_r_sdk_ctrl" -p "lip_up_02_r_sdk_ctrl_dst";
-	rename -uid "AB3F1923-42F2-3549-C913-A3BDE6A763EC";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_up_02_r_sdk_ctrlShape" -p "lip_up_02_r_sdk_ctrl";
-	rename -uid "711507E7-43A4-F591-BC9E-35A857628A1C";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_up_03_r_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "19528A05-41E8-567B-27BA-8CABE6B17B82";
-	setAttr ".t" -type "double3" -6.63116 25.16770688595577 4.7956786801959161 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_up_03_r_sdk_ctrl_dst" -p "lip_up_03_r_sdk_ctrl_offset";
-	rename -uid "9EACCA28-4390-F4BB-DD4D-B9B2C66C90CC";
-	setAttr ".ds" 2;
-createNode transform -n "lip_up_03_r_sdk_ctrl" -p "lip_up_03_r_sdk_ctrl_dst";
-	rename -uid "FE65A81E-426D-A17B-C3EF-F6807905712B";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_up_03_r_sdk_ctrlShape" -p "lip_up_03_r_sdk_ctrl";
-	rename -uid "067AA1D3-4FC6-8342-6B18-65AF22AB00FF";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_bottom_01_r_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "AB2F7521-454E-00C7-419F-FA8CCC6206F6";
-	setAttr ".t" -type "double3" -2.277 20.613781573039656 6.9315978436432424 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_bottom_01_r_sdk_ctrl_dst" -p "lip_bottom_01_r_sdk_ctrl_offset";
-	rename -uid "5238D918-4110-55F1-3E19-0C9E7010D460";
-	setAttr ".ds" 2;
-createNode transform -n "lip_bottom_01_r_sdk_ctrl" -p "lip_bottom_01_r_sdk_ctrl_dst";
-	rename -uid "862393FA-4ABB-BA0C-83E6-BA936E7AE5A6";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_bottom_01_r_sdk_ctrlShape" -p "lip_bottom_01_r_sdk_ctrl";
-	rename -uid "322D0302-45A4-5E53-07B2-D5AC0A1E68B3";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_bottom_02_r_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "1434169F-4AE8-9B2B-57C0-DFB270E71693";
-	setAttr ".t" -type "double3" -4.594 21.093142425236728 6.1234608132227626 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_bottom_02_r_sdk_ctrl_dst" -p "lip_bottom_02_r_sdk_ctrl_offset";
-	rename -uid "D34492C2-4DFB-9147-27BB-28871BABF0A9";
-	setAttr ".ds" 2;
-createNode transform -n "lip_bottom_02_r_sdk_ctrl" -p "lip_bottom_02_r_sdk_ctrl_dst";
-	rename -uid "D42EB0BA-4A6A-061C-D3F1-36944BE88C3D";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_bottom_02_r_sdk_ctrlShape" -p "lip_bottom_02_r_sdk_ctrl";
-	rename -uid "EAFBA306-4BA0-485C-AA57-738E3605AEF7";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		;
-createNode joint -n "lip_bottom_03_r_sdk_ctrl_offset" -p "SDK_grp";
-	rename -uid "56D05E42-44D8-5EBA-42E5-4D83BFBF4471";
-	setAttr ".t" -type "double3" -6.6309999999999993 22.371438031095582 4.7956786801959161 ;
-	setAttr ".ds" 2;
-createNode joint -n "lip_bottom_03_r_sdk_ctrl_dst" -p "lip_bottom_03_r_sdk_ctrl_offset";
-	rename -uid "3A8E0C19-44B3-EFCE-2062-BBB803D97F5E";
-	setAttr ".ds" 2;
-createNode transform -n "lip_bottom_03_r_sdk_ctrl" -p "lip_bottom_03_r_sdk_ctrl_dst";
-	rename -uid "620B86A0-47F7-44D7-3663-A7A7FF79B13F";
-	addAttr -s false -ci true -h true -sn "MUE_Control" -ln "MUE_Control" -at "message";
-	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
-createNode nurbsCurve -n "lip_bottom_03_r_sdk_ctrlShape" -p "lip_bottom_03_r_sdk_ctrl";
-	rename -uid "A430D3E6-48D4-C71C-C628-368407E2228D";
-	setAttr -k off ".v";
-	setAttr ".cc" -type "nurbsCurve" 
-		1 6 0 no 3
-		7 0 0.16666666666666666 0.33333333333333331 0.5 0.66666666666666663 0.83333333333333337
-		 1
-		7
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
-		-2.6184076451725127e-15 -1.6189632244522032 -0.62509758089444989
-		-2.6184076451725127e-15 1.6972540206743966e-15 -1.3469617672874457
-		-2.6184076451725127e-15 1.6189632244522076 -0.62509758089444933
-		-2.6184076451725116e-15 1.6189632244522059 0.81863079189154331
-		-2.6184076451725092e-15 1.7651441815013715e-15 1.5404949782845438
-		-2.6184076451725092e-15 -1.6189632244522034 0.81863079189154442
+		1 15 0 no 3
+		16 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30
+		16
+		0.99984154460718955 -1 -1
+		-1.0001584553928105 -1 -1
+		-1.0001584553928105 -1 1
+		0.99984154460718955 -1 1
+		0.99984154460718955 -1 -1
+		0.99984154460718955 1 -1
+		0.99984154460718955 1 1
+		-1.0001584553928105 1 1
+		-1.0001584553928105 1 -1
+		0.99984154460718955 1 -1
+		-1.0001584553928105 1 -1
+		-1.0001584553928105 -1 -1
+		-1.0001584553928105 -1 1
+		-1.0001584553928105 1 1
+		0.99984154460718955 1 1
+		0.99984154460718955 -1 1
 		;
 createNode transform -n "lip_geo";
 	rename -uid "9377ACB4-40E5-1C63-36F5-739D96384EA6";
@@ -1820,22 +1389,228 @@ createNode mesh -n "lip_geoShape3Orig" -p "lip_geo";
 	setAttr ".pd[0]" -type "dataPolyComponent" Index_Data UV 0 ;
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".vcs" 2;
+createNode transform -n "octagon_z";
+	rename -uid "8F8430F3-4514-E38C-A28F-049F2256F5EE";
+createNode nurbsCurve -n "octagon_zShape" -p "octagon_z";
+	rename -uid "D82B1931-4B4F-DF48-9B52-20A8AE3FE3D7";
+	setAttr -k off ".v";
+	setAttr ".cc" -type "nurbsCurve" 
+		1 8 0 no 3
+		9 0 1 2 3 4 5 6 7 8
+		9
+		0 1 4.4408920985006262e-16
+		-0.70710678118654757 0.70710678118654757 3.1401849173675503e-16
+		-1 6.123233995736766e-17 2.7192621468937821e-32
+		-0.70710678118654757 -0.70710678118654746 -3.1401849173675498e-16
+		-1.2246467991473532e-16 -1 -4.4408920985006262e-16
+		0.70710678118654746 -0.70710678118654768 -3.1401849173675508e-16
+		1 -1.8369701987210297e-16 -8.1577864406813458e-32
+		0.70710678118654768 0.70710678118654735 3.1401849173675493e-16
+		0 1 4.4408920985006262e-16
+		;
+createNode transform -n "mouth_settings_grp";
+	rename -uid "88A7CE9D-4B43-18F3-CB7A-DD93A6F4519A";
+createNode joint -n "lip_up_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "AFC6869D-420A-5B4F-773C-53A33E52C8E3";
+	setAttr ".t" -type "double3" 0 27.684354142946443 7.1966298427834943 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_up_sdk_ctrl_dst" -p "lip_up_sdk_ctrl_offset";
+	rename -uid "276538A5-4A74-0A95-9D12-37B01B31DD04";
+	setAttr ".ds" 2;
+createNode transform -n "lip_up_sdk_ctrl" -p "lip_up_sdk_ctrl_dst";
+	rename -uid "937A245F-4476-A6AB-8397-52B10E08A9E6";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_up_01_l_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "89246BF5-46D3-67C1-4440-C2A94B9F11D3";
+	setAttr ".t" -type "double3" 2.1571238348868174 27.404726979164824 6.9315978436432397 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_up_01_l_sdk_ctrl_dst" -p "lip_up_01_l_sdk_ctrl_offset";
+	rename -uid "A88F981E-4B4A-6E2F-26C8-199390BBFB9B";
+	setAttr ".ds" 2;
+createNode transform -n "lip_up_01_l_sdk_ctrl" -p "lip_up_01_l_sdk_ctrl_dst";
+	rename -uid "65785DD5-4EAA-B438-7993-0898F5A5C22E";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_up_02_l_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "714FDDCF-42E0-D432-D523-9BA79D8A9DDA";
+	setAttr ".t" -type "double3" 4.4340878828229044 26.64573896318613 6.1234608132227617 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_up_02_l_sdk_ctrl_dst" -p "lip_up_02_l_sdk_ctrl_offset";
+	rename -uid "2128CA6A-4E32-FB95-0D21-549FDAFAEB7F";
+	setAttr ".ds" 2;
+createNode transform -n "lip_up_02_l_sdk_ctrl" -p "lip_up_02_l_sdk_ctrl_dst";
+	rename -uid "75C443ED-4BB2-30F5-33EE-2D82FD150E84";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_up_03_l_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "61687816-4AD9-2F1F-A821-B68BE50BC243";
+	setAttr ".t" -type "double3" 6.6311584553928107 25.167709668911829 4.7956786801959179 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_up_03_l_sdk_ctrl_dst" -p "lip_up_03_l_sdk_ctrl_offset";
+	rename -uid "7BC807FD-4E0A-B745-0B9E-0688A3857BB0";
+	setAttr ".ds" 2;
+createNode transform -n "lip_up_03_l_sdk_ctrl" -p "lip_up_03_l_sdk_ctrl_dst";
+	rename -uid "C2408707-4368-DFA8-FCB5-F8B6FC57400F";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_bottom_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "709A56CB-4544-2D53-F088-C4BD299CCD53";
+	setAttr ".t" -type "double3" 0 20.17436745852568 7.1966298427834978 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_bottom_sdk_ctrl_dst" -p "lip_bottom_sdk_ctrl_offset";
+	rename -uid "F549B381-4E9D-049F-66EE-28B49C99AC3C";
+	setAttr ".ds" 2;
+createNode transform -n "lip_bottom_sdk_ctrl" -p "lip_bottom_sdk_ctrl_dst";
+	rename -uid "07E74568-47BA-F57B-8ACF-3488372BF87C";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_bottom_01_l_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "943F59B0-4167-1105-03F9-A5807A0E4834";
+	setAttr ".t" -type "double3" 2.2769640479360862 20.613781573039653 6.9315978436432442 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_bottom_01_l_sdk_ctrl_dst" -p "lip_bottom_01_l_sdk_ctrl_offset";
+	rename -uid "9653565F-41B0-BB0F-A242-8EA0F3331407";
+	setAttr ".ds" 2;
+createNode transform -n "lip_bottom_01_l_sdk_ctrl" -p "lip_bottom_01_l_sdk_ctrl_dst";
+	rename -uid "00CD32F9-4C5A-40D2-B6BE-CB987FF8A0D1";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_bottom_02_l_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "12394F47-4CFD-1C87-30B1-80BA801CE295";
+	setAttr ".t" -type "double3" 4.5938748335552617 21.093142425236728 6.1234608132227635 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_bottom_02_l_sdk_ctrl_dst" -p "lip_bottom_02_l_sdk_ctrl_offset";
+	rename -uid "5876FC47-448F-4C0A-B3A5-65AF33694A6E";
+	setAttr ".ds" 2;
+createNode transform -n "lip_bottom_02_l_sdk_ctrl" -p "lip_bottom_02_l_sdk_ctrl_dst";
+	rename -uid "FD91D78C-4D26-678D-5F3E-CCA537283127";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_bottom_03_l_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "6E736DE5-416A-5AC5-8FF3-55BF161A34F5";
+	setAttr ".t" -type "double3" 6.6311584553928107 22.371438031095582 4.7956786801959179 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_bottom_03_l_sdk_ctrl_dst" -p "lip_bottom_03_l_sdk_ctrl_offset";
+	rename -uid "C94A904B-4431-C732-27DE-B79F1A455E49";
+	setAttr ".ds" 2;
+createNode transform -n "lip_bottom_03_l_sdk_ctrl" -p "lip_bottom_03_l_sdk_ctrl_dst";
+	rename -uid "6DB7130D-4127-3B3B-2F1B-AE941C87E044";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_up_01_r_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "AD94FDE5-469E-0F98-2554-C0943578E67E";
+	setAttr ".t" -type "double3" -2.1571199999999995 27.404726885955764 6.9315978436432388 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_up_01_r_sdk_ctrl_dst" -p "lip_up_01_r_sdk_ctrl_offset";
+	rename -uid "E4E808ED-41E7-4D1E-1AAE-BE9A3D0EF0F6";
+	setAttr ".ds" 2;
+createNode transform -n "lip_up_01_r_sdk_ctrl" -p "lip_up_01_r_sdk_ctrl_dst";
+	rename -uid "11B68923-491A-4BBF-A1D1-01B35B6710B4";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_up_02_r_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "B0ED9616-462A-A920-B66B-259020D9B5A7";
+	setAttr ".t" -type "double3" -4.43409 26.645736885955767 6.1234608132227617 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_up_02_r_sdk_ctrl_dst" -p "lip_up_02_r_sdk_ctrl_offset";
+	rename -uid "6F78F24A-42EB-456A-9338-D99CCDC75894";
+	setAttr ".ds" 2;
+createNode transform -n "lip_up_02_r_sdk_ctrl" -p "lip_up_02_r_sdk_ctrl_dst";
+	rename -uid "4536AE52-4A5A-FFF8-A87A-80B6805DEF8F";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_up_03_r_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "509187CE-4166-6DB9-487D-CF9B441FD08C";
+	setAttr ".t" -type "double3" -6.63116 25.16770688595577 4.7956786801959161 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_up_03_r_sdk_ctrl_dst" -p "lip_up_03_r_sdk_ctrl_offset";
+	rename -uid "213191A0-4355-F899-5FB7-68942CA7997D";
+	setAttr ".ds" 2;
+createNode transform -n "lip_up_03_r_sdk_ctrl" -p "lip_up_03_r_sdk_ctrl_dst";
+	rename -uid "287D477F-4FAB-E776-92B8-AB9C73E49D77";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_bottom_01_r_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "834EF0CB-4B16-C3EA-6B9B-039658E64745";
+	setAttr ".t" -type "double3" -2.277000000000001 20.613781573039656 6.9315978436432424 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_bottom_01_r_sdk_ctrl_dst" -p "lip_bottom_01_r_sdk_ctrl_offset";
+	rename -uid "48DC5F12-4D41-5479-7AA5-F591CBC77098";
+	setAttr ".ds" 2;
+createNode transform -n "lip_bottom_01_r_sdk_ctrl" -p "lip_bottom_01_r_sdk_ctrl_dst";
+	rename -uid "CC8F770D-4F74-9EE7-8EFF-9BBCEF346883";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_bottom_02_r_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "FA00D2CF-4064-1868-02AC-268BC8D26EB2";
+	setAttr ".t" -type "double3" -4.594 21.093142425236728 6.1234608132227635 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_bottom_02_r_sdk_ctrl_dst" -p "lip_bottom_02_r_sdk_ctrl_offset";
+	rename -uid "7EE2C4DB-4A6C-1A1D-38AF-699C5464753F";
+	setAttr ".ds" 2;
+createNode transform -n "lip_bottom_02_r_sdk_ctrl" -p "lip_bottom_02_r_sdk_ctrl_dst";
+	rename -uid "6E890C6A-43C6-3AD3-0FA9-0584D2EAB099";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "lip_bottom_03_r_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "D38A0E08-42CD-ADFE-807C-1993C979D88D";
+	setAttr ".t" -type "double3" -6.6309999999999993 22.371438031095582 4.7956786801959179 ;
+	setAttr ".ds" 2;
+createNode joint -n "lip_bottom_03_r_sdk_ctrl_dst" -p "lip_bottom_03_r_sdk_ctrl_offset";
+	rename -uid "BD90EF24-4975-38D1-B3BA-459C27207D39";
+	setAttr ".ds" 2;
+createNode transform -n "lip_bottom_03_r_sdk_ctrl" -p "lip_bottom_03_r_sdk_ctrl_dst";
+	rename -uid "83A4B8ED-4970-A3E9-49DB-52B5A9DC742D";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+createNode joint -n "jaw_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "E0B23D0C-45AE-0E82-A1CE-D78F1995D49F";
+	setAttr ".t" -type "double3" 0 21.338128624816161 0.32196966617824962 ;
+	setAttr ".jo" -type "double3" 90 -61.771223818630467 -90 ;
+	setAttr ".ds" 2;
+createNode joint -n "jaw_sdk_ctrl_dst" -p "jaw_sdk_ctrl_offset";
+	rename -uid "3DF7C9E2-4859-ED3E-6BCE-5F82B3308620";
+	setAttr ".t" -type "double3" 0 3.5527136788005009e-15 0 ;
+	setAttr ".ds" 2;
+createNode transform -n "jaw_sdk_ctrl" -p "jaw_sdk_ctrl_dst";
+	rename -uid "01BFBC3D-4248-1D08-0DD4-B58C2C7701FD";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	setAttr ".rp" -type "double3" 1.7763568394002505e-15 -3.5527136788005009e-15 0 ;
+	setAttr ".sp" -type "double3" 1.7763568394002505e-15 -3.5527136788005009e-15 0 ;
+createNode joint -n "jaw_tip_sdk_ctrl_offset" -p "mouth_settings_grp";
+	rename -uid "3293D9B7-411C-58E9-899B-B6A4B1CBF0A4";
+	setAttr ".t" -type "double3" 0 18.068586344394692 6.4122935218653101 ;
+	setAttr ".s" -type "double3" 0.99999999999999989 1 1 ;
+	setAttr ".jo" -type "double3" 90 -61.771223818630467 -90 ;
+	setAttr ".ds" 2;
+createNode joint -n "jaw_tip_sdk_ctrl_dst" -p "jaw_tip_sdk_ctrl_offset";
+	rename -uid "D8FA382B-4F0F-8BD5-62B2-798222F9A303";
+	setAttr ".t" -type "double3" -2.2204460492503131e-15 0 0 ;
+	setAttr ".ds" 2;
+createNode transform -n "jaw_tip_sdk_ctrl" -p "jaw_tip_sdk_ctrl_dst";
+	rename -uid "0408C64F-4A2E-24DD-0032-A5A347F981C8";
+	addAttr -s false -ci true -h true -sn "mueControlTag" -ln "mueControlTag" -at "message";
+	addAttr -ci true -sn "matrixSum" -ln "matrixSum" -dt "matrix";
+	setAttr ".rp" -type "double3" 1.7763568394002505e-15 0 0 ;
+	setAttr ".sp" -type "double3" 1.7763568394002505e-15 0 0 ;
 createNode lightLinker -s -n "lightLinker1";
-	rename -uid "92BE4D9C-448D-EF84-5679-659669036CB2";
+	rename -uid "4E73336D-43A8-AC7D-E69A-72872879D5B1";
 	setAttr -s 2 ".lnk";
 	setAttr -s 2 ".slnk";
 createNode shapeEditorManager -n "shapeEditorManager";
-	rename -uid "36A037DE-49D2-3585-F873-39BBF41DD893";
+	rename -uid "8EDA371F-4BC0-50A7-43E0-BF84B098A673";
 	setAttr ".bsdt[0].bscd" -type "Int32Array" 0 ;
 createNode poseInterpolatorManager -n "poseInterpolatorManager";
-	rename -uid "7EC1589D-4353-D564-F401-06B1A49759F9";
+	rename -uid "6748D172-47E1-888B-406D-A29483355A36";
 createNode displayLayerManager -n "layerManager";
-	rename -uid "8DF704BA-4EC5-682D-BF22-2AA39E00CBD1";
+	rename -uid "2E2BFF5F-43AF-FEF9-DA41-74BEE5E1BC03";
 createNode displayLayer -n "defaultLayer";
 	rename -uid "227AB1C1-4658-2C08-DBDF-56A28036245B";
 	setAttr ".ufem" -type "stringArray" 0  ;
 createNode renderLayerManager -n "renderLayerManager";
-	rename -uid "F18C1407-4E6E-6894-FAEA-ADA916321B15";
+	rename -uid "AC13E36B-4C95-7BD9-51A6-1BB20BD546D8";
 createNode renderLayer -n "defaultRenderLayer";
 	rename -uid "1AEA4170-423E-E9DD-D4E5-DB805F60AF93";
 	setAttr ".g" yes;
@@ -1845,17 +1620,17 @@ createNode script -n "uiConfigurationScriptNode";
 		"// Maya Mel UI Configuration File.\n//\n//  This script is machine generated.  Edit at your own risk.\n//\n//\n\nglobal string $gMainPane;\nif (`paneLayout -exists $gMainPane`) {\n\n\tglobal int $gUseScenePanelConfig;\n\tint    $useSceneConfig = $gUseScenePanelConfig;\n\tint    $nodeEditorPanelVisible = stringArrayContains(\"nodeEditorPanel1\", `getPanel -vis`);\n\tint    $nodeEditorWorkspaceControlOpen = (`workspaceControl -exists nodeEditorPanel1Window` && `workspaceControl -q -visible nodeEditorPanel1Window`);\n\tint    $menusOkayInPanels = `optionVar -q allowMenusInPanels`;\n\tint    $nVisPanes = `paneLayout -q -nvp $gMainPane`;\n\tint    $nPanes = 0;\n\tstring $editorName;\n\tstring $panelName;\n\tstring $itemFilterName;\n\tstring $panelConfig;\n\n\t//\n\t//  get current state of the UI\n\t//\n\tsceneUIReplacement -update $gMainPane;\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"modelPanel\" (localizedPanelLabel(\"Top View\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tmodelPanel -edit -l (localizedPanelLabel(\"Top View\")) -mbv $menusOkayInPanels  $panelName;\n"
 		+ "\t\t$editorName = $panelName;\n        modelEditor -e \n            -camera \"|top\" \n            -useInteractiveMode 0\n            -displayLights \"default\" \n            -displayAppearance \"smoothShaded\" \n            -activeOnly 0\n            -ignorePanZoom 0\n            -wireframeOnShaded 0\n            -headsUpDisplay 1\n            -holdOuts 1\n            -selectionHiliteDisplay 1\n            -useDefaultMaterial 0\n            -bufferMode \"double\" \n            -twoSidedLighting 0\n            -backfaceCulling 0\n            -xray 0\n            -jointXray 1\n            -activeComponentsXray 0\n            -displayTextures 0\n            -smoothWireframe 0\n            -lineWidth 1\n            -textureAnisotropic 0\n            -textureHilight 1\n            -textureSampling 2\n            -textureDisplay \"modulate\" \n            -textureMaxSize 32768\n            -fogging 0\n            -fogSource \"fragment\" \n            -fogMode \"linear\" \n            -fogStart 0\n            -fogEnd 100\n            -fogDensity 0.1\n            -fogColor 0.5 0.5 0.5 1 \n"
 		+ "            -depthOfFieldPreview 1\n            -maxConstantTransparency 1\n            -rendererName \"vp2Renderer\" \n            -objectFilterShowInHUD 1\n            -isFiltered 0\n            -colorResolution 256 256 \n            -bumpResolution 512 512 \n            -textureCompression 0\n            -transparencyAlgorithm \"frontAndBackCull\" \n            -transpInShadows 0\n            -cullingOverride \"none\" \n            -lowQualityLighting 0\n            -maximumNumHardwareLights 1\n            -occlusionCulling 0\n            -shadingModel 0\n            -useBaseRenderer 0\n            -useReducedRenderer 0\n            -smallObjectCulling 0\n            -smallObjectThreshold -1 \n            -interactiveDisableShadows 0\n            -interactiveBackFaceCull 0\n            -sortTransparent 1\n            -controllers 1\n            -nurbsCurves 1\n            -nurbsSurfaces 1\n            -polymeshes 1\n            -subdivSurfaces 1\n            -planes 1\n            -lights 1\n            -cameras 1\n            -controlVertices 1\n"
-		+ "            -hulls 1\n            -grid 1\n            -imagePlane 1\n            -joints 1\n            -ikHandles 1\n            -deformers 1\n            -dynamics 1\n            -particleInstancers 1\n            -fluids 1\n            -hairSystems 1\n            -follicles 1\n            -nCloths 1\n            -nParticles 1\n            -nRigids 1\n            -dynamicConstraints 1\n            -locators 1\n            -manipulators 1\n            -pluginShapes 1\n            -dimensions 1\n            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 1\n            -height 1\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"modelPanel\" (localizedPanelLabel(\"Side View\")) `;\n"
+		+ "            -hulls 1\n            -grid 1\n            -imagePlane 1\n            -joints 1\n            -ikHandles 1\n            -deformers 1\n            -dynamics 1\n            -particleInstancers 1\n            -fluids 1\n            -hairSystems 1\n            -follicles 1\n            -nCloths 1\n            -nParticles 1\n            -nRigids 1\n            -dynamicConstraints 1\n            -locators 1\n            -manipulators 1\n            -pluginShapes 1\n            -dimensions 1\n            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 508\n            -height 340\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"modelPanel\" (localizedPanelLabel(\"Side View\")) `;\n"
 		+ "\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tmodelPanel -edit -l (localizedPanelLabel(\"Side View\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        modelEditor -e \n            -camera \"|side\" \n            -useInteractiveMode 0\n            -displayLights \"default\" \n            -displayAppearance \"smoothShaded\" \n            -activeOnly 0\n            -ignorePanZoom 0\n            -wireframeOnShaded 0\n            -headsUpDisplay 1\n            -holdOuts 1\n            -selectionHiliteDisplay 1\n            -useDefaultMaterial 0\n            -bufferMode \"double\" \n            -twoSidedLighting 0\n            -backfaceCulling 0\n            -xray 0\n            -jointXray 1\n            -activeComponentsXray 0\n            -displayTextures 0\n            -smoothWireframe 0\n            -lineWidth 1\n            -textureAnisotropic 0\n            -textureHilight 1\n            -textureSampling 2\n            -textureDisplay \"modulate\" \n            -textureMaxSize 32768\n            -fogging 0\n"
 		+ "            -fogSource \"fragment\" \n            -fogMode \"linear\" \n            -fogStart 0\n            -fogEnd 100\n            -fogDensity 0.1\n            -fogColor 0.5 0.5 0.5 1 \n            -depthOfFieldPreview 1\n            -maxConstantTransparency 1\n            -rendererName \"vp2Renderer\" \n            -objectFilterShowInHUD 1\n            -isFiltered 0\n            -colorResolution 256 256 \n            -bumpResolution 512 512 \n            -textureCompression 0\n            -transparencyAlgorithm \"frontAndBackCull\" \n            -transpInShadows 0\n            -cullingOverride \"none\" \n            -lowQualityLighting 0\n            -maximumNumHardwareLights 1\n            -occlusionCulling 0\n            -shadingModel 0\n            -useBaseRenderer 0\n            -useReducedRenderer 0\n            -smallObjectCulling 0\n            -smallObjectThreshold -1 \n            -interactiveDisableShadows 0\n            -interactiveBackFaceCull 0\n            -sortTransparent 1\n            -controllers 1\n            -nurbsCurves 1\n"
-		+ "            -nurbsSurfaces 1\n            -polymeshes 1\n            -subdivSurfaces 1\n            -planes 1\n            -lights 1\n            -cameras 1\n            -controlVertices 1\n            -hulls 1\n            -grid 1\n            -imagePlane 1\n            -joints 1\n            -ikHandles 1\n            -deformers 1\n            -dynamics 1\n            -particleInstancers 1\n            -fluids 1\n            -hairSystems 1\n            -follicles 1\n            -nCloths 1\n            -nParticles 1\n            -nRigids 1\n            -dynamicConstraints 1\n            -locators 1\n            -manipulators 1\n            -pluginShapes 1\n            -dimensions 1\n            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 1\n            -height 1\n            -sceneRenderFilter 0\n            $editorName;\n"
+		+ "            -nurbsSurfaces 1\n            -polymeshes 1\n            -subdivSurfaces 1\n            -planes 1\n            -lights 1\n            -cameras 1\n            -controlVertices 1\n            -hulls 1\n            -grid 1\n            -imagePlane 1\n            -joints 1\n            -ikHandles 1\n            -deformers 1\n            -dynamics 1\n            -particleInstancers 1\n            -fluids 1\n            -hairSystems 1\n            -follicles 1\n            -nCloths 1\n            -nParticles 1\n            -nRigids 1\n            -dynamicConstraints 1\n            -locators 1\n            -manipulators 1\n            -pluginShapes 1\n            -dimensions 1\n            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 508\n            -height 339\n            -sceneRenderFilter 0\n            $editorName;\n"
 		+ "        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"modelPanel\" (localizedPanelLabel(\"Front View\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tmodelPanel -edit -l (localizedPanelLabel(\"Front View\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        modelEditor -e \n            -camera \"|front\" \n            -useInteractiveMode 0\n            -displayLights \"default\" \n            -displayAppearance \"smoothShaded\" \n            -activeOnly 0\n            -ignorePanZoom 0\n            -wireframeOnShaded 0\n            -headsUpDisplay 1\n            -holdOuts 1\n            -selectionHiliteDisplay 1\n            -useDefaultMaterial 0\n            -bufferMode \"double\" \n            -twoSidedLighting 0\n            -backfaceCulling 0\n            -xray 0\n            -jointXray 1\n            -activeComponentsXray 0\n            -displayTextures 0\n            -smoothWireframe 0\n"
 		+ "            -lineWidth 1\n            -textureAnisotropic 0\n            -textureHilight 1\n            -textureSampling 2\n            -textureDisplay \"modulate\" \n            -textureMaxSize 32768\n            -fogging 0\n            -fogSource \"fragment\" \n            -fogMode \"linear\" \n            -fogStart 0\n            -fogEnd 100\n            -fogDensity 0.1\n            -fogColor 0.5 0.5 0.5 1 \n            -depthOfFieldPreview 1\n            -maxConstantTransparency 1\n            -rendererName \"vp2Renderer\" \n            -objectFilterShowInHUD 1\n            -isFiltered 0\n            -colorResolution 256 256 \n            -bumpResolution 512 512 \n            -textureCompression 0\n            -transparencyAlgorithm \"frontAndBackCull\" \n            -transpInShadows 0\n            -cullingOverride \"none\" \n            -lowQualityLighting 0\n            -maximumNumHardwareLights 1\n            -occlusionCulling 0\n            -shadingModel 0\n            -useBaseRenderer 0\n            -useReducedRenderer 0\n            -smallObjectCulling 0\n"
 		+ "            -smallObjectThreshold -1 \n            -interactiveDisableShadows 0\n            -interactiveBackFaceCull 0\n            -sortTransparent 1\n            -controllers 1\n            -nurbsCurves 1\n            -nurbsSurfaces 1\n            -polymeshes 1\n            -subdivSurfaces 1\n            -planes 1\n            -lights 1\n            -cameras 1\n            -controlVertices 1\n            -hulls 1\n            -grid 1\n            -imagePlane 1\n            -joints 1\n            -ikHandles 1\n            -deformers 1\n            -dynamics 1\n            -particleInstancers 1\n            -fluids 1\n            -hairSystems 1\n            -follicles 1\n            -nCloths 1\n            -nParticles 1\n            -nRigids 1\n            -dynamicConstraints 1\n            -locators 1\n            -manipulators 1\n            -pluginShapes 1\n            -dimensions 1\n            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n"
-		+ "            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 1\n            -height 1\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"modelPanel\" (localizedPanelLabel(\"Persp View\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tmodelPanel -edit -l (localizedPanelLabel(\"Persp View\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        modelEditor -e \n            -camera \"|persp\" \n            -useInteractiveMode 0\n            -displayLights \"default\" \n            -displayAppearance \"smoothShaded\" \n            -activeOnly 0\n            -ignorePanZoom 0\n            -wireframeOnShaded 1\n            -headsUpDisplay 1\n            -holdOuts 1\n            -selectionHiliteDisplay 1\n            -useDefaultMaterial 0\n            -bufferMode \"double\" \n            -twoSidedLighting 0\n"
-		+ "            -backfaceCulling 0\n            -xray 0\n            -jointXray 1\n            -activeComponentsXray 0\n            -displayTextures 1\n            -smoothWireframe 0\n            -lineWidth 1\n            -textureAnisotropic 0\n            -textureHilight 1\n            -textureSampling 2\n            -textureDisplay \"modulate\" \n            -textureMaxSize 32768\n            -fogging 0\n            -fogSource \"fragment\" \n            -fogMode \"linear\" \n            -fogStart 0\n            -fogEnd 100\n            -fogDensity 0.1\n            -fogColor 0.5 0.5 0.5 1 \n            -depthOfFieldPreview 1\n            -maxConstantTransparency 1\n            -rendererName \"vp2Renderer\" \n            -objectFilterShowInHUD 1\n            -isFiltered 0\n            -colorResolution 256 256 \n            -bumpResolution 512 512 \n            -textureCompression 0\n            -transparencyAlgorithm \"frontAndBackCull\" \n            -transpInShadows 0\n            -cullingOverride \"none\" \n            -lowQualityLighting 0\n            -maximumNumHardwareLights 1\n"
-		+ "            -occlusionCulling 0\n            -shadingModel 0\n            -useBaseRenderer 0\n            -useReducedRenderer 0\n            -smallObjectCulling 0\n            -smallObjectThreshold -1 \n            -interactiveDisableShadows 0\n            -interactiveBackFaceCull 0\n            -sortTransparent 1\n            -controllers 1\n            -nurbsCurves 1\n            -nurbsSurfaces 1\n            -polymeshes 1\n            -subdivSurfaces 1\n            -planes 1\n            -lights 1\n            -cameras 1\n            -controlVertices 1\n            -hulls 1\n            -grid 1\n            -imagePlane 1\n            -joints 1\n            -ikHandles 1\n            -deformers 1\n            -dynamics 1\n            -particleInstancers 1\n            -fluids 1\n            -hairSystems 1\n            -follicles 1\n            -nCloths 1\n            -nParticles 1\n            -nRigids 1\n            -dynamicConstraints 1\n            -locators 1\n            -manipulators 1\n            -pluginShapes 1\n            -dimensions 1\n"
-		+ "            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 1023\n            -height 724\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"outlinerPanel\" (localizedPanelLabel(\"ToggledOutliner\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\toutlinerPanel -edit -l (localizedPanelLabel(\"ToggledOutliner\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        outlinerEditor -e \n            -docTag \"isolOutln_fromSeln\" \n            -showShapes 0\n            -showAssignedMaterials 0\n            -showTimeEditor 1\n            -showReferenceNodes 1\n            -showReferenceMembers 1\n"
+		+ "            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 508\n            -height 339\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"modelPanel\" (localizedPanelLabel(\"Persp View\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\tmodelPanel -edit -l (localizedPanelLabel(\"Persp View\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        modelEditor -e \n            -camera \"|persp\" \n            -useInteractiveMode 0\n            -displayLights \"default\" \n            -displayAppearance \"smoothShaded\" \n            -activeOnly 0\n            -ignorePanZoom 0\n            -wireframeOnShaded 1\n            -headsUpDisplay 1\n            -holdOuts 1\n            -selectionHiliteDisplay 1\n            -useDefaultMaterial 0\n            -bufferMode \"double\" \n"
+		+ "            -twoSidedLighting 0\n            -backfaceCulling 0\n            -xray 0\n            -jointXray 0\n            -activeComponentsXray 0\n            -displayTextures 1\n            -smoothWireframe 0\n            -lineWidth 1\n            -textureAnisotropic 0\n            -textureHilight 1\n            -textureSampling 2\n            -textureDisplay \"modulate\" \n            -textureMaxSize 32768\n            -fogging 0\n            -fogSource \"fragment\" \n            -fogMode \"linear\" \n            -fogStart 0\n            -fogEnd 100\n            -fogDensity 0.1\n            -fogColor 0.5 0.5 0.5 1 \n            -depthOfFieldPreview 1\n            -maxConstantTransparency 1\n            -rendererName \"vp2Renderer\" \n            -objectFilterShowInHUD 1\n            -isFiltered 0\n            -colorResolution 256 256 \n            -bumpResolution 512 512 \n            -textureCompression 0\n            -transparencyAlgorithm \"frontAndBackCull\" \n            -transpInShadows 0\n            -cullingOverride \"none\" \n            -lowQualityLighting 0\n"
+		+ "            -maximumNumHardwareLights 1\n            -occlusionCulling 0\n            -shadingModel 0\n            -useBaseRenderer 0\n            -useReducedRenderer 0\n            -smallObjectCulling 0\n            -smallObjectThreshold -1 \n            -interactiveDisableShadows 0\n            -interactiveBackFaceCull 0\n            -sortTransparent 1\n            -controllers 1\n            -nurbsCurves 1\n            -nurbsSurfaces 1\n            -polymeshes 1\n            -subdivSurfaces 1\n            -planes 1\n            -lights 1\n            -cameras 1\n            -controlVertices 1\n            -hulls 1\n            -grid 1\n            -imagePlane 1\n            -joints 1\n            -ikHandles 1\n            -deformers 1\n            -dynamics 1\n            -particleInstancers 1\n            -fluids 1\n            -hairSystems 1\n            -follicles 1\n            -nCloths 1\n            -nParticles 1\n            -nRigids 1\n            -dynamicConstraints 1\n            -locators 1\n            -manipulators 1\n            -pluginShapes 1\n"
+		+ "            -dimensions 1\n            -handles 1\n            -pivots 1\n            -textures 1\n            -strokes 1\n            -motionTrails 1\n            -clipGhosts 1\n            -bluePencil 1\n            -greasePencils 0\n            -shadows 0\n            -captureSequenceNumber -1\n            -width 1023\n            -height 724\n            -sceneRenderFilter 0\n            $editorName;\n        modelEditor -e -viewSelected 0 $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"outlinerPanel\" (localizedPanelLabel(\"ToggledOutliner\")) `;\n\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\toutlinerPanel -edit -l (localizedPanelLabel(\"ToggledOutliner\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        outlinerEditor -e \n            -docTag \"isolOutln_fromSeln\" \n            -showShapes 0\n            -showAssignedMaterials 0\n            -showTimeEditor 1\n            -showReferenceNodes 1\n            -showReferenceMembers 1\n"
 		+ "            -showAttributes 0\n            -showConnected 0\n            -showAnimCurvesOnly 0\n            -showMuteInfo 0\n            -organizeByLayer 1\n            -organizeByClip 1\n            -showAnimLayerWeight 1\n            -autoExpandLayers 1\n            -autoExpand 0\n            -showDagOnly 1\n            -showAssets 1\n            -showContainedOnly 1\n            -showPublishedAsConnected 0\n            -showParentContainers 0\n            -showContainerContents 1\n            -ignoreDagHierarchy 0\n            -expandConnections 0\n            -showUpstreamCurves 1\n            -showUnitlessCurves 1\n            -showCompounds 1\n            -showLeafs 1\n            -showNumericAttrsOnly 0\n            -highlightActive 1\n            -autoSelectNewObjects 0\n            -doNotSelectNewObjects 0\n            -dropIsParent 1\n            -transmitFilters 0\n            -setFilter \"defaultSetFilter\" \n            -showSetMembers 1\n            -allowMultiSelection 1\n            -alwaysToggleSelect 0\n            -directSelect 0\n"
 		+ "            -isSet 0\n            -isSetMember 0\n            -showUfeItems 1\n            -displayMode \"DAG\" \n            -expandObjects 0\n            -setsIgnoreFilters 1\n            -containersIgnoreFilters 0\n            -editAttrName 0\n            -showAttrValues 0\n            -highlightSecondary 0\n            -showUVAttrsOnly 0\n            -showTextureNodesOnly 0\n            -attrAlphaOrder \"default\" \n            -animLayerFilterOptions \"allAffecting\" \n            -sortOrder \"none\" \n            -longNames 0\n            -niceNames 1\n            -showNamespace 1\n            -showPinIcons 0\n            -mapMotionTrails 0\n            -ignoreHiddenAttribute 0\n            -ignoreOutlinerColor 0\n            -renderFilterVisible 0\n            -renderFilterIndex 0\n            -selectionOrder \"chronological\" \n            -expandAttribute 0\n            $editorName;\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\t$panelName = `sceneUIReplacement -getNextPanel \"outlinerPanel\" (localizedPanelLabel(\"Outliner\")) `;\n"
 		+ "\tif (\"\" != $panelName) {\n\t\t$label = `panel -q -label $panelName`;\n\t\toutlinerPanel -edit -l (localizedPanelLabel(\"Outliner\")) -mbv $menusOkayInPanels  $panelName;\n\t\t$editorName = $panelName;\n        outlinerEditor -e \n            -docTag \"isolOutln_fromSeln\" \n            -showShapes 0\n            -showAssignedMaterials 0\n            -showTimeEditor 1\n            -showReferenceNodes 0\n            -showReferenceMembers 0\n            -showAttributes 0\n            -showConnected 0\n            -showAnimCurvesOnly 0\n            -showMuteInfo 0\n            -organizeByLayer 1\n            -organizeByClip 1\n            -showAnimLayerWeight 1\n            -autoExpandLayers 1\n            -autoExpand 0\n            -showDagOnly 1\n            -showAssets 1\n            -showContainedOnly 1\n            -showPublishedAsConnected 0\n            -showParentContainers 0\n            -showContainerContents 1\n            -ignoreDagHierarchy 0\n            -expandConnections 0\n            -showUpstreamCurves 1\n            -showUnitlessCurves 1\n"
@@ -1882,8 +1657,8 @@ createNode script -n "uiConfigurationScriptNode";
 		+ "                -useReducedRenderer 0\n                -smallObjectCulling 0\n                -smallObjectThreshold -1 \n                -interactiveDisableShadows 0\n                -interactiveBackFaceCull 0\n                -sortTransparent 1\n                -controllers 1\n                -nurbsCurves 1\n                -nurbsSurfaces 1\n                -polymeshes 1\n                -subdivSurfaces 1\n                -planes 1\n                -lights 1\n                -cameras 1\n                -controlVertices 1\n                -hulls 1\n                -grid 1\n                -imagePlane 1\n                -joints 1\n                -ikHandles 1\n                -deformers 1\n                -dynamics 1\n                -particleInstancers 1\n                -fluids 1\n                -hairSystems 1\n                -follicles 1\n                -nCloths 1\n                -nParticles 1\n                -nRigids 1\n                -dynamicConstraints 1\n                -locators 1\n                -manipulators 1\n                -pluginShapes 1\n"
 		+ "                -dimensions 1\n                -handles 1\n                -pivots 1\n                -textures 1\n                -strokes 1\n                -motionTrails 1\n                -clipGhosts 1\n                -bluePencil 1\n                -greasePencils 0\n                -shadows 0\n                -captureSequenceNumber -1\n                -width 0\n                -height 0\n                -sceneRenderFilter 0\n                -displayMode \"centerEye\" \n                -viewColor 0 0 0 1 \n                -useCustomBackground 1\n                $editorName;\n            stereoCameraView -e -viewSelected 0 $editorName; };\n\t\tif (!$useSceneConfig) {\n\t\t\tpanel -e -l $label $panelName;\n\t\t}\n\t}\n\n\n\tif ($useSceneConfig) {\n        string $configName = `getPanel -cwl (localizedPanelLabel(\"Current Layout\"))`;\n        if (\"\" != $configName) {\n\t\t\tpanelConfiguration -edit -label (localizedPanelLabel(\"Current Layout\")) \n\t\t\t\t-userCreated false\n\t\t\t\t-defaultImage \"vacantCell.xP:/\"\n\t\t\t\t-image \"\"\n\t\t\t\t-sc false\n\t\t\t\t-configString \"global string $gMainPane; paneLayout -e -cn \\\"single\\\" -ps 1 100 100 $gMainPane;\"\n"
 		+ "\t\t\t\t-removeAllPanels\n\t\t\t\t-ap false\n\t\t\t\t\t(localizedPanelLabel(\"Persp View\")) \n\t\t\t\t\t\"modelPanel\"\n"
-		+ "\t\t\t\t\t\"$panelName = `modelPanel -unParent -l (localizedPanelLabel(\\\"Persp View\\\")) -mbv $menusOkayInPanels `;\\n$editorName = $panelName;\\nmodelEditor -e \\n    -cam `findStartUpCamera persp` \\n    -useInteractiveMode 0\\n    -displayLights \\\"default\\\" \\n    -displayAppearance \\\"smoothShaded\\\" \\n    -activeOnly 0\\n    -ignorePanZoom 0\\n    -wireframeOnShaded 1\\n    -headsUpDisplay 1\\n    -holdOuts 1\\n    -selectionHiliteDisplay 1\\n    -useDefaultMaterial 0\\n    -bufferMode \\\"double\\\" \\n    -twoSidedLighting 0\\n    -backfaceCulling 0\\n    -xray 0\\n    -jointXray 1\\n    -activeComponentsXray 0\\n    -displayTextures 1\\n    -smoothWireframe 0\\n    -lineWidth 1\\n    -textureAnisotropic 0\\n    -textureHilight 1\\n    -textureSampling 2\\n    -textureDisplay \\\"modulate\\\" \\n    -textureMaxSize 32768\\n    -fogging 0\\n    -fogSource \\\"fragment\\\" \\n    -fogMode \\\"linear\\\" \\n    -fogStart 0\\n    -fogEnd 100\\n    -fogDensity 0.1\\n    -fogColor 0.5 0.5 0.5 1 \\n    -depthOfFieldPreview 1\\n    -maxConstantTransparency 1\\n    -rendererName \\\"vp2Renderer\\\" \\n    -objectFilterShowInHUD 1\\n    -isFiltered 0\\n    -colorResolution 256 256 \\n    -bumpResolution 512 512 \\n    -textureCompression 0\\n    -transparencyAlgorithm \\\"frontAndBackCull\\\" \\n    -transpInShadows 0\\n    -cullingOverride \\\"none\\\" \\n    -lowQualityLighting 0\\n    -maximumNumHardwareLights 1\\n    -occlusionCulling 0\\n    -shadingModel 0\\n    -useBaseRenderer 0\\n    -useReducedRenderer 0\\n    -smallObjectCulling 0\\n    -smallObjectThreshold -1 \\n    -interactiveDisableShadows 0\\n    -interactiveBackFaceCull 0\\n    -sortTransparent 1\\n    -controllers 1\\n    -nurbsCurves 1\\n    -nurbsSurfaces 1\\n    -polymeshes 1\\n    -subdivSurfaces 1\\n    -planes 1\\n    -lights 1\\n    -cameras 1\\n    -controlVertices 1\\n    -hulls 1\\n    -grid 1\\n    -imagePlane 1\\n    -joints 1\\n    -ikHandles 1\\n    -deformers 1\\n    -dynamics 1\\n    -particleInstancers 1\\n    -fluids 1\\n    -hairSystems 1\\n    -follicles 1\\n    -nCloths 1\\n    -nParticles 1\\n    -nRigids 1\\n    -dynamicConstraints 1\\n    -locators 1\\n    -manipulators 1\\n    -pluginShapes 1\\n    -dimensions 1\\n    -handles 1\\n    -pivots 1\\n    -textures 1\\n    -strokes 1\\n    -motionTrails 1\\n    -clipGhosts 1\\n    -bluePencil 1\\n    -greasePencils 0\\n    -shadows 0\\n    -captureSequenceNumber -1\\n    -width 1023\\n    -height 724\\n    -sceneRenderFilter 0\\n    $editorName;\\nmodelEditor -e -viewSelected 0 $editorName\"\n"
-		+ "\t\t\t\t\t\"modelPanel -edit -l (localizedPanelLabel(\\\"Persp View\\\")) -mbv $menusOkayInPanels  $panelName;\\n$editorName = $panelName;\\nmodelEditor -e \\n    -cam `findStartUpCamera persp` \\n    -useInteractiveMode 0\\n    -displayLights \\\"default\\\" \\n    -displayAppearance \\\"smoothShaded\\\" \\n    -activeOnly 0\\n    -ignorePanZoom 0\\n    -wireframeOnShaded 1\\n    -headsUpDisplay 1\\n    -holdOuts 1\\n    -selectionHiliteDisplay 1\\n    -useDefaultMaterial 0\\n    -bufferMode \\\"double\\\" \\n    -twoSidedLighting 0\\n    -backfaceCulling 0\\n    -xray 0\\n    -jointXray 1\\n    -activeComponentsXray 0\\n    -displayTextures 1\\n    -smoothWireframe 0\\n    -lineWidth 1\\n    -textureAnisotropic 0\\n    -textureHilight 1\\n    -textureSampling 2\\n    -textureDisplay \\\"modulate\\\" \\n    -textureMaxSize 32768\\n    -fogging 0\\n    -fogSource \\\"fragment\\\" \\n    -fogMode \\\"linear\\\" \\n    -fogStart 0\\n    -fogEnd 100\\n    -fogDensity 0.1\\n    -fogColor 0.5 0.5 0.5 1 \\n    -depthOfFieldPreview 1\\n    -maxConstantTransparency 1\\n    -rendererName \\\"vp2Renderer\\\" \\n    -objectFilterShowInHUD 1\\n    -isFiltered 0\\n    -colorResolution 256 256 \\n    -bumpResolution 512 512 \\n    -textureCompression 0\\n    -transparencyAlgorithm \\\"frontAndBackCull\\\" \\n    -transpInShadows 0\\n    -cullingOverride \\\"none\\\" \\n    -lowQualityLighting 0\\n    -maximumNumHardwareLights 1\\n    -occlusionCulling 0\\n    -shadingModel 0\\n    -useBaseRenderer 0\\n    -useReducedRenderer 0\\n    -smallObjectCulling 0\\n    -smallObjectThreshold -1 \\n    -interactiveDisableShadows 0\\n    -interactiveBackFaceCull 0\\n    -sortTransparent 1\\n    -controllers 1\\n    -nurbsCurves 1\\n    -nurbsSurfaces 1\\n    -polymeshes 1\\n    -subdivSurfaces 1\\n    -planes 1\\n    -lights 1\\n    -cameras 1\\n    -controlVertices 1\\n    -hulls 1\\n    -grid 1\\n    -imagePlane 1\\n    -joints 1\\n    -ikHandles 1\\n    -deformers 1\\n    -dynamics 1\\n    -particleInstancers 1\\n    -fluids 1\\n    -hairSystems 1\\n    -follicles 1\\n    -nCloths 1\\n    -nParticles 1\\n    -nRigids 1\\n    -dynamicConstraints 1\\n    -locators 1\\n    -manipulators 1\\n    -pluginShapes 1\\n    -dimensions 1\\n    -handles 1\\n    -pivots 1\\n    -textures 1\\n    -strokes 1\\n    -motionTrails 1\\n    -clipGhosts 1\\n    -bluePencil 1\\n    -greasePencils 0\\n    -shadows 0\\n    -captureSequenceNumber -1\\n    -width 1023\\n    -height 724\\n    -sceneRenderFilter 0\\n    $editorName;\\nmodelEditor -e -viewSelected 0 $editorName\"\n"
+		+ "\t\t\t\t\t\"$panelName = `modelPanel -unParent -l (localizedPanelLabel(\\\"Persp View\\\")) -mbv $menusOkayInPanels `;\\n$editorName = $panelName;\\nmodelEditor -e \\n    -cam `findStartUpCamera persp` \\n    -useInteractiveMode 0\\n    -displayLights \\\"default\\\" \\n    -displayAppearance \\\"smoothShaded\\\" \\n    -activeOnly 0\\n    -ignorePanZoom 0\\n    -wireframeOnShaded 1\\n    -headsUpDisplay 1\\n    -holdOuts 1\\n    -selectionHiliteDisplay 1\\n    -useDefaultMaterial 0\\n    -bufferMode \\\"double\\\" \\n    -twoSidedLighting 0\\n    -backfaceCulling 0\\n    -xray 0\\n    -jointXray 0\\n    -activeComponentsXray 0\\n    -displayTextures 1\\n    -smoothWireframe 0\\n    -lineWidth 1\\n    -textureAnisotropic 0\\n    -textureHilight 1\\n    -textureSampling 2\\n    -textureDisplay \\\"modulate\\\" \\n    -textureMaxSize 32768\\n    -fogging 0\\n    -fogSource \\\"fragment\\\" \\n    -fogMode \\\"linear\\\" \\n    -fogStart 0\\n    -fogEnd 100\\n    -fogDensity 0.1\\n    -fogColor 0.5 0.5 0.5 1 \\n    -depthOfFieldPreview 1\\n    -maxConstantTransparency 1\\n    -rendererName \\\"vp2Renderer\\\" \\n    -objectFilterShowInHUD 1\\n    -isFiltered 0\\n    -colorResolution 256 256 \\n    -bumpResolution 512 512 \\n    -textureCompression 0\\n    -transparencyAlgorithm \\\"frontAndBackCull\\\" \\n    -transpInShadows 0\\n    -cullingOverride \\\"none\\\" \\n    -lowQualityLighting 0\\n    -maximumNumHardwareLights 1\\n    -occlusionCulling 0\\n    -shadingModel 0\\n    -useBaseRenderer 0\\n    -useReducedRenderer 0\\n    -smallObjectCulling 0\\n    -smallObjectThreshold -1 \\n    -interactiveDisableShadows 0\\n    -interactiveBackFaceCull 0\\n    -sortTransparent 1\\n    -controllers 1\\n    -nurbsCurves 1\\n    -nurbsSurfaces 1\\n    -polymeshes 1\\n    -subdivSurfaces 1\\n    -planes 1\\n    -lights 1\\n    -cameras 1\\n    -controlVertices 1\\n    -hulls 1\\n    -grid 1\\n    -imagePlane 1\\n    -joints 1\\n    -ikHandles 1\\n    -deformers 1\\n    -dynamics 1\\n    -particleInstancers 1\\n    -fluids 1\\n    -hairSystems 1\\n    -follicles 1\\n    -nCloths 1\\n    -nParticles 1\\n    -nRigids 1\\n    -dynamicConstraints 1\\n    -locators 1\\n    -manipulators 1\\n    -pluginShapes 1\\n    -dimensions 1\\n    -handles 1\\n    -pivots 1\\n    -textures 1\\n    -strokes 1\\n    -motionTrails 1\\n    -clipGhosts 1\\n    -bluePencil 1\\n    -greasePencils 0\\n    -shadows 0\\n    -captureSequenceNumber -1\\n    -width 1023\\n    -height 724\\n    -sceneRenderFilter 0\\n    $editorName;\\nmodelEditor -e -viewSelected 0 $editorName\"\n"
+		+ "\t\t\t\t\t\"modelPanel -edit -l (localizedPanelLabel(\\\"Persp View\\\")) -mbv $menusOkayInPanels  $panelName;\\n$editorName = $panelName;\\nmodelEditor -e \\n    -cam `findStartUpCamera persp` \\n    -useInteractiveMode 0\\n    -displayLights \\\"default\\\" \\n    -displayAppearance \\\"smoothShaded\\\" \\n    -activeOnly 0\\n    -ignorePanZoom 0\\n    -wireframeOnShaded 1\\n    -headsUpDisplay 1\\n    -holdOuts 1\\n    -selectionHiliteDisplay 1\\n    -useDefaultMaterial 0\\n    -bufferMode \\\"double\\\" \\n    -twoSidedLighting 0\\n    -backfaceCulling 0\\n    -xray 0\\n    -jointXray 0\\n    -activeComponentsXray 0\\n    -displayTextures 1\\n    -smoothWireframe 0\\n    -lineWidth 1\\n    -textureAnisotropic 0\\n    -textureHilight 1\\n    -textureSampling 2\\n    -textureDisplay \\\"modulate\\\" \\n    -textureMaxSize 32768\\n    -fogging 0\\n    -fogSource \\\"fragment\\\" \\n    -fogMode \\\"linear\\\" \\n    -fogStart 0\\n    -fogEnd 100\\n    -fogDensity 0.1\\n    -fogColor 0.5 0.5 0.5 1 \\n    -depthOfFieldPreview 1\\n    -maxConstantTransparency 1\\n    -rendererName \\\"vp2Renderer\\\" \\n    -objectFilterShowInHUD 1\\n    -isFiltered 0\\n    -colorResolution 256 256 \\n    -bumpResolution 512 512 \\n    -textureCompression 0\\n    -transparencyAlgorithm \\\"frontAndBackCull\\\" \\n    -transpInShadows 0\\n    -cullingOverride \\\"none\\\" \\n    -lowQualityLighting 0\\n    -maximumNumHardwareLights 1\\n    -occlusionCulling 0\\n    -shadingModel 0\\n    -useBaseRenderer 0\\n    -useReducedRenderer 0\\n    -smallObjectCulling 0\\n    -smallObjectThreshold -1 \\n    -interactiveDisableShadows 0\\n    -interactiveBackFaceCull 0\\n    -sortTransparent 1\\n    -controllers 1\\n    -nurbsCurves 1\\n    -nurbsSurfaces 1\\n    -polymeshes 1\\n    -subdivSurfaces 1\\n    -planes 1\\n    -lights 1\\n    -cameras 1\\n    -controlVertices 1\\n    -hulls 1\\n    -grid 1\\n    -imagePlane 1\\n    -joints 1\\n    -ikHandles 1\\n    -deformers 1\\n    -dynamics 1\\n    -particleInstancers 1\\n    -fluids 1\\n    -hairSystems 1\\n    -follicles 1\\n    -nCloths 1\\n    -nParticles 1\\n    -nRigids 1\\n    -dynamicConstraints 1\\n    -locators 1\\n    -manipulators 1\\n    -pluginShapes 1\\n    -dimensions 1\\n    -handles 1\\n    -pivots 1\\n    -textures 1\\n    -strokes 1\\n    -motionTrails 1\\n    -clipGhosts 1\\n    -bluePencil 1\\n    -greasePencils 0\\n    -shadows 0\\n    -captureSequenceNumber -1\\n    -width 1023\\n    -height 724\\n    -sceneRenderFilter 0\\n    $editorName;\\nmodelEditor -e -viewSelected 0 $editorName\"\n"
 		+ "\t\t\t\t$configName;\n\n            setNamedPanelLayout (localizedPanelLabel(\"Current Layout\"));\n        }\n\n        panelHistory -e -clear mainPanelHistory;\n        sceneUIReplacement -clear;\n\t}\n\n\ngrid -spacing 1 -size 100 -divisions 1 -displayAxes yes -displayGridLines yes -displayDivisionLines yes -displayPerspectiveLabels no -displayOrthographicLabels no -displayAxesBold yes -perspectiveLabelPosition axis -orthographicLabelPosition edge;\nviewManip -drawCompass 0 -compassAngle 0 -frontParameters \"\" -homeParameters \"\" -selectionLockParameters \"\";\n}\n");
 	setAttr ".st" 3;
 createNode script -n "sceneConfigurationScriptNode";
@@ -1966,1096 +1741,6 @@ createNode dagPose -n "bindPose1";
 	setAttr -s 16 ".m";
 	setAttr -s 16 ".p";
 	setAttr ".bp" yes;
-createNode multMatrix -n "mouth_master_ctrl_matrixSum";
-	rename -uid "86F50BCF-4128-576B-4A33-7B9941B1DC79";
-	setAttr -s 3 ".i";
-createNode composeMatrix -n "mouth_master_ctrl_composeScaleMatrix_cm";
-	rename -uid "B09C60CC-45DA-819D-676D-D384B82B0450";
-createNode inverseMatrix -n "mouth_master_ctrl_inverseScaleMatrix_im";
-	rename -uid "66390436-4BDD-1DE6-BF7D-6C885971B528";
-createNode multMatrix -n "jaw_ctrl_matrixSum";
-	rename -uid "1AAA506D-4BDD-2EB5-985C-BBA3D0CDFDAB";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_l_main_ctrl_matrixSum";
-	rename -uid "28628B93-49E2-96F7-DFAF-11AFC18E0D12";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_r_main_ctrl_matrixSum";
-	rename -uid "3FFA6EF6-41BC-BD9E-078B-35AD75DA689F";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_main_ctrl_matrixSum";
-	rename -uid "4C34FB4D-47C0-DF60-834A-3286CEB5DD1E";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_main_ctrl_matrixSum";
-	rename -uid "9426DEB0-40D1-6AB6-9AB2-F28E3A62D1BF";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_ctrl_matrixSum";
-	rename -uid "9F0CFE9B-4EA1-C9A8-3CDB-74B2E13472FC";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_ctrl_matrixSum";
-	rename -uid "EE7A1460-4BFA-0E2F-1868-7EBFC3DB15EF";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_01_l_ctrl_matrixSum";
-	rename -uid "F944AF58-495B-261C-3A50-78BB8DF6D655";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_02_l_ctrl_matrixSum";
-	rename -uid "37952B66-46A0-0046-712D-B9986D08DBD0";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_03_l_ctrl_matrixSum";
-	rename -uid "AE803768-46DC-A1E8-0492-86946D7F0968";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_01_l_ctrl_matrixSum";
-	rename -uid "493585C3-4954-4B09-54E3-FAB424E8BAD5";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_02_l_ctrl_matrixSum";
-	rename -uid "8328FDB7-49C8-CC2D-5C94-EBBBD61970AB";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_03_l_ctrl_matrixSum";
-	rename -uid "6F825559-4F8D-B0EF-3C52-03BF3B080D76";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_01_r_ctrl_matrixSum";
-	rename -uid "1531C0B1-4CAD-E81A-09A8-82A5E5CEFDD5";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_02_r_ctrl_matrixSum";
-	rename -uid "C3EADDE5-48A0-EF61-EBA4-4A8DD0868441";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_03_r_ctrl_matrixSum";
-	rename -uid "90F97103-46B5-37DE-58EB-40922EB491C1";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_01_r_ctrl_matrixSum";
-	rename -uid "7603E0B4-476A-902E-8775-9EA900D88689";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_02_r_ctrl_matrixSum";
-	rename -uid "81A2DC2A-4496-D374-200C-3B9D2EE14FB2";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_03_r_ctrl_matrixSum";
-	rename -uid "D4C52365-4D6D-4685-8E35-4D87441F63CD";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_sdk_ctrl_matrixSum";
-	rename -uid "C1307CD8-4437-11C0-9380-FE97B33F2655";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_01_l_sdk_ctrl_matrixSum";
-	rename -uid "E2E3C01A-4CED-E190-9E4E-939F4D6B640E";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_02_l_sdk_ctrl_matrixSum";
-	rename -uid "AC189405-4B62-4C51-4F72-23B349D510AB";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_03_l_sdk_ctrl_matrixSum";
-	rename -uid "89F56922-4C23-FB90-4ED8-76B92A8AD653";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_sdk_ctrl_matrixSum";
-	rename -uid "7448439C-447F-977A-6784-D584AEF3AAC7";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_01_l_sdk_ctrl_matrixSum";
-	rename -uid "982F9630-40B8-D108-5D38-DA913BD756BA";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_02_l_sdk_ctrl_matrixSum";
-	rename -uid "46C5D9CC-42FB-9D8B-D56B-2F9D9016CE3A";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_03_l_sdk_ctrl_matrixSum";
-	rename -uid "F287FDAA-4838-36B6-2574-CEB2E3F3A80C";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_01_r_sdk_ctrl_matrixSum";
-	rename -uid "453A1F21-4736-0E60-A88D-79B848D1A591";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_02_r_sdk_ctrl_matrixSum";
-	rename -uid "DCFFF2D6-403E-B2C3-2952-DF926285FE70";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_03_r_sdk_ctrl_matrixSum";
-	rename -uid "E34CFBA2-4CAB-DF7C-84CE-E3A58E4F8726";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_01_r_sdk_ctrl_matrixSum";
-	rename -uid "8D4809E5-4B0E-7217-324B-6CB5050BE4C3";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_02_r_sdk_ctrl_matrixSum";
-	rename -uid "F0DAF5BF-4273-D501-3F46-92888DB5AC76";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_bottom_03_r_sdk_ctrl_matrixSum";
-	rename -uid "CB21540D-4E83-1233-CC52-82AC1CF73C15";
-	setAttr -s 3 ".i";
-createNode multMatrix -n "lip_up_ctrl_jaw_mm";
-	rename -uid "D091F557-4D67-E498-C028-CF86B6A042B6";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 3.0553070516148626 8.8431119913253653 0 1;
-createNode math_LerpMatrix -n "lip_up_ctrl_lerpMatJaw_lm";
-	rename -uid "D4341615-4CBC-6ACB-1E11-E3AAC0A13B41";
-createNode floatCondition -n "floatCondition9";
-	rename -uid "C70FA153-4112-F117-D6A9-B4B6B4FF3A08";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_ctrl_result_mm";
-	rename -uid "27359EF6-4A34-47C5-61C9-A1917469A624";
-	setAttr -s 4 ".i";
-createNode decomposeMatrix -n "lip_up_ctrl_result_dm";
-	rename -uid "F4434269-4539-08A6-93C2-C6981076E04B";
-createNode multMatrix -n "lip_up_ctrl_jaw_R_mm";
-	rename -uid "C7C543A3-4D96-E311-8DD8-F592794474E0";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 3.0553070516148626 8.8431119913253653 0 1;
-createNode pickMatrix -n "lip_up_ctrl_jaw_R_mm1";
-	rename -uid "B91E522C-4D55-2499-1003-6F9DF0A73095";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_up_ctrl_lerpMatJaw_R_lm";
-	rename -uid "A0D740A0-4FC7-4A50-BF70-A49F02398304";
-createNode floatCondition -n "floatCondition10";
-	rename -uid "0C2D367F-47E1-5A19-7337-04A338534532";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_ctrl_result_R_mm";
-	rename -uid "3C68F76D-443E-2071-52C7-47AAA7BD1CF0";
-	setAttr -s 4 ".i";
-createNode decomposeMatrix -n "lip_up_ctrl_result_R_dm";
-	rename -uid "D46241EA-4F87-C759-03C6-16B9B0AD3389";
-createNode multMatrix -n "lip_bottom_ctrl_jaw_mm";
-	rename -uid "79B335C5-4B63-382D-9195-F1BFF371E297";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 6.6074806640905814 2.2263180073019591 0 1;
-createNode math_LerpMatrix -n "lip_bottom_ctrl_lerpMatJaw_lm";
-	rename -uid "40941BC6-4C1F-B99B-BB6D-A3B01EC8AA38";
-createNode floatCondition -n "floatCondition11";
-	rename -uid "C4CEF252-4373-23F6-41CF-71A56539AFA8";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_ctrl_result_mm";
-	rename -uid "00509579-441C-DD5E-6144-4CA1B5CD5D82";
-	setAttr -s 4 ".i";
-createNode decomposeMatrix -n "lip_bottom_ctrl_result_dm";
-	rename -uid "68FE37E7-4AE2-5F88-0F59-278452C62324";
-createNode multMatrix -n "lip_bottom_ctrl_jaw_R_mm";
-	rename -uid "891C6EAC-4C2E-23FD-31F8-14A1DD4DE7FE";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 6.6074806640905814 2.2263180073019591 0 1;
-createNode pickMatrix -n "lip_bottom_ctrl_jaw_R_mm1";
-	rename -uid "9FED801A-47E0-8543-8E4B-0D87515A3D66";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_bottom_ctrl_lerpMatJaw_R_lm";
-	rename -uid "1BAE85E7-4D56-C9F7-7DE3-A8BCB898C200";
-createNode floatCondition -n "floatCondition12";
-	rename -uid "189F2E56-425C-373D-484B-05B45C1A4B58";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_ctrl_result_R_mm";
-	rename -uid "A4717EB1-4CCD-94F6-82B4-F4B11B8041DF";
-	setAttr -s 4 ".i";
-createNode decomposeMatrix -n "lip_bottom_ctrl_result_R_dm";
-	rename -uid "699EE1A6-4B64-0B78-0A26-568C7654C769";
-createNode multMatrix -n "lip_up_01_l_ctrl_mainTop_mm";
-	rename -uid "CAFB6B35-43EF-2877-8277-5BBB6C19BF4A";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 2.1571238348868174 -0.279627163781619 -0.26503199914025455 1;
-createNode multMatrix -n "lip_up_01_l_ctrl_mainCorner_mm";
-	rename -uid "87C728B2-4A63-2244-34D5-CB9FFA1C5E85";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -6.302862086835777 3.7010368981212025 4.427900349950967 1;
-createNode math_LerpMatrix -n "lip_up_01_l_ctrl_lerpMatTopCorner_lm";
-	rename -uid "FC0DE1D9-4E53-5888-21C4-7A910B222B13";
-createNode multMatrix -n "lip_up_01_l_ctrl_jaw_mm";
-	rename -uid "AD9C5FA3-41F6-582E-3CDC-DFA7C314AA51";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.9540581497298799 8.4713836346454983 -2.1571238348868174 1;
-createNode math_LerpMatrix -n "lip_up_01_l_ctrl_lerpMatJaw_lm";
-	rename -uid "1E2DFB9B-4BDF-2499-83F8-99B30D37C903";
-createNode floatCondition -n "floatCondition13";
-	rename -uid "F01FDF46-44F8-F1F0-C642-68A3B6E03650";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_01_l_ctrl_result_mm";
-	rename -uid "286528E0-46B9-98FB-237B-B8B3B7C0A732";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_01_l_ctrl_result_dm";
-	rename -uid "5B507AF9-4F2E-39B7-E19A-13817AFD6236";
-createNode multMatrix -n "lip_up_01_l_ctrl_jaw_R_mm";
-	rename -uid "BD5A193E-47BD-F771-186F-C1AFF39F45D3";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.9540581497298799 8.4713836346454983 -2.1571238348868174 1;
-createNode pickMatrix -n "lip_up_01_l_ctrl_jaw_R_mm1";
-	rename -uid "C4321BA8-4855-BEDA-A51D-03BE769EE67C";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_up_01_l_ctrl_lerpMatJaw_R_lm";
-	rename -uid "500481E8-4FCC-701E-D261-00BEE45A8181";
-createNode floatCondition -n "floatCondition14";
-	rename -uid "AC2E80E8-483C-9BEA-D19A-F285EA445009";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_01_l_ctrl_result_R_mm";
-	rename -uid "DCA55FB9-4EFD-5921-B5B3-63A230DAF3E1";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_01_l_ctrl_result_R_dm";
-	rename -uid "D652DE2B-4572-8D65-4104-F2A2F63815D5";
-createNode multMatrix -n "lip_up_02_l_ctrl_mainTop_mm";
-	rename -uid "F217D205-45B4-B885-EC51-0AB60B937DFF";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 4.4340878828229044 -1.0386151797603134 -1.0731690295607326 1;
-createNode multMatrix -n "lip_up_02_l_ctrl_mainCorner_mm";
-	rename -uid "90994365-49C4-D8A8-492F-838C6D9F1A6E";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -4.0258980388996903 2.9420488821425081 3.619763319530489 1;
-createNode math_LerpMatrix -n "lip_up_02_l_ctrl_lerpMatTopCorner_lm";
-	rename -uid "46D4183D-4D6A-8B30-8B8B-5282F8330349";
-createNode multMatrix -n "lip_up_02_l_ctrl_jaw_mm";
-	rename -uid "9F28C030-457B-4805-8A5A-50BEA56CD174";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.6010323522131111 7.4204216683385518 -4.4340878828229044 1;
-createNode math_LerpMatrix -n "lip_up_02_l_ctrl_lerpMatJaw_lm";
-	rename -uid "B54B2EC9-40D9-C424-2A77-5D94C2E5252C";
-createNode floatCondition -n "floatCondition15";
-	rename -uid "BEE4E0F0-4B55-B4D9-7FC9-93A76CE6A1DD";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_02_l_ctrl_result_mm";
-	rename -uid "59989F78-41A6-4526-4AF3-6898468E012E";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_02_l_ctrl_result_dm";
-	rename -uid "34633539-4373-F5E8-FD5E-04921E78247C";
-createNode multMatrix -n "lip_up_02_l_ctrl_jaw_R_mm";
-	rename -uid "14D79B19-4DFD-5FE1-E8FF-8E819C7BB8CD";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.6010323522131111 7.4204216683385518 -4.4340878828229044 1;
-createNode pickMatrix -n "lip_up_02_l_ctrl_jaw_R_mm1";
-	rename -uid "165FAC0F-4835-3A67-FF18-6984D85827BB";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_up_02_l_ctrl_lerpMatJaw_R_lm";
-	rename -uid "4F262D95-453E-2489-42F2-55BAD99100C0";
-createNode floatCondition -n "floatCondition16";
-	rename -uid "AB950691-4596-64E8-37D4-62B3C82F98C4";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_02_l_ctrl_result_R_mm";
-	rename -uid "0A2D535B-4637-821E-E34D-0084C37804A9";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_02_l_ctrl_result_R_dm";
-	rename -uid "667E4559-425F-A99A-1E68-278711D52189";
-createNode multMatrix -n "lip_up_03_l_ctrl_mainTop_mm";
-	rename -uid "27ED0422-4788-D48F-D09F-FAB4B5B62774";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 6.6311584553928107 -2.5166444740346137 -2.4009511625875763 1;
-createNode multMatrix -n "lip_up_03_l_ctrl_mainCorner_mm";
-	rename -uid "23C7FDD9-4A8B-6CF1-1775-B8865BAEC9DB";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -1.8288274663297841 1.4640195878682079 2.2919811865036452 1;
-createNode math_LerpMatrix -n "lip_up_03_l_ctrl_lerpMatTopCorner_lm";
-	rename -uid "07D87BBD-4D86-C83B-4FE5-EEBD4361CCC4";
-createNode multMatrix -n "lip_up_03_l_ctrl_jaw_mm";
-	rename -uid "C45B4FDA-4457-4A53-A972-4A857E8651BE";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.1302666477075789 5.490148206111062 -6.6311584553928107 1;
-createNode math_LerpMatrix -n "lip_up_03_l_ctrl_lerpMatJaw_lm";
-	rename -uid "1B7DAB19-4F7B-D703-BD40-E1A0339FAFEA";
-createNode floatCondition -n "floatCondition17";
-	rename -uid "F9A5C913-4C16-1347-A305-AE88E9DC3B5E";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_03_l_ctrl_result_mm";
-	rename -uid "4D92631B-4ADB-7808-AC8F-7F893579D014";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_03_l_ctrl_result_dm";
-	rename -uid "DDA33BD6-4F55-0329-036D-3ABCFB9B0F79";
-createNode multMatrix -n "lip_up_03_l_ctrl_jaw_R_mm";
-	rename -uid "BB444132-4270-591E-0360-88A6D7DA4733";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.1302666477075789 5.490148206111062 -6.6311584553928107 1;
-createNode pickMatrix -n "lip_up_03_l_ctrl_jaw_R_mm1";
-	rename -uid "13A97C03-409F-F789-DE51-D2A3D3570EF9";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_up_03_l_ctrl_lerpMatJaw_R_lm";
-	rename -uid "89179FBA-42AB-40CA-10EE-F0B86653765F";
-createNode floatCondition -n "floatCondition18";
-	rename -uid "A7C13B6B-498C-5AEF-A0FB-A6A53382D08A";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_03_l_ctrl_result_R_mm";
-	rename -uid "3D16D1DB-4ED5-923C-6BFA-E8B4691E9FD9";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_03_l_ctrl_result_R_dm";
-	rename -uid "21B70A5F-404F-F736-7D2B-53B4789A5BA4";
-createNode multMatrix -n "lip_bottom_01_l_ctrl_mainTop_mm";
-	rename -uid "8DE066A0-4068-A3F8-E671-F89611120395";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 2.2769640479360853 0.43941411451397627 -0.26503199914025366 1;
-createNode multMatrix -n "lip_bottom_01_l_ctrl_mainCorner_mm";
-	rename -uid "34E8DB86-4490-8B55-07EB-6CB613CC55C5";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -6.1830218737865099 -3.0899085080039654 4.4279003499509697 1;
-createNode math_LerpMatrix -n "lip_bottom_01_l_ctrl_lerpMatTopCorner_lm";
-	rename -uid "D88EF4B6-41E7-E164-2C1A-27B64B452A64";
-createNode multMatrix -n "lip_bottom_01_l_ctrl_jaw_mm";
-	rename -uid "E201DAD3-4EDD-2DF4-9DC4-B7B044F6D6E7";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 6.1661300333515472 2.4881124788796392 -2.2769640479360853 1;
-createNode math_LerpMatrix -n "lip_bottom_01_l_ctrl_lerpMatJaw_lm";
-	rename -uid "6890B396-4097-21B5-C0F3-7D9F1DF081A2";
-createNode floatCondition -n "floatCondition19";
-	rename -uid "E99D508D-4AEC-5FB7-F5BD-608E343CB253";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_01_l_ctrl_result_mm";
-	rename -uid "D9FD27BD-42A1-0083-EEA8-A3977E79CDE6";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_result_dm";
-	rename -uid "9E24D6C7-4F30-0A97-F3C9-6584E9E235E5";
-createNode multMatrix -n "lip_bottom_01_l_ctrl_jaw_R_mm";
-	rename -uid "1B9C5D68-4634-1EA6-9F39-6DA06A738D5B";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 6.1661300333515472 2.4881124788796392 -2.2769640479360858 1;
-createNode pickMatrix -n "lip_bottom_01_l_ctrl_jaw_R_mm1";
-	rename -uid "3BAA98D9-48C3-17EB-A001-1B9AB6E1CBFD";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_bottom_01_l_ctrl_lerpMatJaw_R_lm";
-	rename -uid "8FC74EC8-4927-7CFA-8A98-47AC4E9189C8";
-createNode floatCondition -n "floatCondition20";
-	rename -uid "8DD7ADD6-4E23-53A7-282A-37B4D555B2AE";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_01_l_ctrl_result_R_mm";
-	rename -uid "531969EF-455B-E424-8CF3-B8A1F15E9C59";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_result_R_dm";
-	rename -uid "D2F27CD9-4FB1-9F9A-F31E-D9A86006A14A";
-createNode multMatrix -n "lip_bottom_02_l_ctrl_mainTop_mm";
-	rename -uid "A3C34040-44A4-7523-1CFD-A4990A4B8F64";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 4.5938748335552617 0.91877496671104808 -1.0731690295607335 1;
-createNode multMatrix -n "lip_bottom_02_l_ctrl_mainCorner_mm";
-	rename -uid "E4C0BBA0-4925-3759-E208-08A2A4716036";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -3.8661110881673331 -2.6105476558068936 3.6197633195304899 1;
-createNode math_LerpMatrix -n "lip_bottom_02_l_ctrl_lerpMatTopCorner_lm";
-	rename -uid "9FBAB734-40CE-B326-4EC3-1B9A70F880A4";
-createNode multMatrix -n "lip_bottom_02_l_ctrl_jaw_mm";
-	rename -uid "91BCA8C8-4A58-B6CB-9FC0-9B92232B4AEB";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 5.2273734805861203 2.52821760568294 -4.5938748335552617 1;
-createNode math_LerpMatrix -n "lip_bottom_02_l_ctrl_lerpMatJaw_lm";
-	rename -uid "4F8A5751-4717-B7B1-79ED-06AD4E925B09";
-createNode floatCondition -n "floatCondition21";
-	rename -uid "55F823B3-4493-7429-D02D-2FA094F0090F";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_02_l_ctrl_result_mm";
-	rename -uid "FB66D82B-4FBC-13BE-F4A1-A5B9A523F85C";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_result_dm";
-	rename -uid "D91A0596-4727-D163-F10D-4F8449F80091";
-createNode multMatrix -n "lip_bottom_02_l_ctrl_jaw_R_mm";
-	rename -uid "DCCCCE10-44A8-C793-84F6-4A82ED54237B";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 5.2273734805861203 2.52821760568294 -4.5938748335552617 1;
-createNode pickMatrix -n "lip_bottom_02_l_ctrl_jaw_R_mm1";
-	rename -uid "5D726325-4441-B350-A397-3EA49FF053E6";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_bottom_02_l_ctrl_lerpMatJaw_R_lm";
-	rename -uid "88ED35FB-4C3C-142B-4B04-F2B1413A3344";
-createNode floatCondition -n "floatCondition22";
-	rename -uid "D911F597-41E4-B75F-B374-A9BD56D05452";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_02_l_ctrl_result_R_mm";
-	rename -uid "82B2F688-4115-7FC1-7B71-7480450F9F92";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_result_R_dm";
-	rename -uid "1ADAB70B-4B5D-9861-D002-12A08CB8C265";
-createNode multMatrix -n "lip_bottom_03_l_ctrl_mainTop_mm";
-	rename -uid "84F9F112-4BD6-4846-3EEC-3295C5A50983";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 6.6311584553928107 2.1970705725699027 -2.4009511625875799 1;
-createNode multMatrix -n "lip_bottom_03_l_ctrl_mainCorner_mm";
-	rename -uid "D1F5B9EC-4968-2325-4FB2-9EB0B2969FB2";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -1.8288274663297841 -1.332252049948039 2.2919811865036435 1;
-createNode math_LerpMatrix -n "lip_bottom_03_l_ctrl_lerpMatTopCorner_lm";
-	rename -uid "97507280-4DC5-F0CC-CFDC-20AB0A6BE9C6";
-createNode multMatrix -n "lip_bottom_03_l_ctrl_jaw_mm";
-	rename -uid "49ECAD30-4DDC-9FB0-EBBB-E190796AEF62";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 3.4528844821400284 3.026448318442764 -6.6311584553928107 1;
-createNode math_LerpMatrix -n "lip_bottom_03_l_ctrl_lerpMatJaw_lm";
-	rename -uid "C471732B-41EC-6BED-B6A0-3FBA4CFDD093";
-createNode floatCondition -n "floatCondition23";
-	rename -uid "8368DBEC-4F01-1D88-2825-30AD27717D11";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_03_l_ctrl_result_mm";
-	rename -uid "53897160-421B-A9D5-680B-49BDCE9AF0AB";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_result_dm";
-	rename -uid "D9818E12-4C22-1777-DB93-90B48E1C5FAA";
-createNode multMatrix -n "lip_bottom_03_l_ctrl_jaw_R_mm";
-	rename -uid "8654F74C-4BB6-1D46-4EA1-199809216394";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 3.4528844821400284 3.026448318442764 -6.6311584553928107 1;
-createNode pickMatrix -n "lip_bottom_03_l_ctrl_jaw_R_mm1";
-	rename -uid "8E8DC684-4895-0D13-FC00-A495837C51A1";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_bottom_03_l_ctrl_lerpMatJaw_R_lm";
-	rename -uid "3D9DC052-4D8A-6F0A-7AB9-8396BE562E1F";
-createNode floatCondition -n "floatCondition24";
-	rename -uid "C17EB5FE-4121-E0BD-F302-8CACC635137C";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_03_l_ctrl_result_R_mm";
-	rename -uid "4EF2CFE0-41CA-D90C-2AF2-3382BE828900";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_result_R_dm";
-	rename -uid "A0522F45-43FB-AB97-3982-3FA2A31C7A1E";
-createNode multMatrix -n "lip_up_01_r_ctrl_mainTop_mm";
-	rename -uid "73D2DB9B-41A2-624E-57BE-27AE7F48404E";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -2.1571199999999999 -0.27962725699067903 -0.26503199914025544 1;
-createNode multMatrix -n "lip_up_01_r_ctrl_mainCorner_mm";
-	rename -uid "AF259ACB-436F-9FBF-9B68-2686A7D1A176";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 6.3028659217225949 3.7010368049121425 4.4279003499509662 1;
-createNode math_LerpMatrix -n "lip_up_01_r_ctrl_lerpMatTopCorner_lm";
-	rename -uid "393E016A-411C-4DAB-2F55-71897CA90BE4";
-createNode multMatrix -n "lip_up_01_r_ctrl_jaw_mm";
-	rename -uid "48216831-44C6-428F-5253-0C8F41477E34";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.9540581938171426 8.471383552522159 2.1571199999999999 1;
-createNode math_LerpMatrix -n "lip_up_01_r_ctrl_lerpMatJaw_lm";
-	rename -uid "D4EAC7DA-48D7-6B57-81A2-7DBCFC6A2BA4";
-createNode floatCondition -n "floatCondition25";
-	rename -uid "90381581-4E71-B981-F261-C7B4C1D11026";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_01_r_ctrl_result_mm";
-	rename -uid "0F097879-4BDC-AB2E-481E-D9B0F5CEA139";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_01_r_ctrl_result_dm";
-	rename -uid "32BA1AC1-4176-668F-4143-5AA69D843F8F";
-createNode multMatrix -n "lip_up_01_r_ctrl_jaw_R_mm";
-	rename -uid "9E802242-4E83-104F-20CF-78BC1A77EAF0";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.9540581938171426 8.471383552522159 2.1571199999999995 1;
-createNode pickMatrix -n "lip_up_01_r_ctrl_jaw_R_mm1";
-	rename -uid "511F3FB9-4925-48E7-B8DC-C7A70BA0BBD8";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_up_01_r_ctrl_lerpMatJaw_R_lm";
-	rename -uid "A2E04D1A-44FB-92F8-27BC-73AAB90516A3";
-createNode floatCondition -n "floatCondition26";
-	rename -uid "18D4F7E8-4BA1-93B1-66CB-A58C791D0EB4";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_01_r_ctrl_result_R_mm";
-	rename -uid "A71819C8-4141-FDBE-8F2B-D48043AA47E3";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_01_r_ctrl_result_R_dm";
-	rename -uid "A5009E53-4B24-FB95-0D99-A780F533FCBC";
-createNode multMatrix -n "lip_up_02_r_ctrl_mainTop_mm";
-	rename -uid "4DE02179-41F9-E2FC-9F3C-43A1F9B12E2D";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -4.4340900000000003 -1.0386172569906762 -1.0731690295607326 1;
-createNode multMatrix -n "lip_up_02_r_ctrl_mainCorner_mm";
-	rename -uid "EA323E26-45D1-D9F9-0946-2C9EE7083B17";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 4.0258959217225945 2.9420468049121453 3.619763319530489 1;
-createNode math_LerpMatrix -n "lip_up_02_r_ctrl_lerpMatTopCorner_lm";
-	rename -uid "E9DCEBDD-4C88-B68A-FB39-6D8586EF9DB8";
-createNode multMatrix -n "lip_up_02_r_ctrl_jaw_mm";
-	rename -uid "8CBC7B57-4C3F-1FE3-6DC7-C1A493873D5A";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.6010333347292187 7.4204198381614894 4.4340900000000003 1;
-createNode math_LerpMatrix -n "lip_up_02_r_ctrl_lerpMatJaw_lm";
-	rename -uid "C88A181C-45BA-0AA0-7130-A5A3A0C1DF13";
-createNode floatCondition -n "floatCondition27";
-	rename -uid "A78C6F33-4C03-6101-A27C-A6B962BE6460";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_02_r_ctrl_result_mm";
-	rename -uid "A9995655-4B9D-FB40-3DB8-83956093E038";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_02_r_ctrl_result_dm";
-	rename -uid "A8E59A43-4AB7-4CA0-2B28-C4974DE44154";
-createNode multMatrix -n "lip_up_02_r_ctrl_jaw_R_mm";
-	rename -uid "F25229D8-41FB-80D8-BCDE-BEAE3C2828EC";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.6010333347292187 7.4204198381614894 4.4340900000000003 1;
-createNode pickMatrix -n "lip_up_02_r_ctrl_jaw_R_mm1";
-	rename -uid "2D515215-41BC-C3CB-3F3E-8A947DFC8F91";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_up_02_r_ctrl_lerpMatJaw_R_lm";
-	rename -uid "E8F68BED-45B1-B48F-A1AA-A2965E2A42FC";
-createNode floatCondition -n "floatCondition28";
-	rename -uid "5EE2614A-4EA4-1254-AA02-E9852C90470D";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_02_r_ctrl_result_R_mm";
-	rename -uid "58132575-4504-7041-29B8-36A25FDA75E7";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_02_r_ctrl_result_R_dm";
-	rename -uid "016D6537-4BD1-44C8-453D-2282B28B4858";
-createNode multMatrix -n "lip_up_03_r_ctrl_mainTop_mm";
-	rename -uid "D3B3A910-4695-C5B9-CA02-87B771B1105A";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -6.6311600000000004 -2.516647256990673 -2.4009511625875781 1;
-createNode multMatrix -n "lip_up_03_r_ctrl_mainCorner_mm";
-	rename -uid "EA394B65-4035-027D-2D10-349784849CC7";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 1.8288259217225944 1.4640168049121485 2.2919811865036435 1;
-createNode math_LerpMatrix -n "lip_up_03_r_ctrl_lerpMatTopCorner_lm";
-	rename -uid "276E45C2-4E91-EF37-18C4-A798F4783C35";
-createNode multMatrix -n "lip_up_03_r_ctrl_jaw_mm";
-	rename -uid "D13E3AB8-4944-CAC5-B9EB-909C812C6AED";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.1302679640272313 5.4901457541430752 6.6311600000000004 1;
-createNode math_LerpMatrix -n "lip_up_03_r_ctrl_lerpMatJaw_lm";
-	rename -uid "64D2EA37-472C-43C5-118A-BF8D47A5AD9D";
-createNode floatCondition -n "floatCondition29";
-	rename -uid "C16DE92B-4AA5-8B98-A67A-988F1C146F17";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_03_r_ctrl_result_mm";
-	rename -uid "F4EAD425-4DE1-5D4F-CE35-66836A2417CD";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_03_r_ctrl_result_dm";
-	rename -uid "368F6E4C-456A-5786-D67A-9283E10763CC";
-createNode multMatrix -n "lip_up_03_r_ctrl_jaw_R_mm";
-	rename -uid "0EF40EB1-4E31-E6F8-5E41-21869AC07272";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 2.1302679640272313 5.4901457541430752 6.6311600000000004 1;
-createNode pickMatrix -n "lip_up_03_r_ctrl_jaw_R_mm1";
-	rename -uid "1338F00D-4A27-BD6D-9CF8-739494B3FE43";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_up_03_r_ctrl_lerpMatJaw_R_lm";
-	rename -uid "29DC0D83-41E5-C624-A456-159E68213533";
-createNode floatCondition -n "floatCondition30";
-	rename -uid "A1C20DD0-42EA-9202-C382-C09183F15E5D";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_up_03_r_ctrl_result_R_mm";
-	rename -uid "F4EC4097-449F-0B45-BFFA-D3A98CC7143E";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_03_r_ctrl_result_R_dm";
-	rename -uid "7C299606-4219-BA0B-16DB-14A3498DD887";
-createNode multMatrix -n "lip_bottom_01_r_ctrl_mainTop_mm";
-	rename -uid "B3F5E4B4-4402-4731-7EBE-B3995B876921";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -2.2770000000000001 0.43941411451397627 -0.26503199914025366 1;
-createNode multMatrix -n "lip_bottom_01_r_ctrl_mainCorner_mm";
-	rename -uid "BF21F96F-4E3C-E9B0-CA50-A9B7B1AD9CCB";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 6.1829859217225946 -3.0899085080039654 4.4279003499509697 1;
-createNode math_LerpMatrix -n "lip_bottom_01_r_ctrl_lerpMatTopCorner_lm";
-	rename -uid "6874D638-4BB0-50AA-B0BB-D9A377359BB0";
-createNode multMatrix -n "lip_bottom_01_r_ctrl_jaw_mm";
-	rename -uid "02B8DACE-4582-AC3B-AE0A-47B59E3FD50D";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 6.1661300333515472 2.4881124788796392 2.2770000000000001 1;
-createNode math_LerpMatrix -n "lip_bottom_01_r_ctrl_lerpMatJaw_lm";
-	rename -uid "F63C1CC2-4C37-AA7E-6D48-56AC7C40CBA9";
-createNode floatCondition -n "floatCondition31";
-	rename -uid "8894CDB3-489B-410B-F8C2-6F8081E6D8DD";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_01_r_ctrl_result_mm";
-	rename -uid "9880716B-456F-AFEB-8960-F38C062877F4";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_result_dm";
-	rename -uid "E4DD9C7C-49DB-AC1B-F416-9395808E70F8";
-createNode multMatrix -n "lip_bottom_01_r_ctrl_jaw_R_mm";
-	rename -uid "7F81FB9D-46DE-85E6-5C62-4FAEFA3C02E1";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 6.1661300333515463 2.4881124788796392 2.2770000000000006 1;
-createNode pickMatrix -n "lip_bottom_01_r_ctrl_jaw_R_mm1";
-	rename -uid "E47E50F9-417A-220B-4F2A-67AF6D94ECD0";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_bottom_01_r_ctrl_lerpMatJaw_R_lm";
-	rename -uid "F246BDAB-4FD3-D8C2-ABD8-1984F2261D44";
-createNode floatCondition -n "floatCondition32";
-	rename -uid "670F6793-4692-A8EC-1B24-2494E28F6660";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_01_r_ctrl_result_R_mm";
-	rename -uid "3A45A99B-4D92-1B98-BD30-C7895F214404";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_result_R_dm";
-	rename -uid "C7FB53DE-4DDB-CA68-296C-E6B157F1B266";
-createNode multMatrix -n "lip_bottom_02_r_ctrl_mainTop_mm";
-	rename -uid "7C289533-43A2-FAF8-C2BB-E2B8097675FD";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -4.5940000000000003 0.91877496671104808 -1.0731690295607335 1;
-createNode multMatrix -n "lip_bottom_02_r_ctrl_mainCorner_mm";
-	rename -uid "32E8E536-4F07-860A-1258-819AABFC4AC8";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 3.8659859217225945 -2.6105476558068936 3.6197633195304899 1;
-createNode math_LerpMatrix -n "lip_bottom_02_r_ctrl_lerpMatTopCorner_lm";
-	rename -uid "2BE2FDDB-48BD-FA7A-9480-18AA39E42F2E";
-createNode multMatrix -n "lip_bottom_02_r_ctrl_jaw_mm";
-	rename -uid "DCE305A2-4B06-9A6F-9FE1-95B318793603";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 5.2273734805861203 2.52821760568294 4.5940000000000003 1;
-createNode math_LerpMatrix -n "lip_bottom_02_r_ctrl_lerpMatJaw_lm";
-	rename -uid "9EF8E605-4828-C11F-60A0-97AC22CD325C";
-createNode floatCondition -n "floatCondition33";
-	rename -uid "01588FDD-4892-9C65-E033-6099F57341E1";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_02_r_ctrl_result_mm";
-	rename -uid "3099952B-4D89-872A-D13E-16A57BA8ACB0";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_result_dm";
-	rename -uid "ECAF0EEA-42B2-7340-F523-9EBBF7112020";
-createNode multMatrix -n "lip_bottom_02_r_ctrl_jaw_R_mm";
-	rename -uid "62484D3E-4B0F-8579-EF21-56B736660A3B";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 5.2273734805861203 2.52821760568294 4.5940000000000003 1;
-createNode pickMatrix -n "lip_bottom_02_r_ctrl_jaw_R_mm1";
-	rename -uid "AD482540-430F-C80D-C545-6882593706C7";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_bottom_02_r_ctrl_lerpMatJaw_R_lm";
-	rename -uid "F7B5E87E-4AD7-4CA4-ED94-A9A5FF31F996";
-createNode floatCondition -n "floatCondition34";
-	rename -uid "CC2094D4-4FDE-A29F-334E-C58A225E0824";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_02_r_ctrl_result_R_mm";
-	rename -uid "44EFF1C2-4345-5C88-8C17-09BF2F89785B";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_result_R_dm";
-	rename -uid "69C32D8E-40B4-7538-C95E-E3B07F5B66CA";
-createNode multMatrix -n "lip_bottom_03_r_ctrl_mainTop_mm";
-	rename -uid "7C59CA80-4124-F4BA-3B67-68AAD5937DCE";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -6.6309999999999993 2.1970705725699027 -2.4009511625875799 1;
-createNode multMatrix -n "lip_bottom_03_r_ctrl_mainCorner_mm";
-	rename -uid "D368F0CC-493D-BD24-0704-5CA52B3C0E0C";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 1.8289859217225954 -1.332252049948039 2.2919811865036435 1;
-createNode math_LerpMatrix -n "lip_bottom_03_r_ctrl_lerpMatTopCorner_lm";
-	rename -uid "E950B223-4974-ED22-391D-FF834938C78B";
-createNode multMatrix -n "lip_bottom_03_r_ctrl_jaw_mm";
-	rename -uid "F52EA532-4FCD-66E2-39E9-01925DFDD506";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 3.4528844821400284 3.026448318442764 6.6309999999999993 1;
-createNode math_LerpMatrix -n "lip_bottom_03_r_ctrl_lerpMatJaw_lm";
-	rename -uid "DF810204-4B40-7DD1-9B91-50ADD0E2003E";
-createNode floatCondition -n "floatCondition35";
-	rename -uid "3B8E7A68-4BF9-FA23-F7BE-65A2CEB938B1";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_03_r_ctrl_result_mm";
-	rename -uid "DDD94D8A-4A08-8E8C-5E7C-A88472878BEC";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_result_dm";
-	rename -uid "95741642-41AE-0313-376B-69BED823DBB4";
-createNode multMatrix -n "lip_bottom_03_r_ctrl_jaw_R_mm";
-	rename -uid "A611431D-4AF8-3E74-41A9-1B85CA5D4E70";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
-		 0.88106600744708996 0.4729933303137 0 0 3.4528844821400284 3.026448318442764 6.6309999999999993 1;
-createNode pickMatrix -n "lip_bottom_03_r_ctrl_jaw_R_mm1";
-	rename -uid "A2407569-4C15-5BDF-8D70-EEB101C24C6C";
-	setAttr ".sca" no;
-createNode math_LerpMatrix -n "lip_bottom_03_r_ctrl_lerpMatJaw_R_lm";
-	rename -uid "CFEE2B93-49B2-AC76-D063-16B9F623BCC1";
-createNode floatCondition -n "floatCondition36";
-	rename -uid "26725E66-46D8-7610-B559-969D92B9BE5F";
-	setAttr "._fa" 0.5;
-createNode multMatrix -n "lip_bottom_03_r_ctrl_result_R_mm";
-	rename -uid "C86F5033-4A6D-A45A-FACE-E7B1716418C9";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_result_R_dm";
-	rename -uid "7D8EC7DA-4430-2589-E2B8-118A18C53205";
-createNode multMatrix -n "lip_up_ctrl_constrainS_mm";
-	rename -uid "D4F93757-4976-AE34-BA1F-36A4C0C80A04";
-	setAttr -s 2 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_up_ctrl_constrainS_dm";
-	rename -uid "2B96BF6E-4271-EFE9-E5BE-B9AF9BEEAF4D";
-createNode multiplyDivide -n "lip_up_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "629AEED1-4786-1B74-F44D-84BCCFE50E2A";
-createNode multiplyDivide -n "lip_up_ctrl_constrainS_md";
-	rename -uid "0D7AF43E-4B71-4549-3557-89BF45B9EDD0";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_ctrl_constrainS_mm";
-	rename -uid "F55BA2F7-4D17-356D-4831-8991BE220E9D";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_bottom_ctrl_constrainS_dm";
-	rename -uid "77A892B7-438B-68C8-B27B-9C9BB890A88B";
-createNode multiplyDivide -n "lip_bottom_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "5FD3DB4A-4BDF-E53C-CAAB-EB8666134853";
-createNode multiplyDivide -n "lip_bottom_ctrl_constrainS_md";
-	rename -uid "F0344BCA-451D-4D8E-CEFC-C09EBD5C0320";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_ctrl_constrainR_mm";
-	rename -uid "61E5EF4E-4BFF-9ABD-DDFC-E0974C2B4DD1";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_ctrl_constrainR_dm";
-	rename -uid "4ADE1A47-4528-4CD3-E920-988AE7C6178C";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_ctrl_constrainR_mm";
-	rename -uid "BA93B58F-4E50-DACF-4181-8F9E8A8321AF";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_ctrl_constrainR_dm";
-	rename -uid "D21D2E43-49A1-1643-57D9-D384615943A2";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_ctrl_constrainT_mm";
-	rename -uid "89AF6B21-4645-D780-A060-2E9A48F77DC3";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_up_ctrl_constrainT_dm";
-	rename -uid "8F6B50B8-44D3-BD57-79F2-869913F7AE61";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_ctrl_constrainT_mm";
-	rename -uid "E704ABEB-429B-9A81-7865-D5B66655AD80";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_bottom_ctrl_constrainT_dm";
-	rename -uid "67CA1E57-43D0-B508-D74C-928A58DE3238";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_01_l_ctrl_constrainS_mm";
-	rename -uid "650A0C1C-4439-7001-C45F-D597E418D43C";
-	setAttr -s 2 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_up_01_l_ctrl_constrainS_dm";
-	rename -uid "7B59BF45-4209-3AEE-A0EE-BE9BA1133B8A";
-createNode multiplyDivide -n "lip_up_01_l_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "41B482E8-4E37-4281-A5FD-FAB067E3922A";
-createNode math_LerpVector -n "lip_up_01_l_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "8C12E71C-45F8-46D7-5EAE-85AB28ECDC08";
-createNode multiplyDivide -n "lip_up_01_l_ctrl_constrainS_md";
-	rename -uid "089832C1-4E59-F23D-55A5-639CC4776BFB";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_02_l_ctrl_constrainS_mm";
-	rename -uid "57837241-42A7-AE5E-0ED8-0A99A2D8EE86";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_up_02_l_ctrl_constrainS_dm";
-	rename -uid "55EC8E25-41C8-5673-ACFF-9AA8611825E0";
-createNode multiplyDivide -n "lip_up_02_l_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "A4AB3877-46C6-40C5-F7DC-AB8BF11DC35B";
-createNode math_LerpVector -n "lip_up_02_l_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "5215A51C-4F4F-655E-52B4-C2A529AB16CC";
-createNode multiplyDivide -n "lip_up_02_l_ctrl_constrainS_md";
-	rename -uid "F1201359-4F24-7E3E-7C48-708280F68618";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_03_l_ctrl_constrainS_mm";
-	rename -uid "4AA6C70C-44F6-BE0A-D0FA-DFB29995154F";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_up_03_l_ctrl_constrainS_dm";
-	rename -uid "BFB91C5B-4A4F-F7DF-1D72-C98ACDA450BD";
-createNode multiplyDivide -n "lip_up_03_l_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "B19EFBF8-4FB2-596A-898F-B690E2A8E69A";
-createNode math_LerpVector -n "lip_up_03_l_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "606DF398-43D4-B4BC-A17A-63A5AD1B8DEB";
-createNode multiplyDivide -n "lip_up_03_l_ctrl_constrainS_md";
-	rename -uid "2A1E7630-46C1-4178-BFE1-F68BE48AF79D";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_01_l_ctrl_constrainS_mm";
-	rename -uid "15FB7545-4DE6-891C-AB7A-40B779D85E54";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_constrainS_dm";
-	rename -uid "694F4A90-4E60-D5B9-EE9E-8BAF71D6D7CD";
-createNode multiplyDivide -n "lip_bottom_01_l_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "42BD8BED-4B03-3E4B-2805-C6A9D118C332";
-createNode math_LerpVector -n "lip_bottom_01_l_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "1A78D150-4D97-6364-6577-D5A1DE6FCED1";
-createNode multiplyDivide -n "lip_bottom_01_l_ctrl_constrainS_md";
-	rename -uid "0B2A4422-4399-C03B-6BE8-84A584037F9B";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_02_l_ctrl_constrainS_mm";
-	rename -uid "FEA51FF7-4998-FC1A-D7E8-4B9168A08E12";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_constrainS_dm";
-	rename -uid "006DBEF7-4652-8612-27DB-40B6F7FA7357";
-createNode multiplyDivide -n "lip_bottom_02_l_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "F5A47E3D-4CE9-7B7B-CA4C-06AD83573911";
-createNode math_LerpVector -n "lip_bottom_02_l_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "3A3529B2-4231-4E6A-7F2A-07A0562B062D";
-createNode multiplyDivide -n "lip_bottom_02_l_ctrl_constrainS_md";
-	rename -uid "6F472709-4177-9602-23F6-1E98BB5A260E";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_03_l_ctrl_constrainS_mm";
-	rename -uid "F36ADA49-4C73-AFFF-086E-FF8191562DE8";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_constrainS_dm";
-	rename -uid "34A3F8B9-4358-E174-2485-53803C50504F";
-createNode multiplyDivide -n "lip_bottom_03_l_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "7FD54057-4FC2-3CE4-5FDB-DAA4E010DF73";
-createNode math_LerpVector -n "lip_bottom_03_l_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "1E7EA344-46C8-77AE-AC4C-34ACB486E4B3";
-createNode multiplyDivide -n "lip_bottom_03_l_ctrl_constrainS_md";
-	rename -uid "13ABED28-4D03-DCE6-9026-76BCDB130999";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_01_r_ctrl_constrainS_mm";
-	rename -uid "4E0DDA0A-441D-0B93-805D-86869F1E5160";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_up_01_r_ctrl_constrainS_dm";
-	rename -uid "4F1615DB-49CE-9D2E-8712-7B90AAC1BC75";
-createNode multiplyDivide -n "lip_up_01_r_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "7302960E-48D9-681E-432E-FFB16D35F98B";
-createNode math_LerpVector -n "lip_up_01_r_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "A5E19A8E-465B-F4AA-1468-3798D10BB0DE";
-createNode multiplyDivide -n "lip_up_01_r_ctrl_constrainS_md";
-	rename -uid "C8E8BBF9-4120-679D-9F75-B08CA95FEC2E";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_02_r_ctrl_constrainS_mm";
-	rename -uid "F07330C9-4A12-14FB-6C58-5A898080AEF1";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_up_02_r_ctrl_constrainS_dm";
-	rename -uid "32F37FE9-4F9B-B4A1-DFED-9C9C12740CA3";
-createNode multiplyDivide -n "lip_up_02_r_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "F2887D8C-46D8-6D78-2D83-11A08C4672A9";
-createNode math_LerpVector -n "lip_up_02_r_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "16443201-44B4-4A5A-5556-5BB8273EDA48";
-createNode multiplyDivide -n "lip_up_02_r_ctrl_constrainS_md";
-	rename -uid "E2D01A2F-4317-1578-DC60-8CB4DA4197DD";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_03_r_ctrl_constrainS_mm";
-	rename -uid "B5F76940-440E-E1DF-CADC-A4B3663172C6";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_up_03_r_ctrl_constrainS_dm";
-	rename -uid "39F1C25C-47B5-AF3D-8467-4F86A54248BD";
-createNode multiplyDivide -n "lip_up_03_r_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "7623D078-4F9E-6055-9E54-5DA4568AA656";
-createNode math_LerpVector -n "lip_up_03_r_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "A8C9685A-48B9-0E60-2673-FBBBF747812C";
-createNode multiplyDivide -n "lip_up_03_r_ctrl_constrainS_md";
-	rename -uid "EAC855FD-4978-DC45-0109-0EA1C1FFF6B7";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_01_r_ctrl_constrainS_mm";
-	rename -uid "CB8AC88C-4A31-FA45-036C-1E850012326F";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_constrainS_dm";
-	rename -uid "885269B2-456D-EFD9-0548-2EAC2F26FD69";
-createNode multiplyDivide -n "lip_bottom_01_r_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "7E7EE920-4B7C-FA87-26BF-74A0541140F1";
-createNode math_LerpVector -n "lip_bottom_01_r_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "27F319FF-4694-1C51-4034-83B75F997614";
-createNode multiplyDivide -n "lip_bottom_01_r_ctrl_constrainS_md";
-	rename -uid "832BE13F-484E-9F1A-C420-9F922591441A";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_02_r_ctrl_constrainS_mm";
-	rename -uid "ED79414B-4026-69AC-EF7B-F8AF85542A81";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_constrainS_dm";
-	rename -uid "F7F2D6DB-4DFE-9077-32D5-3692BB68FB51";
-createNode multiplyDivide -n "lip_bottom_02_r_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "820DACFB-449E-BFF0-4758-C2B83834FACE";
-createNode math_LerpVector -n "lip_bottom_02_r_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "69FCEC6C-4E2A-56B9-C4AB-02B6DDB36440";
-createNode multiplyDivide -n "lip_bottom_02_r_ctrl_constrainS_md";
-	rename -uid "6FF2858D-4D06-21FE-F404-AFB96C1281D7";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_03_r_ctrl_constrainS_mm";
-	rename -uid "D71DB314-4269-E4A2-858E-F0A7AC9296F6";
-	setAttr -s 3 ".i";
-	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
-		 -1 0 0 0 0 0 0 1;
-createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_constrainS_dm";
-	rename -uid "7A119358-49AA-A044-063A-BCBF05B38C24";
-createNode multiplyDivide -n "lip_bottom_03_r_ctrl_multiplyScaleJawTweak_md";
-	rename -uid "DB23B429-408D-818B-FB5D-DBB9736A1C9D";
-createNode math_LerpVector -n "lip_bottom_03_r_ctrl_lerpScaleTopCorner_lv";
-	rename -uid "9475D928-4FA5-3D32-BBEA-EEAD6FD8854B";
-createNode multiplyDivide -n "lip_bottom_03_r_ctrl_constrainS_md";
-	rename -uid "5C3E3585-440D-9232-509A-BB998BC31E45";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_01_l_ctrl_constrainR_mm";
-	rename -uid "816755A6-4E39-2BF0-FCBB-2281A3D99805";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_01_l_ctrl_constrainR_dm";
-	rename -uid "9269013B-4C1A-00DB-F58A-8BBCBC14C7D9";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_02_l_ctrl_constrainR_mm";
-	rename -uid "719C886B-43E6-D117-D4A4-5C98FF319820";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_02_l_ctrl_constrainR_dm";
-	rename -uid "C4AC52EA-4EA2-5DE4-55D2-13944C573536";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_03_l_ctrl_constrainR_mm";
-	rename -uid "C98F8B70-45C7-3D4A-F738-0BBE221FA960";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_03_l_ctrl_constrainR_dm";
-	rename -uid "8BCCD69C-4676-1B2E-ED60-A79093C76F7E";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_01_l_ctrl_constrainR_mm";
-	rename -uid "14003AC5-46AC-0B24-E1EA-12B4D86540B9";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_constrainR_dm";
-	rename -uid "C67B7163-46B6-2AC4-E2B0-C9B4D579CD32";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_02_l_ctrl_constrainR_mm";
-	rename -uid "8C888FA3-4A56-C409-7FE0-FF94EC818E97";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_constrainR_dm";
-	rename -uid "0DD0A98E-4AF8-9C93-791F-708268775AE1";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_03_l_ctrl_constrainR_mm";
-	rename -uid "5D052C52-4113-4495-D499-5E8B272018ED";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_constrainR_dm";
-	rename -uid "F1A9A306-481E-216B-756C-A8B23DE6E1DE";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_01_r_ctrl_constrainR_mm";
-	rename -uid "B4C0D20B-4C68-8873-13BE-B7A2208CF715";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_01_r_ctrl_constrainR_dm";
-	rename -uid "7665948D-40FD-3B47-589B-86998BB5E04E";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_02_r_ctrl_constrainR_mm";
-	rename -uid "56CB03A3-4DC8-D61C-A965-C3B92FC75A38";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_02_r_ctrl_constrainR_dm";
-	rename -uid "49375CCA-4640-EC8B-1348-4A9B1251D0CF";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_03_r_ctrl_constrainR_mm";
-	rename -uid "1CC933BC-4700-4F4B-7D2C-48A2350C9EC2";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_up_03_r_ctrl_constrainR_dm";
-	rename -uid "52E5C3AC-44D7-C138-B401-10B4660DD4E4";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_01_r_ctrl_constrainR_mm";
-	rename -uid "5BBD7053-4706-A3D0-C9E1-598E406909C4";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_constrainR_dm";
-	rename -uid "5381FA2A-4DFC-9724-55AB-358DC0D815E3";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_02_r_ctrl_constrainR_mm";
-	rename -uid "26C576C6-4A75-FCAB-79A5-A6B1F677A12A";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_constrainR_dm";
-	rename -uid "8969B03D-4240-C445-2460-C4BC6D5B28CD";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_03_r_ctrl_constrainR_mm";
-	rename -uid "A2381F0C-4FAA-9DDA-4855-8C9E2D6C8EC7";
-	setAttr -s 3 ".i";
-createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_constrainR_dm";
-	rename -uid "77771EF5-41D1-2FE3-9CB8-6B9DF72187BA";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_01_l_ctrl_constrainT_mm";
-	rename -uid "55F83892-4181-75BB-A8F7-3C9FFD1A8DFD";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_up_01_l_ctrl_constrainT_dm";
-	rename -uid "7F16F8C1-45FE-2541-E4D3-9C9887155467";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_02_l_ctrl_constrainT_mm";
-	rename -uid "B1EA0920-43F0-3AC1-817D-1EA916B2A8F3";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_up_02_l_ctrl_constrainT_dm";
-	rename -uid "4BAF3BF4-4128-C3AB-D4E4-54869886CEC9";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_03_l_ctrl_constrainT_mm";
-	rename -uid "A3BDFDC4-43BA-5E4E-CC3A-2D999A64354D";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_up_03_l_ctrl_constrainT_dm";
-	rename -uid "7B926DFD-48B7-D724-37D5-63ACACE0A004";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_01_l_ctrl_constrainT_mm";
-	rename -uid "FB47D24F-4EDE-977D-7C86-A3B731DBBA7F";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_constrainT_dm";
-	rename -uid "007CC42F-446D-6936-2C87-C1B09C272223";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_02_l_ctrl_constrainT_mm";
-	rename -uid "D88EFECD-4A7F-0E65-458B-66A9003FE80C";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_constrainT_dm";
-	rename -uid "B430E959-4691-DCBA-1C6E-12ADC7981F14";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_03_l_ctrl_constrainT_mm";
-	rename -uid "7AD10724-4DFB-80F8-4B76-209396B754D9";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_constrainT_dm";
-	rename -uid "CC03D542-4952-8CED-C4E6-9B9712272D59";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_01_r_ctrl_constrainT_mm";
-	rename -uid "F6406568-438B-B352-96BE-318456306A05";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_up_01_r_ctrl_constrainT_dm";
-	rename -uid "608A080D-4149-3B20-2879-1197E961E864";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_02_r_ctrl_constrainT_mm";
-	rename -uid "3368CD6A-4155-D376-B569-4DAF532E9B73";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_up_02_r_ctrl_constrainT_dm";
-	rename -uid "52F976C8-4AF2-FB76-4D56-9ABDBABCEB96";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_up_03_r_ctrl_constrainT_mm";
-	rename -uid "F951267D-45D4-4994-9454-DCA23A63DCE9";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_up_03_r_ctrl_constrainT_dm";
-	rename -uid "911BF836-416F-5E42-B528-F39F2CB82B3D";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_01_r_ctrl_constrainT_mm";
-	rename -uid "8C52B4B6-4255-C30E-5DC5-4EB46B898160";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_constrainT_dm";
-	rename -uid "06ED1F64-4BBB-6A7F-73D7-A5A5D93A1B88";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_02_r_ctrl_constrainT_mm";
-	rename -uid "60870435-4EAB-845D-AF26-6EBC359C86F9";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_constrainT_dm";
-	rename -uid "E654B7A3-4204-D520-9346-938947520AAA";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
-createNode multMatrix -n "lip_bottom_03_r_ctrl_constrainT_mm";
-	rename -uid "3BF84554-45EA-3031-A7BF-C7A6AC7F4DA3";
-	setAttr -s 2 ".i";
-createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_constrainT_dm";
-	rename -uid "3C692F57-451C-BF7F-1549-F2A8591D85D1";
-	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
-		-at "message";
 createNode skinCluster -n "skinCluster2";
 	rename -uid "C222E345-4973-E3FA-513C-438E66023239";
 	setAttr -s 48 ".wl";
@@ -3137,50 +1822,1190 @@ createNode skinCluster -n "skinCluster2";
 	setAttr ".wd" 1;
 	setAttr -s 15 ".ifcl";
 	setAttr -s 15 ".ifcl";
-createNode multiplyDivide -n "lip_up_01_l_ctrl_constrainS_md1";
-	rename -uid "41322D9D-42FF-748F-EB3E-91967C643E5A";
+createNode multMatrix -n "mouth_master_ctrl_matrixSum";
+	rename -uid "6F677438-4B84-A103-1C8F-7D80201BF7FF";
+	setAttr -s 3 ".i";
+createNode composeMatrix -n "mouth_master_ctrl_composeScaleMatrix_cm";
+	rename -uid "1B452663-42DE-8D51-8FA5-01BE0F18AE0E";
+createNode inverseMatrix -n "mouth_master_ctrl_inverseScaleMatrix_im";
+	rename -uid "1C846954-44EF-8E2F-8D72-2F83529B57E5";
+createNode multMatrix -n "jaw_ctrl_matrixSum";
+	rename -uid "885EA9E5-48CA-28DA-9D92-A19DB16299C6";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_l_main_ctrl_matrixSum";
+	rename -uid "D69F4D85-4FD0-6E02-9279-87A1785200CE";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_r_main_ctrl_matrixSum";
+	rename -uid "4F983AEF-4AE3-1B86-63BA-C89512AE3382";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_main_ctrl_matrixSum";
+	rename -uid "92640B7A-439F-2BBC-9CA8-8091A2A6F2CD";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_main_ctrl_matrixSum";
+	rename -uid "F344BEE0-42F3-4767-4F71-27BC20315BEE";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_ctrl_matrixSum";
+	rename -uid "341B4961-40C7-176D-B45A-209FED946A1C";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_ctrl_matrixSum";
+	rename -uid "BF00DBD8-49A6-3182-2CCF-309721E4DD68";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_01_l_ctrl_matrixSum";
+	rename -uid "59B56CAB-4CC5-05F9-B2B0-A488E71C6D14";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_02_l_ctrl_matrixSum";
+	rename -uid "2420FDE5-4124-B5B3-D0C2-8A9A82794F3B";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_03_l_ctrl_matrixSum";
+	rename -uid "E2853A73-481E-4BD9-0C44-3D9F531D76BA";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_01_l_ctrl_matrixSum";
+	rename -uid "ADF86738-4792-653B-8484-56A9019EB759";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_02_l_ctrl_matrixSum";
+	rename -uid "AD090B5E-4981-E4B9-AB86-E19001F81AD0";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_03_l_ctrl_matrixSum";
+	rename -uid "95C6EF23-4621-5072-AC6A-D689CA91C4A4";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_01_r_ctrl_matrixSum";
+	rename -uid "2ACD1DF7-4132-E775-F2B9-ACBC934DC09F";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_02_r_ctrl_matrixSum";
+	rename -uid "D376AE0A-4366-40AE-35EF-A2BA685F6599";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_03_r_ctrl_matrixSum";
+	rename -uid "1733B60F-4C15-1037-E530-668629639C44";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_01_r_ctrl_matrixSum";
+	rename -uid "E1D730A2-41B1-CC4A-FA68-D4A5411AF982";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_02_r_ctrl_matrixSum";
+	rename -uid "18BF27A6-40F1-C4EE-DAB9-3D85D0DF58F9";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_03_r_ctrl_matrixSum";
+	rename -uid "34E6E11A-4E36-EBD3-84AE-C1B1CD777913";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_sdk_ctrl_matrixSum";
+	rename -uid "C842D1BC-433C-0202-F440-808CD117CE76";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_01_l_sdk_ctrl_matrixSum";
+	rename -uid "6FA130FF-4CBC-0B7F-E165-719EE4B6B435";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_02_l_sdk_ctrl_matrixSum";
+	rename -uid "D1A9013D-4D22-6DA1-4BC4-DBB2A3286CAB";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_03_l_sdk_ctrl_matrixSum";
+	rename -uid "5984CB8F-41AB-7EEB-C064-439BF6B91BB9";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_sdk_ctrl_matrixSum";
+	rename -uid "F5A49DC9-4834-DE3D-9756-BFB043243665";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_01_l_sdk_ctrl_matrixSum";
+	rename -uid "BC352277-4FCD-26B8-1845-8E8419FCA626";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_02_l_sdk_ctrl_matrixSum";
+	rename -uid "1CD26A07-4ABF-BE16-02DF-27A89DEB4D1B";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_03_l_sdk_ctrl_matrixSum";
+	rename -uid "6267B7FF-4475-0736-AEA3-A88BF2F33278";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_01_r_sdk_ctrl_matrixSum";
+	rename -uid "845A8695-4D2F-9212-1E47-F6B48EF6E4B5";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_02_r_sdk_ctrl_matrixSum";
+	rename -uid "2C4CB1E6-43B1-ACC5-D1D0-16A88487FB8B";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_03_r_sdk_ctrl_matrixSum";
+	rename -uid "C99F5E4F-4A9D-16A0-4997-1380454885DF";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_01_r_sdk_ctrl_matrixSum";
+	rename -uid "CF115C8D-443C-BF84-3EE9-BAB7D6FE4BF0";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_02_r_sdk_ctrl_matrixSum";
+	rename -uid "7088C395-41EE-E07F-D3C2-FC969EBF5617";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_bottom_03_r_sdk_ctrl_matrixSum";
+	rename -uid "52DDA6DC-48E9-6C66-06EE-398E53838985";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "jaw_sdk_ctrl_matrixSum";
+	rename -uid "C0F6A444-4222-1F9D-F545-31B460ADBD0B";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "jaw_tip_sdk_ctrl_matrixSum";
+	rename -uid "D4672AB0-4782-1503-80BE-04A4880BDA0A";
+	setAttr -s 3 ".i";
+createNode multMatrix -n "lip_up_ctrl_jaw_mm";
+	rename -uid "16A90706-41A7-9362-2F39-3D82AB4F3AA2";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 3.0553070516148626 8.8431119913253653 0 1;
+createNode math_LerpMatrix -n "lip_up_ctrl_lerpMatJaw_lm";
+	rename -uid "62D9DC92-48D5-6F7B-829A-5D8368DC0B18";
+createNode floatCondition -n "floatCondition9";
+	rename -uid "D26F3B1C-4706-86DF-7DD7-1DB7EF2CD701";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_ctrl_result_mm";
+	rename -uid "E4EE845C-4271-C4BD-E3FE-9D806A8996D2";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_ctrl_result_dm";
+	rename -uid "AB4A793E-41A1-2EED-7B15-C79BE15694E2";
+createNode multMatrix -n "lip_up_ctrl_jaw_R_mm";
+	rename -uid "BB5E1693-43C7-B930-B713-7CB601E22C7E";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 3.0553070516148626 8.8431119913253653 0 1;
+createNode pickMatrix -n "lip_up_ctrl_jaw_R_mm1";
+	rename -uid "C6AF388C-4BD7-61C1-1268-8F85AB534239";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_up_ctrl_lerpMatJaw_R_lm";
+	rename -uid "5CF9EACB-4972-8424-482A-A0BACABE49CC";
+createNode floatCondition -n "floatCondition10";
+	rename -uid "248CEFCE-4862-2125-66D1-40833DAB4543";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_ctrl_result_R_mm";
+	rename -uid "50D148EE-4BD9-A18B-65F8-7E99193393F6";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_ctrl_result_R_dm";
+	rename -uid "1081EB20-4815-CB4E-240C-AC82E9172050";
+createNode multMatrix -n "lip_bottom_ctrl_jaw_mm";
+	rename -uid "534FFF3B-4E4B-0863-54EF-439AD1A26C56";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 6.6074806640905832 2.2263180073019591 0 1;
+createNode math_LerpMatrix -n "lip_bottom_ctrl_lerpMatJaw_lm";
+	rename -uid "FF5FB5E8-41E7-25A6-4D7B-83956F10A528";
+createNode floatCondition -n "floatCondition11";
+	rename -uid "8E523432-48BD-4D6B-971A-DA9A8AD4C558";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_ctrl_result_mm";
+	rename -uid "656801ED-4BA5-852B-F80E-46A180E1584C";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_ctrl_result_dm";
+	rename -uid "325390E9-4CD3-4418-C09E-26A45BEB8209";
+createNode multMatrix -n "lip_bottom_ctrl_jaw_R_mm";
+	rename -uid "279CA3D0-4DB2-635C-E1B8-A780C06DCD1D";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 6.607480664090585 2.2263180073019591 0 1;
+createNode pickMatrix -n "lip_bottom_ctrl_jaw_R_mm1";
+	rename -uid "6348D3B2-4F90-2BD3-2AE3-018623896E63";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_bottom_ctrl_lerpMatJaw_R_lm";
+	rename -uid "635839A9-45F1-CC5A-24B4-56B17224921D";
+createNode floatCondition -n "floatCondition12";
+	rename -uid "E84BE2FA-455E-3969-705F-79A21794BCC3";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_ctrl_result_R_mm";
+	rename -uid "2CC0E6DD-4410-1669-615C-F091162613EC";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_ctrl_result_R_dm";
+	rename -uid "6B098D52-421A-15C3-4D29-1E81A1B9B244";
+createNode multMatrix -n "lip_up_01_l_ctrl_mainTop_mm";
+	rename -uid "92F23FE0-4DCB-4B81-E539-E799C0DB1D87";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 2.1571238348868174 -0.279627163781619 -0.26503199914025455 1;
+createNode multMatrix -n "lip_up_01_l_ctrl_mainCorner_mm";
+	rename -uid "BCBBA17F-4DEB-05FD-5BE0-5AB0F0E77E1E";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -6.8956768947367806 3.6351531291611181 2.1359191634473218 1;
+createNode math_LerpMatrix -n "lip_up_01_l_ctrl_lerpMatTopCorner_lm";
+	rename -uid "52168D55-4A77-E8D1-59CE-FFAF58E2B52E";
+createNode multMatrix -n "lip_up_01_l_ctrl_jaw_mm";
+	rename -uid "CF5B47FA-407D-69C9-FF36-4388867A1133";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.9540581497298799 8.4713836346454983 -2.1571238348868174 1;
+createNode math_LerpMatrix -n "lip_up_01_l_ctrl_lerpMatJaw_lm";
+	rename -uid "CC43D0D7-48A5-4C0A-7B50-5B9C42F1E75D";
+createNode floatCondition -n "floatCondition13";
+	rename -uid "B99E5F7E-4AE1-F4EB-FBC2-F881D4BC5C83";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_01_l_ctrl_result_mm";
+	rename -uid "17CFADAF-4EC8-1A1D-4A76-76B378D253E2";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_01_l_ctrl_result_dm";
+	rename -uid "A3B25D93-4AA1-38A0-35A4-0DA93AF0BFC1";
+createNode multMatrix -n "lip_up_01_l_ctrl_jaw_R_mm";
+	rename -uid "97E3720E-40E2-DFB9-31AC-C9B2CBB92975";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.9540581497298808 8.4713836346454983 -2.1571238348868169 1;
+createNode pickMatrix -n "lip_up_01_l_ctrl_jaw_R_mm1";
+	rename -uid "0882CAA6-4D2E-C035-B7AB-79B43A1DD7C4";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_up_01_l_ctrl_lerpMatJaw_R_lm";
+	rename -uid "87A311B8-4F97-56ED-60BD-2B819F265E86";
+createNode floatCondition -n "floatCondition14";
+	rename -uid "B73EB4B6-4637-E977-1AA3-F0B98871329F";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_01_l_ctrl_result_R_mm";
+	rename -uid "8F71D65E-4BC6-8476-4818-9887AE11654A";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_01_l_ctrl_result_R_dm";
+	rename -uid "6EA76763-4296-674F-4502-DBBBC19B022E";
+createNode multMatrix -n "lip_up_02_l_ctrl_mainTop_mm";
+	rename -uid "6DB2F827-4E07-07A3-9FB4-06887726ACB4";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 4.4340878828229044 -1.0386151797603134 -1.0731690295607326 1;
+createNode multMatrix -n "lip_up_02_l_ctrl_mainCorner_mm";
+	rename -uid "8DCBFCDB-40C9-F61F-A50C-0AB199449ACB";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -4.6187128468006939 2.8761651131824237 1.3277821330268438 1;
+createNode math_LerpMatrix -n "lip_up_02_l_ctrl_lerpMatTopCorner_lm";
+	rename -uid "C955CEA2-4AE3-E072-ED1F-3BA8A6BF72FF";
+createNode multMatrix -n "lip_up_02_l_ctrl_jaw_mm";
+	rename -uid "9F0033FA-46D9-CB94-F500-C99D8C205FB6";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.6010323522131111 7.4204216683385518 -4.4340878828229044 1;
+createNode math_LerpMatrix -n "lip_up_02_l_ctrl_lerpMatJaw_lm";
+	rename -uid "BAD57CA2-4191-423D-BABD-E39C17BB1FF9";
+createNode floatCondition -n "floatCondition15";
+	rename -uid "87CAB9EC-4FE4-4DE5-92C6-36BD7CFD4DE3";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_02_l_ctrl_result_mm";
+	rename -uid "5874F795-4F56-B1DB-11E2-2B9E184A1192";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_02_l_ctrl_result_dm";
+	rename -uid "B947AD21-4C3B-54F3-A929-D695AD85AF9F";
+createNode multMatrix -n "lip_up_02_l_ctrl_jaw_R_mm";
+	rename -uid "D604BB03-4564-BB5A-04E4-6AB048F6BC55";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.6010323522131111 7.4204216683385518 -4.4340878828229044 1;
+createNode pickMatrix -n "lip_up_02_l_ctrl_jaw_R_mm1";
+	rename -uid "E80B4221-4C6D-0A08-EF68-5D828F5935B9";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_up_02_l_ctrl_lerpMatJaw_R_lm";
+	rename -uid "C168F105-4B2C-5463-3A38-0F9C498F674F";
+createNode floatCondition -n "floatCondition16";
+	rename -uid "0B2BE2AA-43F4-7770-CC0D-78BB1C682289";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_02_l_ctrl_result_R_mm";
+	rename -uid "14C4F0F0-4E9E-48DA-4454-53A02E8BCB97";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_02_l_ctrl_result_R_dm";
+	rename -uid "4B9C6FAC-445E-0C65-6CB4-0790897BC4EF";
+createNode multMatrix -n "lip_up_03_l_ctrl_mainTop_mm";
+	rename -uid "2CAF4797-4104-74C4-59D4-FA828D5DF069";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 6.6311584553928107 -2.5166444740346137 -2.4009511625875763 1;
+createNode multMatrix -n "lip_up_03_l_ctrl_mainCorner_mm";
+	rename -uid "AFF47273-41F2-3FF1-A8C3-4BAFA8AF237B";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -2.4216422742307877 1.3981358189081234 0 1;
+createNode math_LerpMatrix -n "lip_up_03_l_ctrl_lerpMatTopCorner_lm";
+	rename -uid "E5E8C09D-40B5-67D2-7011-54BA9CAD9AD9";
+createNode multMatrix -n "lip_up_03_l_ctrl_jaw_mm";
+	rename -uid "8177664D-4713-B5FE-E85C-B984AE4713F0";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.1302666477075789 5.490148206111062 -6.6311584553928107 1;
+createNode math_LerpMatrix -n "lip_up_03_l_ctrl_lerpMatJaw_lm";
+	rename -uid "C4F0DA1C-4E60-DD86-D0F7-0D82F9A6B654";
+createNode floatCondition -n "floatCondition17";
+	rename -uid "88C2D22D-4D84-B91F-3276-B8B329306661";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_03_l_ctrl_result_mm";
+	rename -uid "11FE8D4F-4CD7-142B-101B-69AEAAE85EF3";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_03_l_ctrl_result_dm";
+	rename -uid "3F70BF69-4D66-6D57-3780-0B8537EFB034";
+createNode multMatrix -n "lip_up_03_l_ctrl_jaw_R_mm";
+	rename -uid "E11DFF8C-4AFE-7A09-8D92-B48C28D12C8D";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.1302666477075798 5.490148206111062 -6.6311584553928098 1;
+createNode pickMatrix -n "lip_up_03_l_ctrl_jaw_R_mm1";
+	rename -uid "6F24DDF7-43E6-67EA-D2BE-0CA21BF6AD12";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_up_03_l_ctrl_lerpMatJaw_R_lm";
+	rename -uid "86D0C6FA-4EB9-B31A-070B-7481C8359D00";
+createNode floatCondition -n "floatCondition18";
+	rename -uid "F630AFDF-4735-037F-0124-E98E7F8E8920";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_03_l_ctrl_result_R_mm";
+	rename -uid "0F59BD10-4CE1-C841-3146-879713447E06";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_03_l_ctrl_result_R_dm";
+	rename -uid "79E945CA-41E4-0185-ECEA-B8824FEA158E";
+createNode multMatrix -n "lip_bottom_01_l_ctrl_mainTop_mm";
+	rename -uid "BDF52A02-425F-FCDA-DC4C-D7A032F85BF1";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 2.2769640479360862 0.43941411451397272 -0.26503199914025366 1;
+createNode multMatrix -n "lip_bottom_01_l_ctrl_mainCorner_mm";
+	rename -uid "F14D19C4-4C57-B50E-F092-B69FA5902177";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -6.7758366816875117 -3.1557922769640534 2.1359191634473262 1;
+createNode math_LerpMatrix -n "lip_bottom_01_l_ctrl_lerpMatTopCorner_lm";
+	rename -uid "3D2589FD-479B-3AC5-B71C-A4A2450C8275";
+createNode multMatrix -n "lip_bottom_01_l_ctrl_jaw_mm";
+	rename -uid "D8BF133D-4A21-ED09-81C2-E1A2A054805A";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 6.1661300333515507 2.4881124788796356 -2.2769640479360862 1;
+createNode math_LerpMatrix -n "lip_bottom_01_l_ctrl_lerpMatJaw_lm";
+	rename -uid "238B05A2-45ED-D0A8-9672-3B9F028C6F6D";
+createNode floatCondition -n "floatCondition19";
+	rename -uid "32B25584-4FCD-A22B-42FE-D5A3735FACB8";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_01_l_ctrl_result_mm";
+	rename -uid "0F594BFE-4C47-CDF7-BC57-9B9BA282F5F1";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_result_dm";
+	rename -uid "AAD8CC13-4041-7AC3-C4CC-0C8ED7423296";
+createNode multMatrix -n "lip_bottom_01_l_ctrl_jaw_R_mm";
+	rename -uid "3E3B23F4-4735-1F06-6F70-7AA660C94381";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 6.1661300333515543 2.4881124788796321 -2.2769640479360862 1;
+createNode pickMatrix -n "lip_bottom_01_l_ctrl_jaw_R_mm1";
+	rename -uid "19C39C7D-4413-3501-E3BB-4EBAF868C19B";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_bottom_01_l_ctrl_lerpMatJaw_R_lm";
+	rename -uid "4F622ED9-4DA2-0E86-D481-AF8DE293A088";
+createNode floatCondition -n "floatCondition20";
+	rename -uid "55F618D9-4949-E0A7-0497-04A3D7B18AE6";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_01_l_ctrl_result_R_mm";
+	rename -uid "0BFCAB86-4BDB-B3C2-BB17-84B821C2835E";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_result_R_dm";
+	rename -uid "D8D2FDDD-4A0F-CD61-DE6A-D9B9D6EAC8B7";
+createNode multMatrix -n "lip_bottom_02_l_ctrl_mainTop_mm";
+	rename -uid "35073358-447F-87F4-ACB2-228DADF016CD";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 4.5938748335552617 0.91877496671104808 -1.0731690295607343 1;
+createNode multMatrix -n "lip_bottom_02_l_ctrl_mainCorner_mm";
+	rename -uid "D5A89EF3-450B-F16E-CC27-36B98CB1E3A6";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -4.4589258960683367 -2.676431424766978 1.3277821330268456 1;
+createNode math_LerpMatrix -n "lip_bottom_02_l_ctrl_lerpMatTopCorner_lm";
+	rename -uid "7971EC37-48EE-44EF-6CB5-D897A94AEBE0";
+createNode multMatrix -n "lip_bottom_02_l_ctrl_jaw_mm";
+	rename -uid "17E26DE4-4BF6-24DB-C56F-7287D2356378";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 5.2273734805861212 2.5282176056829435 -4.5938748335552617 1;
+createNode math_LerpMatrix -n "lip_bottom_02_l_ctrl_lerpMatJaw_lm";
+	rename -uid "9A5E373A-401E-0A64-7F98-DF96F63323E9";
+createNode floatCondition -n "floatCondition21";
+	rename -uid "0B017605-48AD-23B5-DCF3-B1958287761C";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_02_l_ctrl_result_mm";
+	rename -uid "12D2A5EB-49D8-B833-A06E-CF9DF0506756";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_result_dm";
+	rename -uid "F5EE90A1-4E3F-C4CA-91E8-83BE8B9CBC1D";
+createNode multMatrix -n "lip_bottom_02_l_ctrl_jaw_R_mm";
+	rename -uid "CE41C9C2-4CE7-773A-8F64-15A0BAD5F61D";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 5.2273734805861229 2.5282176056829435 -4.5938748335552617 1;
+createNode pickMatrix -n "lip_bottom_02_l_ctrl_jaw_R_mm1";
+	rename -uid "A50D12DD-4C28-3DA5-003A-5DB5C2AC5FCE";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_bottom_02_l_ctrl_lerpMatJaw_R_lm";
+	rename -uid "44DA672A-47E9-78FB-4F36-0D968FB7C84D";
+createNode floatCondition -n "floatCondition22";
+	rename -uid "BAD411E3-4FB8-4A22-150E-89975A8399A3";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_02_l_ctrl_result_R_mm";
+	rename -uid "787FD3F3-4BBC-7F74-E30C-A6BEABB625BD";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_result_R_dm";
+	rename -uid "E90EA225-423D-7CCB-F46C-ECB02AEB60C2";
+createNode multMatrix -n "lip_bottom_03_l_ctrl_mainTop_mm";
+	rename -uid "B645EE0D-4ECF-9829-67B1-1BB66318A838";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 6.6311584553928107 2.1970705725699027 -2.4009511625875799 1;
+createNode multMatrix -n "lip_bottom_03_l_ctrl_mainCorner_mm";
+	rename -uid "7EC2817B-400A-0DCD-017F-828BFD367721";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -2.4216422742307877 -1.3981358189081234 0 1;
+createNode math_LerpMatrix -n "lip_bottom_03_l_ctrl_lerpMatTopCorner_lm";
+	rename -uid "D0B164E5-4A0D-062B-ED4E-E68F06DB7661";
+createNode multMatrix -n "lip_bottom_03_l_ctrl_jaw_mm";
+	rename -uid "C2109097-4296-F72F-9EA3-6CA2F418D783";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 3.4528844821400302 3.0264483184427675 -6.6311584553928107 1;
+createNode math_LerpMatrix -n "lip_bottom_03_l_ctrl_lerpMatJaw_lm";
+	rename -uid "E6363F19-4BE5-D9CC-110F-709C257E9137";
+createNode floatCondition -n "floatCondition23";
+	rename -uid "27B8E7E6-4A5C-1E4D-8D6D-779DE5FB5560";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_03_l_ctrl_result_mm";
+	rename -uid "BBD78ECD-439B-69B2-7DB3-22BE986239BD";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_result_dm";
+	rename -uid "5B7245A8-4A59-E546-1E62-188985BCE94B";
+createNode multMatrix -n "lip_bottom_03_l_ctrl_jaw_R_mm";
+	rename -uid "F17A79FF-43EF-6F67-1D3A-8EAE350B264E";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 3.4528844821400329 3.0264483184427675 -6.6311584553928098 1;
+createNode pickMatrix -n "lip_bottom_03_l_ctrl_jaw_R_mm1";
+	rename -uid "555B952F-482D-4BF0-FAA1-8E984C81BA47";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_bottom_03_l_ctrl_lerpMatJaw_R_lm";
+	rename -uid "B15C0923-404C-642D-B103-E7BD3363D938";
+createNode floatCondition -n "floatCondition24";
+	rename -uid "6B26C6E4-46C2-C916-FA92-F08146664000";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_03_l_ctrl_result_R_mm";
+	rename -uid "2221FFAB-429B-7BA7-80D2-8196832365C2";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_result_R_dm";
+	rename -uid "01FA6738-4A4A-CF76-629C-4AA2EFCCDCD5";
+createNode multMatrix -n "lip_up_01_r_ctrl_mainTop_mm";
+	rename -uid "00EC03E4-427C-6024-D6A8-2B80E3008F73";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -2.1571199999999995 -0.27962725699067903 -0.26503199914025544 1;
+createNode multMatrix -n "lip_up_01_r_ctrl_mainCorner_mm";
+	rename -uid "C2DCCCC3-4DAF-D765-A31D-3C818140EA65";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 6.8955998641201433 3.6352929914946941 2.1359191634473227 1;
+createNode math_LerpMatrix -n "lip_up_01_r_ctrl_lerpMatTopCorner_lm";
+	rename -uid "3BEBB6C4-4A18-EB88-8A63-1FA1324D5207";
+createNode multMatrix -n "lip_up_01_r_ctrl_jaw_mm";
+	rename -uid "9B085DBF-49B7-1919-68CB-45A6A1EC55A4";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.9540581938171426 8.471383552522159 2.1571199999999995 1;
+createNode math_LerpMatrix -n "lip_up_01_r_ctrl_lerpMatJaw_lm";
+	rename -uid "0AF83271-496E-C4A5-7FE2-34923C8D9A0B";
+createNode floatCondition -n "floatCondition25";
+	rename -uid "C64BA903-47F8-114A-B586-CDB41D7EC1F4";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_01_r_ctrl_result_mm";
+	rename -uid "2436DE1F-4ECB-C60B-C0BF-35B58C0E7B95";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_01_r_ctrl_result_dm";
+	rename -uid "A5108596-470E-D2BC-B035-9B8EE489D0F3";
+createNode multMatrix -n "lip_up_01_r_ctrl_jaw_R_mm";
+	rename -uid "1CB2F7F5-4FEF-93D9-D2CD-EABE27F72661";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.9540581938171435 8.4713835525221626 2.1571199999999995 1;
+createNode pickMatrix -n "lip_up_01_r_ctrl_jaw_R_mm1";
+	rename -uid "6DCE1DD7-4B90-2CFA-2FB2-4189224370FE";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_up_01_r_ctrl_lerpMatJaw_R_lm";
+	rename -uid "B5F5AD58-4CC0-4A2D-85DE-6F91615C2A85";
+createNode floatCondition -n "floatCondition26";
+	rename -uid "D5446576-4A74-5491-A58D-33BBE23E86CD";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_01_r_ctrl_result_R_mm";
+	rename -uid "6318C0ED-45B3-070A-D046-7AB929D09B16";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_01_r_ctrl_result_R_dm";
+	rename -uid "03214C89-45F5-32AB-0668-2B98DAA5261E";
+createNode multMatrix -n "lip_up_02_r_ctrl_mainTop_mm";
+	rename -uid "B483B271-48C6-DDF7-29E3-C78378C6205F";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -4.4340900000000003 -1.0386172569906762 -1.0731690295607326 1;
+createNode multMatrix -n "lip_up_02_r_ctrl_mainCorner_mm";
+	rename -uid "F663ED3F-47B7-AF38-82B4-018C5E6968EB";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 4.618629864120142 2.8763029914946969 1.3277821330268456 1;
+createNode math_LerpMatrix -n "lip_up_02_r_ctrl_lerpMatTopCorner_lm";
+	rename -uid "9F750C8B-4B94-6307-615A-64A670300737";
+createNode multMatrix -n "lip_up_02_r_ctrl_jaw_mm";
+	rename -uid "993DE358-4D80-779E-CDBA-5BB9A93D00FC";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.6010333347292187 7.4204198381614894 4.4340900000000003 1;
+createNode math_LerpMatrix -n "lip_up_02_r_ctrl_lerpMatJaw_lm";
+	rename -uid "7F27002D-483F-50CA-465F-A2B5897C9161";
+createNode floatCondition -n "floatCondition27";
+	rename -uid "ADF72797-4E84-8897-4C29-8384A49B13D5";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_02_r_ctrl_result_mm";
+	rename -uid "9DD209ED-4EAD-4C14-CAC2-60BF2556848E";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_02_r_ctrl_result_dm";
+	rename -uid "F252A958-4654-8505-5AAA-C78B9EDC2D49";
+createNode multMatrix -n "lip_up_02_r_ctrl_jaw_R_mm";
+	rename -uid "DF9B575B-447B-AA41-6D73-05A0F77D9842";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.6010333347292187 7.4204198381614894 4.4340900000000012 1;
+createNode pickMatrix -n "lip_up_02_r_ctrl_jaw_R_mm1";
+	rename -uid "5E0B34A3-4D4A-F4B4-F8A3-7E9C4D5783D1";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_up_02_r_ctrl_lerpMatJaw_R_lm";
+	rename -uid "FED59708-4B9F-8108-7C00-F08A8F2BF5FC";
+createNode floatCondition -n "floatCondition28";
+	rename -uid "EDEE6974-4E31-680B-FFB2-A4BD0323867E";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_02_r_ctrl_result_R_mm";
+	rename -uid "A7716FA6-4615-4B62-A85E-D5B9C49BD2D1";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_02_r_ctrl_result_R_dm";
+	rename -uid "6332F86E-4EC1-70A0-992E-8BA3A6CA3515";
+createNode multMatrix -n "lip_up_03_r_ctrl_mainTop_mm";
+	rename -uid "FEC940A1-418E-4EFE-6DE9-D09E4391F926";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -6.6311600000000004 -2.516647256990673 -2.4009511625875781 1;
+createNode multMatrix -n "lip_up_03_r_ctrl_mainCorner_mm";
+	rename -uid "A47615F9-476B-1C58-C8A1-E2843D63542B";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 2.4215598641201419 1.3982729914947001 0 1;
+createNode math_LerpMatrix -n "lip_up_03_r_ctrl_lerpMatTopCorner_lm";
+	rename -uid "E368D550-45F4-8A1A-17E1-7F88C14C3CD8";
+createNode multMatrix -n "lip_up_03_r_ctrl_jaw_mm";
+	rename -uid "CD5B1BAA-463B-6175-D57E-2B81EB2CEF2F";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.1302679640272313 5.4901457541430752 6.6311600000000004 1;
+createNode math_LerpMatrix -n "lip_up_03_r_ctrl_lerpMatJaw_lm";
+	rename -uid "2AB219AC-471A-E0DE-5168-4EA5F94CADB5";
+createNode floatCondition -n "floatCondition29";
+	rename -uid "A40BB15C-42DF-AE7B-AFB8-1787699C7310";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_03_r_ctrl_result_mm";
+	rename -uid "E137FD35-461F-0AB5-6A41-01A101F5CCE7";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_03_r_ctrl_result_dm";
+	rename -uid "6D14C57E-4135-0256-6F4E-F1A0416736CC";
+createNode multMatrix -n "lip_up_03_r_ctrl_jaw_R_mm";
+	rename -uid "144637BC-4442-7060-C722-A4BB0210D964";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 2.1302679640272313 5.4901457541430752 6.6311600000000013 1;
+createNode pickMatrix -n "lip_up_03_r_ctrl_jaw_R_mm1";
+	rename -uid "12276513-4493-415C-366D-48AE6583C612";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_up_03_r_ctrl_lerpMatJaw_R_lm";
+	rename -uid "54A0268E-469F-0194-DCF8-02842961C0DA";
+createNode floatCondition -n "floatCondition30";
+	rename -uid "C5DF60F9-4244-AC08-E1B1-9880F3329C87";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_up_03_r_ctrl_result_R_mm";
+	rename -uid "295FA6AA-452B-022E-D5BF-4EACA7F3BC13";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_up_03_r_ctrl_result_R_dm";
+	rename -uid "54195248-46F4-7FE4-D3B7-7389012A2449";
+createNode multMatrix -n "lip_bottom_01_r_ctrl_mainTop_mm";
+	rename -uid "76AA77EB-4E55-3BE5-C325-0292C096FD6A";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -2.277000000000001 0.43941411451397627 -0.26503199914025544 1;
+createNode multMatrix -n "lip_bottom_01_r_ctrl_mainCorner_mm";
+	rename -uid "18CE83B5-494B-F24B-D96C-D0A750C90964";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 6.7757198641201413 -3.1556523214214138 2.1359191634473262 1;
+createNode math_LerpMatrix -n "lip_bottom_01_r_ctrl_lerpMatTopCorner_lm";
+	rename -uid "13D84330-4725-D375-96D7-2EB2C3E8C365";
+createNode multMatrix -n "lip_bottom_01_r_ctrl_jaw_mm";
+	rename -uid "5E5646EE-4C65-FB6F-D1BB-F2BC2C443C9A";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 6.1661300333515472 2.4881124788796392 2.277000000000001 1;
+createNode math_LerpMatrix -n "lip_bottom_01_r_ctrl_lerpMatJaw_lm";
+	rename -uid "7D9CE873-4B50-4312-6606-B8A6EDA0B2D7";
+createNode floatCondition -n "floatCondition31";
+	rename -uid "42026D09-4E62-9D1C-D2EC-6DB8978B6EBB";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_01_r_ctrl_result_mm";
+	rename -uid "598C4A22-4B8B-B8DF-000D-E288A18DB651";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_result_dm";
+	rename -uid "1AC9ADB5-4101-0937-A803-31AFDF5FC12F";
+createNode multMatrix -n "lip_bottom_01_r_ctrl_jaw_R_mm";
+	rename -uid "162C49B2-49B8-8E34-872E-8CB70D09F209";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 6.166130033351549 2.4881124788796392 2.2770000000000019 1;
+createNode pickMatrix -n "lip_bottom_01_r_ctrl_jaw_R_mm1";
+	rename -uid "0CE50A70-47EB-C423-A803-C7B844298BEC";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_bottom_01_r_ctrl_lerpMatJaw_R_lm";
+	rename -uid "851BA68E-41ED-03EE-7C72-3CBE84C926B8";
+createNode floatCondition -n "floatCondition32";
+	rename -uid "F141E936-416D-B9CE-7A82-C8B0D293E5FD";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_01_r_ctrl_result_R_mm";
+	rename -uid "9116292E-4E84-C40C-FA16-D8A0763BAD1E";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_result_R_dm";
+	rename -uid "B86A184A-431A-802B-124D-D5AE5453F680";
+createNode multMatrix -n "lip_bottom_02_r_ctrl_mainTop_mm";
+	rename -uid "7671D652-4393-5069-D770-BCB5702FBCB1";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -4.5940000000000003 0.91877496671104808 -1.0731690295607343 1;
+createNode multMatrix -n "lip_bottom_02_r_ctrl_mainCorner_mm";
+	rename -uid "0F9A3E4A-4DB3-8F37-D5E7-78AFB7315B26";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 4.458719864120142 -2.676291469224342 1.3277821330268473 1;
+createNode math_LerpMatrix -n "lip_bottom_02_r_ctrl_lerpMatTopCorner_lm";
+	rename -uid "2226CF24-4F5F-9547-6F2C-11A4486BA72F";
+createNode multMatrix -n "lip_bottom_02_r_ctrl_jaw_mm";
+	rename -uid "BFBA48EE-4879-A9AC-5614-1A90322C1C8D";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 5.2273734805861212 2.5282176056829435 4.5940000000000003 1;
+createNode math_LerpMatrix -n "lip_bottom_02_r_ctrl_lerpMatJaw_lm";
+	rename -uid "E3423365-4033-337F-4C31-1FAFD9D8903D";
+createNode floatCondition -n "floatCondition33";
+	rename -uid "CFE88FF4-4561-F345-5DB0-75B2BDEE721E";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_02_r_ctrl_result_mm";
+	rename -uid "C98F812C-400E-2717-2F9A-D6AA1FFBD28F";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_result_dm";
+	rename -uid "02A9E006-4D13-7784-1B6C-4D9B6C36E3CD";
+createNode multMatrix -n "lip_bottom_02_r_ctrl_jaw_R_mm";
+	rename -uid "C732F400-46D4-6471-D57E-389FAB0D9526";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 5.2273734805861229 2.5282176056829435 4.5940000000000012 1;
+createNode pickMatrix -n "lip_bottom_02_r_ctrl_jaw_R_mm1";
+	rename -uid "8A07AF75-4687-C09D-D43F-7989040225E0";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_bottom_02_r_ctrl_lerpMatJaw_R_lm";
+	rename -uid "2BC614D2-42B6-2DC9-8C3B-8EAE1E0AE254";
+createNode floatCondition -n "floatCondition34";
+	rename -uid "7C3B0652-4343-A3A6-B55B-DE83D44B31BB";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_02_r_ctrl_result_R_mm";
+	rename -uid "14F449B8-4DE7-B07C-19E0-1E95DA82D0D6";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_result_R_dm";
+	rename -uid "2E6AFCF1-4F0E-F257-4DD8-968F3C2B7CA0";
+createNode multMatrix -n "lip_bottom_03_r_ctrl_mainTop_mm";
+	rename -uid "6AA099E9-4677-CCDE-39CC-4487341964CB";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -6.6309999999999993 2.1970705725699027 -2.4009511625875799 1;
+createNode multMatrix -n "lip_bottom_03_r_ctrl_mainCorner_mm";
+	rename -uid "7EE95466-4B60-B1DC-E358-5FA0DF7BB41D";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 2.421719864120143 -1.3979958633654874 1.7763568394002505e-15 1;
+createNode math_LerpMatrix -n "lip_bottom_03_r_ctrl_lerpMatTopCorner_lm";
+	rename -uid "8E2D92AB-44FA-8DC6-A958-1991EF2D38A2";
+createNode multMatrix -n "lip_bottom_03_r_ctrl_jaw_mm";
+	rename -uid "7FDD88E0-4007-BBC9-6D14-CCB92148758D";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 3.4528844821400302 3.0264483184427675 6.6309999999999993 1;
+createNode math_LerpMatrix -n "lip_bottom_03_r_ctrl_lerpMatJaw_lm";
+	rename -uid "54EC7F6E-4201-22EA-7EF7-DBB330D4A5A6";
+createNode floatCondition -n "floatCondition35";
+	rename -uid "3C289FD9-4D51-1C5C-9B36-0AB83FDA3EF7";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_03_r_ctrl_result_mm";
+	rename -uid "30BD3859-4846-3AD1-3906-FEA61BFF3F93";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_result_dm";
+	rename -uid "8812BBA5-46FD-9EBA-7A94-B484821E59FC";
+createNode multMatrix -n "lip_bottom_03_r_ctrl_jaw_R_mm";
+	rename -uid "FBD8682B-4ADD-F60B-5099-3B84CAA06C87";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 0 -1 0 -0.4729933303137 0.88106600744708985 0 0
+		 0.88106600744708996 0.4729933303137 0 0 3.4528844821400329 3.0264483184427675 6.6310000000000002 1;
+createNode pickMatrix -n "lip_bottom_03_r_ctrl_jaw_R_mm1";
+	rename -uid "177D31D4-4B86-EF63-9FE9-DF9FCE317450";
+	setAttr ".sca" no;
+createNode math_LerpMatrix -n "lip_bottom_03_r_ctrl_lerpMatJaw_R_lm";
+	rename -uid "0B70BE25-4486-D108-535B-2DB78998B59A";
+createNode floatCondition -n "floatCondition36";
+	rename -uid "CDB2534B-467C-E985-BC98-E39C8C2F0B1B";
+	setAttr "._fa" 0.5;
+createNode multMatrix -n "lip_bottom_03_r_ctrl_result_R_mm";
+	rename -uid "54A1C56F-434F-9392-C0CA-B78A4633C23F";
+	setAttr -s 3 ".i";
+createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_result_R_dm";
+	rename -uid "0E74221D-4710-69E5-B7D4-918E6A4A15AD";
+createNode multMatrix -n "lip_up_ctrl_constrainS_mm";
+	rename -uid "9B839B33-4358-23D6-83A7-3DA027B972FC";
+	setAttr -s 2 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_up_ctrl_constrainS_dm";
+	rename -uid "F17FB28C-44DB-28FF-D835-45A442530FEC";
+createNode multiplyDivide -n "lip_up_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "5752C9FB-4344-3A5F-6338-D1B01432450C";
+createNode multiplyDivide -n "lip_up_ctrl_multiplyScaleJawTweakMain_md";
+	rename -uid "41A6B5CD-4FC5-4F93-F052-B782B5E36EF2";
+createNode multiplyDivide -n "lip_up_ctrl_constrainS_md";
+	rename -uid "96C8EDCE-4ABA-D658-9338-3A8C16D6FF1C";
 	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
 		-at "message";
-createNode multiplyDivide -n "lip_up_ctrl_constrainS_md1";
-	rename -uid "539E6D7E-4398-A047-4D03-3FB817506D55";
+createNode multMatrix -n "lip_bottom_ctrl_constrainS_mm";
+	rename -uid "310C05BE-4CEC-E0AE-A958-ECA17271BA91";
+	setAttr -s 2 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_bottom_ctrl_constrainS_dm";
+	rename -uid "50E42E92-4F60-490E-1AA0-DEB79AEF699D";
+createNode multiplyDivide -n "lip_bottom_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "6E4A623A-40C9-BD72-C38D-948CE963A663";
+createNode multiplyDivide -n "lip_bottom_ctrl_multiplyScaleJawTweakMain_md";
+	rename -uid "099E88D3-4B24-1290-9F88-6F8B53E5BE74";
+createNode multiplyDivide -n "lip_bottom_ctrl_constrainS_md";
+	rename -uid "1D5D8BD2-48A5-636A-C99C-1F958BD88AF2";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_ctrl_constrainR_mm";
+	rename -uid "317F7536-4787-3AD9-0C9B-A2B93A2B66D2";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_ctrl_constrainR_dm";
+	rename -uid "A8CA6C5D-45A2-E660-6DC6-FCA5543D1759";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_ctrl_constrainR_mm";
+	rename -uid "0C2CD9C6-4A5F-3BD0-8889-B6B6D37CA4E5";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_ctrl_constrainR_dm";
+	rename -uid "EEBB728B-4C8D-CE32-D38C-148EB2295A59";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_ctrl_constrainT_mm";
+	rename -uid "3C790E01-49F2-410A-D60D-DA99B5832C97";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_up_ctrl_constrainT_dm";
+	rename -uid "085F24D7-49B0-5839-9A3F-A48091336995";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_ctrl_constrainT_mm";
+	rename -uid "9E32DF80-44B1-51C1-7E10-EDB2DCEF9EC9";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_bottom_ctrl_constrainT_dm";
+	rename -uid "BE86FE01-4D47-DA84-8319-99A122DE2072";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_01_l_ctrl_constrainS_mm";
+	rename -uid "8A6080A5-4F7F-E94B-F511-FEB170656E1A";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_up_01_l_ctrl_constrainS_dm";
+	rename -uid "08878626-4155-82E4-8CB3-D499AA964F2C";
+createNode multiplyDivide -n "lip_up_01_l_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "11B2EC51-47B5-8336-122E-938DCC6B79E8";
+createNode math_LerpVector -n "lip_up_01_l_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "53CEED36-4A84-3822-8EC0-7BBA04CDA23E";
+createNode multiplyDivide -n "lip_up_01_l_ctrl_constrainS_md";
+	rename -uid "BD5DEFD7-4072-F441-FD0D-A19D3828D3A6";
+createNode multiplyDivide -n "lip_up_01_l_ctrl_constrainS_md1";
+	rename -uid "E7C3B650-4987-60B3-1AC0-D6A7E4EE55F9";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_02_l_ctrl_constrainS_mm";
+	rename -uid "C9D3528E-4C78-C543-141F-0F8176458831";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_up_02_l_ctrl_constrainS_dm";
+	rename -uid "654AAB9A-46BD-2677-6E33-AD9F086CD9C0";
+createNode multiplyDivide -n "lip_up_02_l_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "5C4E4490-43DA-6FA8-F6DD-31855AF73A0E";
+createNode math_LerpVector -n "lip_up_02_l_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "8A14A9A6-469F-0E26-CE48-198C4C19BC65";
+createNode multiplyDivide -n "lip_up_02_l_ctrl_constrainS_md";
+	rename -uid "2BAC4949-40D0-461D-0670-3BB65CD5E98F";
+createNode multiplyDivide -n "lip_up_02_l_ctrl_constrainS_md1";
+	rename -uid "08B2AF17-4DF1-54F1-19E1-56BF17C8E9DC";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_03_l_ctrl_constrainS_mm";
+	rename -uid "8A76CA0A-4A4B-B42C-49F4-B9A6F17640DC";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_up_03_l_ctrl_constrainS_dm";
+	rename -uid "E3561874-4373-9F35-82E1-F7B75A6C1314";
+createNode multiplyDivide -n "lip_up_03_l_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "F279485E-4E4A-77D9-089E-8C87F6642816";
+createNode math_LerpVector -n "lip_up_03_l_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "8573FD9C-49C7-6C3B-CA4F-25BAC805AD0E";
+createNode multiplyDivide -n "lip_up_03_l_ctrl_constrainS_md";
+	rename -uid "9100F9D2-4BD7-6A92-0D59-A885A49F7B09";
+createNode multiplyDivide -n "lip_up_03_l_ctrl_constrainS_md1";
+	rename -uid "7FF867C9-404E-5236-3F5E-A183F7DEC6B6";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_01_l_ctrl_constrainS_mm";
+	rename -uid "A51A86BD-486C-37FB-D634-BFA4F4355A01";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_constrainS_dm";
+	rename -uid "980D4C64-43FC-AE37-6F91-5780CA344653";
+createNode multiplyDivide -n "lip_bottom_01_l_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "BD6DE009-4ECA-2614-B6D9-0C92F8E60FCB";
+createNode math_LerpVector -n "lip_bottom_01_l_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "D37E69D8-42FD-654A-AF24-538E5B1DA9A8";
+createNode multiplyDivide -n "lip_bottom_01_l_ctrl_constrainS_md";
+	rename -uid "544367AA-4488-E114-118F-12982D08C9E9";
+createNode multiplyDivide -n "lip_bottom_01_l_ctrl_constrainS_md1";
+	rename -uid "7B575C70-4128-A558-19B8-A5A5FC84E3F8";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_02_l_ctrl_constrainS_mm";
+	rename -uid "71952FEA-4CF9-6A83-0A1F-4DACF0389468";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_constrainS_dm";
+	rename -uid "1ED2A626-45D0-0E33-1DD4-C88336138AF1";
+createNode multiplyDivide -n "lip_bottom_02_l_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "855711E1-413A-01F9-C18A-13A8AC26E312";
+createNode math_LerpVector -n "lip_bottom_02_l_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "111EDF49-4AFF-66FC-6A0D-8F8204CF4323";
+createNode multiplyDivide -n "lip_bottom_02_l_ctrl_constrainS_md";
+	rename -uid "6405D3CC-4A37-7D56-90A6-2E96BCE469AD";
+createNode multiplyDivide -n "lip_bottom_02_l_ctrl_constrainS_md1";
+	rename -uid "AF5674FC-403F-DD05-4BD8-378C4FBD53B1";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_03_l_ctrl_constrainS_mm";
+	rename -uid "F18042C0-40F7-7220-E0E8-B1A2CF97BA51";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_constrainS_dm";
+	rename -uid "CD1604F0-4945-1E69-8518-9CB5974D9B1D";
+createNode multiplyDivide -n "lip_bottom_03_l_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "3D324E83-4700-1329-407E-D6A875232286";
+createNode math_LerpVector -n "lip_bottom_03_l_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "4CEDE647-4184-82D0-C3BD-C890925B3D13";
+createNode multiplyDivide -n "lip_bottom_03_l_ctrl_constrainS_md";
+	rename -uid "1260F9F6-44D0-BF72-7066-E1B1E0581519";
+createNode multiplyDivide -n "lip_bottom_03_l_ctrl_constrainS_md1";
+	rename -uid "C61EA0D8-4B56-9D7F-D64D-76A9DC2D1FC4";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_01_r_ctrl_constrainS_mm";
+	rename -uid "9E879A7D-4984-20AD-822C-74809EFF2678";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_up_01_r_ctrl_constrainS_dm";
+	rename -uid "1F6FD9F0-4D2F-9A91-135F-7C9605604AC7";
+createNode multiplyDivide -n "lip_up_01_r_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "7EDB3F45-4B5D-5927-C733-14A40E40809F";
+createNode math_LerpVector -n "lip_up_01_r_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "BFCD7EE7-4FD3-A02F-286F-4B98CDA1C32A";
+createNode multiplyDivide -n "lip_up_01_r_ctrl_constrainS_md";
+	rename -uid "6F2E84A5-4DEC-5147-D118-6DA9E19332FB";
+createNode multiplyDivide -n "lip_up_01_r_ctrl_constrainS_md1";
+	rename -uid "1E43B987-4E4B-552C-5CCF-95BCFB6650B7";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_02_r_ctrl_constrainS_mm";
+	rename -uid "D832632B-4254-43DD-C042-839078B0F506";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_up_02_r_ctrl_constrainS_dm";
+	rename -uid "56AC7436-4DA6-E029-F310-87A73E417F23";
+createNode multiplyDivide -n "lip_up_02_r_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "CF33C751-4AB6-9E89-BC17-3E8AC8A31808";
+createNode math_LerpVector -n "lip_up_02_r_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "A9E9B2A2-411C-A03B-5F53-F0A40683D961";
+createNode multiplyDivide -n "lip_up_02_r_ctrl_constrainS_md";
+	rename -uid "5967D364-466E-6D21-7A20-85AF04E2AED7";
+createNode multiplyDivide -n "lip_up_02_r_ctrl_constrainS_md1";
+	rename -uid "3DFAC788-4606-C4C4-A417-53923499A86B";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_03_r_ctrl_constrainS_mm";
+	rename -uid "482A18CD-4003-211B-6653-8A84AE93CA18";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_up_03_r_ctrl_constrainS_dm";
+	rename -uid "F6E74F0C-4B54-B70E-5581-439904E186F7";
+createNode multiplyDivide -n "lip_up_03_r_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "2DC8A8BB-4DD4-7DC7-0359-538364FF39F2";
+createNode math_LerpVector -n "lip_up_03_r_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "C67CBBBB-4FB1-B05A-F115-A49F57973199";
+createNode multiplyDivide -n "lip_up_03_r_ctrl_constrainS_md";
+	rename -uid "926D98E5-4A57-E01D-5768-2087A88355FE";
+createNode multiplyDivide -n "lip_up_03_r_ctrl_constrainS_md1";
+	rename -uid "DA51F035-42F9-451D-3D9B-259ED7362771";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_01_r_ctrl_constrainS_mm";
+	rename -uid "9E9FB969-4773-8486-AA6F-0F93D326B830";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_constrainS_dm";
+	rename -uid "67B96C61-46CE-FAEC-5ABC-91B11623DCFC";
+createNode multiplyDivide -n "lip_bottom_01_r_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "9BCB06BF-424D-05B5-0C11-80B67FE4BBCA";
+createNode math_LerpVector -n "lip_bottom_01_r_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "AD830E3B-46F5-C7A7-AF33-8182B579C2E6";
+createNode multiplyDivide -n "lip_bottom_01_r_ctrl_constrainS_md";
+	rename -uid "42000869-45EA-446B-2AA1-188F44679969";
+createNode multiplyDivide -n "lip_bottom_01_r_ctrl_constrainS_md1";
+	rename -uid "6C4325B9-4066-6F13-1363-26BFF70AD1B1";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_02_r_ctrl_constrainS_mm";
+	rename -uid "EAC91FFF-421C-F3D2-5431-2E8780B3C88E";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_constrainS_dm";
+	rename -uid "D138A66C-4568-F77F-A8FE-8E9A5759348E";
+createNode multiplyDivide -n "lip_bottom_02_r_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "9641673A-4E24-17E2-5EA6-E3AEEEE1B185";
+createNode math_LerpVector -n "lip_bottom_02_r_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "414B1792-4AEE-2D76-2428-4082987A1A94";
+createNode multiplyDivide -n "lip_bottom_02_r_ctrl_constrainS_md";
+	rename -uid "FA0AC02D-4961-A749-DA5A-F99CD9076029";
+createNode multiplyDivide -n "lip_bottom_02_r_ctrl_constrainS_md1";
+	rename -uid "8785081C-4DC1-E854-A491-659DE5A63E96";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_03_r_ctrl_constrainS_mm";
+	rename -uid "206C7E3C-4B5B-E34A-9363-A0ADDB25A523";
+	setAttr -s 3 ".i";
+	setAttr ".i[0]" -type "matrix" 0 -0.47299333031369989 0.88106600744708963 0 0 0.88106600744708974 0.47299333031369989 0
+		 -1 0 0 0 0 0 0 1;
+createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_constrainS_dm";
+	rename -uid "D184409C-4B00-E43D-2387-789F4BF561BF";
+createNode multiplyDivide -n "lip_bottom_03_r_ctrl_multiplyScaleJawTweak_md";
+	rename -uid "59F7F032-4C63-8241-9FEB-CFB6DB6AC8FB";
+createNode math_LerpVector -n "lip_bottom_03_r_ctrl_lerpScaleTopCorner_lv";
+	rename -uid "46BF63E0-4E30-9354-56BC-829A793939BE";
+createNode multiplyDivide -n "lip_bottom_03_r_ctrl_constrainS_md";
+	rename -uid "E28C773F-4000-FB6C-4FCE-9FA2054A5EB6";
+createNode multiplyDivide -n "lip_bottom_03_r_ctrl_constrainS_md1";
+	rename -uid "7B682116-44B0-2B03-3E90-3ABE15C94110";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_01_l_ctrl_constrainR_mm";
+	rename -uid "0C275C3D-48BD-43F8-C852-34ACDE152EE1";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_01_l_ctrl_constrainR_dm";
+	rename -uid "16D9A049-4065-A8ED-4E8A-2082DEF86D97";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_02_l_ctrl_constrainR_mm";
+	rename -uid "A47F7C32-464A-DD9B-C366-FA8E7842C791";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_02_l_ctrl_constrainR_dm";
+	rename -uid "0E1CB88A-4D28-5DF2-7535-67B51C4A6D8C";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_03_l_ctrl_constrainR_mm";
+	rename -uid "90CD23F0-4E78-F76B-561A-E88219D914AA";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_03_l_ctrl_constrainR_dm";
+	rename -uid "6E2160AF-4D7B-BCB2-5914-A596D2359CCE";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_01_l_ctrl_constrainR_mm";
+	rename -uid "5E3C8349-4DEC-B75C-B63A-4B98CFE89E84";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_constrainR_dm";
+	rename -uid "834B4847-483A-F2A1-2A27-9F9FB36840BC";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_02_l_ctrl_constrainR_mm";
+	rename -uid "C24CCB8F-4CC3-1B80-09B7-D0855F2BA7A7";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_constrainR_dm";
+	rename -uid "0D0E4771-4FBA-D0FD-9A5D-869E2CD15B35";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_03_l_ctrl_constrainR_mm";
+	rename -uid "E3CD80E3-4BC3-FD8A-2DD9-E5BEB1E01FB2";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_constrainR_dm";
+	rename -uid "B2BCA484-4D2A-B472-83D4-F8984078A76A";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_01_r_ctrl_constrainR_mm";
+	rename -uid "B1C967E6-4923-A9E7-0111-69BFEA09EE73";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_01_r_ctrl_constrainR_dm";
+	rename -uid "8FE2A1B0-4ED7-8502-E9B6-269AB2183332";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_02_r_ctrl_constrainR_mm";
+	rename -uid "F9FC69E2-4A37-F39C-5899-3CA6B3B9F4FC";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_02_r_ctrl_constrainR_dm";
+	rename -uid "64BE11F0-40F2-3B17-BB3C-0DAAD6FD1FDA";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_03_r_ctrl_constrainR_mm";
+	rename -uid "C0A32F81-4221-7563-EF9F-EBBA85B185E9";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_up_03_r_ctrl_constrainR_dm";
+	rename -uid "9CABD107-4E29-06BC-027A-0082A6D4CD3E";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_01_r_ctrl_constrainR_mm";
+	rename -uid "EFEC8354-4D49-2533-5692-B8AAE9924551";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_constrainR_dm";
+	rename -uid "B9CBC742-4BE1-EB54-FD97-4EBE70379835";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_02_r_ctrl_constrainR_mm";
+	rename -uid "BDE5799F-411E-9AEB-4799-4CA8C578A4E7";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_constrainR_dm";
+	rename -uid "D8D0E2A8-4FBC-D60E-AB26-76BDC8BF7E2A";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_03_r_ctrl_constrainR_mm";
+	rename -uid "09C9FE50-43AF-683B-568F-E9985907DC58";
+	setAttr -s 4 ".i";
+createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_constrainR_dm";
+	rename -uid "0ADE064B-49C6-D3B3-DC5F-0BAEF74848E0";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_01_l_ctrl_constrainT_mm";
+	rename -uid "F3C48B7D-47CB-1D87-1CBE-A78F92B855CE";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_up_01_l_ctrl_constrainT_dm";
+	rename -uid "3ACCDB0A-4774-C283-0B19-C493A6EDE16E";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_02_l_ctrl_constrainT_mm";
+	rename -uid "A011E93D-44CE-5AFF-7C4F-6EB688355B14";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_up_02_l_ctrl_constrainT_dm";
+	rename -uid "338538B0-4589-2A77-6814-E6A2185E9F0B";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_03_l_ctrl_constrainT_mm";
+	rename -uid "FEF08701-406C-6DCF-9302-8B8531A7D9EA";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_up_03_l_ctrl_constrainT_dm";
+	rename -uid "D474376F-4D94-C7C1-D311-EC892CFBBD69";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_01_l_ctrl_constrainT_mm";
+	rename -uid "71802BDA-4BF6-2988-5C7B-B7900EC13A2B";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_bottom_01_l_ctrl_constrainT_dm";
+	rename -uid "25386CC5-4990-3806-3FDB-DBAE805FC01D";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_02_l_ctrl_constrainT_mm";
+	rename -uid "E969A22A-4617-DD2B-5894-D7B47C8D5077";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_bottom_02_l_ctrl_constrainT_dm";
+	rename -uid "0643F31B-4E94-C100-56FB-058986962DFA";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_03_l_ctrl_constrainT_mm";
+	rename -uid "C4E9BDF2-49A6-26EE-CAD0-D1896488CC35";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_bottom_03_l_ctrl_constrainT_dm";
+	rename -uid "7BE5C0B9-4635-0C88-DCEF-34848B24B2EE";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_01_r_ctrl_constrainT_mm";
+	rename -uid "95F0D721-4040-BCE3-052E-B9B96AF58B13";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_up_01_r_ctrl_constrainT_dm";
+	rename -uid "888B286D-4F26-2F5F-6937-17999711BAC7";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_02_r_ctrl_constrainT_mm";
+	rename -uid "AD64BF76-4821-562B-937F-70A5F7CB27BA";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_up_02_r_ctrl_constrainT_dm";
+	rename -uid "57D3D78A-4742-F4F1-3502-C0A74C02FDC5";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_up_03_r_ctrl_constrainT_mm";
+	rename -uid "123E1235-446F-006D-9ADA-2DBDF0293FFD";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_up_03_r_ctrl_constrainT_dm";
+	rename -uid "FD35B4A3-48C7-8E45-9247-229FF067A607";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_01_r_ctrl_constrainT_mm";
+	rename -uid "78E3B771-4417-4F23-FA46-529562A2BCB9";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_bottom_01_r_ctrl_constrainT_dm";
+	rename -uid "5B7FE271-4C64-11C5-C732-DB8D3B43A7E8";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_02_r_ctrl_constrainT_mm";
+	rename -uid "623EC913-4945-3BAF-E2EE-19BE88C2137E";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_bottom_02_r_ctrl_constrainT_dm";
+	rename -uid "9C23AE24-4B09-8131-2A60-1C9AAC9EAE8D";
+	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
+		-at "message";
+createNode multMatrix -n "lip_bottom_03_r_ctrl_constrainT_mm";
+	rename -uid "D4D01C9E-4296-3A92-CE2F-12B483AC0EFF";
+	setAttr -s 2 ".i";
+createNode decomposeMatrix -n "lip_bottom_03_r_ctrl_constrainT_dm";
+	rename -uid "EEB9C9DA-417F-24DF-2989-5580EEA41B05";
 	addAttr -s false -ci true -h true -sn "MUE_Module_Mouth" -ln "MUE_Module_Mouth" 
 		-at "message";
 createNode nodeGraphEditorInfo -n "MayaNodeEditorSavedTabsInfo";
-	rename -uid "510425C8-4441-709F-E117-80A3DA882394";
+	rename -uid "31B14DF0-4EAD-7D37-D7A5-4199DDFAD68E";
 	setAttr ".tgi[0].tn" -type "string" "Untitled_1";
-	setAttr ".tgi[0].vl" -type "double2" 3497.3588004018347 -2713.2035903698425 ;
-	setAttr ".tgi[0].vh" -type "double2" 4837.1803277590197 -2612.0086109622002 ;
-	setAttr -s 10 ".tgi[0].ni";
-	setAttr ".tgi[0].ni[0].x" 3651.428466796875;
-	setAttr ".tgi[0].ni[0].y" -2784.28564453125;
+	setAttr ".tgi[0].vl" -type "double2" 1777.3808817541835 -5836.8966978871258 ;
+	setAttr ".tgi[0].vh" -type "double2" 7030.9521015674482 -3048.8172347406125 ;
+	setAttr -s 18 ".tgi[0].ni";
+	setAttr ".tgi[0].ni[0].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[0].y" -1014.2857055664062;
 	setAttr ".tgi[0].ni[0].nvs" 18304;
-	setAttr ".tgi[0].ni[1].x" 3651.428466796875;
-	setAttr ".tgi[0].ni[1].y" -2682.857177734375;
+	setAttr ".tgi[0].ni[1].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[1].y" -3827.142822265625;
 	setAttr ".tgi[0].ni[1].nvs" 18304;
-	setAttr ".tgi[0].ni[2].x" 3292.857177734375;
-	setAttr ".tgi[0].ni[2].y" -2594.28564453125;
+	setAttr ".tgi[0].ni[2].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[2].y" -3082.857177734375;
 	setAttr ".tgi[0].ni[2].nvs" 18304;
-	setAttr ".tgi[0].ni[3].x" 3292.857177734375;
-	setAttr ".tgi[0].ni[3].y" -2797.142822265625;
+	setAttr ".tgi[0].ni[3].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[3].y" -1242.857177734375;
 	setAttr ".tgi[0].ni[3].nvs" 18304;
-	setAttr ".tgi[0].ni[4].x" 4764.28564453125;
-	setAttr ".tgi[0].ni[4].y" -2687.142822265625;
+	setAttr ".tgi[0].ni[4].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[4].y" -2002.857177734375;
 	setAttr ".tgi[0].ni[4].nvs" 18304;
-	setAttr ".tgi[0].ni[5].x" 3292.857177734375;
-	setAttr ".tgi[0].ni[5].y" -2695.71435546875;
+	setAttr ".tgi[0].ni[5].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[5].y" -4160;
 	setAttr ".tgi[0].ni[5].nvs" 18304;
-	setAttr ".tgi[0].ni[6].x" 4098.5712890625;
-	setAttr ".tgi[0].ni[6].y" -2661.428466796875;
-	setAttr ".tgi[0].ni[6].nvs" 18305;
-	setAttr ".tgi[0].ni[7].x" 3292.857177734375;
-	setAttr ".tgi[0].ni[7].y" -2898.571533203125;
+	setAttr ".tgi[0].ni[6].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[6].y" -1698.5714111328125;
+	setAttr ".tgi[0].ni[6].nvs" 18304;
+	setAttr ".tgi[0].ni[7].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[7].y" -2514.28564453125;
 	setAttr ".tgi[0].ni[7].nvs" 18304;
-	setAttr ".tgi[0].ni[8].x" 4764.28564453125;
-	setAttr ".tgi[0].ni[8].y" -2788.571533203125;
+	setAttr ".tgi[0].ni[8].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[8].y" -785.71429443359375;
 	setAttr ".tgi[0].ni[8].nvs" 18304;
-	setAttr ".tgi[0].ni[9].x" 4457.14306640625;
-	setAttr ".tgi[0].ni[9].y" -2725.71435546875;
+	setAttr ".tgi[0].ni[9].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[9].y" -4492.85693359375;
 	setAttr ".tgi[0].ni[9].nvs" 18304;
+	setAttr ".tgi[0].ni[10].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[10].y" -2231.428466796875;
+	setAttr ".tgi[0].ni[10].nvs" 18304;
+	setAttr ".tgi[0].ni[11].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[11].y" -2412.857177734375;
+	setAttr ".tgi[0].ni[11].nvs" 18304;
+	setAttr ".tgi[0].ni[12].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[12].y" -2854.28564453125;
+	setAttr ".tgi[0].ni[12].nvs" 18304;
+	setAttr ".tgi[0].ni[13].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[13].y" -4825.71435546875;
+	setAttr ".tgi[0].ni[13].nvs" 18304;
+	setAttr ".tgi[0].ni[14].x" 4254.28564453125;
+	setAttr ".tgi[0].ni[14].y" -1470;
+	setAttr ".tgi[0].ni[14].nvs" 18304;
+	setAttr ".tgi[0].ni[15].x" 3892.857177734375;
+	setAttr ".tgi[0].ni[15].y" -1851.4285888671875;
+	setAttr ".tgi[0].ni[15].nvs" 18304;
+	setAttr ".tgi[0].ni[16].x" 5654.28564453125;
+	setAttr ".tgi[0].ni[16].y" -4482.85693359375;
+	setAttr ".tgi[0].ni[16].nvs" 18304;
+	setAttr ".tgi[0].ni[17].x" 5654.28564453125;
+	setAttr ".tgi[0].ni[17].y" -4352.85693359375;
+	setAttr ".tgi[0].ni[17].nvs" 18304;
 select -ne :time1;
 	setAttr -av -k on ".cch";
 	setAttr -av -k on ".fzn";
@@ -3303,7 +3128,6 @@ select -ne :initialShadingGroup;
 	setAttr -k on ".vwm";
 	setAttr -k on ".tpv";
 	setAttr -k on ".uit";
-	setAttr -s 3 ".dsm";
 	setAttr -k on ".mwc";
 	setAttr -av -cb on ".an";
 	setAttr -cb on ".il";
@@ -3514,159 +3338,144 @@ select -ne :hardwareRenderGlobals;
 	setAttr -av -k on ".bswa";
 	setAttr -av -k on ".shml";
 	setAttr -av -k on ".hwel";
+connectAttr "lip_up_ctrl_constrainS_md.ox" "lip_up.sx";
+connectAttr "lip_up_ctrl_constrainS_md.oy" "lip_up.sy";
+connectAttr "lip_up_ctrl_constrainS_md.oz" "lip_up.sz";
 connectAttr "lip_up_ctrl_constrainR_dm.orx" "lip_up.rx";
 connectAttr "lip_up_ctrl_constrainR_dm.ory" "lip_up.ry";
 connectAttr "lip_up_ctrl_constrainR_dm.orz" "lip_up.rz";
 connectAttr "lip_up_ctrl_constrainT_dm.otx" "lip_up.tx";
 connectAttr "lip_up_ctrl_constrainT_dm.oty" "lip_up.ty";
 connectAttr "lip_up_ctrl_constrainT_dm.otz" "lip_up.tz";
-connectAttr "lip_up_ctrl_constrainS_md1.o" "lip_up.s";
+connectAttr "lip_up_01_l_ctrl_constrainS_md1.ox" "lip_up_01_l.sx";
+connectAttr "lip_up_01_l_ctrl_constrainS_md1.oy" "lip_up_01_l.sy";
+connectAttr "lip_up_01_l_ctrl_constrainS_md1.oz" "lip_up_01_l.sz";
 connectAttr "lip_up_01_l_ctrl_constrainR_dm.orx" "lip_up_01_l.rx";
 connectAttr "lip_up_01_l_ctrl_constrainR_dm.ory" "lip_up_01_l.ry";
 connectAttr "lip_up_01_l_ctrl_constrainR_dm.orz" "lip_up_01_l.rz";
 connectAttr "lip_up_01_l_ctrl_constrainT_dm.otx" "lip_up_01_l.tx";
 connectAttr "lip_up_01_l_ctrl_constrainT_dm.oty" "lip_up_01_l.ty";
 connectAttr "lip_up_01_l_ctrl_constrainT_dm.otz" "lip_up_01_l.tz";
-connectAttr "lip_up_01_l_ctrl_constrainS_md1.o" "lip_up_01_l.s";
+connectAttr "lip_up_02_l_ctrl_constrainS_md1.ox" "lip_up_02_l.sx";
+connectAttr "lip_up_02_l_ctrl_constrainS_md1.oy" "lip_up_02_l.sy";
+connectAttr "lip_up_02_l_ctrl_constrainS_md1.oz" "lip_up_02_l.sz";
 connectAttr "lip_up_02_l_ctrl_constrainR_dm.orx" "lip_up_02_l.rx";
 connectAttr "lip_up_02_l_ctrl_constrainR_dm.ory" "lip_up_02_l.ry";
 connectAttr "lip_up_02_l_ctrl_constrainR_dm.orz" "lip_up_02_l.rz";
 connectAttr "lip_up_02_l_ctrl_constrainT_dm.otx" "lip_up_02_l.tx";
 connectAttr "lip_up_02_l_ctrl_constrainT_dm.oty" "lip_up_02_l.ty";
 connectAttr "lip_up_02_l_ctrl_constrainT_dm.otz" "lip_up_02_l.tz";
-connectAttr "lip_up_02_l_ctrl_constrainS_md.ox" "lip_up_02_l.sx";
-connectAttr "lip_up_02_l_ctrl_constrainS_md.oy" "lip_up_02_l.sy";
-connectAttr "lip_up_02_l_ctrl_constrainS_md.oz" "lip_up_02_l.sz";
+connectAttr "lip_up_03_l_ctrl_constrainS_md1.ox" "lip_up_03_l.sx";
+connectAttr "lip_up_03_l_ctrl_constrainS_md1.oy" "lip_up_03_l.sy";
+connectAttr "lip_up_03_l_ctrl_constrainS_md1.oz" "lip_up_03_l.sz";
 connectAttr "lip_up_03_l_ctrl_constrainR_dm.orx" "lip_up_03_l.rx";
 connectAttr "lip_up_03_l_ctrl_constrainR_dm.ory" "lip_up_03_l.ry";
 connectAttr "lip_up_03_l_ctrl_constrainR_dm.orz" "lip_up_03_l.rz";
 connectAttr "lip_up_03_l_ctrl_constrainT_dm.otx" "lip_up_03_l.tx";
 connectAttr "lip_up_03_l_ctrl_constrainT_dm.oty" "lip_up_03_l.ty";
 connectAttr "lip_up_03_l_ctrl_constrainT_dm.otz" "lip_up_03_l.tz";
-connectAttr "lip_up_03_l_ctrl_constrainS_md.ox" "lip_up_03_l.sx";
-connectAttr "lip_up_03_l_ctrl_constrainS_md.oy" "lip_up_03_l.sy";
-connectAttr "lip_up_03_l_ctrl_constrainS_md.oz" "lip_up_03_l.sz";
 connectAttr "root.s" "lip_bottom.is";
+connectAttr "lip_bottom_ctrl_constrainS_md.ox" "lip_bottom.sx";
+connectAttr "lip_bottom_ctrl_constrainS_md.oy" "lip_bottom.sy";
+connectAttr "lip_bottom_ctrl_constrainS_md.oz" "lip_bottom.sz";
 connectAttr "lip_bottom_ctrl_constrainR_dm.orx" "lip_bottom.rx";
 connectAttr "lip_bottom_ctrl_constrainR_dm.ory" "lip_bottom.ry";
 connectAttr "lip_bottom_ctrl_constrainR_dm.orz" "lip_bottom.rz";
 connectAttr "lip_bottom_ctrl_constrainT_dm.otx" "lip_bottom.tx";
 connectAttr "lip_bottom_ctrl_constrainT_dm.oty" "lip_bottom.ty";
 connectAttr "lip_bottom_ctrl_constrainT_dm.otz" "lip_bottom.tz";
-connectAttr "lip_bottom_ctrl_constrainS_md.ox" "lip_bottom.sx";
-connectAttr "lip_bottom_ctrl_constrainS_md.oy" "lip_bottom.sy";
-connectAttr "lip_bottom_ctrl_constrainS_md.oz" "lip_bottom.sz";
 connectAttr "root.s" "lip_bottom_01_l.is";
+connectAttr "lip_bottom_01_l_ctrl_constrainS_md1.ox" "lip_bottom_01_l.sx";
+connectAttr "lip_bottom_01_l_ctrl_constrainS_md1.oy" "lip_bottom_01_l.sy";
+connectAttr "lip_bottom_01_l_ctrl_constrainS_md1.oz" "lip_bottom_01_l.sz";
 connectAttr "lip_bottom_01_l_ctrl_constrainR_dm.orx" "lip_bottom_01_l.rx";
 connectAttr "lip_bottom_01_l_ctrl_constrainR_dm.ory" "lip_bottom_01_l.ry";
 connectAttr "lip_bottom_01_l_ctrl_constrainR_dm.orz" "lip_bottom_01_l.rz";
 connectAttr "lip_bottom_01_l_ctrl_constrainT_dm.otx" "lip_bottom_01_l.tx";
 connectAttr "lip_bottom_01_l_ctrl_constrainT_dm.oty" "lip_bottom_01_l.ty";
 connectAttr "lip_bottom_01_l_ctrl_constrainT_dm.otz" "lip_bottom_01_l.tz";
-connectAttr "lip_bottom_01_l_ctrl_constrainS_md.ox" "lip_bottom_01_l.sx";
-connectAttr "lip_bottom_01_l_ctrl_constrainS_md.oy" "lip_bottom_01_l.sy";
-connectAttr "lip_bottom_01_l_ctrl_constrainS_md.oz" "lip_bottom_01_l.sz";
 connectAttr "root.s" "lip_bottom_02_l.is";
+connectAttr "lip_bottom_02_l_ctrl_constrainS_md1.ox" "lip_bottom_02_l.sx";
+connectAttr "lip_bottom_02_l_ctrl_constrainS_md1.oy" "lip_bottom_02_l.sy";
+connectAttr "lip_bottom_02_l_ctrl_constrainS_md1.oz" "lip_bottom_02_l.sz";
 connectAttr "lip_bottom_02_l_ctrl_constrainR_dm.orx" "lip_bottom_02_l.rx";
 connectAttr "lip_bottom_02_l_ctrl_constrainR_dm.ory" "lip_bottom_02_l.ry";
 connectAttr "lip_bottom_02_l_ctrl_constrainR_dm.orz" "lip_bottom_02_l.rz";
 connectAttr "lip_bottom_02_l_ctrl_constrainT_dm.otx" "lip_bottom_02_l.tx";
 connectAttr "lip_bottom_02_l_ctrl_constrainT_dm.oty" "lip_bottom_02_l.ty";
 connectAttr "lip_bottom_02_l_ctrl_constrainT_dm.otz" "lip_bottom_02_l.tz";
-connectAttr "lip_bottom_02_l_ctrl_constrainS_md.ox" "lip_bottom_02_l.sx";
-connectAttr "lip_bottom_02_l_ctrl_constrainS_md.oy" "lip_bottom_02_l.sy";
-connectAttr "lip_bottom_02_l_ctrl_constrainS_md.oz" "lip_bottom_02_l.sz";
 connectAttr "root.s" "lip_bottom_03_l.is";
+connectAttr "lip_bottom_03_l_ctrl_constrainS_md1.ox" "lip_bottom_03_l.sx";
+connectAttr "lip_bottom_03_l_ctrl_constrainS_md1.oy" "lip_bottom_03_l.sy";
+connectAttr "lip_bottom_03_l_ctrl_constrainS_md1.oz" "lip_bottom_03_l.sz";
 connectAttr "lip_bottom_03_l_ctrl_constrainR_dm.orx" "lip_bottom_03_l.rx";
 connectAttr "lip_bottom_03_l_ctrl_constrainR_dm.ory" "lip_bottom_03_l.ry";
 connectAttr "lip_bottom_03_l_ctrl_constrainR_dm.orz" "lip_bottom_03_l.rz";
 connectAttr "lip_bottom_03_l_ctrl_constrainT_dm.otx" "lip_bottom_03_l.tx";
 connectAttr "lip_bottom_03_l_ctrl_constrainT_dm.oty" "lip_bottom_03_l.ty";
 connectAttr "lip_bottom_03_l_ctrl_constrainT_dm.otz" "lip_bottom_03_l.tz";
-connectAttr "lip_bottom_03_l_ctrl_constrainS_md.ox" "lip_bottom_03_l.sx";
-connectAttr "lip_bottom_03_l_ctrl_constrainS_md.oy" "lip_bottom_03_l.sy";
-connectAttr "lip_bottom_03_l_ctrl_constrainS_md.oz" "lip_bottom_03_l.sz";
 connectAttr "root.s" "lip_up_01_r.is";
+connectAttr "lip_up_01_r_ctrl_constrainS_md1.ox" "lip_up_01_r.sx";
+connectAttr "lip_up_01_r_ctrl_constrainS_md1.oy" "lip_up_01_r.sy";
+connectAttr "lip_up_01_r_ctrl_constrainS_md1.oz" "lip_up_01_r.sz";
 connectAttr "lip_up_01_r_ctrl_constrainR_dm.orx" "lip_up_01_r.rx";
 connectAttr "lip_up_01_r_ctrl_constrainR_dm.ory" "lip_up_01_r.ry";
 connectAttr "lip_up_01_r_ctrl_constrainR_dm.orz" "lip_up_01_r.rz";
 connectAttr "lip_up_01_r_ctrl_constrainT_dm.otx" "lip_up_01_r.tx";
 connectAttr "lip_up_01_r_ctrl_constrainT_dm.oty" "lip_up_01_r.ty";
 connectAttr "lip_up_01_r_ctrl_constrainT_dm.otz" "lip_up_01_r.tz";
-connectAttr "lip_up_01_r_ctrl_constrainS_md.ox" "lip_up_01_r.sx";
-connectAttr "lip_up_01_r_ctrl_constrainS_md.oy" "lip_up_01_r.sy";
-connectAttr "lip_up_01_r_ctrl_constrainS_md.oz" "lip_up_01_r.sz";
 connectAttr "root.s" "lip_up_02_r.is";
+connectAttr "lip_up_02_r_ctrl_constrainS_md1.ox" "lip_up_02_r.sx";
+connectAttr "lip_up_02_r_ctrl_constrainS_md1.oy" "lip_up_02_r.sy";
+connectAttr "lip_up_02_r_ctrl_constrainS_md1.oz" "lip_up_02_r.sz";
 connectAttr "lip_up_02_r_ctrl_constrainR_dm.orx" "lip_up_02_r.rx";
 connectAttr "lip_up_02_r_ctrl_constrainR_dm.ory" "lip_up_02_r.ry";
 connectAttr "lip_up_02_r_ctrl_constrainR_dm.orz" "lip_up_02_r.rz";
 connectAttr "lip_up_02_r_ctrl_constrainT_dm.otx" "lip_up_02_r.tx";
 connectAttr "lip_up_02_r_ctrl_constrainT_dm.oty" "lip_up_02_r.ty";
 connectAttr "lip_up_02_r_ctrl_constrainT_dm.otz" "lip_up_02_r.tz";
-connectAttr "lip_up_02_r_ctrl_constrainS_md.ox" "lip_up_02_r.sx";
-connectAttr "lip_up_02_r_ctrl_constrainS_md.oy" "lip_up_02_r.sy";
-connectAttr "lip_up_02_r_ctrl_constrainS_md.oz" "lip_up_02_r.sz";
 connectAttr "root.s" "lip_up_03_r.is";
+connectAttr "lip_up_03_r_ctrl_constrainS_md1.ox" "lip_up_03_r.sx";
+connectAttr "lip_up_03_r_ctrl_constrainS_md1.oy" "lip_up_03_r.sy";
+connectAttr "lip_up_03_r_ctrl_constrainS_md1.oz" "lip_up_03_r.sz";
 connectAttr "lip_up_03_r_ctrl_constrainR_dm.orx" "lip_up_03_r.rx";
 connectAttr "lip_up_03_r_ctrl_constrainR_dm.ory" "lip_up_03_r.ry";
 connectAttr "lip_up_03_r_ctrl_constrainR_dm.orz" "lip_up_03_r.rz";
 connectAttr "lip_up_03_r_ctrl_constrainT_dm.otx" "lip_up_03_r.tx";
 connectAttr "lip_up_03_r_ctrl_constrainT_dm.oty" "lip_up_03_r.ty";
 connectAttr "lip_up_03_r_ctrl_constrainT_dm.otz" "lip_up_03_r.tz";
-connectAttr "lip_up_03_r_ctrl_constrainS_md.ox" "lip_up_03_r.sx";
-connectAttr "lip_up_03_r_ctrl_constrainS_md.oy" "lip_up_03_r.sy";
-connectAttr "lip_up_03_r_ctrl_constrainS_md.oz" "lip_up_03_r.sz";
 connectAttr "root.s" "lip_bottom_01_r.is";
+connectAttr "lip_bottom_01_r_ctrl_constrainS_md1.ox" "lip_bottom_01_r.sx";
+connectAttr "lip_bottom_01_r_ctrl_constrainS_md1.oy" "lip_bottom_01_r.sy";
+connectAttr "lip_bottom_01_r_ctrl_constrainS_md1.oz" "lip_bottom_01_r.sz";
 connectAttr "lip_bottom_01_r_ctrl_constrainR_dm.orx" "lip_bottom_01_r.rx";
 connectAttr "lip_bottom_01_r_ctrl_constrainR_dm.ory" "lip_bottom_01_r.ry";
 connectAttr "lip_bottom_01_r_ctrl_constrainR_dm.orz" "lip_bottom_01_r.rz";
 connectAttr "lip_bottom_01_r_ctrl_constrainT_dm.otx" "lip_bottom_01_r.tx";
 connectAttr "lip_bottom_01_r_ctrl_constrainT_dm.oty" "lip_bottom_01_r.ty";
 connectAttr "lip_bottom_01_r_ctrl_constrainT_dm.otz" "lip_bottom_01_r.tz";
-connectAttr "lip_bottom_01_r_ctrl_constrainS_md.ox" "lip_bottom_01_r.sx";
-connectAttr "lip_bottom_01_r_ctrl_constrainS_md.oy" "lip_bottom_01_r.sy";
-connectAttr "lip_bottom_01_r_ctrl_constrainS_md.oz" "lip_bottom_01_r.sz";
 connectAttr "root.s" "lip_bottom_02_r.is";
+connectAttr "lip_bottom_02_r_ctrl_constrainS_md1.ox" "lip_bottom_02_r.sx";
+connectAttr "lip_bottom_02_r_ctrl_constrainS_md1.oy" "lip_bottom_02_r.sy";
+connectAttr "lip_bottom_02_r_ctrl_constrainS_md1.oz" "lip_bottom_02_r.sz";
 connectAttr "lip_bottom_02_r_ctrl_constrainR_dm.orx" "lip_bottom_02_r.rx";
 connectAttr "lip_bottom_02_r_ctrl_constrainR_dm.ory" "lip_bottom_02_r.ry";
 connectAttr "lip_bottom_02_r_ctrl_constrainR_dm.orz" "lip_bottom_02_r.rz";
 connectAttr "lip_bottom_02_r_ctrl_constrainT_dm.otx" "lip_bottom_02_r.tx";
 connectAttr "lip_bottom_02_r_ctrl_constrainT_dm.oty" "lip_bottom_02_r.ty";
 connectAttr "lip_bottom_02_r_ctrl_constrainT_dm.otz" "lip_bottom_02_r.tz";
-connectAttr "lip_bottom_02_r_ctrl_constrainS_md.ox" "lip_bottom_02_r.sx";
-connectAttr "lip_bottom_02_r_ctrl_constrainS_md.oy" "lip_bottom_02_r.sy";
-connectAttr "lip_bottom_02_r_ctrl_constrainS_md.oz" "lip_bottom_02_r.sz";
 connectAttr "root.s" "lip_bottom_03_r.is";
+connectAttr "lip_bottom_03_r_ctrl_constrainS_md1.ox" "lip_bottom_03_r.sx";
+connectAttr "lip_bottom_03_r_ctrl_constrainS_md1.oy" "lip_bottom_03_r.sy";
+connectAttr "lip_bottom_03_r_ctrl_constrainS_md1.oz" "lip_bottom_03_r.sz";
 connectAttr "lip_bottom_03_r_ctrl_constrainR_dm.orx" "lip_bottom_03_r.rx";
 connectAttr "lip_bottom_03_r_ctrl_constrainR_dm.ory" "lip_bottom_03_r.ry";
 connectAttr "lip_bottom_03_r_ctrl_constrainR_dm.orz" "lip_bottom_03_r.rz";
 connectAttr "lip_bottom_03_r_ctrl_constrainT_dm.otx" "lip_bottom_03_r.tx";
 connectAttr "lip_bottom_03_r_ctrl_constrainT_dm.oty" "lip_bottom_03_r.ty";
 connectAttr "lip_bottom_03_r_ctrl_constrainT_dm.otz" "lip_bottom_03_r.tz";
-connectAttr "lip_bottom_03_r_ctrl_constrainS_md.ox" "lip_bottom_03_r.sx";
-connectAttr "lip_bottom_03_r_ctrl_constrainS_md.oy" "lip_bottom_03_r.sy";
-connectAttr "lip_bottom_03_r_ctrl_constrainS_md.oz" "lip_bottom_03_r.sz";
 connectAttr "root.s" "jaw.is";
-connectAttr "jaw_parentConstraint1.ctx" "jaw.tx";
-connectAttr "jaw_parentConstraint1.cty" "jaw.ty";
-connectAttr "jaw_parentConstraint1.ctz" "jaw.tz";
-connectAttr "jaw_parentConstraint1.crx" "jaw.rx";
-connectAttr "jaw_parentConstraint1.cry" "jaw.ry";
-connectAttr "jaw_parentConstraint1.crz" "jaw.rz";
 connectAttr "jaw.s" "jaw_tip.is";
-connectAttr "jaw.ro" "jaw_parentConstraint1.cro";
-connectAttr "jaw.pim" "jaw_parentConstraint1.cpim";
-connectAttr "jaw.rp" "jaw_parentConstraint1.crp";
-connectAttr "jaw.rpt" "jaw_parentConstraint1.crt";
-connectAttr "jaw.jo" "jaw_parentConstraint1.cjo";
-connectAttr "jaw_ctrl.t" "jaw_parentConstraint1.tg[0].tt";
-connectAttr "jaw_ctrl.rp" "jaw_parentConstraint1.tg[0].trp";
-connectAttr "jaw_ctrl.rpt" "jaw_parentConstraint1.tg[0].trt";
-connectAttr "jaw_ctrl.r" "jaw_parentConstraint1.tg[0].tr";
-connectAttr "jaw_ctrl.ro" "jaw_parentConstraint1.tg[0].tro";
-connectAttr "jaw_ctrl.s" "jaw_parentConstraint1.tg[0].ts";
-connectAttr "jaw_ctrl.pm" "jaw_parentConstraint1.tg[0].tpm";
-connectAttr "jaw_parentConstraint1.w0" "jaw_parentConstraint1.tg[0].tw";
 connectAttr "root_ctrl_offset.s" "root_ctrl_dst.is";
 connectAttr "root_ctrl_matrixSum.o" "root_ctrl.matrixSum";
 connectAttr "mouth_master_ctrl_offset.s" "mouth_master_ctrl_dst.is";
@@ -3811,6 +3620,7 @@ connectAttr "lip_bottom_03_r_ctrl_result_R_dm.ory" "lip_bottom_03_r_ctrl_dst.ry"
 connectAttr "lip_bottom_03_r_ctrl_result_R_dm.orz" "lip_bottom_03_r_ctrl_dst.rz"
 		;
 connectAttr "lip_bottom_03_r_ctrl_matrixSum.o" "lip_bottom_03_r_ctrl.matrixSum";
+connectAttr "skinCluster2.og[0]" "lip_geoShape.i";
 connectAttr "lip_up_sdk_ctrl_offset.s" "lip_up_sdk_ctrl_dst.is";
 connectAttr "lip_up_sdk_ctrl_matrixSum.o" "lip_up_sdk_ctrl.matrixSum";
 connectAttr "lip_up_01_l_sdk_ctrl_offset.s" "lip_up_01_l_sdk_ctrl_dst.is";
@@ -3851,7 +3661,10 @@ connectAttr "lip_bottom_03_r_sdk_ctrl_offset.s" "lip_bottom_03_r_sdk_ctrl_dst.is
 		;
 connectAttr "lip_bottom_03_r_sdk_ctrl_matrixSum.o" "lip_bottom_03_r_sdk_ctrl.matrixSum"
 		;
-connectAttr "skinCluster2.og[0]" "lip_geoShape.i";
+connectAttr "jaw_sdk_ctrl_offset.s" "jaw_sdk_ctrl_dst.is";
+connectAttr "jaw_sdk_ctrl_matrixSum.o" "jaw_sdk_ctrl.matrixSum";
+connectAttr "jaw_tip_sdk_ctrl_offset.s" "jaw_tip_sdk_ctrl_dst.is";
+connectAttr "jaw_tip_sdk_ctrl_matrixSum.o" "jaw_tip_sdk_ctrl.matrixSum";
 relationship "link" ":lightLinker1" ":initialShadingGroup.message" ":defaultLightSet.message";
 relationship "link" ":lightLinker1" ":initialParticleSE.message" ":defaultLightSet.message";
 relationship "shadowLink" ":lightLinker1" ":initialShadingGroup.message" ":defaultLightSet.message";
@@ -3917,6 +3730,54 @@ connectAttr "lip_bottom_01_r.bps" "bindPose1.wm[12]";
 connectAttr "lip_bottom_02_r.bps" "bindPose1.wm[13]";
 connectAttr "lip_bottom_03_r.bps" "bindPose1.wm[14]";
 connectAttr "jaw.bps" "bindPose1.wm[15]";
+connectAttr "lip_geoShape3Orig.w" "skinCluster2.ip[0].ig";
+connectAttr "lip_geoShape3Orig.o" "skinCluster2.orggeom[0]";
+connectAttr "lip_up.wm" "skinCluster2.ma[0]";
+connectAttr "lip_up_01_l.wm" "skinCluster2.ma[1]";
+connectAttr "lip_up_02_l.wm" "skinCluster2.ma[2]";
+connectAttr "lip_up_03_l.wm" "skinCluster2.ma[3]";
+connectAttr "lip_bottom.wm" "skinCluster2.ma[4]";
+connectAttr "lip_bottom_01_l.wm" "skinCluster2.ma[5]";
+connectAttr "lip_bottom_02_l.wm" "skinCluster2.ma[6]";
+connectAttr "lip_bottom_03_l.wm" "skinCluster2.ma[7]";
+connectAttr "lip_up_01_r.wm" "skinCluster2.ma[8]";
+connectAttr "lip_up_02_r.wm" "skinCluster2.ma[9]";
+connectAttr "lip_up_03_r.wm" "skinCluster2.ma[10]";
+connectAttr "lip_bottom_01_r.wm" "skinCluster2.ma[11]";
+connectAttr "lip_bottom_02_r.wm" "skinCluster2.ma[12]";
+connectAttr "lip_bottom_03_r.wm" "skinCluster2.ma[13]";
+connectAttr "jaw.wm" "skinCluster2.ma[14]";
+connectAttr "lip_up.liw" "skinCluster2.lw[0]";
+connectAttr "lip_up_01_l.liw" "skinCluster2.lw[1]";
+connectAttr "lip_up_02_l.liw" "skinCluster2.lw[2]";
+connectAttr "lip_up_03_l.liw" "skinCluster2.lw[3]";
+connectAttr "lip_bottom.liw" "skinCluster2.lw[4]";
+connectAttr "lip_bottom_01_l.liw" "skinCluster2.lw[5]";
+connectAttr "lip_bottom_02_l.liw" "skinCluster2.lw[6]";
+connectAttr "lip_bottom_03_l.liw" "skinCluster2.lw[7]";
+connectAttr "lip_up_01_r.liw" "skinCluster2.lw[8]";
+connectAttr "lip_up_02_r.liw" "skinCluster2.lw[9]";
+connectAttr "lip_up_03_r.liw" "skinCluster2.lw[10]";
+connectAttr "lip_bottom_01_r.liw" "skinCluster2.lw[11]";
+connectAttr "lip_bottom_02_r.liw" "skinCluster2.lw[12]";
+connectAttr "lip_bottom_03_r.liw" "skinCluster2.lw[13]";
+connectAttr "jaw.liw" "skinCluster2.lw[14]";
+connectAttr "lip_up.obcc" "skinCluster2.ifcl[0]";
+connectAttr "lip_up_01_l.obcc" "skinCluster2.ifcl[1]";
+connectAttr "lip_up_02_l.obcc" "skinCluster2.ifcl[2]";
+connectAttr "lip_up_03_l.obcc" "skinCluster2.ifcl[3]";
+connectAttr "lip_bottom.obcc" "skinCluster2.ifcl[4]";
+connectAttr "lip_bottom_01_l.obcc" "skinCluster2.ifcl[5]";
+connectAttr "lip_bottom_02_l.obcc" "skinCluster2.ifcl[6]";
+connectAttr "lip_bottom_03_l.obcc" "skinCluster2.ifcl[7]";
+connectAttr "lip_up_01_r.obcc" "skinCluster2.ifcl[8]";
+connectAttr "lip_up_02_r.obcc" "skinCluster2.ifcl[9]";
+connectAttr "lip_up_03_r.obcc" "skinCluster2.ifcl[10]";
+connectAttr "lip_bottom_01_r.obcc" "skinCluster2.ifcl[11]";
+connectAttr "lip_bottom_02_r.obcc" "skinCluster2.ifcl[12]";
+connectAttr "lip_bottom_03_r.obcc" "skinCluster2.ifcl[13]";
+connectAttr "jaw.obcc" "skinCluster2.ifcl[14]";
+connectAttr "bindPose1.msg" "skinCluster2.bp";
 connectAttr "mouth_master_ctrl.m" "mouth_master_ctrl_matrixSum.i[0]";
 connectAttr "mouth_master_ctrl_dst.m" "mouth_master_ctrl_matrixSum.i[1]";
 connectAttr "mouth_master_ctrl_offset.m" "mouth_master_ctrl_matrixSum.i[2]";
@@ -4053,6 +3914,12 @@ connectAttr "lip_bottom_03_r_sdk_ctrl_dst.m" "lip_bottom_03_r_sdk_ctrl_matrixSum
 		;
 connectAttr "lip_bottom_03_r_sdk_ctrl_offset.m" "lip_bottom_03_r_sdk_ctrl_matrixSum.i[2]"
 		;
+connectAttr "jaw_sdk_ctrl.m" "jaw_sdk_ctrl_matrixSum.i[0]";
+connectAttr "jaw_sdk_ctrl_dst.m" "jaw_sdk_ctrl_matrixSum.i[1]";
+connectAttr "jaw_sdk_ctrl_offset.m" "jaw_sdk_ctrl_matrixSum.i[2]";
+connectAttr "jaw_tip_sdk_ctrl.m" "jaw_tip_sdk_ctrl_matrixSum.i[0]";
+connectAttr "jaw_tip_sdk_ctrl_dst.m" "jaw_tip_sdk_ctrl_matrixSum.i[1]";
+connectAttr "jaw_tip_sdk_ctrl_offset.m" "jaw_tip_sdk_ctrl_matrixSum.i[2]";
 connectAttr "jaw_ctrl.matrixSum" "lip_up_ctrl_jaw_mm.i[1]";
 connectAttr "lip_up_ctrl_offset.im" "lip_up_ctrl_jaw_mm.i[2]";
 connectAttr "lip_up_ctrl_jaw_mm.o" "lip_up_ctrl_lerpMatJaw_lm.input2";
@@ -4605,19 +4472,25 @@ connectAttr "lip_up_ctrl_constrainS_mm.o" "lip_up_ctrl_constrainS_dm.imat";
 connectAttr "lip_up_ctrl_constrainS_dm.os" "lip_up_ctrl_multiplyScaleJawTweak_md.i1"
 		;
 connectAttr "lip_up_ctrl.s" "lip_up_ctrl_multiplyScaleJawTweak_md.i2";
-connectAttr "lip_up_ctrl_multiplyScaleJawTweak_md.o" "lip_up_ctrl_constrainS_md.i1"
+connectAttr "lip_up_ctrl_multiplyScaleJawTweak_md.o" "lip_up_ctrl_multiplyScaleJawTweakMain_md.i1"
 		;
-connectAttr "lip_up_main_ctrl.s" "lip_up_ctrl_constrainS_md.i2";
+connectAttr "lip_up_main_ctrl.s" "lip_up_ctrl_multiplyScaleJawTweakMain_md.i2";
+connectAttr "lip_up_ctrl_multiplyScaleJawTweakMain_md.o" "lip_up_ctrl_constrainS_md.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_up_ctrl_constrainS_md.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_bottom_ctrl_constrainS_mm.i[1]";
-connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_ctrl_constrainS_mm.i[2]";
 connectAttr "lip_bottom_ctrl_constrainS_mm.o" "lip_bottom_ctrl_constrainS_dm.imat"
 		;
 connectAttr "lip_bottom_ctrl_constrainS_dm.os" "lip_bottom_ctrl_multiplyScaleJawTweak_md.i1"
 		;
 connectAttr "lip_bottom_ctrl.s" "lip_bottom_ctrl_multiplyScaleJawTweak_md.i2";
-connectAttr "lip_bottom_ctrl_multiplyScaleJawTweak_md.o" "lip_bottom_ctrl_constrainS_md.i1"
+connectAttr "lip_bottom_ctrl_multiplyScaleJawTweak_md.o" "lip_bottom_ctrl_multiplyScaleJawTweakMain_md.i1"
 		;
-connectAttr "lip_bottom_main_ctrl.s" "lip_bottom_ctrl_constrainS_md.i2";
+connectAttr "lip_bottom_main_ctrl.s" "lip_bottom_ctrl_multiplyScaleJawTweakMain_md.i2"
+		;
+connectAttr "lip_bottom_ctrl_multiplyScaleJawTweakMain_md.o" "lip_bottom_ctrl_constrainS_md.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_bottom_ctrl_constrainS_md.i2";
 connectAttr "lip_up_ctrl.matrixSum" "lip_up_ctrl_constrainR_mm.i[0]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_up_ctrl_constrainR_mm.i[1]";
 connectAttr "mouth_master_ctrl_inverseScaleMatrix_im.omat" "lip_up_ctrl_constrainR_mm.i[2]"
@@ -4637,6 +4510,7 @@ connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_ctrl_constrainT_mm.i[1]";
 connectAttr "lip_bottom_ctrl_constrainT_mm.o" "lip_bottom_ctrl_constrainT_dm.imat"
 		;
 connectAttr "jaw_ctrl.matrixSum" "lip_up_01_l_ctrl_constrainS_mm.i[1]";
+connectAttr "mouth_master_ctrl.matrixSum" "lip_up_01_l_ctrl_constrainS_mm.i[2]";
 connectAttr "lip_up_01_l_ctrl_constrainS_mm.o" "lip_up_01_l_ctrl_constrainS_dm.imat"
 		;
 connectAttr "lip_up_01_l_ctrl_constrainS_dm.os" "lip_up_01_l_ctrl_multiplyScaleJawTweak_md.i1"
@@ -4651,6 +4525,9 @@ connectAttr "lip_up_01_l_ctrl_multiplyScaleJawTweak_md.o" "lip_up_01_l_ctrl_cons
 		;
 connectAttr "lip_up_01_l_ctrl_lerpScaleTopCorner_lv.output" "lip_up_01_l_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_up_01_l_ctrl_constrainS_md.o" "lip_up_01_l_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_up_01_l_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_up_02_l_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_up_02_l_ctrl_constrainS_mm.i[2]";
 connectAttr "lip_up_02_l_ctrl_constrainS_mm.o" "lip_up_02_l_ctrl_constrainS_dm.imat"
@@ -4667,6 +4544,9 @@ connectAttr "lip_up_02_l_ctrl_multiplyScaleJawTweak_md.o" "lip_up_02_l_ctrl_cons
 		;
 connectAttr "lip_up_02_l_ctrl_lerpScaleTopCorner_lv.output" "lip_up_02_l_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_up_02_l_ctrl_constrainS_md.o" "lip_up_02_l_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_up_02_l_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_up_03_l_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_up_03_l_ctrl_constrainS_mm.i[2]";
 connectAttr "lip_up_03_l_ctrl_constrainS_mm.o" "lip_up_03_l_ctrl_constrainS_dm.imat"
@@ -4683,6 +4563,9 @@ connectAttr "lip_up_03_l_ctrl_multiplyScaleJawTweak_md.o" "lip_up_03_l_ctrl_cons
 		;
 connectAttr "lip_up_03_l_ctrl_lerpScaleTopCorner_lv.output" "lip_up_03_l_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_up_03_l_ctrl_constrainS_md.o" "lip_up_03_l_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_up_03_l_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_bottom_01_l_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_01_l_ctrl_constrainS_mm.i[2]"
 		;
@@ -4702,6 +4585,9 @@ connectAttr "lip_bottom_01_l_ctrl_multiplyScaleJawTweak_md.o" "lip_bottom_01_l_c
 		;
 connectAttr "lip_bottom_01_l_ctrl_lerpScaleTopCorner_lv.output" "lip_bottom_01_l_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_bottom_01_l_ctrl_constrainS_md.o" "lip_bottom_01_l_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_bottom_01_l_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_bottom_02_l_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_02_l_ctrl_constrainS_mm.i[2]"
 		;
@@ -4721,6 +4607,9 @@ connectAttr "lip_bottom_02_l_ctrl_multiplyScaleJawTweak_md.o" "lip_bottom_02_l_c
 		;
 connectAttr "lip_bottom_02_l_ctrl_lerpScaleTopCorner_lv.output" "lip_bottom_02_l_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_bottom_02_l_ctrl_constrainS_md.o" "lip_bottom_02_l_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_bottom_02_l_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_bottom_03_l_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_03_l_ctrl_constrainS_mm.i[2]"
 		;
@@ -4740,6 +4629,9 @@ connectAttr "lip_bottom_03_l_ctrl_multiplyScaleJawTweak_md.o" "lip_bottom_03_l_c
 		;
 connectAttr "lip_bottom_03_l_ctrl_lerpScaleTopCorner_lv.output" "lip_bottom_03_l_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_bottom_03_l_ctrl_constrainS_md.o" "lip_bottom_03_l_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_bottom_03_l_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_up_01_r_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_up_01_r_ctrl_constrainS_mm.i[2]";
 connectAttr "lip_up_01_r_ctrl_constrainS_mm.o" "lip_up_01_r_ctrl_constrainS_dm.imat"
@@ -4756,6 +4648,9 @@ connectAttr "lip_up_01_r_ctrl_multiplyScaleJawTweak_md.o" "lip_up_01_r_ctrl_cons
 		;
 connectAttr "lip_up_01_r_ctrl_lerpScaleTopCorner_lv.output" "lip_up_01_r_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_up_01_r_ctrl_constrainS_md.o" "lip_up_01_r_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_up_01_r_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_up_02_r_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_up_02_r_ctrl_constrainS_mm.i[2]";
 connectAttr "lip_up_02_r_ctrl_constrainS_mm.o" "lip_up_02_r_ctrl_constrainS_dm.imat"
@@ -4772,6 +4667,9 @@ connectAttr "lip_up_02_r_ctrl_multiplyScaleJawTweak_md.o" "lip_up_02_r_ctrl_cons
 		;
 connectAttr "lip_up_02_r_ctrl_lerpScaleTopCorner_lv.output" "lip_up_02_r_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_up_02_r_ctrl_constrainS_md.o" "lip_up_02_r_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_up_02_r_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_up_03_r_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_up_03_r_ctrl_constrainS_mm.i[2]";
 connectAttr "lip_up_03_r_ctrl_constrainS_mm.o" "lip_up_03_r_ctrl_constrainS_dm.imat"
@@ -4788,6 +4686,9 @@ connectAttr "lip_up_03_r_ctrl_multiplyScaleJawTweak_md.o" "lip_up_03_r_ctrl_cons
 		;
 connectAttr "lip_up_03_r_ctrl_lerpScaleTopCorner_lv.output" "lip_up_03_r_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_up_03_r_ctrl_constrainS_md.o" "lip_up_03_r_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_up_03_r_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_bottom_01_r_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_01_r_ctrl_constrainS_mm.i[2]"
 		;
@@ -4807,6 +4708,9 @@ connectAttr "lip_bottom_01_r_ctrl_multiplyScaleJawTweak_md.o" "lip_bottom_01_r_c
 		;
 connectAttr "lip_bottom_01_r_ctrl_lerpScaleTopCorner_lv.output" "lip_bottom_01_r_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_bottom_01_r_ctrl_constrainS_md.o" "lip_bottom_01_r_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_bottom_01_r_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_bottom_02_r_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_02_r_ctrl_constrainS_mm.i[2]"
 		;
@@ -4826,6 +4730,9 @@ connectAttr "lip_bottom_02_r_ctrl_multiplyScaleJawTweak_md.o" "lip_bottom_02_r_c
 		;
 connectAttr "lip_bottom_02_r_ctrl_lerpScaleTopCorner_lv.output" "lip_bottom_02_r_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_bottom_02_r_ctrl_constrainS_md.o" "lip_bottom_02_r_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_bottom_02_r_ctrl_constrainS_md1.i2";
 connectAttr "jaw_ctrl.matrixSum" "lip_bottom_03_r_ctrl_constrainS_mm.i[1]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_03_r_ctrl_constrainS_mm.i[2]"
 		;
@@ -4845,6 +4752,9 @@ connectAttr "lip_bottom_03_r_ctrl_multiplyScaleJawTweak_md.o" "lip_bottom_03_r_c
 		;
 connectAttr "lip_bottom_03_r_ctrl_lerpScaleTopCorner_lv.output" "lip_bottom_03_r_ctrl_constrainS_md.i2"
 		;
+connectAttr "lip_bottom_03_r_ctrl_constrainS_md.o" "lip_bottom_03_r_ctrl_constrainS_md1.i1"
+		;
+connectAttr "mouth_master_ctrl.s" "lip_bottom_03_r_ctrl_constrainS_md1.i2";
 connectAttr "lip_up_01_l_ctrl.matrixSum" "lip_up_01_l_ctrl_constrainR_mm.i[0]";
 connectAttr "mouth_master_ctrl.matrixSum" "lip_up_01_l_ctrl_constrainR_mm.i[1]";
 connectAttr "mouth_master_ctrl_inverseScaleMatrix_im.omat" "lip_up_01_l_ctrl_constrainR_mm.i[2]"
@@ -4989,77 +4899,29 @@ connectAttr "mouth_master_ctrl.matrixSum" "lip_bottom_03_r_ctrl_constrainT_mm.i[
 		;
 connectAttr "lip_bottom_03_r_ctrl_constrainT_mm.o" "lip_bottom_03_r_ctrl_constrainT_dm.imat"
 		;
-connectAttr "lip_geoShape3Orig.w" "skinCluster2.ip[0].ig";
-connectAttr "lip_geoShape3Orig.o" "skinCluster2.orggeom[0]";
-connectAttr "lip_up.wm" "skinCluster2.ma[0]";
-connectAttr "lip_up_01_l.wm" "skinCluster2.ma[1]";
-connectAttr "lip_up_02_l.wm" "skinCluster2.ma[2]";
-connectAttr "lip_up_03_l.wm" "skinCluster2.ma[3]";
-connectAttr "lip_bottom.wm" "skinCluster2.ma[4]";
-connectAttr "lip_bottom_01_l.wm" "skinCluster2.ma[5]";
-connectAttr "lip_bottom_02_l.wm" "skinCluster2.ma[6]";
-connectAttr "lip_bottom_03_l.wm" "skinCluster2.ma[7]";
-connectAttr "lip_up_01_r.wm" "skinCluster2.ma[8]";
-connectAttr "lip_up_02_r.wm" "skinCluster2.ma[9]";
-connectAttr "lip_up_03_r.wm" "skinCluster2.ma[10]";
-connectAttr "lip_bottom_01_r.wm" "skinCluster2.ma[11]";
-connectAttr "lip_bottom_02_r.wm" "skinCluster2.ma[12]";
-connectAttr "lip_bottom_03_r.wm" "skinCluster2.ma[13]";
-connectAttr "jaw.wm" "skinCluster2.ma[14]";
-connectAttr "lip_up.liw" "skinCluster2.lw[0]";
-connectAttr "lip_up_01_l.liw" "skinCluster2.lw[1]";
-connectAttr "lip_up_02_l.liw" "skinCluster2.lw[2]";
-connectAttr "lip_up_03_l.liw" "skinCluster2.lw[3]";
-connectAttr "lip_bottom.liw" "skinCluster2.lw[4]";
-connectAttr "lip_bottom_01_l.liw" "skinCluster2.lw[5]";
-connectAttr "lip_bottom_02_l.liw" "skinCluster2.lw[6]";
-connectAttr "lip_bottom_03_l.liw" "skinCluster2.lw[7]";
-connectAttr "lip_up_01_r.liw" "skinCluster2.lw[8]";
-connectAttr "lip_up_02_r.liw" "skinCluster2.lw[9]";
-connectAttr "lip_up_03_r.liw" "skinCluster2.lw[10]";
-connectAttr "lip_bottom_01_r.liw" "skinCluster2.lw[11]";
-connectAttr "lip_bottom_02_r.liw" "skinCluster2.lw[12]";
-connectAttr "lip_bottom_03_r.liw" "skinCluster2.lw[13]";
-connectAttr "jaw.liw" "skinCluster2.lw[14]";
-connectAttr "lip_up.obcc" "skinCluster2.ifcl[0]";
-connectAttr "lip_up_01_l.obcc" "skinCluster2.ifcl[1]";
-connectAttr "lip_up_02_l.obcc" "skinCluster2.ifcl[2]";
-connectAttr "lip_up_03_l.obcc" "skinCluster2.ifcl[3]";
-connectAttr "lip_bottom.obcc" "skinCluster2.ifcl[4]";
-connectAttr "lip_bottom_01_l.obcc" "skinCluster2.ifcl[5]";
-connectAttr "lip_bottom_02_l.obcc" "skinCluster2.ifcl[6]";
-connectAttr "lip_bottom_03_l.obcc" "skinCluster2.ifcl[7]";
-connectAttr "lip_up_01_r.obcc" "skinCluster2.ifcl[8]";
-connectAttr "lip_up_02_r.obcc" "skinCluster2.ifcl[9]";
-connectAttr "lip_up_03_r.obcc" "skinCluster2.ifcl[10]";
-connectAttr "lip_bottom_01_r.obcc" "skinCluster2.ifcl[11]";
-connectAttr "lip_bottom_02_r.obcc" "skinCluster2.ifcl[12]";
-connectAttr "lip_bottom_03_r.obcc" "skinCluster2.ifcl[13]";
-connectAttr "jaw.obcc" "skinCluster2.ifcl[14]";
-connectAttr "bindPose1.msg" "skinCluster2.bp";
-connectAttr "lip_up_01_l_ctrl_constrainS_md.o" "lip_up_01_l_ctrl_constrainS_md1.i1"
+connectAttr "lip_up_02_r.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[0].dn";
+connectAttr "lip_up_01_l.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[1].dn";
+connectAttr "lip_up_03_r.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[2].dn";
+connectAttr "lip_bottom.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[3].dn";
+connectAttr "lip_bottom_02_r.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[4].dn";
+connectAttr "lip_up_03_l.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[5].dn";
+connectAttr "lip_up_01_r.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[6].dn";
+connectAttr "jaw.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[7].dn";
+connectAttr "lip_bottom_01_r.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[8].dn";
+connectAttr "lip_up_02_l.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[9].dn";
+connectAttr "lip_bottom_03_l.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[10].dn"
 		;
-connectAttr "mouth_master_ctrl.s" "lip_up_01_l_ctrl_constrainS_md1.i2";
-connectAttr "lip_up_ctrl_constrainS_md.o" "lip_up_ctrl_constrainS_md1.i1";
-connectAttr "mouth_master_ctrl.s" "lip_up_ctrl_constrainS_md1.i2";
-connectAttr "lip_bottom_01_l_ctrl_lerpScaleTopCorner_lv.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[0].dn"
+connectAttr "lip_bottom_01_l.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[11].dn"
 		;
-connectAttr "lip_bottom_01_l_ctrl_multiplyScaleJawTweak_md.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[1].dn"
+connectAttr "lip_bottom_03_r.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[12].dn"
 		;
-connectAttr "lip_bottom_01_l_ctrl_constrainS_dm.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[2].dn"
+connectAttr "lip_up.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[13].dn";
+connectAttr "lip_bottom_02_l.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[14].dn"
 		;
-connectAttr "lip_l_main_ctrl.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[3].dn";
-connectAttr "lip_bottom_01_l_ctrl.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[5].dn"
-		;
-connectAttr "lip_bottom_01_l_ctrl_constrainS_md.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[6].dn"
-		;
-connectAttr "lip_bottom_main_ctrl.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[7].dn"
-		;
-connectAttr "skinCluster2.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[8].dn";
-connectAttr "lip_bottom_01_l.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[9].dn";
+connectAttr "root.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[15].dn";
+connectAttr "octagon_z.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[16].dn";
+connectAttr "octagon_zShape.msg" "MayaNodeEditorSavedTabsInfo.tgi[0].ni[17].dn";
 connectAttr "multMatrix2.msg" ":defaultRenderUtilityList1.u" -na;
 connectAttr "defaultRenderLayer.msg" ":defaultRenderingList1.r" -na;
-connectAttr "pConeShape1.iog" ":initialShadingGroup.dsm" -na;
-connectAttr "pConeShape3.iog" ":initialShadingGroup.dsm" -na;
 connectAttr "lip_geoShape.iog" ":initialShadingGroup.dsm" -na;
 // End of mouth.ma
