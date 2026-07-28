@@ -1,3 +1,4 @@
+import re
 import math
 from maya import cmds
 
@@ -14,54 +15,38 @@ TODO:(refac) build rig とconstrain srt が別々になっている
 """
 
 
-def pos_ctrl_master(pos_main_l, pos_main_r):
-
-
-    # 中点
+def calc_master_ctrl_pos(pos_main_l, pos_main_r):
     mx = (pos_main_l[0] + pos_main_r[0]) * 0.5
     my = (pos_main_l[1] + pos_main_r[1]) * 0.5
     mz = (pos_main_l[2] + pos_main_r[2]) * 0.5
-
     return mx, my, mz
-def pos_ctrl_main_side(up, bottom, side = "Left" or "Right"):
+
+
+def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
     up_pos = cmds.xform(up, q=True, ws=True, t=True)
     bottom_pos = cmds.xform(bottom, q=True, ws=True, t=True)
-    
-    # ベクトル AB
     vx = bottom_pos[0] - up_pos[0]
     vy = bottom_pos[1] - up_pos[1]
-    
-    # 長さ
     length = math.sqrt(vx * vx + vy * vy)
-    
-    # 中点
     mx = (up_pos[0] + bottom_pos[0]) * 0.5
     my = (up_pos[1] + bottom_pos[1]) * 0.5
-    
-    # ABに垂直な単位ベクトル
     nx = -vy / length
     ny =  vx / length
-    
-    # 頂点までの距離
     h = length * math.sqrt(3) * 0.5
-    
     c1 = (
         mx + nx * h,
         my + ny * h,
         up_pos[2]
     )
-
     c2 = (
         mx - nx * h,
         my - ny * h,
         up_pos[2]
     )
-
     if side == "Left":
         return c1
     elif side == "Right":
         return c2
-
 
 
 def build(targets_all, target_jaw, ctrl_parent):
@@ -101,9 +86,9 @@ def build(targets_all, target_jaw, ctrl_parent):
     # master
     #######################
 
-    pos_left = pos_ctrl_main_side(targets_up_l[-1], targets_bottom_l[-1], side="Left")    
-    pos_right = pos_ctrl_main_side(targets_up_r[-1], targets_bottom_r[-1], side="Right")
-    pos_master = pos_ctrl_master(pos_left, pos_right)
+    pos_left = calc_main_side_ctrl_pos(targets_up_l[-1], targets_bottom_l[-1], side="Left")    
+    pos_right = calc_main_side_ctrl_pos(targets_up_r[-1], targets_bottom_r[-1], side="Right")
+    pos_master = calc_master_ctrl_pos(pos_left, pos_right)
 
     target_master = cm.O(cmds.createNode("transform"))
     target_master.t.set(pos_master)
@@ -162,6 +147,40 @@ def build(targets_all, target_jaw, ctrl_parent):
     ctrls_bottom_l = create_controls_tweak_side(targets_bottom_l, ctrl_master)
     ctrls_up_r = create_controls_tweak_side(targets_up_r, ctrl_master)
     ctrls_bottom_r = create_controls_tweak_side(targets_bottom_r, ctrl_master)
+
+    #######################
+    # Set initial weight jaw
+    #######################
+    ctrl_bottom_top.wtJaw.set(1)
+    # (len(targets_up)+2) 端の分の +2
+    # range(1, len(ctrls_up_l)+1) 最初が 0 になるから +1
+    jaw_weights_up = [i/(len(targets_up)+2) for i in range(1, len(ctrls_up_l)+1)]
+    jaw_weights_bottom = [1 - wt for wt in jaw_weights_up]
+
+
+    for ctrl_l, ctrl_r, wt in zip(ctrls_up_l, ctrls_up_r, jaw_weights_up):
+        ctrl_l.wtJaw.set(wt)
+        ctrl_r.wtJaw.set(wt)
+
+    for ctrl_l, ctrl_r, wt in zip(ctrls_bottom_l, ctrls_bottom_r, jaw_weights_bottom):
+        ctrl_l.wtJaw.set(wt)
+        ctrl_r.wtJaw.set(wt)
+
+
+    #######################
+    # Set initial weight jaw
+    #######################
+    jaw_weights_up = [i/(len(targets_up_l)+1) for i in range(1, len(ctrls_up_l)+1)]
+    jaw_weights_bottom = [1 - wt for wt in jaw_weights_up]
+    jaw_weights_bottom.reverse()
+
+    for ctrl_l, ctrl_r, wt in zip(ctrls_up_l, ctrls_up_r, jaw_weights_up):
+        ctrl_l.wtCorner.set(wt)
+        ctrl_r.wtCorner.set(wt)
+
+    for ctrl_l, ctrl_r, wt in zip(ctrls_bottom_l, ctrls_bottom_r, jaw_weights_bottom):
+        ctrl_l.wtCorner.set(wt)
+        ctrl_r.wtCorner.set(wt)
 
     #######################
     # sdk        
@@ -269,7 +288,17 @@ def split_list_up_bottom(targets_all: list):
             continue
         if "_bottom" in target.name():
             targets_bottom.append(target)
-            
+    def sort_key(target):
+        name = target.name()
+
+        m = re.search(r"_(\d+)_", name)
+        if m:
+            return int(m.group(1))
+        return 0  # 番号なし(lip_up, lip_bottom)は先頭
+
+    targets_up.sort(key=sort_key)
+    targets_bottom.sort(key=sort_key)
+
     return targets_up, targets_bottom
 
 
@@ -280,7 +309,7 @@ def exclude_elements(a, b, c):
     return [x for x in a if x not in b_set and x not in c_set]
 
 
-def split_list_l_r(targets):
+def _split_list_l_r(targets):
     targets_l = []
     targets_r = []
     for target in targets:
@@ -296,7 +325,7 @@ def split_list_top_l_r(targets):
     """
     targets はup or low
     """
-    targets_l, targets_r = split_list_l_r(targets)
+    targets_l, targets_r = _split_list_l_r(targets)
     target_top = exclude_elements(targets, targets_l, targets_r)
     return target_top[0], targets_l, targets_r
 
