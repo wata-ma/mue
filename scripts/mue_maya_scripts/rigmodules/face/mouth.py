@@ -7,6 +7,9 @@ import maya.api.OpenMaya as om
 import cymel.main as cm
 
 from mue_maya_scripts import control
+from mue_maya_scripts import control_shape
+
+from mue_maya_scripts.utils import transform
 
 """
 TODO:(refac) build rig とconstrain srt が別々になっている
@@ -19,7 +22,7 @@ def calc_master_ctrl_pos(pos_main_l, pos_main_r):
     mx = (pos_main_l[0] + pos_main_r[0]) * 0.5
     my = (pos_main_l[1] + pos_main_r[1]) * 0.5
     mz = (pos_main_l[2] + pos_main_r[2]) * 0.5
-    return mx, my, mz
+    return cm.Vector(mx, my, mz)
 
 
 def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
@@ -44,12 +47,12 @@ def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
         up_pos[2]
     )
     if side == "Left":
-        return c1
+        return cm.Vector(c1)
     elif side == "Right":
-        return c2
+        return cm.Vector(c2)
 
 
-def build(targets_all, target_jaw, ctrl_parent):
+def build(targets_all, target_jaw, target_jaw_tip, ctrl_parent):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
 
@@ -60,16 +63,6 @@ def build(targets_all, target_jaw, ctrl_parent):
     targets_bottom→         ○○○◎○○○    
                                ↑
                            target_top
-
-
-    targets_all = cm.selection
-    target_corner_l = cm.O("lip_l")   # locator
-    target_corner_r = cm.O("lip_r")   # locator
-    target_jaw = cm.O("jaw")
-    target_mouth_master = cm.O("locator3")    # locator
-
-
-
     """
 
     targets_up, targets_bottom = split_list_up_bottom(targets_all)
@@ -78,7 +71,7 @@ def build(targets_all, target_jaw, ctrl_parent):
     target_bottom_top, targets_bottom_l, targets_bottom_r = split_list_top_l_r(targets_bottom)
     
  
-    grp_sdk = cm.O("SDK_grp")    
+    grp_sdk = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))    
     ############################################################
     ### create controls        
     ############################################################
@@ -97,6 +90,10 @@ def build(targets_all, target_jaw, ctrl_parent):
     ctrl_master = control.Control.createNode(ctrl_mouth_master_name, target_master, ctrl_parent)
     cmds.delete(target_master)
 
+    yz = (pos_left - pos_right).length() / 2
+    ctrl_master_scale = (yz, yz, 1)
+    control_shape.apply_to_control(ctrl_master, "octagon_z", scale=ctrl_master_scale, world_axis=True)
+
     ctrl_master_mat_scale_inv_ = ctrl_master_mat_scale_inv(ctrl_master)
     #######################
     # jaw
@@ -104,6 +101,10 @@ def build(targets_all, target_jaw, ctrl_parent):
     ctrl_jaw_name = target_jaw.name() + "_ctrl"
     ctrl_jaw = control.Control.createNode(ctrl_jaw_name, target_jaw, ctrl_master)
 
+    x = transform.get_distance(target_jaw, target_jaw_tip) * 1.5
+    yz = (pos_left - pos_right).length() / 3
+    ctrl_jaw_scale = (x, yz, yz)
+    control_shape.apply_to_control(ctrl_jaw, "cuboid_tall", scale=ctrl_jaw_scale)
     cmds.addAttr(ctrl_jaw, ln="fixLip", at="double", keyable=True)
    
     #######################
@@ -114,18 +115,18 @@ def build(targets_all, target_jaw, ctrl_parent):
 
     target_corner_l = cm.O(cmds.createNode("transform"))
     target_corner_l.t.set(pos_left)
-
     ctrl_main_corner_l_name =  "lip_l_main_ctrl"
     ctrl_main_corner_l = control.Control.createNode(ctrl_main_corner_l_name, target_corner_l, ctrl_master)
     cmds.delete(target_corner_l)
+    control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", world_axis=True)
 
-
+    
     target_corner_r = cm.O(cmds.createNode("transform"))
     target_corner_r.t.set(pos_right)
-
     ctrl_main_corner_r_name =  "lip_r_main_ctrl"
     ctrl_main_corner_r = control.Control.createNode(ctrl_main_corner_r_name, target_corner_r, ctrl_master)
     cmds.delete(target_corner_r)
+    control_shape.apply_to_control(ctrl_main_corner_r, "arrow_x_pos", world_axis=True, mirror_from_left=False)
 
     #######################
     # main top up, low
@@ -133,11 +134,11 @@ def build(targets_all, target_jaw, ctrl_parent):
 
     ctrl_main_up_top_name = target_up_top.name() + "_main_ctrl"
     ctrl_main_up_top = control.Control.createNode(ctrl_main_up_top_name, target_up_top, ctrl_master)
-
+    control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", world_axis=True)
 
     ctrl_main_bottom_top_name = target_bottom_top.name() + "_main_ctrl"
     ctrl_main_bottom_top = control.Control.createNode(ctrl_main_bottom_top_name, target_bottom_top, ctrl_master)
-
+    control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", world_axis=True)
     #######################
     # tweak up, low, l, r
     #######################
@@ -147,6 +148,9 @@ def build(targets_all, target_jaw, ctrl_parent):
     ctrls_bottom_l = create_controls_tweak_side(targets_bottom_l, ctrl_master)
     ctrls_up_r = create_controls_tweak_side(targets_up_r, ctrl_master)
     ctrls_bottom_r = create_controls_tweak_side(targets_bottom_r, ctrl_master)
+
+    for ctrl in [ctrl_up_top] + [ctrl_bottom_top] + ctrls_up_l + ctrls_bottom_l + ctrls_up_r + ctrls_bottom_r:
+        control_shape.apply_to_control(ctrl, "octagon_z", world_axis=True)
 
     #######################
     # Set initial weight jaw
@@ -187,6 +191,8 @@ def build(targets_all, target_jaw, ctrl_parent):
     #######################
     # まとめて作ってる
     ctrls_sdk = create_controls_sdk(targets_all, grp_sdk)
+    for ctrl in ctrls_sdk:
+        control_shape.apply_to_control(ctrl, "octagon_z", world_axis=True)
     ctrls_sdk_up, ctrls_sdk_bottom = split_list_up_bottom(ctrls_sdk)
     ctrl_sdk_up_top, ctrls_sdk_up_l, ctrls_sdk_up_r = split_list_top_l_r(ctrls_sdk_up)
     ctrl_sdk_bottom_top, ctrls_sdk_bottom_l, ctrls_sdk_bottom_r = split_list_top_l_r(ctrls_sdk_bottom)

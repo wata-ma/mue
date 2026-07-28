@@ -11,7 +11,7 @@ import cymel.main as cm
 import mue_maya_scripts.utils.transform as transform
 
 
-def get_curve_dir_path(world_axis=False):
+def _get_curve_dir_path(world_axis=False):
     if world_axis:
         return (
         Path(__file__).resolve().parent
@@ -25,7 +25,7 @@ def get_curve_dir_path(world_axis=False):
 
 
 def get_curve_json_path(curve_name, world_axis=False):
-    return get_curve_dir_path(world_axis) / (curve_name + ".json")
+    return _get_curve_dir_path(world_axis) / (curve_name + ".json")
 
 
 # ----------------------------------------------------------
@@ -33,7 +33,7 @@ def get_curve_json_path(curve_name, world_axis=False):
 # ----------------------------------------------------------
 
 
-def apply_to_control(ctrl: cm.nt.Transform, curve_name, scale=(1.0, 1.0, 1.0), world_axis=False):
+def apply_to_control(ctrl: cm.nt.Transform, curve_name, scale=(1.0, 1.0, 1.0), world_axis=False, mirror_from_left=True):
     """
     # TODO
     Primary axis がneg x なら、
@@ -48,21 +48,19 @@ def apply_to_control(ctrl: cm.nt.Transform, curve_name, scale=(1.0, 1.0, 1.0), w
     cmds.makeIdentity(curve_transform, apply=True)
 
     tx = ctrl.getMatrix(ws=True).asT().x
-    epsilon = 1e-6
+    epsilon = 1e-4
+    if mirror_from_left:
+        is_right = "_r" in ctrl.name()
+        if is_right:
+            if cmds.objExists(ctrl.name().replace("_r", "_l")):
+                shape = duplicate_and_mirror_shape(cm.O(ctrl.name().replace("_r", "_l")), ctrl)
+            else:
+                cmds.parent(shape, ctrl.name(), s=True, r=True)
 
-    is_right = "_r" in ctrl.name()
-    if is_right:
-        if cmds.objExists(ctrl.name().replace("_r", "_l")):
-            shape = duplicate_and_mirror_shape(cm.O(ctrl.name().replace("_r", "_l")), ctrl)
         else:
             cmds.parent(shape, ctrl.name(), s=True, r=True)
-        if world_axis:
-            attach_shape_keep_orientation(shape, ctrl.name())
     else:
-        if world_axis:
-            attach_shape_keep_orientation(shape, ctrl.name())
-        else:
-            cmds.parent(shape, ctrl.name(), s=True, r=True)
+        cmds.parent(shape, ctrl.name(), s=True, r=True)
 
     cmds.delete(curve_transform)
     if tx > epsilon:
@@ -229,7 +227,7 @@ def export_to_json(json_path, curve_shape):
 
 
 def make_json_file(curve_name, world_axis=False):
-    dir_path = get_curve_dir_path(world_axis)
+    dir_path = _get_curve_dir_path(world_axis)
     dir_path.mkdir(parents=True, exist_ok=True)
     file_path = dir_path / (curve_name + ".json")
     file_path.touch(exist_ok=True)
