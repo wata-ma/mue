@@ -52,7 +52,7 @@ def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
         return cm.Vector(c2)
 
 
-def main(targets_all, target_jaw, target_jaw_tip, ctrl_parent):
+def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
 
@@ -65,7 +65,7 @@ def main(targets_all, target_jaw, target_jaw_tip, ctrl_parent):
                            target_top
     """
 
-    targets_up, targets_bottom = split_list_up_bottom(targets_all)
+
 
     target_up_top, targets_up_l, targets_up_r = split_list_top_l_r(targets_up)
     target_bottom_top, targets_bottom_l, targets_bottom_r = split_list_top_l_r(targets_bottom)
@@ -190,6 +190,7 @@ def main(targets_all, target_jaw, target_jaw_tip, ctrl_parent):
     # sdk        
     #######################
     # まとめて作ってる
+    targets_all = targets_up + targets_bottom
     ctrls_sdk = create_controls_sdk(targets_all, grp_sdk)
     for ctrl in ctrls_sdk:
         control_shape.apply_to_control(ctrl, "octagon_z", world_axis=True)
