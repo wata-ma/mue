@@ -2,7 +2,7 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.utils.rotation as mue_rot
+import mue_maya_scripts.rigutils.rotation as mue_rot
 import mue_maya_scripts.control as mue_ctrl
 
 

@@ -6,7 +6,7 @@ import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.riggimmicks.constraint as constraint
 import mue_maya_scripts.riggimmicks.stretchSplineIk as stretch_spline_ik
 import mue_maya_scripts.riggimmicks.target as mue_target
-import mue_maya_scripts.utils.joint_chain as joint_chain
+import mue_maya_scripts.rigutils.joint_chain as joint_chain
 
 from . import controls as mue_spine1_ctrls
 

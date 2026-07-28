@@ -4,7 +4,7 @@ def test_build():
 
     import mue_maya_scripts.riggimmicks.control as mue_ctrl
     import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
-    import mue_maya_scripts.utils.rotation as mue_rot
+    import mue_maya_scripts.rigutils.rotation as mue_rot
 
     import importlib
     importlib.reload(mue_fk_chain)

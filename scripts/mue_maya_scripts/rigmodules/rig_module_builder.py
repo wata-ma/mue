@@ -14,12 +14,12 @@ from . clavicle import widget as widget_clavicle
 from . arm import widget as widget_arm
 from . hand import widget as widget_hand
 from . legfoot import widget as widget_legfoot
-
+from . face.mouth import widget as widget_mouth
 
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(MainWindow, self).__init__(parent, *args, **kwargs)
-        self.setWindowTitle("MUE Module")
+        self.setWindowTitle("MUE Rig Module Builder")
         self.resize(500, 100)
 
         tabs = QtWidgets.QTabWidget()
@@ -34,6 +34,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ("Arm", widget_arm.ArmWidget),
             ("Hand", widget_hand.HandWidget),
             ("Leg Foot", widget_legfoot.LegFootWidget),
+            ("Mouth", widget_mouth.MouthWidget)
         ]
 
         for label, widget_cls in MODULES:

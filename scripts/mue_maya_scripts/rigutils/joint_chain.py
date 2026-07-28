@@ -2,7 +2,7 @@ from maya import cmds
 import maya.api.OpenMaya as om
 
 import cymel.main as cm
-import mue_maya_scripts.utils.transform as mue_transform
+import mue_maya_scripts.rigutils.transform as mue_transform
 
 
 def duplicate(joint_chain, suffix):

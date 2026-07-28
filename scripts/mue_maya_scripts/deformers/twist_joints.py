@@ -3,7 +3,7 @@ from maya.api import OpenMaya as om2
 
 import cymel.main as cm
 
-from mue_maya_scripts.utils import rotation
+from mue_maya_scripts.rigutils import rotation
 
 
 def build(src, src_end, num_twist_joints, parent, reverse_order=False):

@@ -2,7 +2,7 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from ..utils import attribute
+from ..rigutils import attribute
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as mue_ctrl_shape
 

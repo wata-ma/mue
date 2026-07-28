@@ -3,7 +3,7 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 
-import mue_maya_scripts.utils.transform as mue_transform
+import mue_maya_scripts.rigutils.transform as mue_transform
 
 
 def get_joint_orient_inverse_matrix(target):

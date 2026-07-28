@@ -1,7 +1,7 @@
 from maya import cmds
-from .. utils import node
-from .. utils import attribute
-from .. utils import matrix
+from .. rigutils import node
+from .. rigutils import attribute
+from .. rigutils import matrix
 
 def switch_R_space(target_ctrl: str, default_space: str, space_ctrls, zero_node: str, default_value=0, keyable=True):
     target_parent = cmds.listRelatives(target_ctrl, parent=True)[0]

@@ -2,8 +2,8 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from mue_maya_scripts.utils import transform
-from mue_maya_scripts.utils import rotation
+from mue_maya_scripts.rigutils import transform
+from mue_maya_scripts.rigutils import rotation
 
 
 def build_half_rot_joint(srcNode, dstNode: cm.nt.Joint = None, rx=False, ry=False, rz=False):

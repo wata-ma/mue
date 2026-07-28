@@ -12,7 +12,7 @@ except ImportError:
 from maya import cmds
 from maya import OpenMayaUI
 
-from ..utils import naming
+from ..rigutils import naming
 
 
 def get_maya_main_window():

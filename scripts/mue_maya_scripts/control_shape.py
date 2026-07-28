@@ -8,7 +8,7 @@ import maya.api.OpenMaya as om2
 
 import cymel.main as cm
 
-import mue_maya_scripts.utils.transform as transform
+import mue_maya_scripts.rigutils.transform as transform
 
 
 def _get_curve_dir_path(world_axis=False):

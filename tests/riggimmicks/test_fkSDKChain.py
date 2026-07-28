@@ -2,7 +2,7 @@ def test_build():
     import maya.cmds as cmds
     import cymel.main as cm
 
-    import mue_maya_scripts.utils.transform as mue_transform
+    import mue_maya_scripts.rigutils.transform as mue_transform
     import mue_maya_scripts.riggimmicks.control as mue_ctrl
     import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
 

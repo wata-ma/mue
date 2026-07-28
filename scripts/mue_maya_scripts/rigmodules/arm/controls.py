@@ -3,8 +3,8 @@ from maya import cmds
 import cymel.main as cm
 
 from mue_maya_scripts.constants import SecondaryAxis
-from mue_maya_scripts.utils import joint_chain
-import mue_maya_scripts.utils.transform as mue_transform
+from mue_maya_scripts.rigutils import joint_chain
+import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as mue_ctrl_shape
 

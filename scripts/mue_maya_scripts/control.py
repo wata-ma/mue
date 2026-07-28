@@ -4,13 +4,13 @@ from maya import cmds
 
 import cymel.main as cm
 
-from . utils import transform as mue_transform
-from . utils import nurbsCurve
+from . rigutils import transform as mue_transform
+from . rigutils import nurbsCurve
 
 # riggimmicks, rigmodules と同階層に置いているのは、
 # それらがどちらもcontrol.py に依存しているから。
 # control.py は、riggimmicks, rigmodules のための機能を持っているから。
-# 今後、rigutils に置くかも。
+# 今後、rigrigutils に置くかも。
 
 
 class Control(cm.nt.Transform):

@@ -2,7 +2,7 @@ from maya import cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.utils.transform as transform
+import mue_maya_scripts.rigutils.transform as transform
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as control_shape
 
@@ -13,9 +13,8 @@ import mue_maya_scripts.control_shape as control_shape
 def build(main_target, targets, ctrl_parent, setup_grp, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
-    
-    main_ctrl_name = targets[0].name().replace("_up_01", "_main")
-    main_ctrl = mue_ctrl.Control.createNode(main_ctrl_name, main_target, ctrl_parent)
+    # TODO: (fix): main_ctrl 見づらい。
+    main_ctrl = mue_ctrl.Control.createNode(main_target.name(), main_target, ctrl_parent)
     radius = transform.get_distance(main_target, targets[0])
     control_shape.apply_to_control(main_ctrl, "octagon_z", scale=(radius * 1.5, radius * 1.5, 1), world_axis=True)
     for target in targets:

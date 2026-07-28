@@ -6,7 +6,7 @@ from maya import cmds
 import node
 import transform
 import attribute
-import mue_maya_scripts.utils.attribute as attribute
+import mue_maya_scripts.rigutils.attribute as attribute
 
 
 def decompose(src):

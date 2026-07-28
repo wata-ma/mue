@@ -9,7 +9,7 @@ from ..rigmodules import ui
 import cymel.main as cm
 
 
-from ..utils import sdk as sdk
+from ..rigutils import sdk as sdk
 from . import helper_joint as helper_joint
 from . import aux_joint
 

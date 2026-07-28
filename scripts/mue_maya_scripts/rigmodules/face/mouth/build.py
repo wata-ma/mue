@@ -9,7 +9,7 @@ import cymel.main as cm
 from mue_maya_scripts import control
 from mue_maya_scripts import control_shape
 
-from mue_maya_scripts.utils import transform
+from mue_maya_scripts.rigutils import transform
 
 """
 TODO:(refac) build rig とconstrain srt が別々になっている
@@ -52,7 +52,7 @@ def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
         return cm.Vector(c2)
 
 
-def build(targets_all, target_jaw, target_jaw_tip, ctrl_parent):
+def main(targets_all, target_jaw, target_jaw_tip, ctrl_parent):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
 

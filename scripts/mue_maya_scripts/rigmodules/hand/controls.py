@@ -1,4 +1,4 @@
-import mue_maya_scripts.utils.transform as mue_transform
+import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as mue_ctrl_shape
 

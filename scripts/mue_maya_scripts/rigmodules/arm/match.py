@@ -2,7 +2,7 @@
 from maya import cmds
 import cymel.main as cm
 
-from ... utils import joint_chain
+from ... rigutils import joint_chain
 
 
 

@@ -1,8 +1,8 @@
 from maya import cmds
 from maya.api import OpenMaya as om2
 
-import mue_maya_scripts.utils.attribute as mue_attribute
-import mue_maya_scripts.utils.transform as mue_transform
+import mue_maya_scripts.rigutils.attribute as mue_attribute
+import mue_maya_scripts.rigutils.transform as mue_transform
 
 
 def build(
