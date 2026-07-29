@@ -8,6 +8,7 @@ from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
+import mue_maya_scripts.rigmodules.prebuild.naming as naming
 
 from . import controls as mue_legfoot_ctrls
 
@@ -15,13 +16,17 @@ from . import controls as mue_legfoot_ctrls
 # TODO: foot ik scale
 
 
-def main(targets, target_toe, target_heel, ctrl_parent, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
+def main(targets, target_toe, target_heel, ctrl_parent, naming, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
     """
     targets はroot, mid, end, ball
     """
-    end_parts_name = "foot"
-    limb_value = "leg"
-    grp_setup_name = targets[2].name().replace(end_parts_name, limb_value) + "_setup_grp"
+    if naming.is_left(targets[0].name()):
+
+        grp_setup_name = "left_leg_setup_grp"
+    if naming.is_right(targets[0].name()):
+
+        grp_setup_name = "right_leg_setup_grp"
+        
     grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
     cmds.matchTransform(grp_setup, ctrl_parent)
 
@@ -32,7 +37,7 @@ def main(targets, target_toe, target_heel, ctrl_parent, primary_axis: PrimaryAxi
     cmds.parent(targets_fk[0], grp_setup)
 
     ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], ctrl_parent)
-    mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk)
+    mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, naming=naming)
     mue_legfoot_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_legfoot_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     setup_fk(targets_fk, ctrls_fk, ctrl_parent)
@@ -44,8 +49,8 @@ def main(targets, target_toe, target_heel, ctrl_parent, primary_axis: PrimaryAxi
     cmds.parent(targets_ik[0], grp_setup)
     ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], ctrl_parent)
     ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
-    mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1])
-    mue_legfoot_ctrls.apply_curves_to_ik_foot(*ctrls_ik_foot)
+    mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1], naming=naming)
+    mue_legfoot_ctrls.apply_curves_to_ik_foot(*ctrls_ik_foot, naming=naming)
     setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, primary_axis, secondary_axis)
     
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)

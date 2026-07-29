@@ -5,19 +5,14 @@ import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as mue_ctrl_shape
 
 
-def main(target, ctrl_parent):
-    ctrl = create_control(target, ctrl_parent)
-    mue_ctrl_shape.apply_to_control(ctrl, "cube")
+def main(target, ctrl_parent, naming):
+    ctrl = mue_ctrl.Control.createNode(target, "_ctrl", ctrl_parent)
+    mue_ctrl_shape.apply_to_control(ctrl, "cube", naming)
     constrain_S(ctrl, target, ctrl_parent)
     # ctrl のoffset, dst はどちらもじょいんとだから、いらない(はず)
     #ctrl_parent_scale_inv_mat = _ctrl_parent_scale_inv_mat(ctrl_parent)
     constrain_R(ctrl, target)
     constrain_T(ctrl, target)
-
-
-def create_control(target, ctrl_parent):
-    ctrl_name = target.name() + "_ctrl"
-    return mue_ctrl.Control.createNode(ctrl_name, target, ctrl_parent)
 
 
 def constrain_S(ctrl, target, ctrl_parent):

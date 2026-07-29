@@ -43,12 +43,3 @@ type_suffix = {"joint": "_jnt",
                "ik_effector": "_ikEffector"}
 
 space_node_suffix = "_space"
-
-
-
-def swap_side(text: str):
-    if "_l" in text:
-        return text.replace("_l", "_r")
-    elif "_r" in text:
-        return text.replace("_r", "_l")
-    return text

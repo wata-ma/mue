@@ -6,6 +6,7 @@ except ImportError:
 
 from . import ui
 
+from . prebuild import widget as widget_prebuild
 from . root import widget as widget_root
 from . addcontrol import widget as widget_addctrl
 from . spine import widget as widget_spine
@@ -28,7 +29,7 @@ class MainWindow(QtWidgets.QMainWindow):
         MODULES = [
             ("Root", widget_root.RootWidget),
             ("Add Control", widget_addctrl.AddControlWidget),
-            ("Spine", widget_spine.SpineWidget),
+            #("Spine", widget_spine.SpineWidget),
             ("Spine1", widget_spine1.Spine1Widget),
             ("Clavicle", widget_clavicle.ClavicleWidget),
             ("Arm", widget_arm.ArmWidget),
@@ -36,9 +37,11 @@ class MainWindow(QtWidgets.QMainWindow):
             ("Leg Foot", widget_legfoot.LegFootWidget),
             ("Mouth", widget_mouth.MouthWidget)
         ]
-
+        prebuild = widget_prebuild.Widget()
+        tabs.addTab(prebuild, "Pre Build")
+        
         for label, widget_cls in MODULES:
-            tabs.addTab(widget_cls(), label)
+            tabs.addTab(widget_cls(prebuild), label)
 
 
 def show():

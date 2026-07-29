@@ -11,7 +11,7 @@ from .. import ui
 
 
 class LegFootWidget(QtWidgets.QWidget):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, prebuild_widget, *args, **kwargs):
         super(LegFootWidget, self).__init__(*args, **kwargs)
 
         module_layout = QtWidgets.QFormLayout()
@@ -76,8 +76,7 @@ class LegFootWidget(QtWidgets.QWidget):
             build_leg_foot.SecondaryAxis.POSITIVE_Y
         ].setChecked(True)
         module_layout.addRow("Secondary Axis", layout_radio)
-
-       
+        self.prebuild_widget = prebuild_widget
         ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
@@ -106,7 +105,7 @@ class LegFootWidget(QtWidgets.QWidget):
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end), cm.nt.Transform(text_ball))
         primary_axis = build_leg_foot.SecondaryAxis(self.button_group_primary_axis.checkedId())
         secondary_axis = build_leg_foot.SecondaryAxis(self.button_group_secondary_axis.checkedId())
-        build_leg_foot.main(targets, cm.nt.Joint(text_toe), cm.nt.Joint(text_heel), cm.nt.Transform(text_root_parent), primary_axis, secondary_axis)
+        build_leg_foot.main(targets, cm.nt.Joint(text_toe), cm.nt.Joint(text_heel), cm.nt.Transform(text_root_parent), self.prebuild_widget.Naming, primary_axis, secondary_axis)
 
 
     def on_swap_side_clicked(self):
@@ -119,5 +118,6 @@ class LegFootWidget(QtWidgets.QWidget):
                 self.target_toe_line_edit,
                 self.target_heel_line_edit,
                 self.target_root_parent_line_edit
-            )
+            ),
+            self.prebuild_widget.Naming
         )

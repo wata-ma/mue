@@ -84,5 +84,34 @@ class Naming:
             return re.search(pattern, name) is not None
 
 
+    def is_right(self, name):
+        token = self.naming["side"]["token"]["right"]
+        
+        if self.token_style == "no":
+            return token in name
+        
+        is_surrounded = self.token_style == "surrounded"
+        both_pattern = rf"(_){token}(_)"        
+        if is_surrounded:
+            return re.search(both_pattern, name) is not None
+        
+        is_after = self.token_style == "after"        
+        if is_after:
+            if re.search(both_pattern, name) is not None:
+                return False
+            pattern = rf"(_){token}($|(?=[A-Z0-9]))"
+            return re.search(pattern, name) is not None
+
+        is_before = self.token_style == "before"            
+        if is_before:
+            if re.search(both_pattern, name) is not None:
+                return False
+            pattern = rf"(^|(?<=[a-z0-9])){token}(_)"
+            return re.search(pattern, name) is not None
+
+
     def replace_left_to_right(self, name):
         return name.replace(self.left, self.right)
+
+    def replace_right_to_left(self, name):
+            return name.replace(self.right, self.left)

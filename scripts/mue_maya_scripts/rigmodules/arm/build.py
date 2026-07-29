@@ -10,7 +10,7 @@ import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 from . import controls as mue_arm_ctrls
 
 
-def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
+def main(targets, target_parent, naming, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
     end_parts_name = "hand"
     limb_value = "arm"
     grp_setup_name = targets[2].name().replace(end_parts_name, limb_value) + "_setup_grp"
@@ -24,7 +24,7 @@ def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: Seco
     # Setup fk
     # ----------------------------------------------------------------
     ctrls_fk = mue_arm_ctrls.create_fk(*targets, target_parent)
-    mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk)
+    mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, naming)
     mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     setup_fk(targets_fk, ctrls_fk, target_parent)
@@ -35,7 +35,7 @@ def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: Seco
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], grp_setup)
     ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent)
-    mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik)
+    mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik, naming=naming)
 
     setup_ik(*targets_ik, *ctrls_ik, primary_axis, secondary_axis)
 

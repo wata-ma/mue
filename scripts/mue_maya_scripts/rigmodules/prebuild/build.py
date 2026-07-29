@@ -2,7 +2,7 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from ..rigutils import attribute
+from ...rigutils import attribute
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as mue_ctrl_shape
 
@@ -22,15 +22,15 @@ def build_rig_skeleton(inf_root: cm.nt.Joint):
     return sk_rig
     
 
-def build_root_rig(inf_grp, sk_rig_root):
+def build_root_rig(inf_grp, sk_rig_root, naming):
     ctrls_root = mue_ctrl.create_controls_root()
     ctrl_root = ctrls_root[0]
     ctrl_global = ctrls_root[1]
     ctrl_local = ctrls_root[2]
     cmds.parent(sk_rig_root, ctrl_local)
-    mue_ctrl_shape.apply_to_control(ctrl_root, "octagon", (17, 17, 17), True)
-    mue_ctrl_shape.apply_to_control(ctrl_global, "octagon", (170, 170, 170), True)
-    mue_ctrl_shape.apply_to_control(ctrl_local, "octagon", ((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), True)
+    mue_ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (17, 17, 17), True)
+    mue_ctrl_shape.apply_to_control(ctrl_global, "octagon", naming, (170, 170, 170), True)
+    mue_ctrl_shape.apply_to_control(ctrl_local, "octagon", naming, ((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), True)
     
     mm = cm.O(cmds.createNode("multMatrix"))
     root_rot_mat = (cm.M(inf_grp.worldMatrix.get()).asE()).asM()

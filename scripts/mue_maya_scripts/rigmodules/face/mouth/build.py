@@ -52,7 +52,7 @@ def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
         return cm.Vector(c2)
 
 
-def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent):
+def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent, naming):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
 
@@ -83,28 +83,27 @@ def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent):
     pos_right = calc_main_side_ctrl_pos(targets_up_r[-1], targets_bottom_r[-1], side="Right")
     pos_master = calc_master_ctrl_pos(pos_left, pos_right)
 
-    target_master = cm.O(cmds.createNode("transform"))
+    target_master = cm.O(cmds.createNode("transform", name="mouth_master"))
     target_master.t.set(pos_master)
 
-    ctrl_mouth_master_name = "mouth_master_ctrl"
-    ctrl_master = control.Control.createNode(ctrl_mouth_master_name, target_master, ctrl_parent)
+    ctrl_master = control.Control.createNode(target_master, "_ctrl", ctrl_parent)
     cmds.delete(target_master)
 
     yz = (pos_left - pos_right).length() / 2
     ctrl_master_scale = (yz, yz, 1)
-    control_shape.apply_to_control(ctrl_master, "octagon_z", scale=ctrl_master_scale, world_axis=True)
+    control_shape.apply_to_control(ctrl_master, "octagon_z", naming, scale=ctrl_master_scale, world_axis=True)
 
     ctrl_master_mat_scale_inv_ = ctrl_master_mat_scale_inv(ctrl_master)
     #######################
     # jaw
     #######################
     ctrl_jaw_name = target_jaw.name() + "_ctrl"
-    ctrl_jaw = control.Control.createNode(ctrl_jaw_name, target_jaw, ctrl_master)
+    ctrl_jaw = control.Control.createNode(target_jaw, "_ctrl", ctrl_master)
 
     x = transform.get_distance(target_jaw, target_jaw_tip) * 1.5
     yz = (pos_left - pos_right).length() / 3
     ctrl_jaw_scale = (x, yz, yz)
-    control_shape.apply_to_control(ctrl_jaw, "cuboid_tall", scale=ctrl_jaw_scale)
+    control_shape.apply_to_control(ctrl_jaw, "cuboid_tall", naming, scale=ctrl_jaw_scale)
     cmds.addAttr(ctrl_jaw, ln="fixLip", at="double", keyable=True)
    
     #######################
@@ -115,16 +114,14 @@ def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent):
 
     target_corner_l = cm.O(cmds.createNode("transform"))
     target_corner_l.t.set(pos_left)
-    ctrl_main_corner_l_name =  "lip_l_main_ctrl"
-    ctrl_main_corner_l = control.Control.createNode(ctrl_main_corner_l_name, target_corner_l, ctrl_master)
+    ctrl_main_corner_l = control.Control.createNode(target_corner_l, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_l)
     control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", world_axis=True)
 
     
     target_corner_r = cm.O(cmds.createNode("transform"))
     target_corner_r.t.set(pos_right)
-    ctrl_main_corner_r_name =  "lip_r_main_ctrl"
-    ctrl_main_corner_r = control.Control.createNode(ctrl_main_corner_r_name, target_corner_r, ctrl_master)
+    ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_r)
     control_shape.apply_to_control(ctrl_main_corner_r, "arrow_x_pos", world_axis=True, mirror_from_left=False)
 
@@ -133,11 +130,11 @@ def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent):
     #######################
 
     ctrl_main_up_top_name = target_up_top.name() + "_main_ctrl"
-    ctrl_main_up_top = control.Control.createNode(ctrl_main_up_top_name, target_up_top, ctrl_master)
+    ctrl_main_up_top = control.Control.createNode(target_up_top, "_main_ctrl", ctrl_master)
     control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", world_axis=True)
 
     ctrl_main_bottom_top_name = target_bottom_top.name() + "_main_ctrl"
-    ctrl_main_bottom_top = control.Control.createNode(ctrl_main_bottom_top_name, target_bottom_top, ctrl_master)
+    ctrl_main_bottom_top = control.Control.createNode(target_bottom_top, "_main_ctrl", ctrl_master)
     control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", world_axis=True)
     #######################
     # tweak up, low, l, r
@@ -342,10 +339,10 @@ def create_control_master():
 
 
 def create_control_tweak_top(target_top, ctrl_parent):
-    ctrl_name = target_top.name() + "_ctrl"
-    ctrl = control.Control.createNode(ctrl_name, target_top, ctrl_parent)
+    
+    ctrl = control.Control.createNode(target_top, "_ctrl", ctrl_parent)
     # TODO: default Value, min max value
-    cmds.addAttr(ctrl_name, ln="wtJaw", at="double", keyable=True)
+    ctrl.addAttr(ln="wtJaw", at="double", keyable=True)
     return ctrl
 
 def create_controls_tweak_side(targets_side, ctrl_parent):
@@ -355,20 +352,18 @@ def create_controls_tweak_side(targets_side, ctrl_parent):
     """
     ctrls = []
     for target in targets_side:
-        ctrl_name = target.name() + "_ctrl"
-        ctrl = control.Control.createNode(ctrl_name, target, ctrl_parent)
+        ctrl = control.Control.createNode(target, "_ctrl", ctrl_parent)
         ctrls.append(ctrl)
         # TODO: default Value, min max value
-        cmds.addAttr(ctrl_name, ln="wtCorner", at="double", keyable=True)
-        cmds.addAttr(ctrl_name, ln="wtJaw", at="double", keyable=True)
+        ctrl.addAttr(ln="wtCorner", at="double", keyable=True)
+        ctrl.addAttr(ln="wtJaw", at="double", keyable=True)
     return ctrls
 
 
 def create_controls_sdk(targets_all, grp_sdk):
     ctrls_sdk_all = []
     for target in targets_all:
-        ctrl_name = target.name() + "_sdk_ctrl"
-        ctrl = control.Control.createNode(ctrl_name, target, grp_sdk)
+        ctrl = control.Control.createNode(target, "_sdk_ctrl", grp_sdk)
         ctrls_sdk_all.append(ctrl)
     return ctrls_sdk_all
 

@@ -11,7 +11,7 @@ import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
 
 from . import controls as mue_hand_ctrls
 
-def main(targets_root, target_parent):
+def main(targets_root, target_parent, naming):
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
     for target_root in targets_root:
         targets_ = [target_root.name()] + cmds.listRelatives(target_root, allDescendents=True, type="joint")[::-1]
@@ -20,10 +20,10 @@ def main(targets_root, target_parent):
         cmds.parent(targets_sdk[0], setup_grp)
 
         ctrls = mue_hand_ctrls.create(targets, target_parent)
-        mue_hand_ctrls.apply_curves(ctrls)
+        mue_hand_ctrls.apply_curves(ctrls, naming)
 
-        ctrls_sdk = mue_hand_ctrls.create_sdk(targets_sdk, setup_grp)
-        mue_hand_ctrls.apply_curves(ctrls_sdk)
+        ctrls_sdk = mue_hand_ctrls.create_sdk(targets, setup_grp)
+        mue_hand_ctrls.apply_curves(ctrls_sdk, naming)
 
         mue_fk_sdk_chain.build(ctrls, ctrls_sdk, targets, targets_sdk, target_parent, setup_grp)
 

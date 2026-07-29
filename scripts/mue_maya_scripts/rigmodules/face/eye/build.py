@@ -10,28 +10,25 @@ import mue_maya_scripts.control_shape as control_shape
 # TODO: (feat) eyeball の制御が手つかず
 
 
-def build(main_target, targets, ctrl_parent, setup_grp, frames=None, driver_attrs=None):
+def build(main_target, targets, ctrl_parent, setup_grp, naming, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
     # TODO: (fix): main_ctrl 見づらい。
-    main_ctrl = mue_ctrl.Control.createNode(main_target.name(), main_target, ctrl_parent)
+    main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", ctrl_parent)
     radius = transform.get_distance(main_target, targets[0])
-    control_shape.apply_to_control(main_ctrl, "octagon_z", scale=(radius * 1.5, radius * 1.5, 1), world_axis=True)
+    control_shape.apply_to_control(main_ctrl, "octagon_z", naming, scale=(radius * 1.5, radius * 1.5, 1), world_axis=True)
     for target in targets:
-        ctrl_name = target.name() + "_ctrl"
-        ctrl = mue_ctrl.Control.createNode(ctrl_name, target, main_ctrl)
-        control_shape.apply_to_control(ctrl, "octagon_z", world_axis=True)
-        sdk_ctrl_name = ctrl_name.replace("_ctrl", "_sdk_ctrl")
-        sdk_ctrl = mue_ctrl.Control.createNode(sdk_ctrl_name, target, setup_grp)
-        control_shape.apply_to_control(sdk_ctrl, "octagon_z", world_axis=True)
+        ctrl = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, world_axis=True)
+        
+        sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
+        control_shape.apply_to_control(sdk_ctrl, "octagon_z", naming, world_axis=True)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl.dst)
         ctrl_constrain_target(main_ctrl, ctrl, sdk_ctrl, target, ctrl_parent)
 
 
-def create_control(name, target, parent=None):
-    return mue_ctrl.Control.createNode(name, target, parent=parent)
 
 
 def retarget_parent_constraint(inf, ctrl, frames):

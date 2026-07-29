@@ -19,9 +19,10 @@ class Control(cm.nt.Transform):
         return mfn.hasAttribute('mueControlTag')
 
     @classmethod
-    def createNode(cls, name, target, parent, **kwargs):
+    def createNode(cls, target, suffix: str, parent, **kwargs):
         # create
         nodename = super(Control, cls).createNode(**kwargs)
+        name = target.name() + suffix
         ctrl = cm.O(cmds.rename(nodename, name))
         dst_node = cm.O(cmds.createNode("joint", name=ctrl + "_dst"))
         dst_node.drawStyle.set(2)
@@ -40,7 +41,8 @@ class Control(cm.nt.Transform):
         # add attr
         cmds.addAttr(ctrl, ln='mueControlTag', at='message', hidden=True)
         cmds.addAttr(ctrl, ln='matrixSum', dt='matrix', keyable=False)
-
+        cmds.addAttr(ctrl, ln="suffix", dt="string", keyable=False)
+        ctrl.suffix.set(suffix)
         # connect
         mm = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSum"))
         ctrl.matrix.connectTo(mm.matrixIn[0])
@@ -57,7 +59,11 @@ class Control(cm.nt.Transform):
     @property
     def offset(self):
         return cm.O(cmds.listRelatives(self.dst, parent=True)[0])
-    
+
+    @property
+    def suffix(self):
+        return self.attr("suffix").get()
+
 
     def decompose_matrix_sum(self):
         dm = cm.O(cmds.createNode("decomposeMatrix"))
@@ -179,15 +185,15 @@ class ControlSDK(cm.nt.Transform):
 cm.nt.registerNodeClass(ControlSDK, 'transform')
 
 
-def create_controller_chain(ctrl_name_ls, jnt_ls, parent):
+def create_controller_chain(jnt_ls, suffix, parent):
     ctrl_chain = []
-    for i, (ctrl_name, jnt) in enumerate(zip(ctrl_name_ls, jnt_ls)):
+    for i, jnt in enumerate(jnt_ls):
         if i == 0:
             parent_=parent
         else:
             parent_name = jnt_ls[i-1]
             parent_ = cm.O(parent_name)
-        ctrl = Control.createNode(ctrl_name, jnt, parent_)
+        ctrl = Control.createNode(jnt, suffix, parent_)
         ctrl_chain.append(ctrl)
         if not "joint" == cmds.nodeType(parent_):
             parent_.scale.connectTo(ctrl.offset.inverseScale)

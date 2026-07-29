@@ -10,7 +10,7 @@ from .. import ui
 
 
 class ArmWidget(QtWidgets.QWidget):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, prebuild_widget, *args, **kwargs):
         super(ArmWidget, self).__init__(*args, **kwargs)
 
         layout = QtWidgets.QFormLayout()
@@ -67,7 +67,7 @@ class ArmWidget(QtWidgets.QWidget):
 
         
         ui.build_module_base_layout(self, layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
-
+        self.prebuild_widget = prebuild_widget
 
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
@@ -85,7 +85,7 @@ class ArmWidget(QtWidgets.QWidget):
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
         primary_axis = build_arm.SecondaryAxis(self.button_group_primary_axis.checkedId())
         secondary_axis = build_arm.SecondaryAxis(self.button_group_secondary_axis.checkedId())
-        build_arm.main(targets, cm.nt.Transform(text_root_parent), primary_axis,secondary_axis)
+        build_arm.main(targets, cm.nt.Transform(text_root_parent), self.prebuild_widget.Naming, primary_axis,secondary_axis)
 
 
     def on_swap_side_clicked(self):
@@ -95,5 +95,6 @@ class ArmWidget(QtWidgets.QWidget):
                 self.target_mid_line_edit,
                 self.target_end_line_edit,
                 self.target_root_parent_line_edit,
-            )
+            ),
+            self.prebuild_widget.Naming
         )

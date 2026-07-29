@@ -33,7 +33,7 @@ def get_curve_json_path(curve_name, world_axis=False):
 # ----------------------------------------------------------
 
 
-def apply_to_control(ctrl: cm.nt.Transform, curve_name, scale=(1.0, 1.0, 1.0), world_axis=False, mirror_from_left=True):
+def apply_to_control(ctrl: cm.nt.Transform, curve_name, naming, scale=(1.0, 1.0, 1.0), world_axis=False, mirror_from_left=True):
     """
     # TODO
     Primary axis がneg x なら、
@@ -49,11 +49,12 @@ def apply_to_control(ctrl: cm.nt.Transform, curve_name, scale=(1.0, 1.0, 1.0), w
 
     tx = ctrl.getMatrix(ws=True).asT().x
     epsilon = 1e-4
+    target_name = ctrl.name().replace(ctrl.suffix.get(), "")
     if mirror_from_left:
-        is_right = "_r" in ctrl.name()
+        is_right = naming.is_right(target_name)
         if is_right:
-            if cmds.objExists(ctrl.name().replace("_r", "_l")):
-                shape = duplicate_and_mirror_shape(cm.O(ctrl.name().replace("_r", "_l")), ctrl)
+            if cmds.objExists(naming.replace_right_to_left(target_name) + ctrl.suffix.get()):
+                shape = duplicate_and_mirror_shape(cm.O(naming.replace_right_to_left(target_name) + ctrl.suffix.get()), ctrl, naming)
             else:
                 cmds.parent(shape, ctrl.name(), s=True, r=True)
 
@@ -129,7 +130,7 @@ def mirror_shape(shape):
         
 
 
-def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
+def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right, naming):
     # わざわざ新たなノードを作るのは、transformLimits がセットされた状態で複製されると、
     # makeIdentity する際、シェイプが正しくミラーされない。
 
@@ -148,7 +149,8 @@ def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
     cmds.makeIdentity(ctrl_left_dup, apply=True)
     cmds.makeIdentity(ctrl_left_dup)
     ctrl_left_dup_shape.setParent(ctrl_right, r=True)
-    result_nurbs_curve = ctrl_left_dup_shape.name().replace("_l", "_r").replace("DUPShape", "")
+    result_nurbs_curve = naming.replace_left_to_right(ctrl_left_dup_shape.name()).replace("DUPShape", "")
+    
     cmds.delete(ctrl_left_dup)
     
     return cm.O(ctrl_left_dup_shape.rename(result_nurbs_curve))

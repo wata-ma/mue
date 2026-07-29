@@ -11,7 +11,7 @@ import mue_maya_scripts.rigutils.joint_chain as joint_chain
 from . import controls as mue_spine1_ctrls
 
 
-def main(driven_jnt_chain, driven_parent):
+def main(driven_jnt_chain, driven_parent, naming):
     ik_joint_chain = joint_chain.duplicate(driven_jnt_chain, "_ik")
     root_ik_jnt = ik_joint_chain[0]
     end_ik_jnt = ik_joint_chain[-1]
@@ -22,10 +22,10 @@ def main(driven_jnt_chain, driven_parent):
     # Create controller
     # ------------------------------------------------------------------
     controller_chain = mue_spine1_ctrls.create_fk(driven_jnt_chain, driven_parent)
-    mue_spine1_ctrls.apply_curves_to_fk(controller_chain)
+    mue_spine1_ctrls.apply_curves_to_fk(controller_chain, naming=naming)
 
     root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(driven_jnt_chain[0], driven_jnt_chain[-1], driven_parent)
-    mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl)
+    mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl, naming)
     # ------------------------------------------------------------------
     # Setup ik
     # ------------------------------------------------------------------
