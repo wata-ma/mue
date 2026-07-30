@@ -16,7 +16,8 @@ from . arm import widget as widget_arm
 from . hand import widget as widget_hand
 from . legfoot import widget as widget_legfoot
 from . face.mouth import widget as widget_mouth
-
+from . face.eye import widget as widget_eye
+from . face.eyebrow import widget as widget_eyebrow
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(MainWindow, self).__init__(parent, *args, **kwargs)
@@ -35,7 +36,9 @@ class MainWindow(QtWidgets.QMainWindow):
             ("Arm", widget_arm.ArmWidget),
             ("Hand", widget_hand.HandWidget),
             ("Leg Foot", widget_legfoot.LegFootWidget),
-            ("Mouth", widget_mouth.MouthWidget)
+            ("Mouth", widget_mouth.MouthWidget),
+            ("Eye", widget_eye.EyeWidget),
+            ("Eyebrow", widget_eyebrow.EyebrowWidget)
         ]
         prebuild = widget_prebuild.Widget()
         tabs.addTab(prebuild, "Pre Build")

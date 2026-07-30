@@ -1,5 +1,3 @@
-# eyeball を処理する必要がないのがeye.py との違い
-
 from maya import cmds
 
 import cymel.main as cm
@@ -12,24 +10,47 @@ import mue_maya_scripts.control_shape as control_shape
 # TODO: (feat) eyeball の制御が手つかず
 
 
-def build(main_target, targets, ctrl_parent, setup_grp, naming, frames=None, driver_attrs=None):
+def main(targets, ctrl_parent, naming, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
-    
-    main_ctrl = mue_ctrl.Control.createNode(main_target, "_main_ctrl", ctrl_parent)
-    radius = transform.get_distance(main_target, targets[0])
-    control_shape.apply_to_control(main_ctrl, "octagon_z", naming, scale=(radius * 1.5, radius * 1.5, 1), world_axis=True)
+    # TODO: (fix): main_ctrl 見づらい。
+    if naming.is_left(targets[0].name()):
+        setup_grp_name = "eyebrow_left_setup_grp"
+    elif naming.is_right(targets[0].name()):
+        setup_grp_name = "eyebrow_right_setup_grp"
+    else:
+        setup_grp_name = "eyebrow_setup_grp"
+            
+    setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
+
+    target_end_in = targets[0]
+    target_end_out = targets[-1]
+
+    vec_target_end_out = cm.Vector(target_end_out.worldMatrix.get().asT())
+    vec_target_end_in = cm.Vector(target_end_in.worldMatrix.get().asT())
+
+
+    main_target_pos = (vec_target_end_in + vec_target_end_out) * 0.5
+    main_target = cm.O(cmds.createNode("transform", name=targets[0].name() + "_main"))
+    main_target.t.set(main_target_pos)
+    main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", ctrl_parent)
+    cmds.delete(main_target)
+
+
+
+    len_out_to_in = (vec_target_end_out - vec_target_end_in).length()
+    control_shape.apply_to_control(main_ctrl, "square_z", naming, scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1), world_axis=True)
+    shape_size = (0.25, 0.25, 1)
     for target in targets:
         ctrl = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, world_axis=True)
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
+        
         sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
-        control_shape.apply_to_control(sdk_ctrl, "octagon_z", naming, world_axis=True)
+        control_shape.apply_to_control(sdk_ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl.dst)
         ctrl_constrain_target(main_ctrl, ctrl, sdk_ctrl, target, ctrl_parent)
-
-
 
 
 

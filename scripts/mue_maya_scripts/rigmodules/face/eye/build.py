@@ -10,10 +10,19 @@ import mue_maya_scripts.control_shape as control_shape
 # TODO: (feat) eyeball の制御が手つかず
 
 
-def build(main_target, targets, ctrl_parent, setup_grp, naming, frames=None, driver_attrs=None):
+def main(main_target, targets, ctrl_parent, naming, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
     # TODO: (fix): main_ctrl 見づらい。
+    if naming.is_left(targets[0].name()):
+        setup_grp_name = "eye_left_setup_grp"
+    elif naming.is_right(targets[0].name()):
+        setup_grp_name = "eye_right_setup_grp"
+    else:
+        setup_grp_name = "eye_setup_grp"
+            
+    setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
+
     main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", ctrl_parent)
     radius = transform.get_distance(main_target, targets[0])
     control_shape.apply_to_control(main_ctrl, "octagon_z", naming, scale=(radius * 1.5, radius * 1.5, 1), world_axis=True)
