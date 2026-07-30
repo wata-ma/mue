@@ -9,7 +9,7 @@
 #include "SDKVector.h"
 #include "blendWeightedRotate.h"
 #include "blendWeightedVector.h"
-
+#include "blendWeightedScale.h"
 MTypeId ChoiceTransform::id(0x80000);
 MTypeId IkTwoBone::id(0x80001);
 MTypeId BendDriver::id(0x80002);
@@ -19,6 +19,7 @@ MTypeId If::id(0x80005);
 MTypeId SDKVector::id(0x80006);
 MTypeId BlendWeightedRotate::id(0x80007);
 MTypeId BlendWeightedVector::id(0x80008);
+MTypeId BlendWeightedScale::id(0x80009);
 
 MStatus initializePlugin(MObject obj)
 {
@@ -100,6 +101,16 @@ MStatus initializePlugin(MObject obj)
 	if (status != MStatus::kSuccess) {
 		return status;
 	}
+	
+	status = plugin.registerNode(
+		"mue_blendWeightedScale",
+		BlendWeightedScale::id,
+		BlendWeightedScale::creator,
+		BlendWeightedScale::initialize);
+	if (status != MStatus::kSuccess) {
+		return status;
+	}
+
 
 	return MStatus::kSuccess;
 }
@@ -116,6 +127,8 @@ MStatus uninitializePlugin(MObject obj)
 	plugin.deregisterNode(SDKVector::id);
 	plugin.deregisterNode(BlendWeightedRotate::id);
 	plugin.deregisterNode(BlendWeightedVector::id);
+	plugin.deregisterNode(BlendWeightedScale::id);
+
 	return MStatus::kSuccess;
 }
 
