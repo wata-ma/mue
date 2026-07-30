@@ -3,23 +3,6 @@
 #include<maya/MFnNumericAttribute.h>
 #include <maya/MTypes.h>
 
-MQuaternion scaleQuaternion(
-    const MQuaternion& q,
-    double weight)
-{
-    MQuaternion qq = q;
-    qq.normalizeIt();
-
-    double angle;
-    MVector axis;
-
-    qq.getAxisAngle(axis, angle);
-
-    angle *= weight;
-
-    return MQuaternion(angle, axis);
-}
-
 class BlendWeightedRotate : public MPxNode
 {
 public:

@@ -29,6 +29,7 @@ add_library(mue_maya_plugins SHARED
     src/if.cpp
     src/SDKVector.cpp
     src/BlendWeightedRotate.cpp
+    src/BlendWeightedVector.cpp
 )
 
 target_include_directories(mue_maya_plugins PRIVATE

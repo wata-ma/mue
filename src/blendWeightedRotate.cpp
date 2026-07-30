@@ -14,6 +14,26 @@
 
 #include "blendWeightedRotate.h"
 
+
+
+MQuaternion scaleQuaternion(
+    const MQuaternion& q,
+    double weight)
+{
+    MQuaternion qq = q;
+    qq.normalizeIt();
+
+    double angle;
+    MVector axis;
+
+    qq.getAxisAngle(axis, angle);
+
+    angle *= weight;
+
+    return MQuaternion(angle, axis);
+}
+
+
 MObject BlendWeightedRotate::inputs;
 MObject BlendWeightedRotate::inputRotate;
 MObject BlendWeightedRotate::inputRotateX;
@@ -47,7 +67,10 @@ MStatus BlendWeightedRotate::initialize()
     // weight
     //--------------------------------------------------
 
-    inputWeight = nAttr.create("weight", "wt", MFnNumericData::kDouble, 0.0, &status);
+
+
+    inputWeight = nAttr.create("weight", "wt", MFnNumericData::kDouble, 1.0, &status);
+
     nAttr.setKeyable(true);
     addAttribute(inputWeight);
 
@@ -232,67 +255,23 @@ MStatus BlendWeightedRotate::compute(
         });
     }
     //--------------------------------------
-    // reference quaternion
+    // blend
     //--------------------------------------
 
-    MQuaternion reference =
-        inputData[0].q;
-    //--------------------------------------
-    // weighted sum
-    //--------------------------------------
-
-    double x = 0.0;
-    double y = 0.0;
-    double z = 0.0;
-    double w = 0.0;
-
-    double weightSum = 0.0;
+    MQuaternion result;
 
     for (const Input& in : inputData)
     {
-        MQuaternion q = in.q;
+        if (in.weight == 0.0)
+            continue;
 
-        const double dot =
-            reference.x * q.x +
-            reference.y * q.y +
-            reference.z * q.z +
-            reference.w * q.w;
+        MQuaternion q =
+            scaleQuaternion(in.q, in.weight);
 
-        if (dot < 0.0)
-            q = -q;
-
-        x += q.x * in.weight;
-        y += q.y * in.weight;
-        z += q.z * in.weight;
-        w += q.w * in.weight;
-
-        weightSum += in.weight;
+        result *= q;
     }
 
-    //--------------------------------------
-    // no weight
-    //--------------------------------------
-
-    if (weightSum <= 1e-8)
-    {
-        x = reference.x;
-        y = reference.y;
-        z = reference.z;
-        w = reference.w;
-    }
-
-    //--------------------------------------
-    // normalize
-    //--------------------------------------
-
-    MQuaternion result(x, y, z, w);
     result.normalizeIt();
-
-
-    //--------------------------------------
-    // quaternion -> euler
-    //--------------------------------------
-
     MEulerRotation e =
         result.asEulerRotation();
 
