@@ -10,10 +10,21 @@ from mue_maya_scripts.rigmodules import ui
 
 def get_sdk_nodes(driven_node, t=False, r=False, s=False):
     if t:
-        return cmds.listConnections(driven_node.tx, s=True, d=False) or []
-    if r:
-        return cmds.listConnections(driven_node.rx, s=True, d=False) or []
-    return cmds.listConnections(driven_node.sx, s=True, d=False) or []
+        driven_attr_x = driven_node.tx
+        plugin_blend_weighted = "mue_blendWeightedVector"
+    elif r:
+        driven_attr_x = driven_node.rx
+        plugin_blend_weighted = "mue_blendWeightedRotate"
+    elif s:
+        driven_attr_x = driven_node.sx
+        plugin_blend_weighted = "mue_blendWeightedScale"
+
+    src_nodes = cmds.listConnections(driven_attr_x, s=True, d=False) or []
+    if not src_nodes:
+        return
+    if cmds.nodeType(src_nodes[0]) == plugin_blend_weighted:
+        return cmds.listConnections(src_nodes[0] + ".inputs", s=True, d=False) or []
+    return src_nodes
 
 
 def _clear_layout(layout):
@@ -254,9 +265,9 @@ class KeysWidget(QtWidgets.QWidget):
         _clear_layout(self.items_layout)
         sdk_node = cm.O(self.sdk_node_list_widget.selected())
         sdk_plug = sdk_node.keys
-        for i, key in enumerate(sdk_plug.elements()):
-            key_t = cmds.getAttr(key.child(0))
-            key_value = cmds.getAttr(key.child(1))
+        for i, key_ in enumerate(sdk_plug.elements()):
+            key_t = cmds.getAttr(key_.child(0))
+            key_value = cmds.getAttr(key_.child(1))[0]
             key = KeyWidget(i)
             key.setKeyT(key_t)
             key.setKeyVector(key_value[0], key_value[1], key_value[2])

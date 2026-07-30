@@ -70,12 +70,19 @@ def initialize_sdk_vector_driven(driver_attr, driven_node, scale_driven=False, t
         driven_attr_x = driven_node.sx
         driven_attr_y = driven_node.sy
         driven_attr_z = driven_node.sz
+        blend_weighted_plugin = "mue_blendWeightedScale"
+        blend_weighted_plug_name = "inputScale"
+        blend_weighted_out_plug_name = "outScale"
+
     elif translate_driven:
         sdk_suffix = "_sdk_pos_"
         driven_attr_x = driven_node.tx
         driven_attr_y = driven_node.ty
         driven_attr_z = driven_node.tz
- 
+        blend_weighted_plugin = "mue_blendWeightedVector"
+        blend_weighted_plug_name = "inputVector"
+        blend_weighted_out_plug_name = "outVector"
+
     sdk_name = driven_node.name() + sdk_suffix + driver_attr.name().replace(".", "_")
     if cmds.objExists(sdk_name):
         raise ValueError(
@@ -98,21 +105,21 @@ def initialize_sdk_vector_driven(driver_attr, driven_node, scale_driven=False, t
 
 
             sdk_node_orig = src_node
-            blend_weighted_vec = cm.O(cmds.createNode("mue_blendWeightedVector"))
-            sdk_node_orig.outVector.connectTo(blend_weighted_vec.plug_("inputs")[0].inputVector)
+            blend_weighted_vec = cm.O(cmds.createNode(blend_weighted_plugin))
+            sdk_node_orig.outVector.connectTo(blend_weighted_vec.plug("inputs")[0].plug(blend_weighted_plug_name))
             
 
-            sdk_node.outVector.connectTo(blend_weighted_vec.plug("inputs")[1].inputVector)
-            blend_weighted_vec.outVectorX.connectTo(driven_attr_x, force=True)
-            blend_weighted_vec.outVectorY.connectTo(driven_attr_y, force=True)
-            blend_weighted_vec.outVectorZ.connectTo(driven_attr_z, force=True)
+            sdk_node.outVector.connectTo(blend_weighted_vec.plug("inputs")[1].plug(blend_weighted_plug_name))
+            blend_weighted_vec.plug(blend_weighted_out_plug_name + "X").connectTo(driven_attr_x, force=True)
+            blend_weighted_vec.plug(blend_weighted_out_plug_name + "Y").connectTo(driven_attr_y, force=True)
+            blend_weighted_vec.plug(blend_weighted_out_plug_name + "Z").connectTo(driven_attr_z, force=True)
             return sdk_node
 
    
-        elif cmds.nodeType(src_node) == "mue_blendWeightedVector":
+        elif cmds.nodeType(src_node) == blend_weighted_plugin:
             blend_weighted_vec_orig = src_node
             i = blend_weighted_vec_orig.plug("inputs").nextAvailable()
-            sdk_node.outVector.connectTo(blend_weighted_vec_orig.plug("inputs")[i].inputVector)        
+            sdk_node.outVector.connectTo(blend_weighted_vec_orig.plug("inputs")[i].plug(blend_weighted_plug_name))
             return sdk_node
 
 
