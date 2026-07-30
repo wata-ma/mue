@@ -64,7 +64,11 @@ class Control(cm.nt.Transform):
     def suffix(self):
         return self.attr("suffix").get()
 
+    @property
+    def target(self):
+        return cm.O(self.name().replace(self.suffix.get(), ""))
 
+        
     def decompose_matrix_sum(self):
         dm = cm.O(cmds.createNode("decomposeMatrix"))
         self.matrixSum.connectTo(dm.inputMatrix)

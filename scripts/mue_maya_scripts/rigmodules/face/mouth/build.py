@@ -31,6 +31,8 @@ def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
     vx = bottom_pos[0] - up_pos[0]
     vy = bottom_pos[1] - up_pos[1]
     length = math.sqrt(vx * vx + vy * vy)
+    if math.isclose(length, 0):
+        return cm.Vector(up_pos)
     mx = (up_pos[0] + bottom_pos[0]) * 0.5
     my = (up_pos[1] + bottom_pos[1]) * 0.5
     nx = -vy / length
@@ -52,7 +54,7 @@ def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
         return cm.Vector(c2)
 
 
-def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent, naming):
+def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left, target_jaw, target_jaw_tip, ctrl_parent, naming):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
 
@@ -67,10 +69,14 @@ def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent, na
 
 
 
-    target_up_top, targets_up_l, targets_up_r = split_list_top_l_r(targets_up)
-    target_bottom_top, targets_bottom_l, targets_bottom_r = split_list_top_l_r(targets_bottom)
+    target_up_top = up_target_top
+    targets_up_l = up_targets_left
+    targets_up_r = [cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_up_l]
     
- 
+    target_bottom_top = bottom_target_top
+    targets_bottom_l = bottom_targets_left
+    targets_bottom_r = [cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_bottom_l]
+     
     grp_sdk = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))    
     ############################################################
     ### create controls        
@@ -97,7 +103,6 @@ def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent, na
     #######################
     # jaw
     #######################
-    ctrl_jaw_name = target_jaw.name() + "_ctrl"
     ctrl_jaw = control.Control.createNode(target_jaw, "_ctrl", ctrl_master)
 
     x = transform.get_distance(target_jaw, target_jaw_tip) * 1.5
@@ -110,44 +115,41 @@ def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent, na
     # main corner l, r
     #######################
     # corner はup, low 共通で使うから先に作る
-
-
     target_corner_l = cm.O(cmds.createNode("transform"))
     target_corner_l.t.set(pos_left)
     ctrl_main_corner_l = control.Control.createNode(target_corner_l, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_l)
-    control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", world_axis=True)
+    control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", naming, world_axis=True)
 
     
     target_corner_r = cm.O(cmds.createNode("transform"))
     target_corner_r.t.set(pos_right)
     ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_r)
-    control_shape.apply_to_control(ctrl_main_corner_r, "arrow_x_pos", world_axis=True, mirror_from_left=False)
+    control_shape.apply_to_control(ctrl_main_corner_r, "arrow_x_pos", naming, world_axis=True, mirror_from_left=False)
 
     #######################
     # main top up, low
     #######################
 
-    ctrl_main_up_top_name = target_up_top.name() + "_main_ctrl"
     ctrl_main_up_top = control.Control.createNode(target_up_top, "_main_ctrl", ctrl_master)
-    control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", world_axis=True)
+    control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", naming, world_axis=True)
 
-    ctrl_main_bottom_top_name = target_bottom_top.name() + "_main_ctrl"
     ctrl_main_bottom_top = control.Control.createNode(target_bottom_top, "_main_ctrl", ctrl_master)
-    control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", world_axis=True)
+    control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", naming, world_axis=True)
     #######################
     # tweak up, low, l, r
     #######################
+
     ctrl_up_top = create_control_tweak_top(target_up_top, ctrl_master)
     ctrl_bottom_top = create_control_tweak_top(target_bottom_top, ctrl_master)
     ctrls_up_l = create_controls_tweak_side(targets_up_l, ctrl_master)
     ctrls_bottom_l = create_controls_tweak_side(targets_bottom_l, ctrl_master)
     ctrls_up_r = create_controls_tweak_side(targets_up_r, ctrl_master)
     ctrls_bottom_r = create_controls_tweak_side(targets_bottom_r, ctrl_master)
-
+    tweak_ctrl_size = (0.25, 0.25, 0.25)
     for ctrl in [ctrl_up_top] + [ctrl_bottom_top] + ctrls_up_l + ctrls_bottom_l + ctrls_up_r + ctrls_bottom_r:
-        control_shape.apply_to_control(ctrl, "octagon_z", world_axis=True)
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, world_axis=True)
 
     #######################
     # Set initial weight jaw
@@ -155,7 +157,7 @@ def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent, na
     ctrl_bottom_top.wtJaw.set(1)
     # (len(targets_up)+2) 端の分の +2
     # range(1, len(ctrls_up_l)+1) 最初が 0 になるから +1
-    jaw_weights_up = [i/(len(targets_up)+2) for i in range(1, len(ctrls_up_l)+1)]
+    jaw_weights_up = [i/(len(targets_up_l)+2) for i in range(1, len(ctrls_up_l)+1)]
     jaw_weights_bottom = [1 - wt for wt in jaw_weights_up]
 
 
@@ -186,15 +188,25 @@ def main(targets_up, targets_bottom, target_jaw, target_jaw_tip, ctrl_parent, na
     #######################
     # sdk        
     #######################
-    # まとめて作ってる
-    targets_all = targets_up + targets_bottom
-    ctrls_sdk = create_controls_sdk(targets_all, grp_sdk)
-    for ctrl in ctrls_sdk:
-        control_shape.apply_to_control(ctrl, "octagon_z", world_axis=True)
-    ctrls_sdk_up, ctrls_sdk_bottom = split_list_up_bottom(ctrls_sdk)
-    ctrl_sdk_up_top, ctrls_sdk_up_l, ctrls_sdk_up_r = split_list_top_l_r(ctrls_sdk_up)
-    ctrl_sdk_bottom_top, ctrls_sdk_bottom_l, ctrls_sdk_bottom_r = split_list_top_l_r(ctrls_sdk_bottom)
+    targets_all = \
+        [target_up_top] + targets_up_l + targets_up_r + \
+        [target_bottom_top] + targets_bottom_l + targets_bottom_r
 
+
+    ctrl_sdk_up_top = control.Control.createNode(target_up_top, "_sdk_ctrl", grp_sdk)
+    ctrls_sdk_up_l = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_up_l]
+    ctrls_sdk_up_r = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_up_r]
+
+    ctrl_sdk_bottom_top = control.Control.createNode(target_bottom_top, "_sdk_ctrl", grp_sdk)
+    ctrls_sdk_bottom_l = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_l]
+    ctrls_sdk_bottom_r = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_r]
+
+    ctrls_sdk_all = \
+            [ctrl_sdk_up_top] + ctrls_sdk_up_l + ctrls_sdk_up_r + \
+            [ctrl_sdk_bottom_top] + ctrls_sdk_bottom_l + ctrls_sdk_bottom_r
+
+    for ctrl in ctrls_sdk_all:
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, world_axis=True)
 
     ############################################################
     ### build rig
@@ -275,65 +287,6 @@ def ctrl_master_mat_scale_inv(ctrl_master):
     return inv_scale_mat
 
 
-def split_list_up_bottom(targets_all: list):
-    """ targets_all 内の全要素を targets_up と targets_bottom に分けて出力する。
-
-    Args:
-        targets_all (list): _description_
-
-    Returns:
-        (list, list): _description_
-    """
-    targets_up = []
-    targets_bottom = []
-    for target in targets_all:
-        if "_up" in target.name():
-            targets_up.append(target)
-            continue
-        if "_bottom" in target.name():
-            targets_bottom.append(target)
-    def sort_key(target):
-        name = target.name()
-
-        m = re.search(r"_(\d+)_", name)
-        if m:
-            return int(m.group(1))
-        return 0  # 番号なし(lip_up, lip_bottom)は先頭
-
-    targets_up.sort(key=sort_key)
-    targets_bottom.sort(key=sort_key)
-
-    return targets_up, targets_bottom
-
-
-def exclude_elements(a, b, c):
-    """ a から b と c の要素を除外したリストを返す。"""
-    b_set = set(b)
-    c_set = set(c)
-    return [x for x in a if x not in b_set and x not in c_set]
-
-
-def _split_list_l_r(targets):
-    targets_l = []
-    targets_r = []
-    for target in targets:
-        if "_l" in target.name():
-            targets_l.append(target)
-        if "_r" in target.name():
-            targets_r.append(target)
-
-    return targets_l, targets_r
-
-
-def split_list_top_l_r(targets):
-    """
-    targets はup or low
-    """
-    targets_l, targets_r = _split_list_l_r(targets)
-    target_top = exclude_elements(targets, targets_l, targets_r)
-    return target_top[0], targets_l, targets_r
-
-
 def create_control_master():
     pass
 
@@ -341,9 +294,9 @@ def create_control_master():
 def create_control_tweak_top(target_top, ctrl_parent):
     
     ctrl = control.Control.createNode(target_top, "_ctrl", ctrl_parent)
-    # TODO: default Value, min max value
     ctrl.addAttr(ln="wtJaw", at="double", keyable=True)
     return ctrl
+
 
 def create_controls_tweak_side(targets_side, ctrl_parent):
     """
@@ -354,18 +307,9 @@ def create_controls_tweak_side(targets_side, ctrl_parent):
     for target in targets_side:
         ctrl = control.Control.createNode(target, "_ctrl", ctrl_parent)
         ctrls.append(ctrl)
-        # TODO: default Value, min max value
         ctrl.addAttr(ln="wtCorner", at="double", keyable=True)
         ctrl.addAttr(ln="wtJaw", at="double", keyable=True)
     return ctrls
-
-
-def create_controls_sdk(targets_all, grp_sdk):
-    ctrls_sdk_all = []
-    for target in targets_all:
-        ctrl = control.Control.createNode(target, "_sdk_ctrl", grp_sdk)
-        ctrls_sdk_all.append(ctrl)
-    return ctrls_sdk_all
 
 
 def _lerp_matrix_top_and_corner(ctrl_tweak, ctrl_main_top, ctrl_main_corner):
@@ -389,25 +333,25 @@ def _lerp_matrix_identity_and_jaw(ctrl_tweak, ctrl_jaw):
     lerp_mat_jaw = cm.O(cmds.createNode("math_LerpMatrix", name=ctrl_tweak.name() + "_lerpMatJaw_lm"))
     mm_jaw.matrixSum.connectTo(lerp_mat_jaw.input2)
 
-    weight_jaw_fix_lip = cm.O(cmds.createNode("floatCondition"))
+    weight_jaw_fix_lip = cm.O(cmds.createNode("mue_if"))
     ctrl_jaw.fixLip.connectTo(weight_jaw_fix_lip.condition)
-    weight_jaw_fix_lip.floatA.set(0.5)
-    ctrl_tweak.wtJaw.connectTo(weight_jaw_fix_lip.floatB)
-    weight_jaw_fix_lip.outFloat.connectTo(lerp_mat_jaw.alpha)
+    weight_jaw_fix_lip.inputA.set(0.5)
+    ctrl_tweak.wtJaw.connectTo(weight_jaw_fix_lip.inputB)
+    weight_jaw_fix_lip.output.connectTo(lerp_mat_jaw.alpha)
     return lerp_mat_jaw
 
 
-def _lerp_matrix_identity_and_jaw_R(ctrl_tweak, ctrl_jaw):
+def _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak, ctrl_jaw):
     mm_jaw_name = ctrl_tweak.name() + "_jaw_R_mm"
     mm_jaw = _get_matrix_R(ctrl_tweak, ctrl_jaw, mm_jaw_name)
     lerp_mat_jaw = cm.O(cmds.createNode("math_LerpMatrix", name=ctrl_tweak.name() + "_lerpMatJaw_R_lm"))
     mm_jaw.matrixSum.connectTo(lerp_mat_jaw.input2)
 
-    weight_jaw_fix_lip = cm.O(cmds.createNode("floatCondition"))
+    weight_jaw_fix_lip = cm.O(cmds.createNode("mue_if"))
     ctrl_jaw.fixLip.connectTo(weight_jaw_fix_lip.condition)
-    weight_jaw_fix_lip.floatA.set(0.5)
-    ctrl_tweak.wtJaw.connectTo(weight_jaw_fix_lip.floatB)
-    weight_jaw_fix_lip.outFloat.connectTo(lerp_mat_jaw.alpha)
+    weight_jaw_fix_lip.inputA.set(0.5)
+    ctrl_tweak.wtJaw.connectTo(weight_jaw_fix_lip.inputB)
+    weight_jaw_fix_lip.output.connectTo(lerp_mat_jaw.alpha)
     return lerp_mat_jaw
 
 
@@ -436,7 +380,7 @@ def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top):
     ####################################################################################################
     # Rot ##############################################################################################
     ####################################################################################################
-    lerp_mat_jaw = _lerp_matrix_identity_and_jaw_R(ctrl_tweak_top, ctrl_jaw)
+    lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak_top, ctrl_jaw)
 
     ####################################################################################################
     # mult(sdk, lerp_mat_jaw_R, lerp_mat_top_corner)
@@ -493,7 +437,7 @@ def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, 
         ####################################################################################################
         # Rot ##############################################################################################
         ####################################################################################################
-        lerp_mat_jaw = _lerp_matrix_identity_and_jaw_R(ctrl_tweak, ctrl_jaw)
+        lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak, ctrl_jaw)
 
         ####################################################################################################
         # mult(sdk, lerp_mat_jaw_R, lerp_mat_top_corner)
@@ -646,9 +590,9 @@ def constrain_targets_T(controls, ctrl_master, targets):
         constrain_target_T(ctrl, ctrl_master, target)
 
 
-def copy_weight_values_from_l_to_r(ctrls_tweak_l):
+def copy_weight_values_from_l_to_r(ctrls_tweak_l, naming):
     for ctrl_l in ctrls_tweak_l:
-        ctrl_r = cm.O(ctrl_l.name().replace("_l_ctrl", "_r_ctrl"))
+        ctrl_r = cm.O(naming.replace_left_to_right(ctrl_l.target.name()))
         ctrl_r.wtJaw.set(ctrl_l.wtJaw.get())
         ctrl_r.wtCorner.set(ctrl_l.wtCorner.get())
 
