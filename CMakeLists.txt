@@ -3,9 +3,21 @@ project(mue_maya_plugins)
 
 set(CMAKE_CXX_STANDARD 17)
 
-set(MAYA_LOCATION $ENV{MAYA_LOCATION})
+# mayaversion を受け取る
+set(MAYA_VERSION "" CACHE STRING "Maya version (e.g. 2023, 2024)")
 
-message(STATUS "SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}")
+if(NOT MAYA_VERSION)
+    message(FATAL_ERROR "Please specify MAYA_VERSION, e.g. -DMAYA_VERSION=2023")
+endif()
+
+# Maya のインストールパスを自動生成
+set(MAYA_LOCATION "C:/Program Files/Autodesk/Maya${MAYA_VERSION}")
+
+message(STATUS "Using MAYA_LOCATION=${MAYA_LOCATION}")
+
+if(NOT EXISTS "${MAYA_LOCATION}/include/maya/MFnPlugin.h")
+    message(FATAL_ERROR "Maya ${MAYA_VERSION} not found at ${MAYA_LOCATION}")
+endif()
 
 add_library(mue_maya_plugins SHARED
     src/pluginMain.cpp
@@ -16,6 +28,7 @@ add_library(mue_maya_plugins SHARED
     src/greaterThan.cpp
     src/if.cpp
     src/SDKVector.cpp
+    src/BlendWeightedRotate.cpp
 )
 
 target_include_directories(mue_maya_plugins PRIVATE
