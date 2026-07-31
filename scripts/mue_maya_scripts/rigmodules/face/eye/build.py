@@ -1,9 +1,8 @@
-from turtle import shapesize
-
 from maya import cmds
 
 import cymel.main as cm
 
+import mue_maya_scripts.rigutils.sdk as sdk
 import mue_maya_scripts.rigutils.transform as transform
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as control_shape
@@ -25,20 +24,49 @@ def main(main_target, targets, ctrl_parent, naming, frames=None, driver_attrs=No
             
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
 
+    # main control
     main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", ctrl_parent)
     radius = transform.get_distance(main_target, targets[0])
-    control_shape.apply_to_control(main_ctrl, "octagon_z", naming, scale=(radius * 1.5, radius * 1.5, 1), world_axis=True)
+    control_shape.apply_to_control(main_ctrl, "square_z", naming, scale=(radius * 1.5, radius * 1.5, 1), offset=(0, 0, 1), world_axis=True)
+
+    main_ctrl.addAttr(longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(longName="wide", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(longName="squint", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+
+
+    main_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
+    main_ctrl.editSDK.connectTo(setup_grp.visibility)
+
+    # tweak controls
+    rev = cm.O(cmds.createNode("reverse"))
     shape_size = (0.25, 0.25, 1)
     for target in targets:
-        ctrl = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
+        ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
+        control_shape.apply_to_control(ctrl_, "octagon_z", naming, scale=shape_size, world_axis=True)
         
         sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
         control_shape.apply_to_control(sdk_ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
-        sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl.dst)
-        ctrl_constrain_target(main_ctrl, ctrl, sdk_ctrl, target, ctrl_parent)
+        sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
+        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, ctrl_parent)
+
+        sdk.initialize_sdk(main_ctrl.blink, sdk_ctrl, t=True)
+        sdk.initialize_sdk(main_ctrl.wide, sdk_ctrl, t=True)
+        sdk.initialize_sdk(main_ctrl.squint, sdk_ctrl, t=True)
+
+        sdk.initialize_sdk(main_ctrl.blink, sdk_ctrl, r=True)
+        sdk.initialize_sdk(main_ctrl.wide, sdk_ctrl, r=True)
+        sdk.initialize_sdk(main_ctrl.squint, sdk_ctrl, r=True)
+
+        sdk.initialize_sdk(main_ctrl.blink, sdk_ctrl, s=True)
+        sdk.initialize_sdk(main_ctrl.wide, sdk_ctrl, s=True)
+        sdk.initialize_sdk(main_ctrl.squint, sdk_ctrl, s=True)
+        rev.outputX.connectTo(ctrl_.visibility)
+
+    main_ctrl.editSDK.connectTo(rev.inputX)
+
 
 
 
