@@ -2,6 +2,7 @@ from maya import cmds
 
 import cymel.main as cm
 
+from mue_maya_scripts.rigutils import joint_chain
 from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
@@ -40,7 +41,7 @@ def main(targets, target_parent, naming, primary_axis: PrimaryAxis, secondary_ax
     setup_ik(*targets_ik, *ctrls_ik, primary_axis, secondary_axis)
 
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
-
+    joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
 
 def _duplicate_joint_chain(joint_chain, suffix):
     rig_joint_chain = []

@@ -30,6 +30,17 @@ def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, naming):
     
 
 def create_ik(target_root, target_mid, target_end, target_parent):
+    """_summary_
+
+    Args:
+        target_root (_type_): _description_
+        target_mid (_type_): _description_
+        target_end (_type_): _description_
+        target_parent (_type_): _description_
+
+    Returns:
+        _type_: [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
+    """
     limb_value = "arm"
     end_parts = "hand"
     #--------------------------------------------------------------------------------------------
