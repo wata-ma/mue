@@ -84,6 +84,10 @@ class ControlRoot(cm.nt.Transform):
     def _verifyNode(mfn, name):
         return mfn.hasAttribute("mueControlsRootTag")
 
+    @property
+    def suffix(self):
+        return self.attr("suffix").get()
+
 
 def create_controls_root(**kwargs):
     """
@@ -100,18 +104,21 @@ def create_controls_root(**kwargs):
     root_ctrl = cm.O(cmds.createNode("transform", **kwargs))
     root_ctrl.rename("root_ctrl")
     cmds.addAttr(root_ctrl, ln="mueControlsRootTag", at="message", hidden=True)
+    cmds.addAttr(root_ctrl, ln="suffix", dt="string", keyable=False)
     root_ctrl = ControlRoot(root_ctrl)
 
     global_ctrl = cm.O(cmds.createNode("transform", **kwargs))
     global_ctrl.rename("global_ctrl")
     global_ctrl.setParent(root_ctrl)
     cmds.addAttr(global_ctrl, ln="mueControlsRootTag", at="message", hidden=True)
+    cmds.addAttr(global_ctrl, ln="suffix", dt="string", keyable=False)
     global_ctrl = ControlRoot(global_ctrl)
 
     local_ctrl = cm.O(cmds.createNode("transform", **kwargs))
     local_ctrl.rename("local_ctrl")
     local_ctrl.setParent(global_ctrl)
     cmds.addAttr(local_ctrl, ln="mueControlsRootTag", at="message", hidden=True)
+    cmds.addAttr(local_ctrl, ln="suffix", dt="string", keyable=False)
     local_ctrl = ControlRoot(local_ctrl)
 
     return root_ctrl, global_ctrl, local_ctrl

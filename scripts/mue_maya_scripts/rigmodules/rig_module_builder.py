@@ -24,27 +24,62 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setWindowTitle("MUE Rig Module Builder")
         self.resize(500, 100)
 
-        tabs = QtWidgets.QTabWidget()
-        self.setCentralWidget(tabs)
+        main_tabs = QtWidgets.QTabWidget()
+        self.setCentralWidget(main_tabs)
+        #############################################
+        # Main tabs
+        #############################################
+        prebuild = widget_prebuild.Widget()
+        main_tabs.addTab(prebuild, "Pre Build")
 
-        MODULES = [
-            ("Root", widget_root.RootWidget),
-            ("Add Control", widget_addctrl.AddControlWidget),
+        main_tabs.addTab(widget_root.RootWidget(prebuild), "Root")
+
+        util_tabs = QtWidgets.QTabWidget()
+        main_tabs.addTab(util_tabs, "Utils")
+
+        body_tabs = QtWidgets.QTabWidget()
+        main_tabs.addTab(body_tabs, "Body")
+
+        face_tabs = QtWidgets.QTabWidget()
+        main_tabs.addTab(face_tabs, "Face")
+                
+        #############################################
+        # Util tabs
+        #############################################
+        UTIL_MODULES = [
+           ("Add Control", widget_addctrl.AddControlWidget)
+
+        ]
+        for label, widget_cls in UTIL_MODULES:
+            util_tabs.addTab(widget_cls(prebuild), label)
+
+        #############################################
+        # Body tabs
+        #############################################
+        BODY_MODULES = [
             #("Spine", widget_spine.SpineWidget),
             ("Spine1", widget_spine1.Spine1Widget),
             ("Clavicle", widget_clavicle.ClavicleWidget),
             ("Arm", widget_arm.ArmWidget),
             ("Hand", widget_hand.HandWidget),
             ("Leg Foot", widget_legfoot.LegFootWidget),
+        ]
+
+        
+        for label, widget_cls in BODY_MODULES:
+            body_tabs.addTab(widget_cls(prebuild), label)
+        #############################################
+        # Face tabs
+        #############################################
+        FACE_MODULES = [
             ("Mouth", widget_mouth.MouthWidget),
             ("Eye", widget_eye.EyeWidget),
             ("Eyebrow", widget_eyebrow.EyebrowWidget)
         ]
-        prebuild = widget_prebuild.Widget()
-        tabs.addTab(prebuild, "Pre Build")
+
         
-        for label, widget_cls in MODULES:
-            tabs.addTab(widget_cls(prebuild), label)
+        for label, widget_cls in FACE_MODULES:
+            face_tabs.addTab(widget_cls(prebuild), label)
 
 
 def show():

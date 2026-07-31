@@ -16,7 +16,7 @@ class MouthWidget(QtWidgets.QWidget):
         module_layout = QtWidgets.QFormLayout()
 
         # Up
-        self.set_up_targets_btn = QtWidgets.QPushButton("Set Up Top Joint And Button Left Joints")
+        self.set_up_targets_btn = QtWidgets.QPushButton("Set Up Top Joint And Up Left Joints")
         module_layout.addRow(self.set_up_targets_btn)
         self.set_up_targets_btn.clicked.connect(self.on_set_up_targets_clicked)
 
