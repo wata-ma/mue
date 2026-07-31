@@ -16,27 +16,26 @@ class MouthWidget(QtWidgets.QWidget):
         module_layout = QtWidgets.QFormLayout()
 
         # Up
-        self.set_up_targets_btn = QtWidgets.QPushButton("Set Up Top Joint And Up Left Joints")
-        module_layout.addRow(self.set_up_targets_btn)
-        self.set_up_targets_btn.clicked.connect(self.on_set_up_targets_clicked)
-
         self.target_up_top_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow("Up Top Lip Joint", self.target_up_top_line_edit)
 
         self.targets_up_left_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow("Up Left Lip Joints", self.targets_up_left_line_edit)
 
-        # Button
-        self.set_bottom_targets_btn = QtWidgets.QPushButton("Set Button Top Joint And Button Left Joints")
-        module_layout.addRow(self.set_bottom_targets_btn)
-        self.set_bottom_targets_btn.clicked.connect(self.on_set_bottom_targets_clicked)
+        self.set_up_targets_btn = QtWidgets.QPushButton("Set Up Top Joint And Up Left Joints")
+        module_layout.addRow(self.set_up_targets_btn)
+        self.set_up_targets_btn.clicked.connect(self.on_set_up_targets_clicked)
 
+        # Button
         self.target_bottom_top_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow("Button Top Lip Joint", self.target_bottom_top_line_edit)
 
         self.targets_bottom_left_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow("Button Left Lip Joints", self.targets_bottom_left_line_edit)
 
+        self.set_bottom_targets_btn = QtWidgets.QPushButton("Set Button Top Joint And Button Left Joints")
+        module_layout.addRow(self.set_bottom_targets_btn)
+        self.set_bottom_targets_btn.clicked.connect(self.on_set_bottom_targets_clicked)
         # Jaw
         self.target_jaw_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow("Jaw Joint", self.target_jaw_line_edit)

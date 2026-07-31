@@ -17,13 +17,16 @@ def create_ik(root_ik_jnt, end_ik_jnt, driven_parent):
 
 def apply_curves_to_fk(controller_chain, naming):
     scale_values = []
+    ctrl_root = controller_chain[0]
+    ctrl_end = controller_chain[-1]
+    dist_root_end = mue_transform.get_distance(ctrl_root, ctrl_end) * 0.6
     scale_multiplier = 0.8 * 1/2
     for ctrl_pairs in pairNextToEachOther(controller_chain):
         dist_up = mue_transform.get_distance(ctrl_pairs[0], ctrl_pairs[1])
         scale_value = dist_up * scale_multiplier
         scale_values.append(scale_value)
     for scale_value, ctrl in zip(scale_values, controller_chain):
-        ctrl_shape.apply_to_control(ctrl, "cuboid_flat", naming, (scale_value, scale_value * 2, scale_value * 2), False)
+        ctrl_shape.apply_to_control(ctrl, "cuboid_flat", naming, (scale_value, dist_root_end, dist_root_end), False)
     ctrl_shape.apply_to_control(controller_chain[-1], "cuboid_flat", naming, (scale_values[-1], scale_values[-1] * 2, scale_values[-1] * 2), False)
 
 

@@ -95,9 +95,9 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     ctrl_master = control.Control.createNode(target_master, "_ctrl", ctrl_parent)
     cmds.delete(target_master)
 
-    yz = (pos_left - pos_right).length() / 2
+    yz = (pos_left - pos_right).length()
     ctrl_master_scale = (yz, yz, 1)
-    control_shape.apply_to_control(ctrl_master, "octagon_z", naming, scale=ctrl_master_scale, world_axis=True)
+    control_shape.apply_to_control(ctrl_master, "square_z", naming, scale=ctrl_master_scale, offset=(0, 0, yz), world_axis=True)
 
     ctrl_master_mat_scale_inv_ = ctrl_master_mat_scale_inv(ctrl_master)
     #######################
@@ -105,10 +105,11 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     #######################
     ctrl_jaw = control.Control.createNode(target_jaw, "_ctrl", ctrl_master)
 
-    x = transform.get_distance(target_jaw, target_jaw_tip) * 1.5
-    yz = (pos_left - pos_right).length() / 3
-    ctrl_jaw_scale = (x, yz, yz)
-    control_shape.apply_to_control(ctrl_jaw, "cuboid_tall", naming, scale=ctrl_jaw_scale)
+    x = transform.get_distance(target_jaw, target_jaw_tip)
+    yz = (pos_left - pos_right).length()
+    ctrl_jaw_scale = (1, yz, yz)
+    ctrl_jaw_offset = (x, 0, 0)
+    control_shape.apply_to_control(ctrl_jaw, "cuboid_tall", naming, scale=ctrl_jaw_scale, offset=ctrl_jaw_offset)
     cmds.addAttr(ctrl_jaw, ln="fixLip", at="double", keyable=True)
    
     #######################
@@ -211,6 +212,7 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     ############################################################
     ### build rig
     ############################################################
+    # build controls
     build_ctrl_tweak_top(ctrl_up_top, ctrl_sdk_up_top, ctrl_jaw, ctrl_main_up_top)
     build_ctrl_tweak_top(ctrl_bottom_top, ctrl_sdk_bottom_top, ctrl_jaw, ctrl_main_bottom_top)
     
@@ -220,7 +222,7 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     build_ctrls_tweak_side(ctrls_up_r, ctrls_sdk_up_r, ctrl_jaw, ctrl_main_up_top, ctrl_main_corner_r)
     build_ctrls_tweak_side(ctrls_bottom_r, ctrls_sdk_bottom_r, ctrl_jaw, ctrl_main_bottom_top, ctrl_main_corner_r)
 
-
+    # constrain top
     mat_jo_target_jaw = cm.E(target_jaw.jointOrient.get()).asM()
     constrain_target_top_S(ctrl_up_top, ctrl_master, ctrl_main_up_top, ctrl_jaw, target_up_top, mat_jo_target_jaw)
     constrain_target_top_S(ctrl_bottom_top, ctrl_master, ctrl_main_bottom_top, ctrl_jaw, target_bottom_top, mat_jo_target_jaw)
@@ -231,7 +233,7 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     constrain_target_T(ctrl_up_top, ctrl_master, target_up_top)
     constrain_target_T(ctrl_bottom_top, ctrl_master, target_bottom_top)
 
-
+    # constrain
     constrain_targets_side_S(ctrls_up_l,
                              ctrl_master,
                              ctrl_main_up_top,
@@ -271,7 +273,19 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     constrain_targets_T(ctrls_up_r, ctrl_master, targets_up_r)
     constrain_targets_T(ctrls_bottom_r, ctrl_master, targets_bottom_r)
 
+    # constrain jaw
+    constrain_S(ctrl_jaw, target_jaw, ctrl_master)
+    constrain_target_R(ctrl_jaw, ctrl_master, target_jaw, ctrl_master_mat_scale_inv_)
+    constrain_target_T(ctrl_jaw, ctrl_master, target_jaw)
 
+def constrain_S(ctrl, target, target_parent):
+    md = cm.O(cmds.createNode("multiplyDivide"))
+    target_parent.scale.connectTo(md.input1)
+    ctrl.scale.connectTo(md.input2)
+    md.ox.connectTo(target.sx)
+    md.oy.connectTo(target.sy)
+    md.oz.connectTo(target.sz)
+    cmds.addAttr(md, ln='MUE_Gimmick_fkChain', at='message', hidden=True)
 
 
 # TODO: editSDK で可視性制御

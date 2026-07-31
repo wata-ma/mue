@@ -68,7 +68,7 @@ def get_curve_json_path(curve_name, world_axis=False):
 # ----------------------------------------------------------
 
 
-def apply_to_control(ctrl: cm.nt.Transform, curve_name, naming, scale=(1.0, 1.0, 1.0), world_axis=False, mirror_from_left=True):
+def apply_to_control(ctrl: cm.nt.Transform, curve_name, naming, scale=(1.0, 1.0, 1.0), offset=(0, 0, 0), world_axis=False, mirror_from_left=True):
     """
     # TODO
     Primary axis がneg x なら、
@@ -78,7 +78,7 @@ def apply_to_control(ctrl: cm.nt.Transform, curve_name, naming, scale=(1.0, 1.0,
     curve_transform = import_from_json(json_path)
     shape = cmds.listRelatives(curve_transform, children=True, shapes=True)[0]    
     shape = cm.O(cmds.rename(shape, ctrl.name() + "Shape"))
-
+    cmds.setAttr(curve_transform + ".translate", *offset)
     cmds.setAttr(curve_transform + ".scale", *scale)
     cmds.makeIdentity(curve_transform, apply=True)
 
