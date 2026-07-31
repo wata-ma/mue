@@ -32,8 +32,6 @@ def main(main_target, targets, ctrl_parent, naming, frames=None, driver_attrs=No
     main_ctrl.addAttr(longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     main_ctrl.addAttr(longName="wide", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     main_ctrl.addAttr(longName="squint", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-
-
     main_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
     main_ctrl.editSDK.connectTo(setup_grp.visibility)

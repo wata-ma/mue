@@ -2,7 +2,7 @@ from maya import cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.rigutils.transform as transform
+import mue_maya_scripts.rigutils.sdk as sdk
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as control_shape
 
@@ -23,6 +23,8 @@ def main(targets, ctrl_parent, naming, frames=None, driver_attrs=None):
             
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
 
+
+    # main control
     target_end_in = targets[0]
     target_end_out = targets[-1]
 
@@ -36,23 +38,47 @@ def main(targets, ctrl_parent, naming, frames=None, driver_attrs=None):
     main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", ctrl_parent)
     cmds.delete(main_target)
 
+    main_ctrl.addAttr(longName="up", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(longName="down", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(longName="inUp", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(longName="outUp", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
+    main_ctrl.editSDK.connectTo(setup_grp.visibility)
 
 
     len_out_to_in = (vec_target_end_out - vec_target_end_in).length()
     control_shape.apply_to_control(main_ctrl, "square_z", naming, scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1), world_axis=True)
     shape_size = (0.25, 0.25, 1)
+    rev = cm.O(cmds.createNode("reverse"))
     for target in targets:
-        ctrl = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
+        ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
+        control_shape.apply_to_control(ctrl_, "octagon_z", naming, scale=shape_size, world_axis=True)
         
         sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
         control_shape.apply_to_control(sdk_ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
-        sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl.dst)
-        ctrl_constrain_target(main_ctrl, ctrl, sdk_ctrl, target, ctrl_parent)
+        sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
+        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, ctrl_parent)
 
+        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, t=True)
+        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, t=True)
+        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, t=True)
+        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, t=True)
 
+        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, r=True)
+        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, r=True)
+        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, r=True)
+        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, r=True)
+
+        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, s=True)
+        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, s=True)
+        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, s=True)
+        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, s=True)
+        rev.outputX.connectTo(ctrl_.visibility)
+
+    main_ctrl.editSDK.connectTo(rev.inputX)
 
 
 def retarget_parent_constraint(inf, ctrl, frames):
