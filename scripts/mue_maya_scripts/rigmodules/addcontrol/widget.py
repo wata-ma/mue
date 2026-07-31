@@ -8,7 +8,7 @@ import cymel.main as cm
 
 from . import build as add_ctrl_build
 from .. import ui
-
+from ... import control_shape
 
 class AddControlWidget(QtWidgets.QWidget):
     def __init__(self, prebuild_widget, *args, **kwargs):
@@ -24,22 +24,61 @@ class AddControlWidget(QtWidgets.QWidget):
         self.target_parent_line_edit.setReadOnly(True)
         form_layout.addRow("Parent Joint", self.target_parent_line_edit)
 
+        self.curve_name_box = QtWidgets.QComboBox()
+        form_layout.addRow("Curve Name", self.curve_name_box)
+        for curve_name in control_shape.CurveName:
+           self.curve_name_box.addItem(curve_name.name.lower(), curve_name)
+
+
+        vector_layout = QtWidgets.QHBoxLayout()
+
+        self.spin_x = QtWidgets.QDoubleSpinBox()
+        self.spin_x.setValue(1)  
+        self.spin_x.setRange(1, 999)
+        self.spin_y = QtWidgets.QDoubleSpinBox()
+        self.spin_y.setValue(1)
+        self.spin_y.setRange(1, 999)
+        self.spin_z = QtWidgets.QDoubleSpinBox()
+        self.spin_z.setValue(1)
+        self.spin_z.setRange(1, 999)
+
+        for spin in (self.spin_x, self.spin_y, self.spin_z):
+            spin.setDecimals(3)
+            vector_layout.addWidget(spin)
+
+        form_layout.addRow("Curve Size", vector_layout)
+
+
+        self.curve_size_presets_box = QtWidgets.QComboBox()
+        form_layout.addRow("Curve Size Presets", self.curve_size_presets_box)
+        for curve_size in control_shape.CurveSizePresets:
+           self.curve_size_presets_box.addItem(curve_size.name.lower(), curve_size)
+        self.curve_size_presets_box.currentIndexChanged.connect(lambda _: self.on_curve_size_presets_changed())
         
         ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
         self.prebuild_widget = prebuild_widget
+
+
+    def on_curve_size_presets_changed(self):
+        self.spin_x.setValue(self.curve_size_presets_box.currentData().size[0])
+        self.spin_y.setValue(self.curve_size_presets_box.currentData().size[1])
+        self.spin_z.setValue(self.curve_size_presets_box.currentData().size[2])
+
 
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
         self.target_line_edit.setText(selection[0])
         self.target_parent_line_edit.setText(selection[1])
-
+        
 
     def on_build_clicked(self):
         text_target = self.target_line_edit.text()
         target = cm.nt.Transform(text_target)
         text_target_parent = self.target_parent_line_edit.text()
         target_parent = cm.nt.Transform(text_target_parent)
-        add_ctrl_build.main(target, target_parent, self.prebuild_widget.Naming)
+        curve_name = self.curve_name_box.currentData()
+        curve_size = (self.spin_x.value(), self.spin_y.value(), self.spin_z.value())
+        add_ctrl_build.main(target, target_parent, self.prebuild_widget.Naming, shape_size=curve_size, shape_name=curve_name)
 
     
     def on_swap_side_clicked(self):

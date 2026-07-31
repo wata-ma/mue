@@ -4,7 +4,7 @@ import cymel.main as cm
 
 from ...rigutils import attribute
 import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as mue_ctrl_shape
+import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def build_rig_skeleton(inf_root: cm.nt.Joint):
@@ -28,9 +28,9 @@ def build_root_rig(inf_grp, sk_rig_root, naming):
     ctrl_global = ctrls_root[1]
     ctrl_local = ctrls_root[2]
     cmds.parent(sk_rig_root, ctrl_local)
-    mue_ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (17, 17, 17), True)
-    mue_ctrl_shape.apply_to_control(ctrl_global, "octagon", naming, (170, 170, 170), True)
-    mue_ctrl_shape.apply_to_control(ctrl_local, "octagon", naming, ((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), True)
+    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (17, 17, 17), True)
+    ctrl_shape.apply_to_control(ctrl_global, "octagon", naming, (170, 170, 170), True)
+    ctrl_shape.apply_to_control(ctrl_local, "octagon", naming, ((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), True)
     
     mm = cm.O(cmds.createNode("multMatrix"))
     root_rot_mat = (cm.M(inf_grp.worldMatrix.get()).asE()).asM()

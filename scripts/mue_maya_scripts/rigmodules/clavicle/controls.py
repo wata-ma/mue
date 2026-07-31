@@ -1,7 +1,7 @@
 from maya import cmds
 
 import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as mue_ctrl_shape
+import mue_maya_scripts.control_shape as ctrl_shape
 import mue_maya_scripts.rigutils.transform as mue_transform
 
 
@@ -15,5 +15,5 @@ def apply_curves(ctrl_root, ctrl_end, naming):
     scale_multiplier = 0.8
     dist_up = mue_transform.get_distance(ctrl_root, ctrl_end)
     scale_value = dist_up * scale_multiplier
-    mue_ctrl_shape.apply_to_control(ctrl_root, "cuboid_tall", naming, (scale_value, scale_value, scale_value), False)
-    mue_ctrl_shape.apply_to_control(ctrl_end, "cuboid_flat", naming, (scale_value, scale_value, scale_value), False)
+    ctrl_shape.apply_to_control(ctrl_root, "cuboid_tall", naming, (scale_value, scale_value, scale_value), False)
+    ctrl_shape.apply_to_control(ctrl_end, "cuboid_flat", naming, (scale_value, scale_value, scale_value), False)

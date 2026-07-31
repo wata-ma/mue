@@ -1,7 +1,7 @@
 from maya import cmds
 
 from pathlib import Path
-import mue_maya_scripts.control_shape as mue_ctrl_shape
+import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def make_curves_dir(module):
@@ -27,18 +27,18 @@ def make_json_file(module, curve_name):
 def apply_control_shapes_to_control(ctrl, curve_name, module="root"):
     json_paths = get_curve_json_paths(curve_name, module)
     for json_path in json_paths:
-        shapes = mue_ctrl_shape.import_curve_shapes_from_json(json_path, curve_name + "Shape")
+        shapes = ctrl_shape.import_curve_shapes_from_json(json_path, curve_name + "Shape")
         cmds.parent(shapes, ctrl, s=True, r=True)
         cmds.delete(curve_name + "Shape")
     tx = ctrl.getMatrix(ws=True).asT().x
     epsilon = 1e-6
     if tx > epsilon:
-        mue_ctrl_shape.set_shapes_color(mue_ctrl_shape.OverrideColor.BLUE, ctrl)
+        ctrl_shape.set_shapes_color(ctrl_shape.OverrideColor.BLUE, ctrl)
         return    
     elif tx < -epsilon:
-        mue_ctrl_shape.set_shapes_color(mue_ctrl_shape.OverrideColor.RED, ctrl)
+        ctrl_shape.set_shapes_color(ctrl_shape.OverrideColor.RED, ctrl)
         return
-    mue_ctrl_shape.set_shapes_color(mue_ctrl_shape.OverrideColor.YELLOW, ctrl)
+    ctrl_shape.set_shapes_color(ctrl_shape.OverrideColor.YELLOW, ctrl)
         
 
 def get_curve_json_paths(curve_name, module="root"):

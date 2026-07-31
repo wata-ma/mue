@@ -10,6 +10,41 @@ import cymel.main as cm
 
 import mue_maya_scripts.rigutils.transform as transform
 
+import enum
+class CurveNameBase(enum.Enum):
+    pass
+class CurveName(CurveNameBase):
+    OCTAGON = "octagon"
+    CUBE = "cube"
+    CUBOID_FLAT = "cuboid_flat"
+    CUBOID_TALL = "cuboid_tall"
+    BRACKET_CROSS = "bracket_cross"
+    IK_EFFECTOR = "ik_effector"
+    POLE_VECTOR = "pole_vector"
+
+
+class CurveNameWorldAxis(CurveNameBase):
+    ARROW_X_NEG = "arrow_x_neg"
+    ARROW_Y_NEG = "arrow_y_neg"
+    #ARROW_Z_NEG = "arrow_z_neg"
+
+    ARROW_X_POS = "arrow_x_pos"
+    ARROW_Y_POS = "arrow_y_pos"
+    #ARROW_Z_POS = "arrow_z_pos"
+
+    OCTAGON_Z = "octagon_z"
+    SQUARE_Z = "square_z"
+
+class CurveSizePresets(enum.Enum):
+    DEFAULT = ("default", (1, 1, 1))
+    HIP = ("hip", (20, 20, 20))
+    NECK = ("neck", (15, 15, 15))
+    HEAD = ("head", (20, 20, 20))
+
+    @property
+    def size(self):
+        return self.value[1]
+    
 
 def _get_curve_dir_path(world_axis=False):
     if world_axis:

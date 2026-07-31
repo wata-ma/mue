@@ -1,3 +1,5 @@
+from turtle import shapesize
+
 from maya import cmds
 
 import cymel.main as cm
@@ -26,12 +28,13 @@ def main(main_target, targets, ctrl_parent, naming, frames=None, driver_attrs=No
     main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", ctrl_parent)
     radius = transform.get_distance(main_target, targets[0])
     control_shape.apply_to_control(main_ctrl, "octagon_z", naming, scale=(radius * 1.5, radius * 1.5, 1), world_axis=True)
+    shape_size = (0.25, 0.25, 1)
     for target in targets:
         ctrl = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, world_axis=True)
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
         
         sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
-        control_shape.apply_to_control(sdk_ctrl, "octagon_z", naming, world_axis=True)
+        control_shape.apply_to_control(sdk_ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl.dst)

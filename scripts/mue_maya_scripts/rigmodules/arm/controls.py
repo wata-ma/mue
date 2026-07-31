@@ -6,7 +6,7 @@ from mue_maya_scripts.constants import SecondaryAxis
 from mue_maya_scripts.rigutils import joint_chain
 import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as mue_ctrl_shape
+import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def create_fk(target_root, target_mid, target_end, target_parent):
@@ -20,13 +20,13 @@ def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, naming):
     
     dist_up = mue_transform.get_distance(ctrl_root, ctrl_mid)
     scale_value = dist_up * scale_multiplier
-    mue_ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (scale_value, scale_value, scale_value), False)
+    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (scale_value, scale_value, scale_value), False)
 
     dist_lw = mue_transform.get_distance(ctrl_mid, ctrl_end)
     scale_value = dist_lw * scale_multiplier
-    mue_ctrl_shape.apply_to_control(ctrl_mid, "octagon", naming, (scale_value, scale_value, scale_value), False)
+    ctrl_shape.apply_to_control(ctrl_mid, "octagon", naming, (scale_value, scale_value, scale_value), False)
     
-    mue_ctrl_shape.apply_to_control(ctrl_end, "octagon", naming, (scale_value, scale_value, scale_value), False)
+    ctrl_shape.apply_to_control(ctrl_end, "octagon", naming, (scale_value, scale_value, scale_value), False)
     
 
 def create_ik(target_root, target_mid, target_end, target_parent):
@@ -107,21 +107,21 @@ def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl
     
     dist_up = mue_transform.get_distance(ctrl_root_ik, ctrl_mid_ik)
     scale_value = dist_up * scale_multiplier
-    mue_ctrl_shape.apply_to_control(ctrl_root_ik, "cuboid_tall", naming, (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_root_ik, "cuboid_tall", naming, (scale_value, scale_value, scale_value))
 
     dist_lw = mue_transform.get_distance(ctrl_mid_ik, ctrl_ik_eff)
     scale_value = dist_lw * scale_multiplier
-    mue_ctrl_shape.apply_to_control(ctrl_mid_ik, "cuboid_tall", naming, (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_mid_ik, "cuboid_tall", naming, (scale_value, scale_value, scale_value))
     
-    mue_ctrl_shape.apply_to_control(ctrl_ik_end, "bracket_cross", naming, (scale_value, scale_value, scale_value))
-    mue_ctrl_shape.apply_to_control(ctrl_ik_eff, "ik_effector", naming, (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_ik_end, "bracket_cross", naming, (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_ik_eff, "ik_effector", naming, (scale_value, scale_value, scale_value))
 
     tz = ctrl_ik_pv.getMatrix(ws=True).asT().z
     epsilon = 1e-6
     if tz > epsilon:
-        mue_ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", naming, (scale_value  * 1/2, scale_value * 1/2, -scale_value * 1/2))
+        ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", naming, (scale_value  * 1/2, scale_value * 1/2, -scale_value * 1/2))
     else:
-        mue_ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", naming, (scale_value  * 1/2, scale_value * 1/2, scale_value * 1/2))
+        ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", naming, (scale_value  * 1/2, scale_value * 1/2, scale_value * 1/2))
 
 
 def limit_transform_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):

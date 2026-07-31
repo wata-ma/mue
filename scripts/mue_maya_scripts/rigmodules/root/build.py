@@ -2,7 +2,7 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as mue_ctrl_shape
+import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def main(inf_grp: cm.nt.Transform, naming):
@@ -10,9 +10,9 @@ def main(inf_grp: cm.nt.Transform, naming):
     ctrl_root = ctrls_root[0]
     ctrl_global = ctrls_root[1]
     ctrl_local = ctrls_root[2]
-    mue_ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (17, 17, 17), True)
-    mue_ctrl_shape.apply_to_control(ctrl_global, "octagon", naming, (170, 170, 170), True)
-    mue_ctrl_shape.apply_to_control(ctrl_local, "octagon", naming, ((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), True)
+    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (17, 17, 17), True)
+    ctrl_shape.apply_to_control(ctrl_global, "octagon", naming, (170, 170, 170), True)
+    ctrl_shape.apply_to_control(ctrl_local, "octagon", naming, ((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), True)
     
     mm = cm.O(cmds.createNode("multMatrix"))
     root_rot_mat = (cm.M(inf_grp.worldMatrix.get()).asE()).asM()

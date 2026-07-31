@@ -1,6 +1,6 @@
 import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as mue_ctrl_shape
+import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def create_fk(driven_jnt_chain, driven_parent):
@@ -23,16 +23,16 @@ def apply_curves_to_fk(controller_chain, naming):
         scale_value = dist_up * scale_multiplier
         scale_values.append(scale_value)
     for scale_value, ctrl in zip(scale_values, controller_chain):
-        mue_ctrl_shape.apply_to_control(ctrl, "cuboid_flat", naming, (scale_value, scale_value * 2, scale_value * 2), False)
-    mue_ctrl_shape.apply_to_control(controller_chain[-1], "cuboid_flat", naming, (scale_values[-1], scale_values[-1] * 2, scale_values[-1] * 2), False)
+        ctrl_shape.apply_to_control(ctrl, "cuboid_flat", naming, (scale_value, scale_value * 2, scale_value * 2), False)
+    ctrl_shape.apply_to_control(controller_chain[-1], "cuboid_flat", naming, (scale_values[-1], scale_values[-1] * 2, scale_values[-1] * 2), False)
 
 
 def apply_curves_to_ik(ctrl_root, ctrl_end, naming):
     scale_multiplier = 0.8 * 1/2
     dist_up = mue_transform.get_distance(ctrl_root, ctrl_end)
     scale_value = dist_up * scale_multiplier
-    mue_ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (scale_value, scale_value * 2, scale_value * 2), False)
-    mue_ctrl_shape.apply_to_control(ctrl_end, "octagon", naming, (scale_value, scale_value * 2, scale_value * 2), False)
+    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (scale_value, scale_value * 2, scale_value * 2), False)
+    ctrl_shape.apply_to_control(ctrl_end, "octagon", naming, (scale_value, scale_value * 2, scale_value * 2), False)
 
 
 def pairNextToEachOther(list: list):
