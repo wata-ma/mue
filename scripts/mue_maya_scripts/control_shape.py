@@ -14,6 +14,7 @@ import enum
 class CurveNameBase(enum.Enum):
     pass
 class CurveName(CurveNameBase):
+    SQUARE = "square"
     OCTAGON = "octagon"
     CUBE = "cube"
     CUBOID_FLAT = "cuboid_flat"

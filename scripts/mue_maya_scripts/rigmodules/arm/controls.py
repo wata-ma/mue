@@ -20,13 +20,13 @@ def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, naming):
     
     dist_up = mue_transform.get_distance(ctrl_root, ctrl_mid)
     scale_value = dist_up * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (scale_value, scale_value, scale_value), False)
+    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (scale_value, scale_value, scale_value))
 
     dist_lw = mue_transform.get_distance(ctrl_mid, ctrl_end)
     scale_value = dist_lw * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_mid, "octagon", naming, (scale_value, scale_value, scale_value), False)
+    ctrl_shape.apply_to_control(ctrl_mid, "octagon", naming, (scale_value, scale_value, scale_value))
     
-    ctrl_shape.apply_to_control(ctrl_end, "octagon", naming, (scale_value, scale_value, scale_value), False)
+    ctrl_shape.apply_to_control(ctrl_end, "octagon", naming, (scale_value, scale_value, scale_value))
     
 
 def create_ik(target_root, target_mid, target_end, target_parent):
@@ -124,7 +124,7 @@ def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl
     scale_value = dist_lw * scale_multiplier
     ctrl_shape.apply_to_control(ctrl_mid_ik, "cuboid_tall", naming, (scale_value, scale_value, scale_value))
     
-    ctrl_shape.apply_to_control(ctrl_ik_end, "bracket_cross", naming, (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_ik_end, "square", naming, (scale_value, scale_value, scale_value))
     ctrl_shape.apply_to_control(ctrl_ik_eff, "ik_effector", naming, (scale_value, scale_value, scale_value))
 
     tz = ctrl_ik_pv.getMatrix(ws=True).asT().z
