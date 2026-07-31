@@ -4,6 +4,7 @@ from maya import cmds
 
 import cymel.main as cm
 
+import mue_maya_scripts.rigutils.sdk as sdk
 from mue_maya_scripts.rigutils import joint_chain
 from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
@@ -50,6 +51,15 @@ def main(targets, target_toe, target_heel, ctrl_parent, naming: naming.Naming, p
     cmds.parent(targets_ik[0], grp_setup)
     ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], ctrl_parent)
     ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
+    ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3], naming)
+    for ctrl_foot in ctrls_ik_foot:
+        ctrl_sdk_driver.editSDK.connectTo(ctrl_foot.visibility)
+        
+    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot[0], r=True)
+    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot[-1], r=True)
+    sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrls_ik_foot[1], r=True)
+        
+
     mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1], naming=naming)
     mue_legfoot_ctrls.apply_curves_to_ik_foot(*ctrls_ik_foot, naming=naming)
     setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, primary_axis, secondary_axis)

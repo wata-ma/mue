@@ -103,6 +103,22 @@ def create_ik(target_root, target_mid, target_end, target_parent):
 
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
 
+def create_sdk_driver_control(target_toe, target_parent, naming):
+    if naming.is_left(target_toe.name()):
+        target_sdk_driver_name = "left_foot_driver"
+    if naming.is_right(target_toe.name()):
+        target_sdk_driver_name = "right_foot_driver"
+    sdk_driver_target = cm.O(cmds.createNode("transform", name=target_sdk_driver_name))
+    cmds.matchTransform(sdk_driver_target, target_toe ,position=True, rotation=True)
+    sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)
+    cmds.delete(sdk_driver_target)
+    ctrl_shape.apply_to_control(sdk_driver_ctrl, "square", naming)
+
+    sdk_driver_ctrl.addAttr(longName="footRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
+    sdk_driver_ctrl.addAttr(longName="toeRoll", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    sdk_driver_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
+    return sdk_driver_ctrl
 
 def create_ik_foot(target_ball, target_toe, target_heel, ctrl_foot):
     """

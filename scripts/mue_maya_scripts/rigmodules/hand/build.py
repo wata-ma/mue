@@ -17,7 +17,8 @@ def main(targets_root, target_parent, naming):
     sdk_driver_ctrl.addAttr(longName="fist", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     sdk_driver_ctrl.addAttr(longName="spread", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     sdk_driver_ctrl.addAttr(longName="open", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    sdk_driver_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=True, defaultValue=0)
+    sdk_driver_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
     sdk_driver_ctrl.editSDK.connectTo(setup_grp.visibility)
     
     for target_root in targets_root:
