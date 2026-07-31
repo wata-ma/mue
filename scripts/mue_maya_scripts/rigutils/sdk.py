@@ -18,12 +18,12 @@ def initialize_sdk(driver_attr: cm.Plug, driven_node, s=False, r=False, t=False)
     if not s and not r and not t:
         return False
     if s or t:
-        return initialize_sdk_vector_driven(driver_attr, driven_node, s, t)
+        return _initialize_sdk_vector_driven(driver_attr, driven_node, s, t)
     if r:
-        return initialize_sdk_rot_driven(driver_attr, driven_node)
+        return _initialize_sdk_rot_driven(driver_attr, driven_node)
 
 
-def initialize_sdk_rot_driven(driver_attr, driven_node):
+def _initialize_sdk_rot_driven(driver_attr, driven_node):
     sdk_name = driven_node.name() + "_sdk_rot_" + driver_attr.name().replace(".", "_")
     if cmds.objExists(sdk_name):
         raise ValueError(
@@ -64,7 +64,7 @@ def initialize_sdk_rot_driven(driver_attr, driven_node):
             return sdk_node
 
 
-def initialize_sdk_vector_driven(driver_attr, driven_node, scale_driven=False, translate_driven=False):
+def _initialize_sdk_vector_driven(driver_attr, driven_node, scale_driven=False, translate_driven=False):
     if scale_driven:
         sdk_suffix = "_sdk_scale_"
         driven_attr_x = driven_node.sx
@@ -91,6 +91,12 @@ def initialize_sdk_vector_driven(driver_attr, driven_node, scale_driven=False, t
             f'Only one SDK node can be created per driver attribute.'
             )
     sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=sdk_name))
+    if scale_driven:
+        sdk_node.keys[0].keyVector.set((1, 1, 1))
+        sdk_node.keys[0].keyT.set(0)
+        
+        sdk_node.keys[1].keyVector.set((1, 1, 1))
+        sdk_node.keys[1].keyT.set(1)
     driver_attr.connectTo(sdk_node.inputT)
 
     if not driven_attr_x.isDestination():

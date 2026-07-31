@@ -1,4 +1,3 @@
-import re
 import math
 from maya import cmds
 
@@ -6,6 +5,7 @@ import maya.api.OpenMaya as om
 
 import cymel.main as cm
 
+import mue_maya_scripts.rigutils.sdk as sdk
 from mue_maya_scripts import control
 from mue_maya_scripts import control_shape
 
@@ -98,6 +98,16 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     yz = (pos_left - pos_right).length()
     ctrl_master_scale = (yz, yz, 1)
     control_shape.apply_to_control(ctrl_master, "square_z", naming, scale=ctrl_master_scale, offset=(0, 0, yz), world_axis=True)
+    ctrl_master.addAttr(longName="a", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    ctrl_master.addAttr(longName="i", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    ctrl_master.addAttr(longName="u", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    ctrl_master.addAttr(longName="e", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    ctrl_master.addAttr(longName="o", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+
+    ctrl_master.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    cmds.setAttr(ctrl_master.editSDK.name(), e=True, channelBox=True)
+    ctrl_master.editSDK.connectTo(grp_sdk.visibility)
+    
 
     ctrl_master_mat_scale_inv_ = ctrl_master_mat_scale_inv(ctrl_master)
     #######################
@@ -122,7 +132,6 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     cmds.delete(target_corner_l)
     control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", naming, world_axis=True)
 
-    
     target_corner_r = cm.O(cmds.createNode("transform"))
     target_corner_r.t.set(pos_right)
     ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_main_ctrl", ctrl_master)
@@ -149,9 +158,10 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     ctrls_up_r = create_controls_tweak_side(targets_up_r, ctrl_master)
     ctrls_bottom_r = create_controls_tweak_side(targets_bottom_r, ctrl_master)
     tweak_ctrl_size = (0.25, 0.25, 0.25)
-    for ctrl in [ctrl_up_top] + [ctrl_bottom_top] + ctrls_up_l + ctrls_bottom_l + ctrls_up_r + ctrls_bottom_r:
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, world_axis=True)
-
+    for ctrl in [ctrl_up_top] + ctrls_up_l + ctrls_up_r:
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
+    for ctrl in [ctrl_bottom_top] + ctrls_bottom_l + ctrls_bottom_r:
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5), world_axis=True)
     #######################
     # Set initial weight jaw
     #######################
@@ -202,12 +212,56 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     ctrls_sdk_bottom_l = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_l]
     ctrls_sdk_bottom_r = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_r]
 
-    ctrls_sdk_all = \
-            [ctrl_sdk_up_top] + ctrls_sdk_up_l + ctrls_sdk_up_r + \
+    ctrls_sdk_up = \
+            [ctrl_sdk_up_top] + ctrls_sdk_up_l + ctrls_sdk_up_r
+    
+    for ctrl in ctrls_sdk_up:
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
+
+
+    ctrls_sdk_bottom = \
             [ctrl_sdk_bottom_top] + ctrls_sdk_bottom_l + ctrls_sdk_bottom_r
 
-    for ctrl in ctrls_sdk_all:
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, world_axis=True)
+    for ctrl in ctrls_sdk_bottom:
+        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5),world_axis=True)
+
+    for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_bottom:
+        
+        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, t=True)
+        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, t=True)
+        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, t=True)
+        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, t=True)
+        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, t=True)
+
+        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, r=True)
+        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, r=True)
+        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, r=True)
+        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, r=True)
+        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, r=True)
+
+        
+        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, s=True)
+        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, s=True)
+        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, s=True)
+        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, s=True)
+        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, s=True)
+
+    all_ctrls = \
+        [ctrl_jaw] + \
+        [ctrl_main_corner_r] + \
+        [ctrl_main_corner_l] + \
+        [ctrl_main_up_top] + \
+        [ctrl_main_bottom_top] + \
+        [ctrl_up_top] + \
+        [ctrl_bottom_top] + \
+        ctrls_up_l + \
+        ctrls_bottom_l + \
+        ctrls_up_r + \
+        ctrls_bottom_r
+    rev = cm.O(cmds.createNode("reverse"))    
+    ctrl_master.editSDK.connectTo(rev.inputX)
+    for ctrl_ in all_ctrls:
+        rev.outputX.connectTo(ctrl_.visibility)
 
     ############################################################
     ### build rig
