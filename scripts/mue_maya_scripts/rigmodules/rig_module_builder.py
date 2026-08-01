@@ -22,7 +22,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(MainWindow, self).__init__(parent, *args, **kwargs)
         self.setWindowTitle("MUE Rig Module Builder")
-        self.resize(500, 100)
+        self.resize(800, 100)
 
         main_tabs = QtWidgets.QTabWidget()
         self.setCentralWidget(main_tabs)

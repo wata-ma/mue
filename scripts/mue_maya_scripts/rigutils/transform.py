@@ -54,7 +54,7 @@ def duplicate(transform: str, name: str):
     # transformがシェイプを持っていてもduplicatedNodesには含まれない
     duplicatedNodes = cmds.duplicate(transform, name=name, renameChildren=True)
     if len(duplicatedNodes) == 1:
-        return
+        return cm.O(duplicatedNodes[0])
     cmds.delete(duplicatedNodes[1:])
     return cm.O(duplicatedNodes[0])
 

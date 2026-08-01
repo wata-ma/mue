@@ -2,25 +2,34 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from ...rigutils import attribute
+from ...rigutils import attribute, transform
+
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
 
 
-def build_rig_skeleton(inf_root: cm.nt.Joint):
-    # rig grp
-    #grp = cm.O(cmds.createNode("transform", name="rig"))
-    sk_inf_dup = cmds.duplicate(inf_root, renameChildren=True)
+def build_rig_skeleton(inf_root: str, suffix = "_mue", infs_ignored=[], connect_to_inf=False):
+    sk_infs = [sk_inf for sk_inf in cmds.ls(inf_root, dag=True) if not sk_inf in infs_ignored]
+    sk_rigs = []
+    for i, sk_inf in enumerate(sk_infs):
+
+        sk_rig = transform.duplicate(sk_inf, sk_inf + suffix)
+        sk_rigs.append(sk_rig)
+        if i == 0:
+            cmds.parent(sk_rig, world=True)
+        else:
+            sk_inf_parent = cmds.listRelatives(sk_inf, parent=True)[0] or []
+            cmds.parent(sk_rig, sk_inf_parent + "_mue")
+
     # _rig にすると左右接尾辞とかぶる。
-    sk_rig = [cmds.rename(dup_jnt, dup_jnt + "_mue") for dup_jnt in sk_inf_dup]
-    #cmds.parent(sk_rig[0], grp)
-    sk_inf = cmds.ls(inf_root, dagObjects=True)
-    for rig, inf in zip(sk_rig, sk_inf):
+    if not connect_to_inf:
+        return sk_rigs
+    for rig, inf in zip(sk_rigs, sk_infs):
         attribute.connect_attr_xyz(rig + ".translate", inf + ".translate")
         attribute.connect_attr_xyz(rig + ".rotate", inf + ".rotate")
         attribute.connect_attr_xyz(rig + ".scale", inf + ".scale")
-    return sk_rig
-    
+    return sk_rigs
+
 
 def build_root_rig(inf_grp, sk_rig_root, naming):
     ctrls_root = mue_ctrl.create_controls_root()
