@@ -6,6 +6,7 @@ import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def main(
+        module_name,
         target,
         ctrl_parent,
         naming,
@@ -18,6 +19,9 @@ def main(
     #ctrl_parent_scale_inv_mat = _ctrl_parent_scale_inv_mat(ctrl_parent)
     constrain_R(ctrl_, target)
     constrain_T(ctrl_, target)
+    
+    add_settings_attr(target)
+    set_settings_attr(module_name, target, ctrl_parent)
 
 
 def constrain_S(ctrl, target, ctrl_parent):
@@ -27,7 +31,6 @@ def constrain_S(ctrl, target, ctrl_parent):
     md.ox.connectTo(target.sx)
     md.oy.connectTo(target.sy)
     md.oz.connectTo(target.sz)
-    cmds.addAttr(md, ln='MUE_Module_AddControl', at='message', hidden=True)
 
 
 def constrain_R(ctrl, target, attr_out_compose_mat_inv_ctrl_parent_scale=None):
@@ -45,20 +48,24 @@ def constrain_R(ctrl, target, attr_out_compose_mat_inv_ctrl_parent_scale=None):
     dm.orx.connectTo(target.rx)
     dm.ory.connectTo(target.ry)
     dm.orz.connectTo(target.rz)
-    cmds.addAttr(dm, ln='MUE_Module_AddControl', at='message', hidden=True)
-
-
+    
+    
 def constrain_T(ctrl: mue_ctrl.Control, target):
     dm  = ctrl.decompose_matrix_sum()
     dm.otx.connectTo(target.tx)
     dm.oty.connectTo(target.ty)
     dm.otz.connectTo(target.tz)
-    cmds.addAttr(dm, ln='MUE_Module_AddControl', at='message', hidden=True)
+
+def add_settings_attr(target):
+    target.addAttr("mueSettingsAttr", type="message", hidden=False)
+    target.addAttr("rigModule", type="string", hidden=False)
+    target.addAttr("moduleName", type="string", hidden=False)
+    target.addAttr("target", type="string", hidden=False)
+    target.addAttr("parentControl", type="string", hidden=False)
 
 
-def _ctrl_parent_scale_inv_mat(ctrl_parent) -> cm.Plug:
-    compose_scale_mat = cm.O(cmds.createNode("composeMatrix", name=ctrl_parent.name() + "_composeScaleMatrix_cm"))
-    ctrl_parent.scale.connectTo(compose_scale_mat.inputScale)
-    inv_scale_mat = cm.O(cmds.createNode("inverseMatrix", name=ctrl_parent.name() + "_inverseScaleMatrix_im"))
-    compose_scale_mat.outputMatrix.connectTo(inv_scale_mat.inputMatrix)
-    return inv_scale_mat.outputMatrix
+def set_settings_attr(module_name, target, parent_control):
+    target.rigModule.set("addControl")
+    target.target.set(target.name())
+    target.moduleName.set(module_name)
+    target.parentControl.set(parent_control)

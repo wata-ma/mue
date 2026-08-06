@@ -1,5 +1,7 @@
+from pathlib import Path
 import os
 import json
+
 
 from maya import cmds
 try:
@@ -12,14 +14,15 @@ import cymel.main as cm
 from . import build as add_ctrl_build
 from .. import ui
 from ... import control_shape
-path_name = "D:/mue-maya-scripts/samples/exported_settings/miku/rig_modules/add_control.json"
+
 
 class AddControlWidget(QtWidgets.QWidget):
     def __init__(self, prebuild_widget, *args, **kwargs):
         super(AddControlWidget, self).__init__(*args, **kwargs)
 
         form_layout = QtWidgets.QFormLayout()
-
+        self.module_name_line_edit = QtWidgets.QLineEdit()
+        form_layout.addRow("Module Name", self.module_name_line_edit)
         self.target_line_edit = QtWidgets.QLineEdit()
         self.target_line_edit.setReadOnly(True)
         form_layout.addRow("Joint", self.target_line_edit)
@@ -61,20 +64,23 @@ class AddControlWidget(QtWidgets.QWidget):
         
         ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
         self.prebuild_widget = prebuild_widget
-        self.initialize_value()
+        try:
+            self.initialize_value()
+        except:
+            pass
 
 
     def initialize_value(self):
-        if os.path.exists(path_name):
-            with open(path_name, "r" ) as f:
-                data = json.load(f)
-            self.target_line_edit.setText(data["target"])
-            self.target_parent_line_edit.setText(data["parent_target"])
-            self.curve_name_box.setCurrentIndex(data["curve_name"])
-            self.spin_x.setValue(data["curve_size"][0])
-            self.spin_y.setValue(data["curve_size"][1])
-            self.spin_z.setValue(data["curve_size"][2])
-            self.curve_size_presets_box.setCurrentIndex(data["curve_size_presets"])
+        with open(Path(__file__).parent / "ui_data.json", "r" ) as f:
+            data = json.load(f)
+        self.module_name_line_edit.setText(data["module_name"])
+        self.target_line_edit.setText(data["target"])
+        self.target_parent_line_edit.setText(data["parent_target"])
+        self.curve_name_box.setCurrentIndex(data["curve_name"])
+        self.spin_x.setValue(data["curve_size"][0])
+        self.spin_y.setValue(data["curve_size"][1])
+        self.spin_z.setValue(data["curve_size"][2])
+        self.curve_size_presets_box.setCurrentIndex(data["curve_size_presets"])
 
     def on_curve_size_presets_changed(self):
         self.spin_x.setValue(self.curve_size_presets_box.currentData().size[0])
@@ -89,34 +95,27 @@ class AddControlWidget(QtWidgets.QWidget):
         
 
     def on_build_clicked(self):
+        text_module_name = self.module_name_line_edit.text()
         text_target = self.target_line_edit.text()
         target = cm.nt.Transform(text_target)
         text_target_parent = self.target_parent_line_edit.text()
         target_parent = cm.nt.Transform(text_target_parent)
         curve_name = self.curve_name_box.currentData()
         curve_size = (self.spin_x.value(), self.spin_y.value(), self.spin_z.value())
-        add_ctrl_build.main(target, target_parent, self.prebuild_widget.Naming, shape_size=curve_size, shape_name=curve_name)
+        add_ctrl_build.main(
+            text_module_name,
+            target,
+            target_parent,
+            self.prebuild_widget.Naming,
+            shape_size=curve_size,
+            shape_name=curve_name)
 
         # export to json file
 
-        def export_add_control_data(rig_settings_path: str, target, parent_target, curve_name, curve_size, curve_size_presets):
-            import json
-            module_data = {
-                "target": target,
-                "parent_target": parent_target,
-                "curve_name": curve_name,
-                "curve_size": curve_size,
-                "curve_size_presets": curve_size_presets 
-            }
-            with open(rig_settings_path, "w", encoding="utf-8") as f:
-                json.dump(
-                    module_data,
-                    f,
-                    indent=4,
-                    ensure_ascii=False
-                )
+
         export_add_control_data(
-            path_name,
+            str(Path(__file__).parent / "ui_data.json"),
+            text_module_name,
             text_target,
             text_target_parent,
             self.curve_name_box.currentIndex(),
@@ -132,4 +131,29 @@ class AddControlWidget(QtWidgets.QWidget):
             ),
             naming
 
+        )
+
+def export_add_control_data(
+    rig_settings_path: str,
+    module_name,
+    target,
+    parent_target,
+    curve_name,
+    curve_size,
+    curve_size_presets):
+    
+    module_data = {
+        "module_name": module_name,
+        "target": target,
+        "parent_target": parent_target,
+        "curve_name": curve_name,
+        "curve_size": curve_size,
+        "curve_size_presets": curve_size_presets 
+    }
+    with open(rig_settings_path, "w", encoding="utf-8") as f:
+        json.dump(
+            module_data,
+            f,
+            indent=4,
+            ensure_ascii=False
         )
