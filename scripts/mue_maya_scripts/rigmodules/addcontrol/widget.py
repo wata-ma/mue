@@ -1,3 +1,6 @@
+import os
+import json
+
 from maya import cmds
 try:
   from PySide6 import QtWidgets
@@ -9,6 +12,7 @@ import cymel.main as cm
 from . import build as add_ctrl_build
 from .. import ui
 from ... import control_shape
+path_name = "D:/mue-maya-scripts/samples/exported_settings/miku/rig_modules/add_control.json"
 
 class AddControlWidget(QtWidgets.QWidget):
     def __init__(self, prebuild_widget, *args, **kwargs):
@@ -57,7 +61,20 @@ class AddControlWidget(QtWidgets.QWidget):
         
         ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
         self.prebuild_widget = prebuild_widget
+        self.initialize_value()
 
+
+    def initialize_value(self):
+        if os.path.exists(path_name):
+            with open(path_name, "r" ) as f:
+                data = json.load(f)
+            self.target_line_edit.setText(data["target"])
+            self.target_parent_line_edit.setText(data["parent_target"])
+            self.curve_name_box.setCurrentIndex(data["curve_name"])
+            self.spin_x.setValue(data["curve_size"][0])
+            self.spin_y.setValue(data["curve_size"][1])
+            self.spin_z.setValue(data["curve_size"][2])
+            self.curve_size_presets_box.setCurrentIndex(data["curve_size_presets"])
 
     def on_curve_size_presets_changed(self):
         self.spin_x.setValue(self.curve_size_presets_box.currentData().size[0])
@@ -80,6 +97,31 @@ class AddControlWidget(QtWidgets.QWidget):
         curve_size = (self.spin_x.value(), self.spin_y.value(), self.spin_z.value())
         add_ctrl_build.main(target, target_parent, self.prebuild_widget.Naming, shape_size=curve_size, shape_name=curve_name)
 
+        # export to json file
+
+        def export_add_control_data(rig_settings_path: str, target, parent_target, curve_name, curve_size, curve_size_presets):
+            import json
+            module_data = {
+                "target": target,
+                "parent_target": parent_target,
+                "curve_name": curve_name,
+                "curve_size": curve_size,
+                "curve_size_presets": curve_size_presets 
+            }
+            with open(rig_settings_path, "w", encoding="utf-8") as f:
+                json.dump(
+                    module_data,
+                    f,
+                    indent=4,
+                    ensure_ascii=False
+                )
+        export_add_control_data(
+            path_name,
+            text_target,
+            text_target_parent,
+            self.curve_name_box.currentIndex(),
+            curve_size,
+            self.curve_size_presets_box.currentIndex())
     
     def on_swap_side_clicked(self):
         naming = self.prebuild_widget.Naming

@@ -76,7 +76,8 @@ def setup_twist_distribution(rotateAttr, destTransforms):
 
     numTransforms = len(destTransforms)
 
-    for i, dstNode in enumerate(destTransforms, start=1):
+    i = 1
+    for dstNode in destTransforms:
         pairBlend = cm.O(cmds.createNode("pairBlend"))
         rotateAttr.connectTo(pairBlend.inRotate1)
         attribute.connect_attr_xyz(pairBlend.name() + ".outRotate", dstNode.name() + ".rotate")
@@ -85,7 +86,6 @@ def setup_twist_distribution(rotateAttr, destTransforms):
             (numTransforms + 1 - i)/(numTransforms + 1))
         pairBlend.rotInterpolation.set(1)
         i += 1
-
 
 def halve_rotation(srcRotAttrs, dstNode):
     srcNode = srcRotAttrs[0].split(".")[0]

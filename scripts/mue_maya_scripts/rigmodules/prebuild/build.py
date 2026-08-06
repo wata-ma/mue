@@ -16,7 +16,10 @@ def build_rig_skeleton(inf_root: str, suffix = "_mue", infs_ignored=[], connect_
         sk_rig = transform.duplicate(sk_inf, sk_inf + suffix)
         sk_rigs.append(sk_rig)
         if i == 0:
-            cmds.parent(sk_rig, world=True)
+            try:
+                cmds.parent(sk_rig, world=True)
+            except:
+                pass
         else:
             sk_inf_parent = cmds.listRelatives(sk_inf, parent=True)[0] or []
             cmds.parent(sk_rig, sk_inf_parent + "_mue")
