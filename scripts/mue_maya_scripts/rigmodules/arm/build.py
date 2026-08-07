@@ -4,17 +4,24 @@ import cymel.main as cm
 
 from mue_maya_scripts.rigutils import joint_chain
 from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
+from ..prebuild import naming
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 
 from . import controls as mue_arm_ctrls
 
-
-def main(targets, target_parent, naming, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
-    end_parts_name = "hand"
-    limb_value = "arm"
-    grp_setup_name = targets[2].name().replace(end_parts_name, limb_value) + "_setup_grp"
+from .. import settings_attr
+def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
+    
+    if naming.is_left(targets[0].name()):
+        module_name = "left_arm"
+    elif naming.is_right(targets[0].name()):
+        module_name = "right_arm"
+    else:
+        module_name = "arm"
+    settings_attr.build_chain_attr(targets, target_parent, module_name)
+    grp_setup_name = module_name + "_setup_grp"
     grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
     cmds.matchTransform(grp_setup, target_parent)
 

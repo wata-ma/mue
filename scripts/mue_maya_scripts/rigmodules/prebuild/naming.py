@@ -58,7 +58,7 @@ class Naming:
         if is_after:
             return "_" + self.naming["side"]["token"]["right"]
 
-    def is_left(self, name):
+    def is_left(self, name: str):
         token = self.naming["side"]["token"]["left"]
         
         if self.token_style == "no":

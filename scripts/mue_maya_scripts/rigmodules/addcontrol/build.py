@@ -3,6 +3,7 @@ import cymel.main as cm
 
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
+from .. import settings_attr as settings_attr
 
 
 def main(
@@ -56,16 +57,15 @@ def constrain_T(ctrl: mue_ctrl.Control, target):
     dm.oty.connectTo(target.ty)
     dm.otz.connectTo(target.tz)
 
+
 def add_settings_attr(target):
-    target.addAttr("mueSettingsAttr", type="message", hidden=False)
-    target.addAttr("rigModule", type="string", hidden=False)
+    settings_attr.build_common_attr(target, "addControl")
     target.addAttr("moduleName", type="string", hidden=False)
     target.addAttr("target", type="string", hidden=False)
-    target.addAttr("parentControl", type="string", hidden=False)
+    target.addAttr("parentTarget", type="string", hidden=False)
 
 
 def set_settings_attr(module_name, target, parent_control):
-    target.rigModule.set("addControl")
-    target.target.set(target.name())
     target.moduleName.set(module_name)
-    target.parentControl.set(parent_control)
+    target.target.set(target.name())
+    target.parentTarget.set(parent_control)
