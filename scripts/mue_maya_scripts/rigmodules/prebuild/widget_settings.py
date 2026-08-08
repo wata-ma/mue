@@ -212,7 +212,7 @@ def save_ui_data(
         "token_style": token_style_index, 
         "name_settings_path": naming_settings_file_path
     }
-    data_path = Path(__file__).parent / "widget_exui_data.json"
+    data_path = Path(__file__).parent / "widget_settings_data.json"
     with open(data_path, "w", encoding="utf-8") as f:
         json.dump(
             data,

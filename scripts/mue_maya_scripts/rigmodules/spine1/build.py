@@ -10,12 +10,22 @@ import mue_maya_scripts.rigutils.joint_chain as joint_chain
 
 from . import controls as mue_spine1_ctrls
 
+from .. import settings_attr
 
 def main(driven_jnt_chain, driven_parent, naming):
+    if naming.is_left(driven_jnt_chain[0].name()):
+        module_name = "left_spine"
+    elif naming.is_right(driven_jnt_chain[0].name()):
+        module_name = "right_spine"
+    else:
+        module_name = "spine"
+    settings_attr.build_chain_attr(driven_jnt_chain, driven_parent, module_name)
+    
     ik_joint_chain = joint_chain.duplicate(driven_jnt_chain, "_ik")
     root_ik_jnt = ik_joint_chain[0]
     end_ik_jnt = ik_joint_chain[-1]
-    setup_grp = cm.O(cmds.createNode("transform", name="spine1_setup_grp"))
+    setup_grp_name = module_name + "_setup_grp"
+    setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     cmds.parent(root_ik_jnt, setup_grp)
     
     # ------------------------------------------------------------------

@@ -1,10 +1,10 @@
+import math
 import enum
 import json
 from pathlib import Path
 from collections import OrderedDict
 
 from maya import cmds
-import maya.api.OpenMaya as om2
 
 import cymel.main as cm
 
@@ -14,14 +14,22 @@ import enum
 class CurveNameBase(enum.Enum):
     pass
 class CurveName(CurveNameBase):
-    SQUARE = "square"
-    OCTAGON = "octagon"
-    CUBE = "cube"
+    CUBE = "cube"    
     CUBOID_FLAT = "cuboid_flat"
-    CUBOID_TALL = "cuboid_tall"
-    BRACKET_CROSS = "bracket_cross"
+    CUBOID_TALL = "cuboid_tall"    
     IK_EFFECTOR = "ik_effector"
+    
+    OCTAGON_Y = "octagon_y"
+    OCTAGON = "octagon"
     POLE_VECTOR = "pole_vector"
+    
+    SQUARE_Y = "square_y"
+    SQUARE = "square"
+
+
+    BRACKET_CROSS = "bracket_cross"
+
+
 
 
 class CurveNameWorldAxis(CurveNameBase):
@@ -69,11 +77,26 @@ def get_curve_json_path(curve_name, world_axis=False):
 # ----------------------------------------------------------
 
 
-def apply_to_control(ctrl: cm.nt.Transform, curve_name, naming, scale=(1.0, 1.0, 1.0), offset=(0, 0, 0), world_axis=False, mirror_from_left=True):
-    """
-    # TODO
-    Primary axis がneg x なら、
-    スケールX にマイナスX
+def apply_to_control(
+    ctrl: cm.nt.Transform, curve_name,
+    naming,
+    scale=(1.0, 1.0, 1.0),
+    offset=(0, 0, 0),
+    world_axis=False,
+    mirror_from_left=True) -> cm.nt.Shape:
+    """_summary_
+
+    Args:
+        ctrl (cm.nt.Transform): _description_
+        curve_name (_type_): _description_
+        naming (_type_): _description_
+        scale (tuple, optional): _description_. Defaults to (1.0, 1.0, 1.0).
+        offset (tuple, optional): _description_. Defaults to (0, 0, 0).
+        world_axis (bool, optional): _description_. Defaults to False.
+        mirror_from_left (bool, optional): _description_. Defaults to True.
+
+    Returns:
+        cm.nt.Shape: _description_
     """
     json_path = get_curve_json_path(curve_name, world_axis)
     curve_transform = import_from_json(json_path)
@@ -102,59 +125,14 @@ def apply_to_control(ctrl: cm.nt.Transform, curve_name, naming, scale=(1.0, 1.0,
     cmds.delete(curve_transform)
     if tx > epsilon:
         set_shapes_color(OverrideColor.BLUE, shape)    
-        return
+        return shape
     elif tx < -epsilon:
         set_shapes_color(OverrideColor.RED, shape)
-        return
+        return shape
     set_shapes_color(OverrideColor.YELLOW, shape)
+    return shape
 
 
-def attach_shape_keep_orientation(shape: str, ctrl: str):
-    """
-    curve_transform の見た目の向きを維持したまま
-    shape を ctrl に移植する。
-
-    ・位置 → ctrl
-    ・向き → curve のまま
-    """
-
-    curve_transform = cmds.listRelatives(
-        shape, parent=True
-    )[0]
-
-    # ワールド行列取得
-    curve_mat = om2.MMatrix(
-        cmds.getAttr(f"{curve_transform}.worldMatrix[0]")
-    )
-
-    ctrl_mat = om2.MMatrix(
-        cmds.getAttr(f"{ctrl}.worldMatrix[0]")
-    )
-
-    # 回転のみ取得
-    curve_rot = om2.MTransformationMatrix(curve_mat).asRotateMatrix()
-    ctrl_rot = om2.MTransformationMatrix(ctrl_mat).asRotateMatrix()
-
-    # curveの向きをctrl空間へ焼き込むための差分
-    rot_offset = curve_rot * ctrl_rot.inverse()
-
-
-    cvs = cmds.ls(f"{shape.name()}.cv[*]", fl=True)
-
-    for cv in cvs:
-
-        pos = cmds.xform(cv, q=True, os=True, t=True)
-
-        p = om2.MPoint(pos)
-        p *= rot_offset
-
-        cmds.xform(
-            cv,
-            os=True,
-            t=(p.x, p.y, p.z)
-        )
-
-    cmds.parent(shape, ctrl, s=True, r=True)
 
 
 def mirror_shape(shape):
@@ -264,12 +242,6 @@ def export_to_json(json_path, curve_shape):
         json.dump([node], f, indent=4)
 
 
-def make_json_file(curve_name, world_axis=False):
-    dir_path = _get_curve_dir_path(world_axis)
-    dir_path.mkdir(parents=True, exist_ok=True)
-    file_path = dir_path / (curve_name + ".json")
-    file_path.touch(exist_ok=True)
-    return file_path
 
 
 def _controlPoints(nurbsCurve) -> list:
@@ -296,3 +268,44 @@ def _knotVector(nurbsCurve) -> list:
     knots = cmds.getAttr(curve_info_node + ".knots[*]")
     cmds.delete(curve_info_node)
     return knots
+import mue_maya_scripts.control_shape as mue_control_shape
+
+
+def get_scale(ctrl_shape, shape_name):
+    # TODO: Offset 分を差し引いて計算しなければならない。
+    path = mue_control_shape.get_curve_json_path(shape_name, False)
+
+    orig_curve = mue_control_shape.import_from_json(path)
+    try:
+        orig_shape = cm.O(cmds.listRelatives(orig_curve)[0])
+
+        ctrl_size = _get_size(ctrl_shape)
+        orig_size = _get_size(orig_shape)
+
+        return tuple(
+            current / original if original != 0 else 1
+            for current, original in zip(ctrl_size, orig_size)
+        )
+    finally:
+        cmds.delete(orig_curve)
+
+
+def _get_size(ctrl_shape):
+    bb = ctrl_shape.boundingBox(ws=False)
+
+    return tuple(
+        clean_size(size)
+        for size in (
+            bb.width(),
+            bb.height(),
+            bb.depth(),
+        )
+    )
+
+
+def clean_size(value, epsilon=1e-6):
+    return 0.0 if abs(value) < epsilon else value
+
+def get_offset(ctrl_shape):
+    return cmds.objectCenter(ctrl_shape, local=True)
+    

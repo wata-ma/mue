@@ -13,18 +13,32 @@ def main(
         naming,
         shape_size=(1, 1, 1),
         shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE):
+    if naming.is_left(target.name()):
+        module_name = "left_" + module_name
+    elif naming.is_right(target.name()):
+        module_name = "right_" + module_name
     ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", ctrl_parent)
-    ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
+    ctrl_shape_ =ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
     constrain_S(ctrl_, target, ctrl_parent)
     # ctrl のoffset, dst はどちらもじょいんとだから、いらない(はず)
     #ctrl_parent_scale_inv_mat = _ctrl_parent_scale_inv_mat(ctrl_parent)
     constrain_R(ctrl_, target)
     constrain_T(ctrl_, target)
+    ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
+
+    size = ctrl_shape.get_scale(ctrl_shape_, shape_name.value)
+    offset = ctrl_shape.get_offset(ctrl_shape_)
+    settings_attr.build_add_control_attr(
+        target,
+        ctrl_,
+        module_name,
+        ctrl_parent,
+        shape_name.value,
+        size,
+        offset)
+
     
-    add_settings_attr(target)
-    set_settings_attr(module_name, target, ctrl_parent)
-
-
+    
 def constrain_S(ctrl, target, ctrl_parent):
     md = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_multiplyScaleCtrlCtrlParent_md"))
     ctrl_parent.scale.connectTo(md.input1)
@@ -56,16 +70,3 @@ def constrain_T(ctrl: mue_ctrl.Control, target):
     dm.otx.connectTo(target.tx)
     dm.oty.connectTo(target.ty)
     dm.otz.connectTo(target.tz)
-
-
-def add_settings_attr(target):
-    settings_attr.build_common_attr(target, "addControl")
-    target.addAttr("moduleName", type="string", hidden=False)
-    target.addAttr("target", type="string", hidden=False)
-    target.addAttr("parentTarget", type="string", hidden=False)
-
-
-def set_settings_attr(module_name, target, parent_control):
-    target.moduleName.set(module_name)
-    target.target.set(target.name())
-    target.parentTarget.set(parent_control)

@@ -1,7 +1,7 @@
 {
-    "module_name": "hips",
-    "target": "joint3_mue",
-    "parent_target": "joint2_mue",
+    "module_name": "upperbody",
+    "target": "upperBody_mue",
+    "parent_target": "hips_mue",
     "curve_name": 0,
     "curve_size": [
         20.0,

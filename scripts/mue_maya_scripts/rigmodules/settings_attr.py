@@ -20,6 +20,52 @@ def build_common_attr(target, rig_module_name: str):
     set_rig_module_attr(target, rig_module_name)
 
 
+
+def build_add_control_attr(
+    target,
+    control,
+    module_name,
+    parent_control,
+    ctrl_shape_name: str,
+    ctrl_shape_scale,
+    ctrl_shape_offset: list):
+
+    build_common_attr(target, "addControl")
+    target.addAttr("moduleName", type="string", hidden=False)
+    target.addAttr("target", type="string", hidden=False)
+    target.addAttr("control", type="string", hidden=False)
+    target.addAttr("parentTarget", type="string", hidden=False)
+    
+    target.addAttr("controlShape", type="string", hidden=False)
+    target.addAttr("controlScale", type="double3", hidden=False)
+    target.addAttr("controlOffset", type="double3", hidden=False)
+
+    target.moduleName.set(module_name)
+    target.target.set(target.name())
+    target.control.set(control.name())
+    target.parentTarget.set(parent_control)
+    target.controlShape.set(ctrl_shape_name)
+    target.controlScaleX.set(ctrl_shape_scale[0])
+    target.controlScaleY.set(ctrl_shape_scale[1])
+    target.controlScaleZ.set(ctrl_shape_scale[2])
+    target.controlOffsetX.set(ctrl_shape_offset[0])
+    target.controlOffsetY.set(ctrl_shape_offset[1])
+    target.controlOffsetZ.set(ctrl_shape_offset[2])
+
+
+def build_spine_attr(targets, fk_controls, ik_controls, parent_target):
+    build_common_attr(targets[0], "chain")
+    targets[0].addAttr("moduleName", type="string", hidden=False)
+    targets[0].addAttr("targets", type="string", hidden=False)
+    targets[0].addAttr("fkControls", type="string", hidden=False)
+    targets[0].addAttr("ikControls", type="string", hidden=False)        
+    targets[0].addAttr("parentTarget", type="string", hidden=False)
+    
+    targets[0].addAttr("fkControlShapes", type="string", hidden=False)
+    targets[0].addAttr("controlScale", type="double3", hidden=False)
+    targets[0].addAttr("controlOffset", type="double3", hidden=False)
+    
+    
 def build_chain_attr(targets, parent_target, module_name):
     build_common_attr(targets[0], "chain")
     targets[0].addAttr("moduleName", type="string", hidden=False)
