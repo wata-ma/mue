@@ -272,7 +272,14 @@ import mue_maya_scripts.control_shape as mue_control_shape
 
 
 def get_scale(ctrl_shape, shape_name):
-    # TODO: Offset 分を差し引いて計算しなければならない。
+    """_summary_
+
+    Args:
+        ctrl_shape (cm.nt.NurbsCurve): _description_
+
+    Returns:
+        _type_: _description_
+    """
     path = mue_control_shape.get_curve_json_path(shape_name, False)
 
     orig_curve = mue_control_shape.import_from_json(path)
@@ -291,6 +298,14 @@ def get_scale(ctrl_shape, shape_name):
 
 
 def _get_size(ctrl_shape):
+    """_summary_
+
+    Args:
+        ctrl_shape (cm.nt.NurbsCurve): _description_
+
+    Returns:
+        _type_: _description_
+    """
     bb = ctrl_shape.boundingBox(ws=False)
 
     return tuple(

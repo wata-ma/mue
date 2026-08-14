@@ -1,3 +1,7 @@
+from dataclasses import dataclass, fields
+
+
+
 from maya import cmds
 import cymel.main as cm
 
@@ -10,7 +14,7 @@ import mue_maya_scripts.rigutils.joint_chain as joint_chain
 
 from . import controls as mue_spine1_ctrls
 
-from .. import settings_attr
+
 
 def main(driven_jnt_chain, driven_parent, naming):
     if naming.is_left(driven_jnt_chain[0].name()):
@@ -19,7 +23,7 @@ def main(driven_jnt_chain, driven_parent, naming):
         module_name = "right_spine"
     else:
         module_name = "spine"
-    settings_attr.build_chain_attr(driven_jnt_chain, driven_parent, module_name)
+
     
     ik_joint_chain = joint_chain.duplicate(driven_jnt_chain, "_ik")
     root_ik_jnt = ik_joint_chain[0]
@@ -31,8 +35,10 @@ def main(driven_jnt_chain, driven_parent, naming):
     # ------------------------------------------------------------------
     # Create controller
     # ------------------------------------------------------------------
-    controller_chain = mue_spine1_ctrls.create_fk(driven_jnt_chain, driven_parent)
-    mue_spine1_ctrls.apply_curves_to_fk(controller_chain, naming=naming)
+    fk_ctrl_chain = mue_ctrl.create_controller_chain(driven_jnt_chain, "_fk_ctrl", driven_parent)
+    
+    fk_ctrl_shape_name = "cuboid_flat"
+    mue_spine1_ctrls.apply_curves_to_fk(fk_ctrl_chain, naming=naming, curve_name=fk_ctrl_shape_name)
 
     root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(driven_jnt_chain[0], driven_jnt_chain[-1], driven_parent)
     mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl, naming)
@@ -45,7 +51,7 @@ def main(driven_jnt_chain, driven_parent, naming):
     stretch_spline_ik.build(ik_joint_chain, root_ik_ctrl, end_ik_ctrl, setup_grp, root_inf_curve, end_inf_curve)
     
     # ik jnt rot to fk ctrl input rot
-    for ik, ctrl in zip(ik_joint_chain, controller_chain):
+    for ik, ctrl in zip(ik_joint_chain, fk_ctrl_chain):
         ik.rotateX.connectTo(ctrl.dst.rotateX)
         ik.rotateY.connectTo(ctrl.dst.rotateY)
         ik.rotateZ.connectTo(ctrl.dst.rotateZ)
@@ -56,16 +62,16 @@ def main(driven_jnt_chain, driven_parent, naming):
     # ------------------------------------------------------------------
     # root
     attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(driven_parent)
-    constrain_R(controller_chain[0], driven_jnt_chain[0], attr_out_scale_mat_target_parent_)
-    constraint.constrain_T(controller_chain[0], driven_jnt_chain[0])
+    constrain_R(fk_ctrl_chain[0], driven_jnt_chain[0], attr_out_scale_mat_target_parent_)
+    constraint.constrain_T(fk_ctrl_chain[0], driven_jnt_chain[0])
     
     # jnt chain under root
 
-    for i,(ctrl, rig) in enumerate(zip(controller_chain[1:], driven_jnt_chain[1:]), start=1):
+    for i,(ctrl, rig) in enumerate(zip(fk_ctrl_chain[1:], driven_jnt_chain[1:]), start=1):
         attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(driven_jnt_chain[i-1])
         constrain_R(ctrl, rig, attr_out_scale_mat_target_parent_)
 
-    for i, (ctrl, rig) in enumerate(zip(controller_chain[1:], driven_jnt_chain[1:]), start=1):
+    for i, (ctrl, rig) in enumerate(zip(fk_ctrl_chain[1:], driven_jnt_chain[1:]), start=1):
         parent_driven = driven_jnt_chain[i -1]
         parent_driven_s_mat = cm.O(cmds.createNode("composeMatrix"))
         parent_driven.sy.connectTo(parent_driven_s_mat.inputScaleY)
@@ -90,9 +96,9 @@ def main(driven_jnt_chain, driven_parent, naming):
     # ------------------------------------------------------------------
     # Scale constraint
     # ------------------------------------------------------------------
-    for i, (ctrl, jnt, jnt_ik) in enumerate(zip(controller_chain, driven_jnt_chain, ik_joint_chain)):
+    for i, (ctrl, jnt, jnt_ik) in enumerate(zip(fk_ctrl_chain, driven_jnt_chain, ik_joint_chain)):
         try:
-            ctrl_child_parent_scale = cm.O(controller_chain[i + 1].name() + "_parent_scale")
+            ctrl_child_parent_scale = cm.O(fk_ctrl_chain[i + 1].name() + "_parent_scale")
         except:
             ctrl_child_parent_scale = None
         if i == 0:
@@ -104,7 +110,7 @@ def main(driven_jnt_chain, driven_parent, naming):
             constrain_S_x(driven_jnt_chain[i -1], ctrl, jnt_ik, jnt, ctrl_child_parent_scale)
             constrain_S_yz(driven_jnt_chain[i -1], ctrl, jnt)
     
-    root_fk_ctrl = controller_chain[0]
+    root_fk_ctrl = fk_ctrl_chain[0]
     mm = cm.O(cmds.createNode("multMatrix"))
     root_ik_ctrl.matrixSum.connectTo(mm.matrixIn[0])
     root_fk_ctrl.offset.inverseMatrix.connectTo(mm.matrixIn[1])
@@ -113,7 +119,72 @@ def main(driven_jnt_chain, driven_parent, naming):
     dm.outputTranslateX.connectTo(root_fk_ctrl.dst.translateX)
     dm.outputTranslateY.connectTo(root_fk_ctrl.dst.translateY)
     dm.outputTranslateZ.connectTo(root_fk_ctrl.dst.translateZ)
+    
+    settings = SpineSettings()
+    settings.build_data(
+        driven_jnt_chain[-1],
+        "spine",
+        module_name,
+        [ctrl.name() for ctrl in fk_ctrl_chain],
+        settings.get_parent_control(driven_parent),
+        [jnt.name() for jnt in driven_jnt_chain],
+        driven_parent.name(),
+        fk_ctrl_chain[-1].name(),
+        fk_ctrl_shape_name
+    )
 
+@dataclass
+class SpineSettings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    fk_controls: str = "fkControl"
+    parent_control: str = "parentControl"
+    target: str = "target"
+    parent_target: str = "parentTarget"
+    end_control: str = "endControl"
+    fk_control_shape_name: str = "fkControlShapeName"
+        
+
+    def build_data(
+        self,
+        target,
+        
+        rig_module,
+        module_name,
+        fk_controls: list,
+        parent_control,
+        controlled_target: list,
+        parent_target,
+        end_control,
+        fk_control_shape_name):
+        
+        fk_controls =  ",".join(fk_controls)
+        controlled_target = ",".join(controlled_target)
+        
+        arg_values = list(locals().values())[2:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            target.addAttr(long_name, type="string")
+            target.plug(long_name).set(arg_value)
+
+
+    def get_parent_control(self, parent_target):
+        return parent_target.plug(self.end_control).get()
+
+
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            data[long_name] = target.plug(long_name).get()
+        return data
 
 def constrain_S_x(jnt_parent, ctrl_fk, jnt_ik, jnt, ctrl_fk_child_parent_scale=None):
     # To spine01_rig and spine02_rig_fk_ctrl_crl_parent

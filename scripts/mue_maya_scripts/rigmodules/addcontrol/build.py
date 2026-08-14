@@ -1,4 +1,11 @@
+
+    
+from dataclasses import dataclass, fields
+from typing import Union
+
+
 import maya.cmds as cmds
+
 import cymel.main as cm
 
 import mue_maya_scripts.control as mue_ctrl
@@ -9,52 +16,103 @@ from .. import settings_attr as settings_attr
 def main(
         module_name,
         target,
-        ctrl_parent,
+        parent_target,
         naming,
         shape_size=(1, 1, 1),
         shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE):
-    if naming.is_left(target.name()):
-        module_name = "left_" + module_name
-    elif naming.is_right(target.name()):
-        module_name = "right_" + module_name
-    ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", ctrl_parent)
-    ctrl_shape_ =ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
-    constrain_S(ctrl_, target, ctrl_parent)
-    # ctrl のoffset, dst はどちらもじょいんとだから、いらない(はず)
-    #ctrl_parent_scale_inv_mat = _ctrl_parent_scale_inv_mat(ctrl_parent)
+
+    ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", parent_target)
+    ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
+    constrain_S(ctrl_, target, parent_target)
     constrain_R(ctrl_, target)
     constrain_T(ctrl_, target)
     ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
 
-    size = ctrl_shape.get_scale(ctrl_shape_, shape_name.value)
-    offset = ctrl_shape.get_offset(ctrl_shape_)
-    settings_attr.build_add_control_attr(
-        target,
-        ctrl_,
-        module_name,
-        ctrl_parent,
-        shape_name.value,
-        size,
-        offset)
 
+    if naming.is_left(target.name()):
+        module_name = "left_" + module_name
+    elif naming.is_right(target.name()):
+        module_name = "right_" + module_name    
+
+    settings = AddControlSettings()
+    parent_control = settings.get_parent_control(parent_target)
+    settings.build_data(
+        target=target,
+        rig_module="addControl",
+        module_name=module_name,
+        control = ctrl_.name(),
+        parent_control=parent_control,
+        controlled_target = target.name(),
+        parent_target=parent_target,
+        end_control=ctrl_.name(),
+        control_shape_name=shape_name.value)
+
+@dataclass
+class AddControlSettings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    control: str = "control"
+    parent_control: str = "parentControl"
+    target: str = "target"
+    parent_target: str = "parentTarget"
+    end_control: str = "endControl"
+    control_shape_name: str = "controlShapeName"
+
+    def build_data(
+        self,
+        target,
+        rig_module,
+        module_name,
+        control,
+        parent_control,
+        controlled_target: Union[str, list],
+        parent_target,
+        end_control,
+        control_shape_name):
+        if isinstance(controlled_target, list):
+            controlled_target = ",".join(controlled_target)
+        arg_values = list(locals().values())[2:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            target.addAttr(long_name, type="string")
+            target.plug(long_name).set(arg_value)
+
+
+    def get_parent_control(self, parent_target):
+        return parent_target.plug(self.end_control).get()
+
+
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            data[long_name] = target.plug(long_name).get()
+        return data
+        
     
-    
-def constrain_S(ctrl, target, ctrl_parent):
+def constrain_S(ctrl, target, parent_target):
     md = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_multiplyScaleCtrlCtrlParent_md"))
-    ctrl_parent.scale.connectTo(md.input1)
+    parent_target.scale.connectTo(md.input1)
     ctrl.scale.connectTo(md.input2)
     md.ox.connectTo(target.sx)
     md.oy.connectTo(target.sy)
     md.oz.connectTo(target.sz)
 
 
-def constrain_R(ctrl, target, attr_out_compose_mat_inv_ctrl_parent_scale=None):
+def constrain_R(ctrl, target, attr_out_compose_mat_inv_parent_target_scale=None):
     mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainR_mm"))
     ctrl.matrixSum.connectTo(mm.matrixIn[0])
 
     target_jo_inv = cm.E(target.jointOrient.get()).asM().inverse()    
-    if attr_out_compose_mat_inv_ctrl_parent_scale:
-        attr_out_compose_mat_inv_ctrl_parent_scale.connectTo(mm.matrixIn[1])
+    if attr_out_compose_mat_inv_parent_target_scale:
+        attr_out_compose_mat_inv_parent_target_scale.connectTo(mm.matrixIn[1])
         mm.matrixIn[2].set(target_jo_inv)
     else:
         mm.matrixIn[3].set(target_jo_inv)

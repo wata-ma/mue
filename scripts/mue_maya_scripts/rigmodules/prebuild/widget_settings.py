@@ -1,14 +1,10 @@
 from pathlib import Path
-import os
 import json
 
-from maya import cmds
 try:
   from PySide6 import QtWidgets
 except ImportError:
   from PySide2 import QtWidgets
-
-import cymel.main as cm
 
 
 from . import naming_settings
@@ -89,6 +85,8 @@ class Widget(QtWidgets.QWidget):
             self.__initialize_value()
         except:
            pass
+        
+        self.__save_dir_path()
 
     def __initialize_value(self):
          with open(Path(__file__).parent / "ui_data.json", "r" ) as f:
@@ -101,7 +99,18 @@ class Widget(QtWidgets.QWidget):
          self.__naming_settings_file_path_box.setText(data["name_settings_path"])
 
 
-
+    def __save_dir_path(self):
+      data = {
+         "dir_path": self.__dir_path_box.text(),
+      }
+      data_path = Path(__file__).parent.parent / "settings_path.json"
+      with open(data_path, "w", encoding="utf-8") as f:
+         json.dump(
+               data,
+               f,
+               indent=4,
+               ensure_ascii=False)
+         
 
     def __on_select_dir_clicked(self):
         path = QtWidgets.QFileDialog.getExistingDirectory(
@@ -112,6 +121,7 @@ class Widget(QtWidgets.QWidget):
 
         if path:  # キャンセルされていなければ
            self.__dir_path_box.setText(path)
+           self.__save_dir_path()
 
     @property
     def token_style(self):
@@ -203,7 +213,7 @@ def save_ui_data(
       right_token_index,
       token_style_index,
       naming_settings_file_path):
-    import json
+
     data = {
         "dir_path": dir_path,
         "character_name": character_name,

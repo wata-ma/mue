@@ -16,6 +16,10 @@ def create_sdk_driver_control(target_chain_root, target_parent, naming):
         target_name = "left_hand_driver"
     elif naming.is_right(target_chain_root.name()):
         target_name = "right_hand_sdk_driver"
+    else:
+        target_name = "hand_sdk_driver"
+            
+    
     sdk_driver_target = cm.O(cmds.createNode("transform", name=target_name))
     cmds.matchTransform(sdk_driver_target, target_parent ,position=True, rotation=True)
     sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)

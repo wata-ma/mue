@@ -10,6 +10,7 @@ from pathlib import Path
 from . import widget_build_rig_skeleton
 from . import widget_settings
 from . import naming
+
 class Widget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(Widget, self).__init__(*args, **kwargs)

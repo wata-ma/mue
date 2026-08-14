@@ -4,6 +4,7 @@ from pathlib import Path
 import maya.cmds as cmds
 
 import cymel.main as cm
+from mue_maya_scripts import control
 
 from . import settings_attr
 from .. import control_shape
@@ -18,20 +19,26 @@ def main(root_rig, settings_dir: Path = Path("D:\mue-maya-scripts\samples\settin
 
     chain_file_path = rig_module_settings_dir / ("chain.json")
     chain_file_path.touch(exist_ok=True)
-    _clear_export_file(add_control_file_path)
-    _clear_export_file(chain_file_path)
+    
+    hand_file_path = rig_module_settings_dir / ("left_hand.json")
+    hand_file_path.touch(exist_ok=True)
+    
+    clear_export_file(add_control_file_path)
+    clear_export_file(chain_file_path)
+    clear_export_file(hand_file_path)
     scene_axis_is_y = cmds.upAxis(q=True, axis=True) == "y"
     for target in cmds.ls(root_rig, dag=True, type="joint"):
         target = cm.O(target)
         if not settings_attr.has_settings_attr(target):
             continue
-        shape_name = target.controlShape.get()
-        control_shape_ = cmds.listRelatives(target.control.get(), children=True, shapes=True)[0]
-        shape_size = control_shape.get_scale(cm.O(control_shape_), shape_name)
-        shape_offset = control_shape.get_offset(cm.O(control_shape_))
-        if scene_axis_is_y:
-            shape_name = shape_name.replace("_y", "_z")
         if target.rigModule.get() == "addControl":
+            shape_name = target.controlShapeName.get()
+            control_shape_ = cmds.listRelatives(target.control.get(), children=True, shapes=True)[0]
+            shape_size = control_shape.get_scale(cm.O(control_shape_), shape_name)
+            shape_offset = control_shape.get_offset(cm.O(control_shape_))
+            if scene_axis_is_y:
+                shape_name = shape_name.replace("_y", "_z")
+
             _export_add_control_data(
                 add_control_file_path,
                 "_mue",
@@ -50,6 +57,30 @@ def main(root_rig, settings_dir: Path = Path("D:\mue-maya-scripts\samples\settin
                 target.moduleName.get(),
                 target.targets.get().split(","),
                 target.parentTarget.get())
+        
+        elif target.moduleName.get() == "left_hand":
+            scale_ls = []
+            offset_ls = []
+            for control in target.controls.get().split(","):
+                shape = cm.O(control).shapes()[0]
+                scale = control_shape.get_scale(shape, target.controlShapeName.get())
+                offset = control_shape.get_offset(shape)
+                scale_ls.append(scale)
+                offset_ls.append(offset)
+    
+            _export_hand_data(
+                hand_file_path,
+                "_mue",
+                "_ctrl",
+                target.moduleName.get(),
+                target.rootTarget.get(),
+                target.endTarget.get(),
+                target.parentTarget.get(),
+                target.controlShapeName.get(),
+                scale_ls,
+                offset_ls
+                
+            )
         print(f"{target.moduleName.get()} rig module was exported.")
 
 
@@ -74,7 +105,7 @@ def _export_add_control_data(
         "control_scale": control_scale,
         "control_offset": control_offset
     }
-    _export(rig_settings_path, module_name, module_data)
+    export_data(rig_settings_path, module_name, module_data)
 
 def _export_chain_data(
     rig_settings_path: str,
@@ -99,28 +130,49 @@ def _export_chain_data(
         "parent_target": parent_target,
         
     }
-    _export(rig_settings_path, module_name, module_data)
+    export_data(rig_settings_path, module_data)
 
-def _export(rig_settings_path, module_name, module_data):
+def _export_hand_data(
+    rig_settings_path: str,
+    target_suffix: str,
+    control_suffix: str,
+    module_name: str,
+    root_target,
+    end_target,
+    parent_target: str,
+    control_shape_name,
+    control_shape_scale_list,
+    control_shape_offset_list):
+    # modify data for ue node 
+    parent_target = parent_target.replace("_mue", "")
+    module_data = {
+        "rig_module": "hand",
+        "module_name": module_name,
+        "control_suffix": control_suffix,
+        "target": root_target.replace(target_suffix, ""),
+        "end_target": end_target.replace(target_suffix, ""),
+        "parent_target": parent_target,
+        "control_shape_name": control_shape_name,
+        "control_shape_scale_list": control_shape_scale_list,
+        "control_shape_offset_list": control_shape_offset_list
+    }
+    export_data(rig_settings_path, module_data)
+
+def export_data(rig_settings_path, module_data):
     try:
         # 既存ファイルを読む
         with open(rig_settings_path, "r", encoding="utf-8") as f:
             file = json.load(f)
-        target = module_data.get("target") or module_data["targets"][0]
-        for key, value in list(file["modules"].items()):
-            if value.get("target") == target:
-                del file["modules"][key]
-                break
+
     except (FileNotFoundError, json.JSONDecodeError):
         # 初回生成
         file = {
-            "modules": {}
+            "modules": []
         }
-    # 同じtargetを持つモジュールを削除
-
 
     # module追加
-    file["modules"][module_name] = module_data
+    file["modules"].append(module_data)
+
     # 保存
     with open(rig_settings_path, "w", encoding="utf-8") as f:
         json.dump(
@@ -130,6 +182,6 @@ def _export(rig_settings_path, module_name, module_data):
             ensure_ascii=False
         )
         
-def _clear_export_file(path):
+def clear_export_file(path):
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"modules": {}}, f, indent=4)
+        json.dump({"modules": []}, f, indent=4)

@@ -1,17 +1,18 @@
+from dataclasses import dataclass, fields
+
 from maya import cmds
 
 import cymel.main as cm
 
-from mue_maya_scripts.rigutils import joint_chain
-from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
-from ..prebuild import naming
-import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
-import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
-import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
-
 from . import controls as mue_arm_ctrls
+from ..prebuild import naming
+from ...constants import PrimaryAxis, SecondaryAxis
+from ...rigutils import joint_chain
+from ...riggimmicks import fkChain as mue_fk_chain
+from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
+from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
 
-from .. import settings_attr
+
 def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
     
     if naming.is_left(targets[0].name()):
@@ -20,7 +21,7 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
         module_name = "right_arm"
     else:
         module_name = "arm"
-    settings_attr.build_chain_attr(targets, target_parent, module_name)
+    
     grp_setup_name = module_name + "_setup_grp"
     grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
     cmds.matchTransform(grp_setup, target_parent)
@@ -32,7 +33,8 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     # Setup fk
     # ----------------------------------------------------------------
     ctrls_fk = mue_arm_ctrls.create_fk(*targets, target_parent)
-    mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, naming)
+    control_shape_name = "octagon"
+    mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, naming, control_shape_name)
     mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     setup_fk(targets_fk, ctrls_fk, target_parent)
@@ -49,6 +51,73 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
 
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
+    
+    settings = ArmSettings()
+    settings.build_data(
+        targets[-1],
+        "arm",
+        module_name,
+        [ctrl.name() for ctrl in ctrls_fk],
+        settings.get_parent_control(target_parent),
+        [jnt.name() for jnt in targets],
+        target_parent.name(),
+        ctrls_fk[-1].name(),
+        control_shape_name
+    )
+
+
+@dataclass
+class ArmSettings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    fk_controls: str = "fkControl"
+    parent_control: str = "parentControl"
+    target: str = "target"
+    parent_target: str = "parentTarget"
+    end_control: str = "endControl"
+    fk_control_shape_name: str = "fkControlShapeName"
+        
+
+    def build_data(
+        self,
+        end_target,
+        
+        rig_module,
+        module_name,
+        fk_controls: list,
+        parent_control,
+        controlled_target: list,
+        parent_target,
+        end_control,
+        fk_control_shape_name):
+        
+        fk_controls =  ",".join(fk_controls)
+        controlled_target = ",".join(controlled_target)
+        
+        arg_values = list(locals().values())[2:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            end_target.addAttr(long_name, type="string")
+            end_target.plug(long_name).set(arg_value)
+
+
+    def get_parent_control(self, parent_target):
+        return parent_target.plug(self.end_control).get()
+
+
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            data[long_name] = target.plug(long_name).get()
+        return data
 
 def _duplicate_joint_chain(joint_chain, suffix):
     rig_joint_chain = []

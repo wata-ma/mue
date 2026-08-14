@@ -1,4 +1,4 @@
-from enum import Enum
+from dataclasses import dataclass, fields
 
 from maya import cmds
 
@@ -18,7 +18,14 @@ from . import controls as mue_legfoot_ctrls
 # TODO: foot ik scale
 
 
-def main(targets, target_toe, target_heel, ctrl_parent, naming: naming.Naming, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
+def main(
+    targets,
+    target_toe,
+    target_heel,
+    parent_target,
+    naming: naming.Naming,
+    primary_axis: PrimaryAxis,
+    secondary_axis: SecondaryAxis):
     """
     targets はroot, mid, end, ball
     """
@@ -30,7 +37,7 @@ def main(targets, target_toe, target_heel, ctrl_parent, naming: naming.Naming, p
         grp_setup_name = "right_leg_setup_grp"
         
     grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
-    cmds.matchTransform(grp_setup, ctrl_parent)
+    cmds.matchTransform(grp_setup, parent_target)
 
     # ----------------------------------------------------------------
     # Setup fk
@@ -38,18 +45,19 @@ def main(targets, target_toe, target_heel, ctrl_parent, naming: naming.Naming, p
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], grp_setup)
 
-    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], ctrl_parent)
-    mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, naming=naming)
+    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], parent_target)
+    fk_control_shape_name = "octagon"
+    mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, naming=naming, control_shape_name=fk_control_shape_name)
     mue_legfoot_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_legfoot_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
-    setup_fk(targets_fk, ctrls_fk, ctrl_parent)
+    setup_fk(targets_fk, ctrls_fk, parent_target)
 
     # ----------------------------------------------------------------
     # Setup ik
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], grp_setup)
-    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], ctrl_parent)
+    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target)
     ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
     ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3], naming)
     for ctrl_foot in ctrls_ik_foot:
@@ -67,6 +75,81 @@ def main(targets, target_toe, target_heel, ctrl_parent, naming: naming.Naming, p
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
+
+    
+    if naming.is_left(targets[0].name()):
+        module_name = "left_legFoot"
+    elif naming.is_right(targets[0].name()):
+        module_name = "right_legFoot"
+    else:
+        module_name = "legFoot"
+
+    settings = LegFootSettings()
+    settings.build_data(
+        targets[-1],
+        "legFoot",
+        module_name,
+        [ctrl.name() for ctrl in ctrls_fk],
+        settings.get_parent_control(parent_target),
+        [jnt.name() for jnt in targets],
+        parent_target.name(),
+        ctrls_fk[-1].name(),
+        fk_control_shape_name
+    )
+
+
+@dataclass
+class LegFootSettings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    fk_controls: str = "fkControl"
+    parent_control: str = "parentControl"
+    target: str = "target"
+    parent_target: str = "parentTarget"
+    end_control: str = "endControl"
+    fk_control_shape_name: str = "fkControlShapeName"
+        
+
+    def build_data(
+        self,
+        end_target,
+        
+        rig_module,
+        module_name,
+        fk_controls: list,
+        parent_control,
+        controlled_target: list,
+        parent_target,
+        end_control,
+        fk_control_shape_name):
+        
+        fk_controls =  ",".join(fk_controls)
+        controlled_target = ",".join(controlled_target)
+        
+        arg_values = list(locals().values())[2:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            end_target.addAttr(long_name, type="string")
+            end_target.plug(long_name).set(arg_value)
+
+
+    def get_parent_control(self, parent_target):
+        return parent_target.plug(self.end_control).get()
+
+
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            data[long_name] = target.plug(long_name).get()
+        return data
 
 def _duplicate_joint_chain(joint_chain, suffix):
     rig_joint_chain = []

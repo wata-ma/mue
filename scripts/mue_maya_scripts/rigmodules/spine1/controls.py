@@ -15,7 +15,7 @@ def create_ik(root_ik_jnt, end_ik_jnt, driven_parent):
     return root_ik_ctrl, end_ik_ctrl
 
 
-def apply_curves_to_fk(controller_chain, naming):
+def apply_curves_to_fk(controller_chain, naming, curve_name):
     scale_values = []
     ctrl_root = controller_chain[0]
     ctrl_end = controller_chain[-1]
@@ -26,8 +26,8 @@ def apply_curves_to_fk(controller_chain, naming):
         scale_value = dist_up * scale_multiplier
         scale_values.append(scale_value)
     for scale_value, ctrl in zip(scale_values, controller_chain):
-        ctrl_shape.apply_to_control(ctrl, "cuboid_flat", naming, (scale_value, dist_root_end, dist_root_end))
-    ctrl_shape.apply_to_control(controller_chain[-1], "cuboid_flat", naming, (scale_values[-1], scale_values[-1] * 2, scale_values[-1] * 2))
+        ctrl_shape.apply_to_control(ctrl, curve_name, naming, (scale_value, dist_root_end, dist_root_end))
+    ctrl_shape.apply_to_control(controller_chain[-1], curve_name, naming, (scale_values[-1], scale_values[-1] * 2, scale_values[-1] * 2))
 
 
 def apply_curves_to_ik(ctrl_root, ctrl_end, naming):

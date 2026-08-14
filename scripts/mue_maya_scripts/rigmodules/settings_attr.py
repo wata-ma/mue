@@ -36,36 +36,43 @@ def build_add_control_attr(
     target.addAttr("control", type="string", hidden=False)
     target.addAttr("parentTarget", type="string", hidden=False)
     
-    target.addAttr("controlShape", type="string", hidden=False)
-    target.addAttr("controlScale", type="double3", hidden=False)
-    target.addAttr("controlOffset", type="double3", hidden=False)
+    target.addAttr("controlShapeName", type="string", hidden=False)
+
 
     target.moduleName.set(module_name)
     target.target.set(target.name())
     target.control.set(control.name())
     target.parentTarget.set(parent_control)
-    target.controlShape.set(ctrl_shape_name)
-    target.controlScaleX.set(ctrl_shape_scale[0])
-    target.controlScaleY.set(ctrl_shape_scale[1])
-    target.controlScaleZ.set(ctrl_shape_scale[2])
-    target.controlOffsetX.set(ctrl_shape_offset[0])
-    target.controlOffsetY.set(ctrl_shape_offset[1])
-    target.controlOffsetZ.set(ctrl_shape_offset[2])
+    target.controlShapeName.set(ctrl_shape_name)
+
+def build_finger_attr(
+    module_name,
+    targets,
+    controls, 
+    parent_target,
+    control_shape_name,
+    control_suffix):
+    root_target, end_target = targets[0], targets[-1]
+    build_common_attr(root_target, "hand")
+    root_target.addAttr("moduleName", type="string", hidden=False)
+    root_target.addAttr("rootTarget", type="string", hidden=False)
+    root_target.addAttr("endTarget", type="string", hidden=False)        
+    root_target.addAttr("parentTarget", type="string", hidden=False)
+    root_target.addAttr("controlShapeName", type="string", hidden=False)
+    root_target.addAttr("controlSuffix", type="string", hidden=False)
+    root_target.addAttr("controls", type="string")
+    
+    root_target.moduleName.set(module_name)
+    root_target.rootTarget.set(root_target.name())
+    root_target.endTarget.set(end_target.name())
+    root_target.parentTarget.set(parent_target.name())
+    root_target.controlShapeName.set(control_shape_name)
+    root_target.controlSuffix.set(control_suffix)
+
+    
+    root_target.controls.set(",".join([control.name() for control in controls]))
 
 
-def build_spine_attr(targets, fk_controls, ik_controls, parent_target):
-    build_common_attr(targets[0], "chain")
-    targets[0].addAttr("moduleName", type="string", hidden=False)
-    targets[0].addAttr("targets", type="string", hidden=False)
-    targets[0].addAttr("fkControls", type="string", hidden=False)
-    targets[0].addAttr("ikControls", type="string", hidden=False)        
-    targets[0].addAttr("parentTarget", type="string", hidden=False)
-    
-    targets[0].addAttr("fkControlShapes", type="string", hidden=False)
-    targets[0].addAttr("controlScale", type="double3", hidden=False)
-    targets[0].addAttr("controlOffset", type="double3", hidden=False)
-    
-    
 def build_chain_attr(targets, parent_target, module_name):
     build_common_attr(targets[0], "chain")
     targets[0].addAttr("moduleName", type="string", hidden=False)
@@ -91,6 +98,18 @@ def has_settings_attr(target) -> bool:
 
 def add_mue_settings_attr(target):
     target.addAttr(_mue_settings_attr(), type="message", hidden=False)
+
+
+def add_end_control_attr(target):
+    target.addAttr("endControl", type="string", hidden=False)
+
+
+def set_end_control_attr(target, end_control):
+    target.endControl.set(end_control.name())
+
+
+def get_end_control_attr(target) -> str:
+    return target.endControl.get()
 
 
 def add_rig_module_attr(target):

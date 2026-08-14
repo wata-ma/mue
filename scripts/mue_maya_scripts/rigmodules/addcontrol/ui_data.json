@@ -1,12 +1,12 @@
 {
-    "module_name": "upperbody",
-    "target": "upperBody_mue",
+    "module_name": "lowerBody",
+    "target": "lowerBody_mue",
     "parent_target": "hips_mue",
-    "curve_name": 0,
+    "curve_name": 7,
     "curve_size": [
         20.0,
         20.0,
         20.0
     ],
-    "curve_size_presets": 1
+    "curve_size_presets": 3
 }

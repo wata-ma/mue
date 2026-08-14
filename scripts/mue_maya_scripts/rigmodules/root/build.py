@@ -1,9 +1,16 @@
+
+    
+from dataclasses import dataclass, fields
+from typing import Union
+
+
 import maya.cmds as cmds
 import cymel.main as cm
 
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
 
+from .. import settings_attr
 
 def main(inf_grp: cm.nt.Transform, naming):
     ctrls_root = mue_ctrl.create_controls_root()
@@ -41,3 +48,54 @@ def main(inf_grp: cm.nt.Transform, naming):
     md1.ox.connectTo(inf_grp.sx)
     md1.oy.connectTo(inf_grp.sy)
     md1.oz.connectTo(inf_grp.sz)
+
+    settings = RootSettings()
+    settings.build_data(
+        target=inf_grp,
+        rig_module="root",
+        module_name="root",
+        controls = [ctrl_root.name(), ctrl_global.name(), ctrl_local.name()],
+        controlled_target = inf_grp.name(),
+        end_control=ctrl_local.name())
+
+
+
+
+@dataclass
+class RootSettings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    control: str = "control"
+    target: str = "target"
+    end_control: str = "endControl"
+
+    def build_data(
+        self,
+        target,
+        rig_module,
+        module_name,
+        controls,
+        controlled_target,
+        end_control):
+        controls = ",".join(controls)
+        arg_values = list(locals().values())[2:]
+
+        
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            target.addAttr(long_name, type="string")
+            target.plug(long_name).set(arg_value)
+
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            data[long_name] = target.plug(long_name).get()
+        return data

@@ -1,9 +1,14 @@
+    
+from dataclasses import dataclass, fields
+from typing import Union
+
+
 from maya import cmds
 
-import mue_maya_scripts.riggimmicks.aim as mue_aim
 from . import controls as mue_clavicle_ctrls
 from ... import control_shape
-from .. import settings_attr
+from ...riggimmicks import aim as mue_aim
+
 
 def main(target_root, target_end, target_parent, naming):
     if naming.is_left(target_root.name()):
@@ -16,21 +21,71 @@ def main(target_root, target_end, target_parent, naming):
     ctrl_root, ctrl_end = mue_clavicle_ctrls.create(target_root, target_end, target_parent)
     root_shape_name = "cuboid_flat"
     end_shape_name = "cuboid_tall"
-    root_shape, end_shape = mue_clavicle_ctrls.apply_curves(ctrl_root, ctrl_end, naming, root_shape_name, end_shape_name)
+    mue_clavicle_ctrls.apply_curves(ctrl_root, ctrl_end, naming, root_shape_name, end_shape_name)
     cmds.matchTransform(ctrl_end.offset, target_root, rotation=True)
     cmds.makeIdentity(ctrl_end.offset, apply=True)
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     mue_aim.build(ctrl_root, ctrl_end, target_root, target_parent, ctrl_end.twist)
     
-    root_shape_scale = control_shape.get_scale(root_shape, root_shape_name)
+    settings = ClavicleSettings()
+    parent_control = settings.get_parent_control(target_parent)
+    settings.build_data(
+        target_root=target_root,
+        rig_module="clavicle",
+        module_name=module_name,
+        controls = [ctrl_root.name(), ctrl_end.name()],
+        parent_control=parent_control,
+        controlled_target = target_root.name(),
+        parent_target=target_parent,
+        end_control=ctrl_end.name(),
+        control_shape_name=root_shape_name)
 
-    settings_attr.build_add_control_attr(
+@dataclass
+class ClavicleSettings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    controls: str = "control"
+    parent_control: str = "parentControl"
+    target: str = "target"
+    parent_target: str = "parentTarget"
+    end_control: str = "endControl"
+    control_shape_name: str = "controlShapeName"
+
+
+    def build_data(
+        self,
         target_root,
-        ctrl_root,
+        rig_module,
         module_name,
-        target_parent,
-        root_shape_name,
-        root_shape_scale,
-        [0, 0, 0]
-    )
-    
+        controls,
+        parent_control,
+        controlled_target: str,
+        parent_target,
+        end_control,
+        control_shape_name):
+        
+        controls = ",".join(controls)
+        arg_values = list(locals().values())[2:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            target_root.addAttr(long_name, type="string")
+            target_root.plug(long_name).set(arg_value)
+
+
+    def get_parent_control(self, parent_target):
+        return parent_target.plug(self.end_control).get()
+
+
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            data[long_name] = target.plug(long_name).get()
+        return data

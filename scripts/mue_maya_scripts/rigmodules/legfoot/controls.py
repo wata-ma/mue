@@ -14,18 +14,18 @@ def create_fk(target_root, target_mid, target_end, target_ball, target_parent):
     return mue_ctrl.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
 
 
-def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, ctrl_ball, naming, primary_axis="POSITIVE_X"):
+def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, ctrl_ball, naming, control_shape_name):
     scale_multiplier = 0.8 * 1/2
     
     dist_up = mue_transform.get_distance(ctrl_root, ctrl_mid)
     scale_value = dist_up * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_root, control_shape_name, naming, (scale_value, scale_value, scale_value))
 
     dist_lw = mue_transform.get_distance(ctrl_mid, ctrl_end)
     scale_value = dist_lw * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_mid, "octagon", naming, (scale_value, scale_value, scale_value))
-    ctrl_shape.apply_to_control(ctrl_end, "octagon", naming, (scale_value, scale_value, scale_value))
-    ctrl_shape.apply_to_control(ctrl_ball, "octagon", naming, (scale_value * 1/2, scale_value * 1/2, scale_value * 1/2))
+    ctrl_shape.apply_to_control(ctrl_mid, control_shape_name, naming, (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_end, control_shape_name, naming, (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_ball, control_shape_name, naming, (scale_value * 1/2, scale_value * 1/2, scale_value * 1/2))
 
 
 def create_ik(target_root, target_mid, target_end, target_parent):
