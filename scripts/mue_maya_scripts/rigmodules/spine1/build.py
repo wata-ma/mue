@@ -175,16 +175,28 @@ class SpineSettings:
             target.plug(long_name).set(arg_value)
 
 
+    def get_fk_control_shape_name(self, target):
+        return target.plug(self.fk_control_shape_name).get()
+    
+    
     def get_parent_control(self, parent_target):
         return parent_target.plug(self.end_control).get()
 
-
+    
+    def get_fk_control(self, target) -> str:
+        return target.plug(self.fk_controls).get()
+    
+    
     def get_data(self, target):
         data = {}
         for field in fields(self):
             long_name = getattr(self, field.name)
-            data[long_name] = target.plug(long_name).get()
+            value = target.plug(long_name).get()
+            if "," in value:
+                value = value.split(",")
+            data[long_name] = value
         return data
+
 
 def constrain_S_x(jnt_parent, ctrl_fk, jnt_ik, jnt, ctrl_fk_child_parent_scale=None):
     # To spine01_rig and spine02_rig_fk_ctrl_crl_parent

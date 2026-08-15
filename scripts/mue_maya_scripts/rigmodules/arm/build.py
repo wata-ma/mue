@@ -108,7 +108,15 @@ class ArmSettings:
             end_target.plug(long_name).set(arg_value)
 
 
-    def get_parent_control(self, parent_target):
+    def get_fk_control_shape_name(self, target) -> str:
+        return target.plug(self.fk_control_shape_name).get()
+
+
+    def get_fk_controls(self, target) -> str:
+        return target.plug(self.fk_controls).get()
+
+
+    def get_parent_control(self, parent_target) -> str:
         return parent_target.plug(self.end_control).get()
 
 
@@ -116,8 +124,12 @@ class ArmSettings:
         data = {}
         for field in fields(self):
             long_name = getattr(self, field.name)
-            data[long_name] = target.plug(long_name).get()
+            value = target.plug(long_name).get()
+            if "," in value:
+                value = value.split(",")
+            data[long_name] = value
         return data
+    
 
 def _duplicate_joint_chain(joint_chain, suffix):
     rig_joint_chain = []

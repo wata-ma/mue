@@ -56,7 +56,8 @@ def main(inf_grp: cm.nt.Transform, naming):
         module_name="root",
         controls = [ctrl_root.name(), ctrl_global.name(), ctrl_local.name()],
         controlled_target = inf_grp.name(),
-        end_control=ctrl_local.name())
+        end_control=ctrl_local.name(),
+        control_shape_name="octagon")
 
 
 
@@ -75,6 +76,7 @@ class RootSettings:
     control: str = "control"
     target: str = "target"
     end_control: str = "endControl"
+    control_shape_name: str = "controlShapeName"
 
     def build_data(
         self,
@@ -82,20 +84,29 @@ class RootSettings:
         rig_module,
         module_name,
         controls,
-        controlled_target,
-        end_control):
-        controls = ",".join(controls)
+        controlled_target: str,
+        end_control,
+        control_shape_name):
+        controls =  ",".join(controls)
         arg_values = list(locals().values())[2:]
-
-        
         for field, arg_value in zip(fields(self), arg_values):
             long_name = getattr(self, field.name)
             target.addAttr(long_name, type="string")
             target.plug(long_name).set(arg_value)
 
+    def get_controls(self, target) -> str:
+        return target.plug(self.control).get()
+
+    def get_control_shape_name(self, target) -> str:
+        return target.plug(self.control_shape_name).get()
+
     def get_data(self, target):
         data = {}
         for field in fields(self):
             long_name = getattr(self, field.name)
-            data[long_name] = target.plug(long_name).get()
+            value = target.plug(long_name).get()
+            if "," in value:
+                value = value.split(",")
+            data[long_name] = value
         return data
+    

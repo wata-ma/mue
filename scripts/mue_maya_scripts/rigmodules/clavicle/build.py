@@ -37,7 +37,7 @@ def main(target_root, target_end, target_parent, naming):
         parent_control=parent_control,
         controlled_target = target_root.name(),
         parent_target=target_parent,
-        end_control=ctrl_end.name(),
+        end_control=ctrl_root.name(),
         control_shape_name=root_shape_name)
 
 @dataclass
@@ -79,7 +79,15 @@ class ClavicleSettings:
             target_root.plug(long_name).set(arg_value)
 
 
-    def get_parent_control(self, parent_target):
+    def get_controls(self, target) -> str:
+        return target.plug(self.controls).get()
+
+
+    def get_control_shape_name(self, target) -> str:
+        return target.plug(self.control_shape_name).get()
+
+
+    def get_parent_control(self, parent_target) -> str:
         return parent_target.plug(self.end_control).get()
 
 
@@ -87,5 +95,8 @@ class ClavicleSettings:
         data = {}
         for field in fields(self):
             long_name = getattr(self, field.name)
-            data[long_name] = target.plug(long_name).get()
+            value = target.plug(long_name).get()
+            if "," in value:
+                value = value.split(",")
+            data[long_name] = value
         return data
