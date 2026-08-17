@@ -246,6 +246,35 @@ def mue_chain(
     controller.set_pin_default_value(f'{chain_backwards_node}.End Bone Name', f'{end_target_name}', False)
     return chain_spawn_node, chain_forwards_node, chain_backwards_node
 
+
+def mue_hand(
+    controller,
+    module_name,
+    root_target_name_ls,
+    end_target_name_ls,
+    parent_control,
+    column_index,
+    control_shape_scale_ls: list[list]):
+    i = column_index
+    hand_spawn = []
+    for root_target, end_target in zip(root_target_name_ls, end_target_name_ls, control_shape_scale_ls):
+        # Construction
+        chain_spawn_node = f"{module_name}_spawn{i}"
+        controller.add_external_function_reference_node(
+            '/MUE_UE/FunctionLibrary.FunctionLibrary_C',
+            'mue_chain_spawn',
+            unreal.Vector2D(i*NODE_SPACING_X, CONSTRUCTION_Y),
+            chain_spawn_node)
+        hand_spawn.append(chain_spawn_node)
+        controller.set_pin_default_value(f'{chain_spawn_node}.Root Bone Name', f'{root_target}', False)
+        controller.set_pin_default_value(f'{chain_spawn_node}.End Bone Name', f'{end_target}', False)
+        controller.set_pin_default_value(f'{chain_spawn_node}.Parent Control Name', f'{parent_control}', False)
+        controller.set_pin_default_value(f'{chain_spawn_node}.Control Suffix', '_ctrl', False)
+        controller.set_pin_default_value(f'{chain_spawn_node}.Control Suffix', '_ctrl', False)
+                
+        
+    controller.collapse_nodes(hand_spawn, '')
+
 def finalize(rig):
     # Compile / Init / Blueprint Compile
     rig.recompile_vm()
@@ -298,15 +327,7 @@ def _import_rig_module_data(settings_dir = Path("D:/mue-maya-scripts/samples/set
         with open(json_path, encoding="utf-8") as f:
             file = json.load(f)
 
-        for name, module in file["modules"].items():
-
-            # 同名モジュールチェック
-            if name in all_modules:
-                raise RuntimeError(
-                    f"Duplicate module name: {name}\n"
-                    f"File: {json_path}"
-                )
-
+        for module in file["modules"]:
             all_modules[name] = module
 
     if len(all_modules) == 1:
