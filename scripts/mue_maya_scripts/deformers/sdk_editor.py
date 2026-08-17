@@ -8,14 +8,14 @@ import cymel.main as cm
 from mue_maya_scripts.rigmodules import ui
 
 
-def get_sdk_nodes(driven_node, t=False, r=False, s=False):
-    if t:
+def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_attr_s=False):
+    if driven_attr_t:
         driven_attr_x = driven_node.tx
         plugin_blend_weighted = "mue_blendWeightedVector"
-    elif r:
+    elif driven_attr_r:
         driven_attr_x = driven_node.rx
         plugin_blend_weighted = "mue_blendWeightedRotate"
-    elif s:
+    elif driven_attr_s:
         driven_attr_x = driven_node.sx
         plugin_blend_weighted = "mue_blendWeightedScale"
 
