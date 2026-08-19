@@ -3,15 +3,15 @@ try:
 except ImportError:
   from PySide2 import QtWidgets
 
-from ..rigmodules import ui
-
+import maya.cmds as cmds
 
 import cymel.main as cm
 
-
-from ..rigutils import sdk as sdk
 from . import helper_joint as helper_joint
 from . import aux_joint
+from ..rigmodules import ui
+from ..rigutils import sdk as sdk
+
 
 class Widget(QtWidgets.QWidget):
     def __init__(self, parent=None, *args, **kwargs):
@@ -133,6 +133,9 @@ def init_rotation_driver_one_axis(
         driver_attr = driver_joint.ry
     elif driver_rz:
         driver_attr = driver_joint.rz
-
-    aux = aux_joint.create(aux_name, aux_helper)
+    
+    if cmds.objExists(aux_name):
+        aux = cm.O(aux_name)
+    else:
+        aux = aux_joint.create(aux_name, aux_helper)
     return sdk.initialize_sdk(driver_attr, aux, driven_s, driven_r, driven_t)

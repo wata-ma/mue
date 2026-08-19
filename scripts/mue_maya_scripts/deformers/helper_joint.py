@@ -17,14 +17,19 @@ def build_half_rot_joint(srcNode, dstNode: cm.nt.Joint = None, rx=False, ry=Fals
         return
 
     if rx:
-        dstNode = transform.duplicate(srcNode, name=srcNode.name() + "_half_rx")
-        src, dst = pb.outRotateX, dstNode.rotateX
+        suffix = "_half_rx"
+        src_plug, dst_plug = "outRotateX", "rx"
     elif ry:
-        dstNode = transform.duplicate(srcNode, name=srcNode.name() + "_half_ry")
-        src, dst = pb.outRotateY, dstNode.rotateY
+        suffix = "_half_ry"
+        src_plug, dst_plug = "outRotateY", "ry"
     elif rz:
-        dstNode = transform.duplicate(srcNode, name=srcNode.name() + "_half_rz")
-        src, dst = pb.outRotateZ, dstNode.rotateZ
+        suffix = "_half_rz"
+        src_plug, dst_plug = "outRotateZ", "rz"
+    dstNode = cm.O(cmds.createNode("joint", name=srcNode.name() + suffix))
+    cmds.matchTransform(dstNode, srcNode)
+    cmds.makeIdentity(dstNode, apply=True)
+    dstNode.setParent(cmds.listRelatives(srcNode, parent=True)[0])
+    src, dst = pb.plug(src_plug), dstNode.plug(dst_plug)
     src.connectTo(dst)
     srcNode.tx.connectTo(dstNode.tx)
     srcNode.ty.connectTo(dstNode.ty)
@@ -42,7 +47,10 @@ def build_bend_joint(target, bend_joint=None):
     if bend_joint:
         target_bend = bend_joint
     if not bend_joint:
-        target_bend = transform.duplicate(target.name(), target.name() + "_bend")
+        target_bend = cm.O(cmds.createNode("joint", name=target.name() + "_half_bend"))
+        cmds.matchTransform(target_bend, target)
+        cmds.makeIdentity(target_bend, apply=True)
+        target_bend.setParent(cmds.listRelatives(target, parent=True)[0])
     dr.to_bend(target_bend)
     return target_bend
 
@@ -58,6 +66,11 @@ def build_half_bend_joint(target, twist=False):
         _type_: _description_
     """
     dr = rotation.decompose(target)
-    target_bend = transform.duplicate(target.name(), target.name() + "_half_bend")
+    
+    target_bend = cm.O(cmds.createNode("joint", name=target.name() + "_half_bend"))
+    cmds.matchTransform(target_bend, target)
+    cmds.makeIdentity(target_bend, apply=True)
+    target_bend.setParent(cmds.listRelatives(target, parent=True)[0])
+    
     dr.to_half_bend(target_bend, twist)
     return target_bend
