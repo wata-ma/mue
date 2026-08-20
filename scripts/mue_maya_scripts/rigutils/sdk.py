@@ -154,7 +154,7 @@ def initialize_bend_driver(src_node, ry=False, rz=False) -> cm.Plug:
         return bend_driver.outBendH
 
 
-def initialize_bend_driven(bend_driver_out_bend, aux_joint, s=False, t=False):
+def initialize_bend_driven(bend_driver_out_bend, aux_joint, s=False, r=False, t=False):
     """ _three axis_
 
     Args:
@@ -169,6 +169,14 @@ def initialize_bend_driven(bend_driver_out_bend, aux_joint, s=False, t=False):
         mue_sdk.outVectorX.connectTo(aux_joint.sx)
         mue_sdk.outVectorY.connectTo(aux_joint.sy)
         mue_sdk.outVectorZ.connectTo(aux_joint.sz)
+    if r:
+        mue_sdk_name = aux_joint.name() + "_sdk_rotate"
+        mue_sdk = cm.O(cmds.createNode("mue_sdkRotate", name=mue_sdk_name))
+        bend_driver_out_bend.connectTo(mue_sdk.inputT)
+    
+        mue_sdk.outRotateX.connectTo(aux_joint.rx)
+        mue_sdk.outRotateY.connectTo(aux_joint.ry)
+        mue_sdk.outRotateZ.connectTo(aux_joint.rz)
     if t:
         mue_sdk_name = aux_joint.name() + "_sdk_pos"
         mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))

@@ -5,7 +5,7 @@ except ImportError:
 
 from ..rigmodules import ui
 
-
+import maya.cmds as cmds
 import cymel.main as cm
 
 
@@ -64,12 +64,15 @@ class Widget(QtWidgets.QWidget):
 
         self.btn_t = QtWidgets.QRadioButton("Translate")
         self.button_group_driven.addButton(self.btn_t, 0)
+        self.btn_r = QtWidgets.QRadioButton("Rotate")
+        self.button_group_driven.addButton(self.btn_r, 1)
         self.btn_s = QtWidgets.QRadioButton("Scale")
-        self.button_group_driven.addButton(self.btn_s, 1)
+        self.button_group_driven.addButton(self.btn_s, 2)
 
         layout_radio = QtWidgets.QHBoxLayout()
         layout_radio.addWidget(self.btn_t)
         self.btn_t.setChecked(True)
+        layout_radio.addWidget(self.btn_r)
         layout_radio.addWidget(self.btn_s)
         
         form_layout.addRow("Driven Attribute", layout_radio)
@@ -101,9 +104,15 @@ class Widget(QtWidgets.QWidget):
     def on_build_clicked(self):
         driver_node = cm.O(self.driver_node_line_edit.text())
         init_rotation_driver_three_axis(
-            driver_node, self.aux_joint_name_line_edit.text(), self.helper_joint_line_edit.text(),
-            driver_ry=self.btn_y_axis.isChecked(), driver_rz=self.btn_z_axis.isChecked(),
-            driven_s=self.btn_s.isChecked(), driven_t=self.btn_t.isChecked())
+            driver_node, 
+            self.aux_joint_name_line_edit.text(),
+            self.helper_joint_line_edit.text(),
+            driver_ry=self.btn_y_axis.isChecked(),
+            driver_rz=self.btn_z_axis.isChecked(),
+            
+            driven_s=self.btn_s.isChecked(),
+            driven_r=self.btn_r.isChecked(),
+            driven_t=self.btn_t.isChecked())
 
     
     def on_swap_side_clicked(self):
@@ -115,7 +124,15 @@ class Widget(QtWidgets.QWidget):
         )
 
 
-def init_rotation_driver_three_axis(driver_node, aux_name, aux_helper, driver_ry=False, driver_rz=False, driven_s=False, driven_t=False):
+def init_rotation_driver_three_axis(
+    driver_node,
+    aux_name,
+    aux_helper,
+    driver_ry=False,
+    driver_rz=False,
+    driven_s=False,
+    driven_r=False,
+    driven_t=False):
     """_summary_
 
     Args:
@@ -125,11 +142,15 @@ def init_rotation_driver_three_axis(driver_node, aux_name, aux_helper, driver_ry
         driver_ry (bool): _description_
         driver_rz (bool): _description_
         driven_s (bool): _description_
+        driven_r (bool): _description_
         driven_t (bool): _description_
 
     Returns:
         _type_: _description_
     """
-    aux = aux_joint.create(aux_name, aux_helper)
+    if cmds.objExists(aux_name):
+        aux = cm.O(aux_name)
+    else:
+        aux = aux_joint.create(aux_name, aux_helper)
     sdk_driver = sdk.initialize_bend_driver(driver_node, driver_ry, driver_rz)
-    return sdk.initialize_bend_driven(sdk_driver, aux, driven_s, driven_t)
+    return sdk.initialize_bend_driven(sdk_driver, aux, driven_s, driven_r, driven_t)
