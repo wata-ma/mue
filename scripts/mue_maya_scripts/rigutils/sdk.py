@@ -155,12 +155,21 @@ def initialize_bend_driver(src_node, ry=False, rz=False) -> cm.Plug:
 
 
 def initialize_bend_driven(bend_driver_out_bend, aux_joint, s=False, r=False, t=False):
-    """ _three axis_
+    """_summary_
 
     Args:
-        driver_attr (_type_): _description_
-        aux_joint (cm.nt.Joint): _description_
+        bend_driver_out_bend (_type_): _description_
+        aux_joint (_type_): _description_
+        s (bool, optional): _description_. Defaults to False.
+        r (bool, optional): _description_. Defaults to False.
+        t (bool, optional): _description_. Defaults to False.
+
+    Returns:
+        Union[cm.nt.Mue_sdkVector, cm.nt.Mue_sdkRotate]: _description_
     """
+
+    # add drivenAttr value
+
     if s:
         mue_sdk_name = aux_joint.name() + "_sdk_scale"
         mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
@@ -169,6 +178,8 @@ def initialize_bend_driven(bend_driver_out_bend, aux_joint, s=False, r=False, t=
         mue_sdk.outVectorX.connectTo(aux_joint.sx)
         mue_sdk.outVectorY.connectTo(aux_joint.sy)
         mue_sdk.outVectorZ.connectTo(aux_joint.sz)
+
+        
     if r:
         mue_sdk_name = aux_joint.name() + "_sdk_rotate"
         mue_sdk = cm.O(cmds.createNode("mue_sdkRotate", name=mue_sdk_name))
@@ -177,6 +188,8 @@ def initialize_bend_driven(bend_driver_out_bend, aux_joint, s=False, r=False, t=
         mue_sdk.outRotateX.connectTo(aux_joint.rx)
         mue_sdk.outRotateY.connectTo(aux_joint.ry)
         mue_sdk.outRotateZ.connectTo(aux_joint.rz)
+
+        
     if t:
         mue_sdk_name = aux_joint.name() + "_sdk_pos"
         mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
@@ -185,6 +198,9 @@ def initialize_bend_driven(bend_driver_out_bend, aux_joint, s=False, r=False, t=
         mue_sdk.outVectorX.connectTo(aux_joint.tx)
         mue_sdk.outVectorY.connectTo(aux_joint.ty)
         mue_sdk.outVectorZ.connectTo(aux_joint.tz)
+
+        
+    
     return mue_sdk
 
 ###############################

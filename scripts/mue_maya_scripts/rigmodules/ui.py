@@ -22,7 +22,7 @@ def get_maya_main_window():
     return widget
 
 
-def build_module_base_layout(widget, module_layout, on_set_clicked, on_build_clicked, on_swap_side_clicked=None):
+def build_module_base_layout(widget, module_layout, on_set_clicked, on_build_clicked, on_swap_side_clicked=None, set_button_name="Set"):
         base_layout = QtWidgets.QVBoxLayout()
 
         base_layout.addLayout(module_layout)
@@ -30,7 +30,8 @@ def build_module_base_layout(widget, module_layout, on_set_clicked, on_build_cli
         module_widget = ModuleButtonWidget(
             on_set_clicked,
             on_build_clicked,
-            on_swap_side_clicked
+            on_swap_side_clicked,
+            set_button_name
         )
 
         base_layout.addWidget(module_widget)
@@ -38,13 +39,13 @@ def build_module_base_layout(widget, module_layout, on_set_clicked, on_build_cli
 
 
 class ModuleButtonWidget(QtWidgets.QWidget):
-    def __init__(self, on_set_clicked, on_build_clicked, on_swap_side_clicked=None, *args, **kwargs):
+    def __init__(self, on_set_clicked, on_build_clicked, on_swap_side_clicked=None, set_button_name="Set", *args, **kwargs):
         super(ModuleButtonWidget, self).__init__(*args, **kwargs)
 
         main_layout = QtWidgets.QGridLayout()
         self.setLayout(main_layout)
 
-        set_button = QtWidgets.QPushButton("Set")
+        set_button = QtWidgets.QPushButton(set_button_name)
         set_button.clicked.connect(Callback(on_set_clicked))
         set_button.setSizePolicy(
                 QtWidgets.QSizePolicy.Expanding,

@@ -83,3 +83,7 @@ def isDagNode(node: str):
         "transform"
     ])  # よく使うものだけ。ライトとかは入れていない
     return cmds.nodeType(node) in dagNodeType
+
+
+def is_helper_joint(node):
+    return cmds.attributeQuery("helperJoint", node=node, exists=True)

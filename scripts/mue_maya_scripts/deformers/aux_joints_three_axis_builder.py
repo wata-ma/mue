@@ -3,14 +3,12 @@ try:
 except ImportError:
   from PySide2 import QtWidgets
 
-from ..rigmodules import ui
 
-import maya.cmds as cmds
 import cymel.main as cm
 
-
+from ..rigmodules import ui
 from ..rigutils import sdk as sdk
-from . import helper_joint as helper_joint
+from . import aux_joint_three_axis_rot_driver
 from . import aux_joint
 
 
@@ -22,25 +20,29 @@ class Widget(QtWidgets.QWidget):
         self.driver_node_line_edit = QtWidgets.QLineEdit()
         form_layout.addRow("Driver Node", self.driver_node_line_edit)
 
-        self.create_helper_button = QtWidgets.QPushButton("Create Aux Helper Joint")
-        self.create_helper_button.clicked.connect(ui.Callback(self.on_create_helper_button_clicked))
-        self.create_helper_button.setSizePolicy(
-                QtWidgets.QSizePolicy.Expanding,
-                QtWidgets.QSizePolicy.Fixed
-            )
-        form_layout.addRow(self.create_helper_button)
+        #################################################################################################################
+        # helper
+        #################################################################################################################
+        self.create_helper_node_box = QtWidgets.QCheckBox()
+        form_layout.addRow("Create Helper Node",self.create_helper_node_box)       
+        
+        self.twist_box = QtWidgets.QCheckBox()
+        form_layout.addRow("Twist",self.twist_box)
+        
+        self.parent_line_edit = QtWidgets.QLineEdit()
+        form_layout.addRow("Parent", self.parent_line_edit)
+        # Create Helper Node の状態に応じて切り替え
+        self.create_helper_node_box.toggled.connect(
+            self.twist_box.setEnabled
+        )
 
-        self.create_helper_no_twist_button = QtWidgets.QPushButton("Create Aux Helper No Twist Joint")
-        self.create_helper_no_twist_button.clicked.connect(ui.Callback(self.on_create_helper_no_twist_button_clicked))
-        self.create_helper_no_twist_button.setSizePolicy(
-                QtWidgets.QSizePolicy.Expanding,
-                QtWidgets.QSizePolicy.Fixed
-            )
-        form_layout.addRow(self.create_helper_no_twist_button)
+        
 
-        self.helper_joint_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Aux Helper Joint", self.helper_joint_line_edit)
-
+        # 初期状態
+        self.twist_box.setEnabled(False)
+        self.twist_box.setChecked(True)
+        self.parent_line_edit.setEnabled(True)
+        #################################################################################################################
         self.aux_joint_name_line_edit = QtWidgets.QLineEdit()
         form_layout.addRow("Aux Joint Name", self.aux_joint_name_line_edit)
         
@@ -77,44 +79,49 @@ class Widget(QtWidgets.QWidget):
         
         form_layout.addRow("Driven Attribute", layout_radio)
 
-        ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+        ui.build_module_base_layout(
+            self, form_layout,
+            self.on_set_clicked,
+            self.on_build_clicked,
+            self.on_swap_side_clicked,
+            set_button_name="Set Driver And Parent")
 
 
-    def on_create_helper_button_clicked(self):
-        driver_node = cm.O(self.driver_node_line_edit.text())
-        helper = helper_joint.build_half_bend_joint(driver_node, True)
-        self.helper_joint_line_edit.setText(helper.name())
-
-
-    def on_create_helper_no_twist_button_clicked(self):
-        driver_node = cm.O(self.driver_node_line_edit.text())
-        helper = helper_joint.build_half_bend_joint(driver_node, False)
-        self.helper_joint_line_edit.setText(helper.name())
 
 
     def on_set_clicked(self):
-        selection = cm.selection
-        if len(selection) == 1:
-            self.driver_node_line_edit.setText(selection[0].name())
-            return
-        self.driver_node_line_edit.setText(selection[0].name())
-        self.helper_joint_line_edit.setText(selection[1].name())
+        driver, parent = cm.selection
+        self.driver_node_line_edit.setText(driver.name())
+        self.parent_line_edit.setText(parent.name())
 
 
     def on_build_clicked(self):
+        # TODO: raise error if helper node already exists and create helper node box is checked.
         driver_node = cm.O(self.driver_node_line_edit.text())
-        init_rotation_driver_three_axis(
-            driver_node, 
-            self.aux_joint_name_line_edit.text(),
-            self.helper_joint_line_edit.text(),
-            driver_ry=self.btn_y_axis.isChecked(),
-            driver_rz=self.btn_z_axis.isChecked(),
-            
-            driven_s=self.btn_s.isChecked(),
-            driven_r=self.btn_r.isChecked(),
-            driven_t=self.btn_t.isChecked())
+        driver_ry = self.btn_y_axis.isChecked(),
+        driver_rz = self.btn_z_axis.isChecked(),
+        aux_name = self.aux_joint_name_line_edit.text()
+        parent = cm.O(self.parent_line_edit.text())        
+        create_helper_node = self.create_helper_node_box.isChecked()
+        twist = self.twist_box.isChecked()        
+        driven_s = self.btn_s.isChecked()
+        driven_r = self.btn_r.isChecked()
+        driven_t = self.btn_t.isChecked()            
 
-    
+        aux_joint_three_axis_rot_driver.build(
+            driver_node=driver_node,
+            driver_ry=driver_ry,
+            driver_rz=driver_rz,
+            aux_name=aux_name,
+            parent=parent,
+            create_helper_node=create_helper_node,
+            twist=twist,
+            driven_s=driven_s,
+            driven_r=driven_r,
+            driven_t=driven_t
+        )
+
+
     def on_swap_side_clicked(self):
         ui.swap_side_lineedits(
             (
@@ -122,35 +129,3 @@ class Widget(QtWidgets.QWidget):
                 self.target_parent_line_edit
             )
         )
-
-
-def init_rotation_driver_three_axis(
-    driver_node,
-    aux_name,
-    aux_helper,
-    driver_ry=False,
-    driver_rz=False,
-    driven_s=False,
-    driven_r=False,
-    driven_t=False):
-    """_summary_
-
-    Args:
-        driver_joint (cm.nt.Joint): _description_
-        aux_name (str): _description_
-        aux_helper (cm.nt.Joint): _description_
-        driver_ry (bool): _description_
-        driver_rz (bool): _description_
-        driven_s (bool): _description_
-        driven_r (bool): _description_
-        driven_t (bool): _description_
-
-    Returns:
-        _type_: _description_
-    """
-    if cmds.objExists(aux_name):
-        aux = cm.O(aux_name)
-    else:
-        aux = aux_joint.create(aux_name, aux_helper)
-    sdk_driver = sdk.initialize_bend_driver(driver_node, driver_ry, driver_rz)
-    return sdk.initialize_bend_driven(sdk_driver, aux, driven_s, driven_r, driven_t)

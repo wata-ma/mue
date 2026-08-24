@@ -1,6 +1,8 @@
 import cymel.main as cm
 from typing import Literal
 
+from . import aux_joint_three_axis_rot_driver
+
 
 def create_sdk_data_one_axis_rot_driver_pos_driven(sdk_node, driven_node, helper_node):
     driver_attr = sdk_node.inputT.source()
@@ -34,35 +36,32 @@ def create_sdk_data_one_axis_rot_driver_rot_driven(sdk_node, driven_node, helper
     return data
 
 
-def create_sdk_data_bend_driver_pos_driven(sdk_node, driven_node, helper_node, twist:bool):
-    bend_axis = get_bend_driver_axis(sdk_node)
-    data = {}
-    data["driverType"] = "bendDriver"
-    data["drivenAttr"] = "t"
+def create_sdk_data_bend_driver_pos_driven(aux, sdk_node):
+    settings = aux_joint_three_axis_rot_driver.SDKSettings()
+    data = settings.get_data(aux)
+    driver_axis = get_bend_driver_axis(sdk_node)
+    
+    data["driverAxis"] = driver_axis
     data["driverNode"] = get_three_axis_driver_node(sdk_node)
-    data["driverAxis"] = bend_axis
-    data["drivenNode"] = driven_node.name()
-    data["helperNode"] = helper_node.name()
-    data["keyTranslation"] = convert_key_vectors_for_ue(sdk_node, bend_axis)
-    data["keyT"] = convert_key_t_for_ue(sdk_node, bend_axis)
+    data["drivenAttr"] = "t"
+    data["keyTranslation"] = convert_key_vectors_for_ue(sdk_node, driver_axis)
+    data["keyT"] = convert_key_t_for_ue(sdk_node, driver_axis)
     data["axisOrient"] = get_axis_orient(sdk_node)
-    data["twist"] = twist
     return data
 
 
-def create_sdk_data_bend_driver_rot_driven(sdk_node, driven_node, helper_node, twist:bool):
+
+def create_sdk_data_bend_driver_rot_driven(aux, sdk_node):
+    settings = aux_joint_three_axis_rot_driver.SDKSettings()
+    data = settings.get_data(aux)
     bend_axis = get_bend_driver_axis(sdk_node)
-    data = {}
-    data["driverType"] = "bendDriver"
-    data["drivenAttr"] = "r"
+
     data["driverNode"] = get_three_axis_driver_node(sdk_node)
     data["driverAxis"] = bend_axis
-    data["drivenNode"] = driven_node.name()
-    data["helperNode"] = helper_node.name()
+    data["drivenAttr"] = "r"
     data["keyRotation"] = convert_key_rotations_for_ue(sdk_node, bend_axis)
     data["keyT"] = convert_key_t_for_ue(sdk_node, bend_axis)
     data["axisOrient"] = get_axis_orient(sdk_node)
-    data["twist"] = twist
     return data
 
 

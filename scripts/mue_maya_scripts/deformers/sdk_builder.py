@@ -1,51 +1,90 @@
 try:
-  from PySide6 import QtWidgets
+    from PySide6 import QtWidgets
 except ImportError:
-  from PySide2 import QtWidgets
-
+    from PySide2 import QtWidgets
 
 from ..rigmodules import ui
+from . import aux_joints_one_axis_builder
+from . import aux_joints_three_axis_builder
 
-from . import aux_joints_one_axis_builder as aux_joints_one_axis_builder
-from . import aux_joints_three_axis_builder as aux_joints_three_axis_builder
-from . import sdk_control_builder as sdk_control_builder
 
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(MainWindow, self).__init__(parent, *args, **kwargs)
+
         self.setWindowTitle("MUE Set Driven Key Builder")
-        self.resize(500, 100)
+        self.resize(500, 400)
 
-        widget_one_axis = aux_joints_one_axis_builder.Widget()
-        widget_three_axis = aux_joints_three_axis_builder.Widget()
-        
-        stack_rot_driver = QtWidgets.QStackedWidget()
-        stack_rot_driver.addWidget(widget_one_axis)
-        stack_rot_driver.addWidget(widget_three_axis)
+        # --------------------------------------------------
+        # 切り替えるWidget
+        # --------------------------------------------------
 
-        page_control = QtWidgets.QComboBox()
-        page_control.addItem("One Axis")
-        page_control.addItem("Three Axis")
+        self.widget_one_axis = aux_joints_one_axis_builder.Widget()
+        self.widget_three_axis = aux_joints_three_axis_builder.Widget()
+
+        self.stacked_widget = QtWidgets.QStackedWidget()
+        self.stacked_widget.addWidget(self.widget_one_axis)
+        self.stacked_widget.addWidget(self.widget_three_axis)
+
+        # --------------------------------------------------
+        # 切り替えボタン
+        # --------------------------------------------------
+
+        self.one_axis_button = QtWidgets.QPushButton("One Axis")
+        self.three_axis_button = QtWidgets.QPushButton("Three Axis")
+
+        self.one_axis_button.setCheckable(True)
+        self.three_axis_button.setCheckable(True)
+
+        self.button_group = QtWidgets.QButtonGroup(self)
+        self.button_group.setExclusive(True)
+        self.button_group.addButton(self.one_axis_button)
+        self.button_group.addButton(self.three_axis_button)
+
+        self.one_axis_button.clicked.connect(
+            lambda: self.stacked_widget.setCurrentWidget(
+                self.widget_one_axis
+            )
+        )
+
+        self.three_axis_button.clicked.connect(
+            lambda: self.stacked_widget.setCurrentWidget(
+                self.widget_three_axis
+            )
+        )
+
+        # --------------------------------------------------
+        # ボタン部分
+        # --------------------------------------------------
+
+        button_layout = QtWidgets.QVBoxLayout()
+        button_layout.addWidget(self.one_axis_button)
+        button_layout.addWidget(self.three_axis_button)
+        button_layout.addStretch()
+
+        # --------------------------------------------------
+        # MainWindowへ配置
+        # --------------------------------------------------
+
+        central_widget = QtWidgets.QWidget()
+        main_layout = QtWidgets.QHBoxLayout(central_widget)
+
+        main_layout.addLayout(button_layout)
+        main_layout.addWidget(self.stacked_widget, 1)
+
+        self.setCentralWidget(central_widget)
+
+        # 初期状態
+        self.one_axis_button.setChecked(True)
+        self.stacked_widget.setCurrentWidget(self.widget_one_axis)
 
 
-        page_control.currentIndexChanged.connect(stack_rot_driver.setCurrentIndex)
-
-
-        page = QtWidgets.QWidget()
-
-        layout = QtWidgets.QVBoxLayout(page)
-        layout.addWidget(page_control)
-        layout.addWidget(stack_rot_driver)
-
-        tabs = QtWidgets.QTabWidget()
-        self.setCentralWidget(tabs)
-        tabs.addTab(page, "Aux Joint")
-
-        widget_sdk_control = sdk_control_builder.Widget()
-        tabs.addTab(widget_sdk_control, "SDK Control")
-        
 
 
 def show():
-    main_window = MainWindow(parent=ui.get_maya_main_window())
+
+
+    main_window = MainWindow(
+        parent=ui.get_maya_main_window()
+    )
     main_window.show()
