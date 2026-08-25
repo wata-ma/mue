@@ -3,15 +3,15 @@ try:
 except ImportError:
   from PySide2 import QtWidgets
 
-from ..rigmodules import ui
+
 
 import maya.cmds as cmds
 import cymel.main as cm
 
 
-from ..rigutils import sdk as sdk
-from . import helper_joint as helper_joint
-from . import aux_joint
+from ..helpernode import main as helper_joint
+from ...rigutils.sdk import main as sdk
+from ...rigmodules import ui
 
 class Widget(QtWidgets.QWidget):
     def __init__(self, parent=None, *args, **kwargs):

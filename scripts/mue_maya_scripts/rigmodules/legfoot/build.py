@@ -4,7 +4,7 @@ from maya import cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.rigutils.sdk as sdk
+import scripts.mue_maya_scripts.rigutils.sdks.sdk as sdk
 from mue_maya_scripts.rigutils import joint_chain
 from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain

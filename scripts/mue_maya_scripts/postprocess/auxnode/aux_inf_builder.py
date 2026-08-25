@@ -3,7 +3,7 @@ try:
 except ImportError:
     from PySide2 import QtWidgets
 
-from ..rigmodules import ui
+from ...rigmodules import ui
 from . import aux_joints_one_axis_builder
 from . import aux_joints_three_axis_builder
 

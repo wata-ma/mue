@@ -4,24 +4,13 @@ import cymel.main as cm
 
 from mue_maya_scripts.rigutils import rotation
 
-def build_bend_joint(target, bend_joint=None):
-    dr = rotation.decompose(target)
-    if bend_joint:
-        target_bend = bend_joint
-    if not bend_joint:
-        target_bend = cm.O(cmds.createNode("joint", name=target.name() + "_half_bend"))
-        cmds.matchTransform(target_bend, target)
-        cmds.makeIdentity(target_bend, apply=True)
-        target_bend.setParent(cmds.listRelatives(target, parent=True)[0])
-    dr.to_bend(target_bend)
-    return target_bend
-
 
 def add_attr(helper_joint):
     helper_joint.addAttr(longName="helperJoint", type="message")
 
 
 def build_half_rot_joint(srcNode, dstNode: cm.nt.Joint = None, rx=False, ry=False, rz=False):
+    # one axis rot
     if rx==False and ry==False and rz==False:
         raise
     pb = cm.O(cmds.createNode("pairBlend"))
@@ -58,7 +47,7 @@ def build_half_rot_joint(srcNode, dstNode: cm.nt.Joint = None, rx=False, ry=Fals
 
 
 def build_half_bend_joint_if_not_exists(target, parent, twist=False):
-    """_summary_
+    """Three axis rot driver
 
     Args:
         target (cm.nt.Transform): _description_

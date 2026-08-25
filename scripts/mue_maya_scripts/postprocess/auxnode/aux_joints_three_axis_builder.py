@@ -3,13 +3,11 @@ try:
 except ImportError:
   from PySide2 import QtWidgets
 
-
 import cymel.main as cm
 
-from ..rigmodules import ui
-from ..rigutils import sdk as sdk
 from . import aux_joint_three_axis_rot_driver
-from . import aux_joint
+from ...rigmodules import ui
+from ...rigutils.sdk import main as sdk
 
 
 class Widget(QtWidgets.QWidget):

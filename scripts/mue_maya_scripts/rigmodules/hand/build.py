@@ -9,7 +9,7 @@ from pathlib import Path
 from .. import export_data_for_ue
 
 
-import mue_maya_scripts.rigutils.sdk as sdk
+import scripts.mue_maya_scripts.rigutils.sdks.sdk as sdk
 import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.riggimmicks.target as mue_target
 import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain

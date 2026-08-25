@@ -2,8 +2,17 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
+from . import settings as aux_settings
+from ...rigutils.sdk import settings as sdk_settings
 
-def create(name, parent):
+
+def create(
+    name,
+    parent,
+    create_helper_node,
+    twist,
+    driver_type: sdk_settings.DriverType,
+    driver_node):
     aux_jnt = cm.nt.Joint(name=name)
     aux_jnt_offset = cm.nt.Joint(name=name + "_offset")
     aux_jnt.setParent(aux_jnt_offset)
@@ -23,4 +32,16 @@ def create(name, parent):
         aux_jnt_offset.t.set((0, 0, 0))
 
     aux_jnt_offset.jo.set((0, 0, 0))
+    
+    aux_settings_ = aux_settings.Settings()
+    aux_settings_.add_attr(aux_jnt)
+    aux_settings_.set_attr(
+        aux_jnt,
+        create_helper_node,
+        twist,
+        driver_type,
+        driver_node,
+        parent
+        )
+    
     return aux_jnt

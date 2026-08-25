@@ -7,10 +7,10 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from . import helper_joint as helper_joint
+from ..helpernode import main as helper_joint
 from . import aux_joint
-from ..rigmodules import ui
-from ..rigutils import sdk as sdk
+from ...rigmodules import ui
+from ...rigutils.sdk import main as sdk
 
 
 class Widget(QtWidgets.QWidget):
@@ -137,5 +137,6 @@ def init_rotation_driver_one_axis(
     if cmds.objExists(aux_name):
         aux = cm.O(aux_name)
     else:
-        aux = aux_joint.create(aux_name, aux_helper)
+        aux = aux_joint.create(
+            aux_name, aux_helper)
     return sdk.initialize_sdk(driver_attr, aux, driven_s, driven_r, driven_t)

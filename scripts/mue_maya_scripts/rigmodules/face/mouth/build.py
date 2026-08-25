@@ -5,7 +5,7 @@ import maya.api.OpenMaya as om
 
 import cymel.main as cm
 
-import mue_maya_scripts.rigutils.sdk as sdk
+import scripts.mue_maya_scripts.rigutils.sdks.sdk as sdk
 from mue_maya_scripts import control
 from mue_maya_scripts import control_shape
 
