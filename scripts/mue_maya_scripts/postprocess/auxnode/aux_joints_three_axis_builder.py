@@ -88,6 +88,10 @@ class Widget(QtWidgets.QWidget):
 
 
     def on_set_clicked(self):
+        driver_ry = self.btn_y_axis.isChecked()
+        driver_rz = self.btn_z_axis.isChecked()
+        print(driver_ry)
+        print(driver_rz)
         driver, parent = cm.selection
         self.driver_node_line_edit.setText(driver.name())
         self.parent_line_edit.setText(parent.name())
@@ -96,8 +100,8 @@ class Widget(QtWidgets.QWidget):
     def on_build_clicked(self):
         # TODO: raise error if helper node already exists and create helper node box is checked.
         driver_node = cm.O(self.driver_node_line_edit.text())
-        driver_ry = self.btn_y_axis.isChecked(),
-        driver_rz = self.btn_z_axis.isChecked(),
+        driver_ry = self.btn_y_axis.isChecked()
+        driver_rz = self.btn_z_axis.isChecked()
         aux_name = self.aux_joint_name_line_edit.text()
         parent = cm.O(self.parent_line_edit.text())        
         create_helper_node = self.create_helper_node_box.isChecked()

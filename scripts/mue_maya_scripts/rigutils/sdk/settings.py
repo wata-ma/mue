@@ -12,22 +12,25 @@ class DriverType(Enum):
 @dataclass
 class Settings:
     driverType: str = "driverType"
+    drivenNode: str = "drivenNode"    
     drivenAttr: str = "drivenAttr"
+
 
     def add_attr(self, sdk_node):
         sdk_node.addAttr(longName=self.driverType, type="string")
+        sdk_node.addAttr(longName=self.drivenNode, type="string")
         sdk_node.addAttr(longName=self.drivenAttr, type="string")
-                
-        
 
     def set_attr(
         self,
         sdk_node,
         driver_type: DriverType,
+        driven_node: str,
         driven_attr: str
         ):
-        
+
         sdk_node.plug(self.driverType).set(driver_type.value)
+        sdk_node.plug(self.drivenNode).set(driven_node.name())
         sdk_node.plug(self.drivenAttr).set(driven_attr)
 
 
