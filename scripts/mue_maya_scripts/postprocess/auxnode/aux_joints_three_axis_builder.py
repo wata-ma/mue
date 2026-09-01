@@ -7,7 +7,6 @@ import cymel.main as cm
 
 from . import aux_joint_three_axis_rot_driver
 from ...rigmodules import ui
-from ...rigutils.sdk import main as sdk
 
 
 class Widget(QtWidgets.QWidget):
@@ -23,28 +22,29 @@ class Widget(QtWidgets.QWidget):
         #################################################################################################################
         self.create_helper_node_box = QtWidgets.QCheckBox()
         form_layout.addRow("Create Helper Node",self.create_helper_node_box)       
-        
+
         self.twist_box = QtWidgets.QCheckBox()
         form_layout.addRow("Twist",self.twist_box)
-        
+
         self.parent_line_edit = QtWidgets.QLineEdit()
         form_layout.addRow("Parent", self.parent_line_edit)
         # Create Helper Node の状態に応じて切り替え
         self.create_helper_node_box.toggled.connect(
             self.twist_box.setEnabled
         )
-
-        
-
-        # 初期状態
         self.twist_box.setEnabled(False)
         self.twist_box.setChecked(True)
         self.parent_line_edit.setEnabled(True)
+
+        #################################################################################################################
+        # Aux Joint
         #################################################################################################################
         self.aux_joint_name_line_edit = QtWidgets.QLineEdit()
         form_layout.addRow("Aux Joint Name", self.aux_joint_name_line_edit)
-        
+
+        #################################################################################################################
         # Driver Rotation Axis
+        #################################################################################################################
         self.button_group_rot_axis = QtWidgets.QButtonGroup(self)
 
         self.btn_y_axis = QtWidgets.QRadioButton("Y")
@@ -56,10 +56,12 @@ class Widget(QtWidgets.QWidget):
         layout_radio.addWidget(self.btn_y_axis)
         self.btn_y_axis.setChecked(True)
         layout_radio.addWidget(self.btn_z_axis)
-        
+
         form_layout.addRow("Driver Rotation Axis", layout_radio)
 
+        #################################################################################################################
         # Driven Attribute
+        #################################################################################################################
         self.button_group_driven = QtWidgets.QButtonGroup(self)
 
         self.btn_t = QtWidgets.QRadioButton("Translate")
@@ -88,10 +90,6 @@ class Widget(QtWidgets.QWidget):
 
 
     def on_set_clicked(self):
-        driver_ry = self.btn_y_axis.isChecked()
-        driver_rz = self.btn_z_axis.isChecked()
-        print(driver_ry)
-        print(driver_rz)
         driver, parent = cm.selection
         self.driver_node_line_edit.setText(driver.name())
         self.parent_line_edit.setText(parent.name())

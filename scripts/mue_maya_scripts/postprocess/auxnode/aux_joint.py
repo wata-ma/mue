@@ -8,17 +8,14 @@ from ...rigutils.sdk import settings as sdk_settings
 
 def create(
     name,
-    parent,
-    create_helper_node,
-    twist,
-    driver_type: sdk_settings.DriverType,
-    driver_node):
+    parent):
     aux_jnt = cm.nt.Joint(name=name)
     aux_jnt_offset = cm.nt.Joint(name=name + "_offset")
     aux_jnt.setParent(aux_jnt_offset)
     aux_jnt_offset.setParent(parent)
     cmds.makeIdentity(aux_jnt_offset)
 
+    # TODO: side がハードコード
     is_right = "R_" in aux_jnt.name()
     if is_right:
         if cmds.objExists(aux_jnt.name().replace("R_", "L_")):
@@ -32,16 +29,4 @@ def create(
         aux_jnt_offset.t.set((0, 0, 0))
 
     aux_jnt_offset.jo.set((0, 0, 0))
-    
-    aux_settings_ = aux_settings.Settings()
-    aux_settings_.add_attr(aux_jnt)
-    aux_settings_.set_attr(
-        aux_jnt,
-        create_helper_node,
-        twist,
-        driver_type,
-        driver_node,
-        parent
-        )
-    
     return aux_jnt

@@ -3,6 +3,7 @@ from enum import Enum
 
 
 class DriverType(Enum):
+    POSITION = "position"
     ONE_AXIS_ROT = "oneAxisRot"
     THREE_AXIS_ROT = "threeAxisRot"
     ADD_ATTR_DOUBLE = "addAttrDouble"

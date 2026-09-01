@@ -7,8 +7,9 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from ..helpernode import main as helper_joint
 from . import aux_joint
+from . import aux_joint_one_axis_rot_driver
+from ..helpernode import main as helper_joint
 from ...rigmodules import ui
 from ...rigutils.sdk import main as sdk
 
@@ -16,26 +17,33 @@ from ...rigutils.sdk import main as sdk
 class Widget(QtWidgets.QWidget):
     def __init__(self, parent=None, *args, **kwargs):
         super(Widget, self).__init__(parent, *args, **kwargs)
-
-        form_layout = QtWidgets.QFormLayout()
+        main_layout = QtWidgets.QFormLayout()
 
         self.driver_node_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Driver Node", self.driver_node_line_edit)
+        main_layout.addRow("Driver Node", self.driver_node_line_edit)
 
-        self.create_helper_button = QtWidgets.QPushButton("Create Aux Helper Joint")
-        self.create_helper_button.clicked.connect(ui.Callback(self.on_create_helper_button_clicked))
-        self.create_helper_button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
-        form_layout.addRow(self.create_helper_button)
+        #################################################################################################################
+        # Helper Node
+        #################################################################################################################
+        self.create_helper_node_box = QtWidgets.QCheckBox()
+        main_layout.addRow("Create Helper Node",self.create_helper_node_box)       
 
-        self.helper_joint_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Aux Helper Joint", self.helper_joint_line_edit)
         
+        self.parent_line_edit = QtWidgets.QLineEdit()
+        main_layout.addRow("Parent", self.parent_line_edit)
+
+        self.parent_line_edit.setEnabled(True)
+
+        #################################################################################################################
+        # Aux Joint
+        #################################################################################################################
         self.aux_joint_name_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Aux Joint Name", self.aux_joint_name_line_edit)
+        main_layout.addRow("Aux Joint Name", self.aux_joint_name_line_edit)
 
+        ################################################################################################################
         # Driver Rotation Axis
+        ################################################################################################################
         self.button_group_rot_axis = QtWidgets.QButtonGroup(self)
-
         self.btn_y_axis = QtWidgets.QRadioButton("Y")
         self.button_group_rot_axis.addButton(self.btn_y_axis, 0)
         self.btn_z_axis = QtWidgets.QRadioButton("Z")
@@ -46,9 +54,11 @@ class Widget(QtWidgets.QWidget):
         self.btn_y_axis.setChecked(True)
         layout_radio.addWidget(self.btn_z_axis)
         
-        form_layout.addRow("Driver Rotation Axis", layout_radio)
+        main_layout.addRow("Driver Rotation Axis", layout_radio)
 
+        #################################################################################################################
         # Driven Attribute
+        #################################################################################################################
         self.button_group_driven = QtWidgets.QButtonGroup(self)
 
         self.btn_t = QtWidgets.QRadioButton("Translate")
@@ -63,40 +73,43 @@ class Widget(QtWidgets.QWidget):
         self.btn_t.setChecked(True)
         layout_radio.addWidget(self.btn_r)
         layout_radio.addWidget(self.btn_s)
-        
-        form_layout.addRow("Driven Attribute", layout_radio)
 
-        ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
-        
+        main_layout.addRow("Driven Attribute", layout_radio)
 
-    def on_create_helper_button_clicked(self):
-        driver_node = cm.O(self.driver_node_line_edit.text())
-        helper = helper_joint.build_half_rot_joint(driver_node, None, False, self.btn_y_axis.isChecked(), self.btn_z_axis.isChecked())
-        self.helper_joint_line_edit.setText(helper.name())
+        ui.build_module_base_layout(self, main_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked, "Set Driver And Parent")
 
 
     def on_set_clicked(self):
-        selection = cm.selection
-        if len(selection) == 1:
-            self.driver_node_line_edit.setText(selection[0].name())
-            return
-        self.driver_node_line_edit.setText(selection[0].name())
-        self.helper_joint_line_edit.setText(selection[1].name())
+        driver, parent = cm.selection
+        self.driver_node_line_edit.setText(driver.name())
+        self.parent_line_edit.setText(parent.name())
 
 
     def on_build_clicked(self):
-        driver_node = cm.O(self.driver_node_line_edit.text())
-        init_rotation_driver_one_axis(
-            driver_node,
-            self.aux_joint_name_line_edit.text(),
-            self.helper_joint_line_edit.text(),
-            driver_ry=self.btn_y_axis.isChecked(),
-            driver_rz=self.btn_z_axis.isChecked(),
-            driven_s=self.btn_s.isChecked(),
-            driven_r=self.btn_r.isChecked(),
-            driven_t=self.btn_t.isChecked())
 
-    
+        driver_node = cm.O(self.driver_node_line_edit.text())
+        driver_ry = self.btn_y_axis.isChecked()
+        driver_rz = self.btn_z_axis.isChecked()
+        aux_name = self.aux_joint_name_line_edit.text()
+        parent = cm.O(self.parent_line_edit.text())        
+        create_helper_node = self.create_helper_node_box.isChecked()
+        driven_s = self.btn_s.isChecked()
+        driven_r = self.btn_r.isChecked()
+        driven_t = self.btn_t.isChecked()       
+
+        aux_joint_one_axis_rot_driver.build(
+            driver_node,
+            driver_ry,
+            driver_rz,
+            aux_name,
+            parent,
+            create_helper_node,
+            driven_s,
+            driven_r,
+            driven_t
+        )
+
+
     def on_swap_side_clicked(self):
         ui.swap_side_lineedits(
             (
@@ -104,39 +117,3 @@ class Widget(QtWidgets.QWidget):
                 self.target_parent_line_edit
             )
         )
-
-
-def init_rotation_driver_one_axis(
-    driver_joint,
-    aux_name,
-    aux_helper,
-    driver_ry=False,
-    driver_rz=False,
-    driven_s=False,
-    driven_r=False,
-    driven_t=False):
-    """_summary_
-
-    Args:
-        driver_joint (cm.nt.Joint): _description_
-        aux_name (str): _description_
-        aux_helper (cm.nt.Joint): _description_
-        driver_ry (bool): _description_
-        driver_rz (bool): _description_
-        driven_s (bool): _description_
-        driven_t (bool): _description_
-
-    Returns:
-        _type_: _description_
-    """
-    if driver_ry:
-        driver_attr = driver_joint.ry
-    elif driver_rz:
-        driver_attr = driver_joint.rz
-    
-    if cmds.objExists(aux_name):
-        aux = cm.O(aux_name)
-    else:
-        aux = aux_joint.create(
-            aux_name, aux_helper)
-    return sdk.initialize_sdk(driver_attr, aux, driven_s, driven_r, driven_t)

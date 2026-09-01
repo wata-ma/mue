@@ -1,5 +1,6 @@
 import json
 from typing import Literal
+from pathlib import Path
 
 from maya import cmds
 import cymel.main as cm
@@ -14,14 +15,14 @@ from ...rigutils.sdk import settings as sdk_settings
 ###############################
 # export sdk value
 ###############################
-def main(dir_path, name, root):
+def main(inf_root, dir_path: Path = Path("D:/mue-maya-scripts/samples/settings/postprocess"), file_name="helper_node"):
     dir_path.mkdir(parents=True, exist_ok=True)
-    path = dir_path / f"{name}.json"
+    path = dir_path / f"{file_name}.json"
     clear_export_file(path)
     
     settings = helper_node_settings.Settings()
     helper_node_data_ls = []
-    for target in cmds.ls(root, dag=True, type="joint"):
+    for target in cmds.ls(inf_root, dag=True, type="joint"):
         target = cm.O(target)
         try:
             target.plug(settings.helperNode).get()        

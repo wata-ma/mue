@@ -33,11 +33,13 @@ def build(
     else:
         aux = aux_joint.create(
             aux_name,
-            parent,
-            create_helper_node,
-            twist,
-            sdk_settings.DriverType.THREE_AXIS_ROT,
-            driver_node)
-      
-    sdk.initialize_bend_driven(sdk_driver, aux, driven_s, driven_r, driven_t)
-
+            parent)
+    if driven_s and not driven_r and not driven_t: 
+        sdk.initialize_bend_scale_driven(sdk_driver, aux)
+        return
+    if driven_r and not driven_s and not driven_t:
+        sdk.initialize_bend_rot_driven(sdk_driver, aux)
+        return
+    if driven_t and not driven_s and not driven_r:
+        sdk.initialize_bend_pos_driven(sdk_driver, aux)
+        return

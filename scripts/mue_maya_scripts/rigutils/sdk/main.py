@@ -5,10 +5,37 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 from . import settings as sdk_settings
+
+
+def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_attr_s=False):
+    if driven_attr_t and not driven_attr_r and not driven_attr_s:
+        driven_attr_x = driven_node.tx
+        plugin_sdk = "mue_sdkVector"
+        plugin_blend_weighted = "mue_blendWeightedVector"
+    elif driven_attr_r and not driven_attr_t and not driven_attr_s:
+        driven_attr_x = driven_node.rx
+        plugin_sdk = "mue_sdkRotate"
+        plugin_blend_weighted = "mue_blendWeightedRotate"
+    elif driven_attr_s and not driven_attr_t and not driven_attr_r:
+        driven_attr_x = driven_node.sx
+        plugin_sdk = "mue_sdkVector"
+        plugin_blend_weighted = "mue_blendWeightedScale"
+    else:
+        raise ValueError("Only one of driven_attr_t, driven_attr_r, or driven_attr_s can be True.")
+
+    src_nodes = cmds.listConnections(driven_attr_x, s=True, d=False) or []
+    if not src_nodes:
+        return
+    if cmds.nodeType(src_nodes[0]) == plugin_blend_weighted:
+        return cmds.listConnections(src_nodes[0] + ".inputs", s=True, d=False) or []
+    if cmds.nodeType(src_nodes[0]) == plugin_sdk:
+        return src_nodes
+
+
 #################################################################################
 # One axis
 #################################################################################
-def initialize_sdk(driver_attr: cm.Plug, aux, s=False, r=False, t=False):
+def initialize_sdk(driver_attr: cm.Plug, aux, driver_type: sdk_settings.DriverType, s=False, r=False, t=False):
     """ _one axis_
 
         aux_joint の初期値を mue_sdkDriver.keys[0].keyVector にセットする。
@@ -16,17 +43,19 @@ def initialize_sdk(driver_attr: cm.Plug, aux, s=False, r=False, t=False):
     Args:
         driver_attr (_type_): _description_
         aux_joint (cm.nt.Joint): _description_
+    Return:
+        sdk node
     """
     if not s and not r and not t:
-        return False
+        raise ValueError("At least one of s, r, or t must be True.")
     if s or t:
-        return _initialize_sdk_vector_driven(driver_attr, aux, s, t)
+        return _initialize_sdk_vector_driven(driver_attr, aux, driver_type, s, t)
     if r:
-        return _initialize_sdk_rot_driven(driver_attr, aux)
+        return _initialize_sdk_rot_driven(driver_attr, aux, driver_type)
 
 
-def _initialize_sdk_rot_driven(driver_attr, aux):
-    sdk_name = aux.name() + "_sdk_rot_" + driver_attr.name().replace(".", "_")
+def _initialize_sdk_rot_driven(driver_attr, aux, driver_type: sdk_settings.DriverType):
+    sdk_name = aux.name() + "_sdk_rot_" + driver_type.value + "_" + driver_attr.name().replace(".", "_")
     if cmds.objExists(sdk_name):
         raise ValueError(
             f'SDK node "{sdk_name}" already exists.\n'
@@ -40,62 +69,28 @@ def _initialize_sdk_rot_driven(driver_attr, aux):
     settings.add_attr(sdk_node)
     settings.set_attr(
         sdk_node,
-        sdk_settings.DriverType.ONE_AXIS_ROT,
+        driver_type,
         aux,
         "r")
-    
-    if not aux.rx.isDestination():
-        sdk_node.outRotateX.connectTo(aux.rx)
-        sdk_node.outRotateY.connectTo(aux.ry)
-        sdk_node.outRotateZ.connectTo(aux.rz)
-        return sdk_node
-    else:
-        # sdk or blendWeighted
-        src_node = aux.rx.connections(d=False)[0].node()
-        if cmds.nodeType(src_node)== "mue_sdkRotate":
+    _connect_to_aux(sdk_node, aux, driven_r=True)
+    return sdk_node
 
 
-            sdk_node_orig = src_node
-            blend_weighted_rot = cm.O(cmds.createNode("mue_blendWeightedRotate"))
-            sdk_node_orig.outRotate.connectTo(blend_weighted_rot.plug_("inputs")[0].inputRotate)
-            
+def _initialize_sdk_vector_driven(
+    driver_attr,
+    driven_node,
+    driver_type: sdk_settings.DriverType,
+    scale_driven=False,
+    translate_driven=False):
 
-            sdk_node.outRotate.connectTo(blend_weighted_rot.plug("inputs")[1].inputRotate)
-            blend_weighted_rot.outRotateX.connectTo(aux.rx, force=True)
-            blend_weighted_rot.outRotateY.connectTo(aux.ry, force=True)
-            blend_weighted_rot.outRotateZ.connectTo(aux.rz, force=True)
-            return sdk_node
-
-   
-        elif cmds.nodeType(src_node) == "mue_blendWeightedRotate":
-            blend_weighted_rot_orig = src_node
-            i = blend_weighted_rot_orig.plug("inputs").nextAvailable()
-            sdk_node.outRotate.connectTo(blend_weighted_rot_orig.plug("inputs")[i].inputRotate)        
-            return sdk_node
-
-
-def _initialize_sdk_vector_driven(driver_attr, driven_node, scale_driven=False, translate_driven=False):
     if scale_driven:
         sdk_suffix = "_sdk_scale_"
-        driven_attr_x = driven_node.sx
-        driven_attr_y = driven_node.sy
-        driven_attr_z = driven_node.sz
-        blend_weighted_plugin = "mue_blendWeightedScale"
-        blend_weighted_plug_name = "inputScale"
-        blend_weighted_out_plug_name = "outScale"
         driven_attr = "s"
-        
     elif translate_driven:
         sdk_suffix = "_sdk_pos_"
-        driven_attr_x = driven_node.tx
-        driven_attr_y = driven_node.ty
-        driven_attr_z = driven_node.tz
-        blend_weighted_plugin = "mue_blendWeightedVector"
-        blend_weighted_plug_name = "inputVector"
-        blend_weighted_out_plug_name = "outVector"
         driven_attr = "t"
 
-    sdk_name = driven_node.name() + sdk_suffix + driver_attr.name().replace(".", "_")
+    sdk_name = driven_node.name() + sdk_suffix + driver_type.value + "_" + driver_attr.name().replace(".", "_")
     if cmds.objExists(sdk_name):
         raise ValueError(
             f'SDK node "{sdk_name}" already exists.\n'
@@ -103,56 +98,76 @@ def _initialize_sdk_vector_driven(driver_attr, driven_node, scale_driven=False, 
             f'Only one SDK node can be created per driver attribute.'
             )
     sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=sdk_name))
-    
-    
+
     settings = sdk_settings.Settings()
     settings.add_attr(sdk_node)
     settings.set_attr(
         sdk_node,
-        sdk_settings.DriverType.ONE_AXIS_ROT,
+        driver_type,
         driven_node,
         driven_attr)
-    
-
     if scale_driven:
         sdk_node.keys[0].keyVector.set((1, 1, 1))
         sdk_node.keys[0].keyT.set(0)
-        
         sdk_node.keys[1].keyVector.set((1, 1, 1))
         sdk_node.keys[1].keyT.set(1)
     driver_attr.connectTo(sdk_node.inputT)
+    _connect_to_aux(sdk_node, driven_node, driven_s=scale_driven, driven_t=translate_driven)
+    return sdk_node
 
-    if not driven_attr_x.isDestination():
-        sdk_node.outVectorX.connectTo(driven_attr_x)
-        sdk_node.outVectorY.connectTo(driven_attr_y)
-        sdk_node.outVectorZ.connectTo(driven_attr_z)
-        return sdk_node
+
+
+def _connect_to_aux(sdk_node, aux, driven_t=False, driven_r=False, driven_s=False):
+    if driven_t:
+        plugin_sdk = "mue_sdkVector"
+        plugin_blend_weighted = "mue_blendWeightedVector"
+        sdk_attr = "outVector"
+        blend_weighted_src = "outVector"
+        blend_weighted_dst = "inputVector"
+        driven_dst = "t"
+    elif driven_s:
+        plugin_sdk = "mue_sdkVector"
+        plugin_blend_weighted = "mue_blendWeightedScale"
+        sdk_attr = "outVector"
+        blend_weighted_src = "outScale"
+        blend_weighted_dst = "inputScale"
+        driven_dst = "s"
+    elif driven_r:
+        plugin_sdk = "mue_sdkRotate"
+        plugin_blend_weighted = "mue_blendWeightedRotate"
+        sdk_attr = "outRotate"
+        blend_weighted_src = "outRotate"
+        blend_weighted_dst = "inputRotate"
+        driven_dst = "r"
+
+
+    # None -> aux.rx だったら
+    if not aux.plug(driven_dst + "x").isDestination():
+        sdk_node.plug(sdk_attr + "X").connectTo(aux.plug(driven_dst + "x"))
+        sdk_node.plug(sdk_attr + "Y").connectTo(aux.plug(driven_dst + "y"))
+        sdk_node.plug(sdk_attr + "Z").connectTo(aux.plug(driven_dst + "z"))
+        return
     else:
-        # sdk or blendWeighted
-        src_node = driven_attr_x.connections(d=False)[0].node()
-        if cmds.nodeType(src_node)== "mue_sdkVector":
-
-
+        src_node = aux.plug(driven_dst + "x").connections(d=False)[0].node()
+        # src_node(sdk) -> aux だったら
+        if cmds.nodeType(src_node) == plugin_sdk:
             sdk_node_orig = src_node
-            blend_weighted_vec = cm.O(cmds.createNode(blend_weighted_plugin))
-            sdk_node_orig.outVector.connectTo(blend_weighted_vec.plug("inputs")[0].plug(blend_weighted_plug_name))
-            
-
-            sdk_node.outVector.connectTo(blend_weighted_vec.plug("inputs")[1].plug(blend_weighted_plug_name))
-            blend_weighted_vec.plug(blend_weighted_out_plug_name + "X").connectTo(driven_attr_x, force=True)
-            blend_weighted_vec.plug(blend_weighted_out_plug_name + "Y").connectTo(driven_attr_y, force=True)
-            blend_weighted_vec.plug(blend_weighted_out_plug_name + "Z").connectTo(driven_attr_z, force=True)
-            return sdk_node
-
-   
-        elif cmds.nodeType(src_node) == blend_weighted_plugin:
-            blend_weighted_vec_orig = src_node
-            i = blend_weighted_vec_orig.plug("inputs").nextAvailable()
-            sdk_node.outVector.connectTo(blend_weighted_vec_orig.plug("inputs")[i].plug(blend_weighted_plug_name))
-            return sdk_node
-
-
-        
+            blend_weighted_rot = cm.O(cmds.createNode(plugin_blend_weighted))
+            sdk_node_orig.plug(sdk_attr).connectTo(blend_weighted_rot.plug("inputs")[0].plug(blend_weighted_dst))
+            sdk_node.plug(sdk_attr).connectTo(blend_weighted_rot.plug("inputs")[1].plug(blend_weighted_dst))
+            blend_weighted_rot.plug(blend_weighted_src + "X").connectTo(aux.plug(driven_dst + "x"), force=True)
+            blend_weighted_rot.plug(blend_weighted_src + "Y").connectTo(aux.plug(driven_dst + "y"), force=True)
+            blend_weighted_rot.plug(blend_weighted_src + "Z").connectTo(aux.plug(driven_dst + "z"), force=True)
+            return
+        # src_node(blendWeighted) -> aux だったら
+        elif cmds.nodeType(src_node) == plugin_blend_weighted:
+            blend_weighted_rot_orig = src_node
+            i = blend_weighted_rot_orig.plug("inputs").nextAvailable()
+            sdk_node.plug(sdk_attr).connectTo(blend_weighted_rot_orig.plug("inputs")[i].plug(blend_weighted_dst))        
+            return
+        # src_node(else) -> aux だったら
+        else:
+            raise ValueError(f"Unexpected node type connected to aux joint: {cmds.nodeType(src_node)}")
 #################################################################################
 # Three axis
 #################################################################################
@@ -177,60 +192,57 @@ def initialize_bend_driver(src_node, ry=False, rz=False) -> cm.Plug:
         return bend_driver.outBendH
 
 
-def initialize_bend_driven(bend_driver_out_bend, aux_joint, s=False, r=False, t=False):
-    """_summary_
+def initialize_bend_scale_driven(bend_driver_out_bend, aux_joint):
+    mue_sdk_name = aux_joint.name() + "_sdk_scale"
+    mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
+    bend_driver_out_bend.connectTo(mue_sdk.inputT)
 
-    Args:
-        bend_driver_out_bend (_type_): _description_
-        aux_joint (_type_): _description_
-        s (bool, optional): _description_. Defaults to False.
-        r (bool, optional): _description_. Defaults to False.
-        t (bool, optional): _description_. Defaults to False.
-
-    Returns:
-        Union[cm.nt.Mue_sdkVector, cm.nt.Mue_sdkRotate]: _description_
-    """
-
-    # add drivenAttr value
-
-    if s:
-        mue_sdk_name = aux_joint.name() + "_sdk_scale"
-        mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
-        bend_driver_out_bend.connectTo(mue_sdk.inputT)
-    
-        mue_sdk.outVectorX.connectTo(aux_joint.sx)
-        mue_sdk.outVectorY.connectTo(aux_joint.sy)
-        mue_sdk.outVectorZ.connectTo(aux_joint.sz)
-        driven_attr = "s"
-
-    if r:
-        mue_sdk_name = aux_joint.name() + "_sdk_rotate"
-        mue_sdk = cm.O(cmds.createNode("mue_sdkRotate", name=mue_sdk_name))
-        bend_driver_out_bend.connectTo(mue_sdk.inputT)
-    
-        mue_sdk.outRotateX.connectTo(aux_joint.rx)
-        mue_sdk.outRotateY.connectTo(aux_joint.ry)
-        mue_sdk.outRotateZ.connectTo(aux_joint.rz)
-        driven_attr = "r"
-        
-    if t:
-        mue_sdk_name = aux_joint.name() + "_sdk_pos"
-        mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
-        bend_driver_out_bend.connectTo(mue_sdk.inputT)
-    
-        mue_sdk.outVectorX.connectTo(aux_joint.tx)
-        mue_sdk.outVectorY.connectTo(aux_joint.ty)
-        mue_sdk.outVectorZ.connectTo(aux_joint.tz)
-        driven_attr = "t"
-        
+    _connect_to_aux(mue_sdk, aux_joint, driven_s=True)
+    driven_attr = "s"
     settings = sdk_settings.Settings()
     settings.add_attr(mue_sdk)
     settings.set_attr(
         mue_sdk,
         sdk_settings.DriverType.THREE_AXIS_ROT,
         aux_joint,
-        driven_attr)   
+        driven_attr)
     return mue_sdk
+
+
+def initialize_bend_pos_driven(bend_driver_out_bend, aux_joint):
+    mue_sdk_name = aux_joint.name() + "_sdk_pos"
+    mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
+    bend_driver_out_bend.connectTo(mue_sdk.inputT)
+
+    _connect_to_aux(mue_sdk, aux_joint, driven_t=True)
+    driven_attr = "t"
+    
+    settings = sdk_settings.Settings()
+    settings.add_attr(mue_sdk)
+    settings.set_attr(
+        mue_sdk,
+        sdk_settings.DriverType.THREE_AXIS_ROT,
+        aux_joint,
+        driven_attr)
+    return mue_sdk
+
+
+def initialize_bend_rot_driven(bend_driver_out_bend, aux_joint):
+    mue_sdk_name = aux_joint.name() + "_sdk_rotate"
+    mue_sdk = cm.O(cmds.createNode("mue_sdkRotate", name=mue_sdk_name))
+    bend_driver_out_bend.connectTo(mue_sdk.inputT)
+    
+    _connect_to_aux(mue_sdk, aux_joint, driven_r=True)
+    driven_attr = "r"
+    settings = sdk_settings.Settings()
+    settings.add_attr(mue_sdk)
+    settings.set_attr(
+        mue_sdk,
+        sdk_settings.DriverType.THREE_AXIS_ROT,
+        aux_joint,
+        driven_attr)
+    return mue_sdk
+        
 
 ###############################
 # mirror sdk value
