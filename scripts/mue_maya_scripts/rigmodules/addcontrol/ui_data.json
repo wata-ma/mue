@@ -1,12 +1,12 @@
 {
-    "module_name": "lowerBody",
-    "target": "lowerBody_mue",
-    "parent_target": "hips_mue",
+    "module_name": "index02",
+    "target": "index02_r_mue",
+    "parent_target": "clavicle_r_mue",
     "curve_name": 7,
     "curve_size": [
-        20.0,
-        20.0,
-        20.0
+        1.0,
+        1.0,
+        1.0
     ],
-    "curve_size_presets": 3
+    "curve_size_presets": 0
 }

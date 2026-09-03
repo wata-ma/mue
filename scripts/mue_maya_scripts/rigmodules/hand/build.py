@@ -1,4 +1,4 @@
-from math import exp
+from dataclasses import dataclass, fields
 
 from maya import cmds
 
@@ -6,20 +6,20 @@ import cymel.main as cm
 
 import json
 from pathlib import Path
-from .. import export_data_for_ue
 
-
-import scripts.mue_maya_scripts.rigutils.sdks.sdk as sdk
-import mue_maya_scripts.rigutils.transform as mue_transform
-import mue_maya_scripts.riggimmicks.target as mue_target
-import mue_maya_scripts.riggimmicks.fkSDKChain as mue_fk_sdk_chain
-from mue_maya_scripts.rigmodules import settings_attr
 
 from . import controls as mue_hand_ctrls
+from .. import export_data_for_ue
+from ...rigutils import transform as mue_transform
+from ...rigutils.sdk import main as sdk
+from ...rigutils.sdk import settings as sdk_settings
+from ...riggimmicks import target as mue_target
+from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
 
-def main(targets_root, target_parent, naming):
+
+def main(fingers_root, target_parent, naming):
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
-    sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(targets_root[0], target_parent, naming)
+    sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(fingers_root[0], target_parent, naming)
     
     sdk_driver_ctrl.addAttr(longName="fist", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     sdk_driver_ctrl.addAttr(longName="spread", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
@@ -27,46 +27,126 @@ def main(targets_root, target_parent, naming):
     sdk_driver_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
     sdk_driver_ctrl.editSDK.connectTo(setup_grp.visibility)
-    if naming.is_left(targets_root[0].name()):
+    if naming.is_left(fingers_root[0].name()):
         module_name = "left_hand"
-    elif naming.is_right(targets_root[0].name()):
+    elif naming.is_right(fingers_root[0].name()):
         module_name = "right_hand"
     
-    targets_list = []
-    for target_root in targets_root:
-        targets_ = [target_root.name()] + cmds.listRelatives(target_root, allDescendents=True, type="joint")[::-1]
-        targets = [cm.nt.Joint(target) for target in targets_]
-        targets_list.append(targets)
-        targets_sdk = mue_target.duplicate_target_chain(target_root.name())
+    finger_joints_ls = []    # 全ての index , middle, ring... のジョイントを格納する。
+    finger_ctrls_ls = []
+    shape_name = "cuboid_tall"
+    for finger_root in fingers_root:
+        finger_joints_ = [finger_root.name()] + cmds.listRelatives(finger_root, allDescendents=True, type="joint")[::-1]
+        finger_joints = [cm.nt.Joint(target) for target in finger_joints_]
+        finger_joints_ls.append(finger_joints)
+        targets_sdk = mue_target.duplicate_target_chain(finger_root.name())
         cmds.parent(targets_sdk[0], setup_grp)
 
-        ctrls = mue_hand_ctrls.create(targets, target_parent)
+        ctrls = mue_hand_ctrls.create(finger_joints, target_parent)
+        finger_ctrls_ls.append(ctrls)
         rev = cm.O(cmds.createNode("reverse"))
         sdk_driver_ctrl.editSDK.connectTo(rev.inputX)
 
         for ctrl_ in ctrls:
             rev.outputX.connectTo(ctrl_.visibility)
-        mue_hand_ctrls.apply_curves(ctrls, naming)
+        mue_hand_ctrls.apply_curves(ctrls, naming, shape_name)
 
         # SDK
         ctrls_sdk = mue_hand_ctrls.create_sdk(targets_sdk, setup_grp)
         mue_hand_ctrls.apply_curves(ctrls_sdk, naming, "octagon")
 
-        mue_fk_sdk_chain.build(ctrls, ctrls_sdk, targets, targets_sdk, target_parent, setup_grp)
-
+        mue_fk_sdk_chain.build(ctrls, ctrls_sdk, finger_joints, targets_sdk, target_parent, setup_grp)
+        driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
         for ctrl_sdk in ctrls_sdk:
-            sdk.initialize_sdk(sdk_driver_ctrl.fist, ctrl_sdk, r=True)
-            sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, r=True)
-            sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, r=True)
+            sdk.initialize_sdk(sdk_driver_ctrl.fist, ctrl_sdk, driver_type, r=True)
+            sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, driver_type, r=True)
+            sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
     
-    with open(Path(__file__).parent.parent / "settings_path.json", "r" ) as f:
-        data = json.load(f)
-    hand_file_path = Path(data["dir_path"]) / ("rig_modules/left_hand.json")
-    hand_file_path.touch(exist_ok=True)
-    export_data_for_ue.clear_export_file(hand_file_path)
-    for targets in targets_list:
-        data = create_finger_data("_mue", module_name, targets[0], targets[-1], target_parent, "octagon")
-        export_data_for_ue.export_data(hand_file_path, data)
+    
+    # --------------------------------------------------------------------------
+    # Export data
+    # --------------------------------------------------------------------------
+    for finger_ctrls, finger_joints in zip(finger_ctrls_ls, finger_joints_ls):
+        settings = FingerSettings()
+        settings.build_data(
+            rig_module="hand",
+            module_name=module_name,
+            target=finger_joints[0],
+            end_target=finger_joints[-1],
+            controls=[ctrl.name() for ctrl in finger_ctrls],
+            end_control=finger_ctrls[-1].name(),
+            parent_control=settings.get_parent_control(target_parent),
+            parent_target=target_parent.name(),
+            control_shape_name=shape_name
+        
+        )
+
+
+@dataclass
+class FingerSettings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+
+    target: str = "target"
+    end_target: str = "endTarget"
+    controls: str = "controls"
+    end_control: str = "endControl"
+    parent_control: str = "parentControl"
+    parent_target: str = "parentTarget"    
+    control_shape_name: str = "controlShapeName"
+
+    def build_data(
+        self,
+        
+        rig_module,
+        module_name,
+        target,
+        end_target,
+        controls,
+        end_control,
+        parent_control,
+        parent_target,
+        control_shape_name):
+        
+        controls =  ",".join(controls)
+        arg_values = list(locals().values())[1:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            end_target.addAttr(long_name, type="string")
+            end_target.plug(long_name).set(arg_value)
+
+
+    def get_control_shape_name(self, end_target) -> str:
+        return end_target.plug(self.control_shape_name).get()
+
+
+    def get_controls(self, end_target) -> str:
+        return end_target.plug(self.controls).get()
+
+
+    def get_parent_control(self, parent_target):
+        return parent_target.plug("endControl").get()
+
+
+    def get_data(self, end_target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            value = end_target.plug(long_name).get()
+            if "," in value:
+                value = value.split(",")
+            data[long_name] = value
+        return data
+
+
+
 
 def create_finger_data(
     target_suffix: str,

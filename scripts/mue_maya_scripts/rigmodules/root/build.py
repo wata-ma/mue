@@ -17,9 +17,14 @@ def main(inf_grp: cm.nt.Transform, naming):
     ctrl_root = ctrls_root[0]
     ctrl_global = ctrls_root[1]
     ctrl_local = ctrls_root[2]
-    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, scale=(17, 17, 17), world_axis=True)
-    ctrl_shape.apply_to_control(ctrl_global, "octagon", naming, scale=(170, 170, 170), world_axis=True)
-    ctrl_shape.apply_to_control(ctrl_local, "octagon", naming, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), world_axis=True)
+    scene_axis_is_y = cmds.upAxis(q=True, axis=True) == "y"
+    if scene_axis_is_y:
+        shape = "octagon_y"
+    else:
+        shape = "octagon_z"
+    ctrl_shape.apply_to_control(ctrl_root, shape, naming, scale=(17, 17, 17), world_axis=True)
+    ctrl_shape.apply_to_control(ctrl_global, shape, naming, scale=(170, 170, 170), world_axis=True)
+    ctrl_shape.apply_to_control(ctrl_local, shape, naming, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), world_axis=True)
     
     mm = cm.O(cmds.createNode("multMatrix"))
     root_rot_mat = (cm.M(inf_grp.worldMatrix.get()).asE()).asM()
