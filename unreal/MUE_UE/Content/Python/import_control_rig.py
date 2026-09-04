@@ -8,8 +8,12 @@ from rigmodules import root, add_control, spine, clavicle, arm, finger, leg_foot
 
 import importlib
 importlib.reload(root)
+importlib.reload(add_control)
 importlib.reload(spine)
+importlib.reload(clavicle)
+importlib.reload(arm)
 importlib.reload(finger)
+importlib.reload(leg_foot)
 
 
 def main(
@@ -23,9 +27,9 @@ def main(
     #-------------------------------------------------------
     skm_asset = unreal.load_asset(skm_object_path)
     shape_lib = unreal.load_asset("/MUE_UE/Shapes/MUEGizmoLibrary.MUEGizmoLibrary")
-    rig = unreal.ControlRigBlueprintFactory.create_control_rig_from_skeletal_mesh_or_skeleton(
-        selected_object=skm_asset
-    )
+    rig = \
+        unreal.ControlRigBlueprintFactory.create_control_rig_from_skeletal_mesh_or_skeleton(
+        selected_object=skm_asset)
     rig.set_editor_property("shape_libraries", [shape_lib])
     controller = rig.get_controller()
     cons_nodes = []
@@ -66,7 +70,10 @@ def main(
         rig_module = data["rigModule"]
         module_name = data["moduleName"]
         target = data["target"]
-
+        try:
+            rgb = data["control_shape_rgb"]
+        except:
+            rgb = data["fk_control_shape_rgb"]
         if i > 0:
             parent_target = data["parentTarget"]
             parent_control = data["parentControl"]
@@ -82,6 +89,7 @@ def main(
                 control_shape,
                 control_scale,
                 control_offset,
+                rgb,
                 controller,
                 i+1
             )
@@ -100,7 +108,8 @@ def main(
                 i+1,
                 control_shape,
                 control_scale,
-                control_offset
+                control_offset,
+                rgb
             )
         elif rig_module == "spine":
             shape = data["fkControlShapeName"]
@@ -115,24 +124,35 @@ def main(
                 control_shape_name=shape,
                 control_shape_scale_array=scale,
                 control_shape_offset_array=offset,
+                control_shape_rgb=rgb,
                 control_name_array=ctrl,
                 column_index=i+1,
                 controller=controller
             )
         elif rig_module == "clavicle":
-            control = data["control"][0]
-            shape = data["controlShapeName"]
-            scale = data["control_shape_size"][0]
-            offset = data["control_shape_offset"][0]
+            control = data["control"]
+            scale = data["control_shape_size"]
+            offset = data["control_shape_offset"]
             cons, forwards, backwards = clavicle.build(
                 module_name=module_name,
-                target_name=target,
-                control_name=control,
+
                 parent_control_name=parent_control,
                 parent_target_name=parent_target,
-                control_shape_name=shape,
-                control_shape_scale=scale,
-                control_shape_offset=offset,
+
+                target_name=target,
+                root_control_name=control,
+                control_shape_name=data["controlShapeName"],
+                control_shape_scale=scale[0],
+                control_shape_offset=offset[0],
+
+
+                end_target_name=data["endTarget"],
+                end_control_name=data["endControl"],
+                end_control_shape_name=data["endControlShapeName"],
+                end_control_shape_scale=scale[1],
+                end_control_shape_offset=offset[1],
+                
+                control_shape_rgb=rgb,
                 controller=controller,
                 column_index=i+1                
             )
@@ -150,6 +170,7 @@ def main(
                 shape,
                 scale,
                 offset,
+                rgb,
                 ctrl,
                 i+1,
                 controller
@@ -169,6 +190,7 @@ def main(
                 shape,
                 scale,
                 offset,
+                rgb,
                 ctrl,
                 i+1,
                 controller
@@ -193,6 +215,9 @@ def main(
                 shape,
                 scale[3],
                 offset[3],
+
+                rgb,
+
                 i+1,
                 controller
                 )

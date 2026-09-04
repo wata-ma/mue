@@ -9,7 +9,7 @@ def build(
     control_shape_name,
     control_shape_scale_array,
     control_shape_offset_array,
-    
+    control_shape_rgb,
     controller,
     column_index,
     ):
@@ -41,18 +41,31 @@ def build(
 
     for i, name in enumerate(control_name_array):
         controller.insert_array_pin(f'{spawn_node}.Control Name Array', -1, '')
-        controller.set_pin_default_value(f'{spawn_node}.Control Name Array.{i}', name, False)
+        controller.set_pin_default_value(
+            f'{spawn_node}.Control Name Array.{i}', name, False)
 
     for i, scale in enumerate(control_shape_scale_array):
         controller.insert_array_pin(f'{spawn_node}.Control Shape Scale Array', -1, '')
-        controller.set_pin_default_value(f'{spawn_node}.Control Shape Scale Array.{i}.X', str(scale[0]), False)
-        controller.set_pin_default_value(f'{spawn_node}.Control Shape Scale Array.{i}.Y', str(scale[1]), False)
-        controller.set_pin_default_value(f'{spawn_node}.Control Shape Scale Array.{i}.Z', str(scale[2]), False)
+        controller.set_pin_default_value(
+            f'{spawn_node}.Control Shape Scale Array.{i}.X', str(scale[0]), False)
+        controller.set_pin_default_value(
+            f'{spawn_node}.Control Shape Scale Array.{i}.Y', str(scale[1]), False)
+        controller.set_pin_default_value(
+            f'{spawn_node}.Control Shape Scale Array.{i}.Z', str(scale[2]), False)
     for i, offset in enumerate(control_shape_offset_array):
         controller.insert_array_pin(f'{spawn_node}.Control Shape Offset Array', -1, '')
-        controller.set_pin_default_value(f'{spawn_node}.Control Shape Offset Array.{i}.X', str(offset[0]), False)
-        controller.set_pin_default_value(f'{spawn_node}.Control Shape Offset Array.{i}.Y', str(offset[1]), False)
-        controller.set_pin_default_value(f'{spawn_node}.Control Shape Offset Array.{i}.Z', str(offset[2]), False)
+        controller.set_pin_default_value(
+            f'{spawn_node}.Control Shape Offset Array.{i}.X', str(offset[0]), False)
+        controller.set_pin_default_value(
+            f'{spawn_node}.Control Shape Offset Array.{i}.Y', str(offset[1]), False)
+        controller.set_pin_default_value(
+            f'{spawn_node}.Control Shape Offset Array.{i}.Z', str(offset[2]), False)
+    controller.set_pin_default_value(
+        f'{spawn_node}.Control Shape RGB.R', f'{control_shape_rgb[0]}', False)
+    controller.set_pin_default_value(
+        f'{spawn_node}.Control Shape RGB.G', f'{control_shape_rgb[1]}', False)
+    controller.set_pin_default_value(
+        f'{spawn_node}.Control Shape RGB.B', f'{control_shape_rgb[2]}', False)
     # ---------------------------------------------------------------------------------
     # Forwards Solve
     # ---------------------------------------------------------------------------------
@@ -96,6 +109,4 @@ def build(
             f'{backwards_node}.Control Name Array', -1, '')
         controller.set_pin_default_value(
             f'{backwards_node}.Control Name Array.{i}', name, False)
-    # Connect Attr
-
     return spawn_node, forwards_node, backwards_node
