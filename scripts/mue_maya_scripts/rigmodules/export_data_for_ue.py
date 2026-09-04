@@ -19,12 +19,35 @@ def has_rig_module_attr(target):
     return cmds.attributeQuery("rigModule", node=target, exists=True)
 
 
-def create_root_rig_data(settings: build_root.RootSettings, root_rig, scene_axis_is_y: bool):
+def remove_rig_joint_suffix(data, suffix="_mue"):
+    if isinstance(data, dict):
+        return {
+            key: remove_rig_joint_suffix(value, suffix)
+            for key, value in data.items()
+        }
+    if isinstance(data, list):
+        return [
+            remove_rig_joint_suffix(value, suffix)
+            for value in data
+        ]
+    if isinstance(data, str):
+        return data.replace(suffix, "")
+    return data
+
+
+def create_root_rig_data(
+    settings: build_root.RootSettings, root_rig, scene_axis_is_y: bool):
     controls = settings.get_controls(root_rig).split(",")
-    control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
+
+    control_shape_list = [
+        cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
     shape_name = settings.get_control_shape_name(root_rig)
-    control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_ in control_shape_list]
-    control_shape_offset = [control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
+    control_shape_size = [
+        control_shape.get_scale(cm.O(control_shape_), shape_name)
+        for control_shape_ in control_shape_list]
+    control_shape_offset = [
+        control_shape.get_offset(cm.O(control_shape_))
+        for control_shape_ in control_shape_list]
 
     if scene_axis_is_y:
         shape_name = shape_name.replace("_y", "_z")
@@ -32,29 +55,36 @@ def create_root_rig_data(settings: build_root.RootSettings, root_rig, scene_axis
     data[settings.control_shape_name] = shape_name
     data["control_shape_offset"] = control_shape_offset
     data["control_shape_size"] = control_shape_size
-    
-    print(f"{root_rig.moduleName.get()} rig module was exported.")
+    data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
     return data
 
-def remove_rig_joint_suffix(data, suffix="_mue"):
-    if isinstance(data, dict):
-        return {
-            key: remove_rig_joint_suffix(value, suffix)
-            for key, value in data.items()
-        }
 
-    if isinstance(data, list):
-        return [
-            remove_rig_joint_suffix(value, suffix)
-            for value in data
-        ]
-
-    if isinstance(data, str):
-        return data.replace(suffix, "")
-
+def create_spine_rig_data(
+    settings, target, scene_axis_is_y: bool
+):
+    shape_name = settings.get_fk_control_shape_name(target)
+    controls = settings.get_fk_control(target).split(",")                
+    control_shape_list = [
+        cmds.listRelatives(fk_ctrl, children=True, shapes=True)[0]
+        for fk_ctrl in controls]
+    control_shape_size = [
+        control_shape.get_scale(cm.O(control_shape_), shape_name)
+        for control_shape_ in control_shape_list]
+    control_shape_offset = [
+        control_shape.get_offset(cm.O(control_shape_))
+        for control_shape_ in control_shape_list]
+    if scene_axis_is_y:
+        shape_name = shape_name.replace("_y", "_z")
+    data = settings.get_data(target)
+    data[settings.fk_control_shape_name] = shape_name
+    data["fk_control_shape_offset"] = control_shape_offset
+    data["fk_control_shape_size"] = control_shape_size
+    data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
     return data
 
-def create_add_control_rig_data(settings: build_addCtrl.AddControlSettings, target, scene_axis_is_y: bool):
+
+def create_add_control_rig_data(
+    settings: build_addCtrl.AddControlSettings, target, scene_axis_is_y: bool):
     control = settings.get_control(target)
     control_shape_ = cmds.listRelatives(control, children=True, shapes=True)[0]
     shape_name = settings.get_control_shape_name(target)    
@@ -62,15 +92,18 @@ def create_add_control_rig_data(settings: build_addCtrl.AddControlSettings, targ
     control_shape_offset = control_shape.get_offset(cm.O(control_shape_))
     if scene_axis_is_y:
         shape_name = shape_name.replace("_y", "_z")
-        control_shape_offset = [control_shape_offset[0], control_shape_offset[1]*-1, control_shape_offset[2]]
+        x = control_shape_offset[0]
+        y = control_shape_offset[1]*-1
+        z = control_shape_offset[2]
+        control_shape_offset = [x, y, z]
     data = settings.get_data(target)
     data[settings.control_shape_name] = shape_name
     data["control_shape_offset"] = control_shape_offset
     data["control_shape_size"] = control_shape_size
+    data["control_shape_rgb"] = control_shape.get_rgb(control_shape_)
     return data
 
     
-# ここでデータを ue 用に編集して、エクスポートする。
 def main(
     root_rig,
     rig_joint_suffix = "_mue",
@@ -89,7 +122,6 @@ def main(
     root_rig = cm.O(root_rig)
     data = create_root_rig_data(settings, root_rig, scene_axis_is_y)
     modules.append(data)
-    print(f"{root_rig.moduleName.get()} rig module was exported.")
     for target in cmds.ls(root_rig, dag=True, type="joint"):
         target = cm.O(target)
         try:
@@ -105,83 +137,102 @@ def main(
         elif rig_module == "spine":
             settings = build_spine.SpineSettings()
             shape_name = settings.get_fk_control_shape_name(target)
-            controls = settings.get_fk_control(target).split(",")                
-            control_shape_list = [cmds.listRelatives(fk_ctrl, children=True, shapes=True)[0] for fk_ctrl in controls]
-            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_ in control_shape_list]
-            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
+            controls = settings.get_fk_control(target).split(",")
+            control_shape_list = [
+                cmds.listRelatives(fk_ctrl, children=True, shapes=True)[0]
+                for fk_ctrl in controls]
+            control_shape_size = [
+                control_shape.get_scale(cm.O(control_shape_), shape_name)
+                for control_shape_ in control_shape_list]
+            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_))
+                for control_shape_ in control_shape_list]
             if scene_axis_is_y:
                 shape_name = shape_name.replace("_y", "_z")
             data = settings.get_data(target)
             data[settings.fk_control_shape_name] = shape_name
             data["fk_control_shape_offset"] = control_shape_offset
             data["fk_control_shape_size"] = control_shape_size
+            data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
-
 
         elif rig_module == "clavicle":
             settings = build_clavicle.ClavicleSettings()
-            shape_name = settings.get_control_shape_name(target)
-            controls = settings.get_controls(target).split(",")
-            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
-            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_ in control_shape_list]
-            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
+            shape_names = settings.get_control_shape_names(target)
+            controls = settings.get_controls(target)
+            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0]
+                for ctrl in controls]
+            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name)
+                for control_shape_, shape_name in zip(control_shape_list, shape_names)]
+            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_))
+                for control_shape_ in control_shape_list]
             if scene_axis_is_y:
-                shape_name = shape_name.replace("_y", "_z")
+                shape_name = [
+                    shape_name.replace("_y", "_z") for shape_name in shape_names]
             data = settings.get_data(target)
-            data[settings.control_shape_name] = shape_name
+            data["controlShapeName"] = shape_name[0]
+            data["endControlShapeName"] = shape_name[1]
             data["control_shape_offset"] = control_shape_offset
             data["control_shape_size"] = control_shape_size   
-            
+            data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
-
 
         elif rig_module == "arm":
             settings = build_arm.ArmSettings()
             shape_name = settings.get_fk_control_shape_name(target)
             controls = settings.get_fk_controls(target).split(",")
-            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
-            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_ in control_shape_list]
-            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
+            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0]
+                for ctrl in controls]
+            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name)
+                for control_shape_ in control_shape_list]
+            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_))
+                for control_shape_ in control_shape_list]
             if scene_axis_is_y:
                 shape_name = shape_name.replace("_y", "_z")
             data = settings.get_data(target)
             data[settings.fk_control_shape_name] = shape_name
             data["fk_control_shape_offset"] = control_shape_offset
             data["fk_control_shape_size"] = control_shape_size
+            data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
 
         elif rig_module == "hand":
             settings = build_hand.FingerSettings()
             shape_name = settings.get_control_shape_name(target)
             controls = settings.get_controls(target).split(",")
-            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
-            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_ in control_shape_list]
-            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
+            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0]
+                for ctrl in controls]
+            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name)
+                for control_shape_ in control_shape_list]
+            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_))
+                for control_shape_ in control_shape_list]
             if scene_axis_is_y:
                 shape_name = shape_name.replace("_y", "_z")
             data = settings.get_data(target)
             data["control_shape_offset"] = control_shape_offset
             data["control_shape_size"] = control_shape_size
+            data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
-
 
         elif rig_module == "legFoot":
             settings = build_legFoot.LegFootSettings()
             shape_name = settings.get_fk_control_shape_name(target)
             controls = settings.get_fk_controls(target).split(",")
-            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
-            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_ in control_shape_list]
-            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
+            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0]
+                for ctrl in controls]
+            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name)
+                for control_shape_ in control_shape_list]
+            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_))
+                for control_shape_ in control_shape_list]
             if scene_axis_is_y:
                 shape_name = shape_name.replace("_y", "_z")
             data = settings.get_data(target)
             data[settings.fk_control_shape_name] = shape_name
             data["fk_control_shape_offset"] = control_shape_offset
             data["fk_control_shape_size"] = control_shape_size
+            data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
 
-        print(f"{target.moduleName.get()} rig module was exported.")
-    
+
     # sort modules list
     # おそらくソートする必要なし。
     # 階層順にエクスポートしているので、ソートされた状態のはず。

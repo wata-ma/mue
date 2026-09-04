@@ -1,16 +1,15 @@
-import math
 import enum
 import json
 from pathlib import Path
 from collections import OrderedDict
 
-from maya import cmds
+import maya.cmds as cmds
 
 import cymel.main as cm
 
+import mue_maya_scripts.control_shape as mue_control_shape
 import mue_maya_scripts.rigutils.transform as transform
 
-import enum
 class CurveNameBase(enum.Enum):
     pass
 class CurveName(CurveNameBase):
@@ -268,7 +267,15 @@ def _knotVector(nurbsCurve) -> list:
     knots = cmds.getAttr(curve_info_node + ".knots[*]")
     cmds.delete(curve_info_node)
     return knots
-import mue_maya_scripts.control_shape as mue_control_shape
+
+
+def get_offset(ctrl_shape):
+    return cmds.objectCenter(ctrl_shape, local=True)
+
+
+def get_rgb(ctrl_shape: str):
+    index = cmds.getAttr(ctrl_shape + ".overrideColor")
+    return list(cmds.colorIndex(index, query=True))
 
 
 def get_scale(ctrl_shape, shape_name):
@@ -320,7 +327,3 @@ def _get_size(ctrl_shape):
 
 def clean_size(value, epsilon=1e-6):
     return 0.0 if abs(value) < epsilon else value
-
-def get_offset(ctrl_shape):
-    return cmds.objectCenter(ctrl_shape, local=True)
-    
