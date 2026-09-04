@@ -10,6 +10,14 @@ CONSTRUCTION_Y = 0
 FORWARDS_SOLVE_Y = 512
 BACKWARDS_SOLVE_Y = 1024
 
+# BEND
+# TWIST
+# SDK
+    # POS DRIVER
+    # ROT DRIVER
+        # ONE AXIS
+        # THREE AXIS
+
 
 def main(settings_dir: Path = Path("D:\mue-maya-scripts\samples\settings"), skm_object_path="/Game/Characters/Miku/SKM_Miku.SKM_Miku"):
     #-------------------------------------------------------
@@ -17,23 +25,12 @@ def main(settings_dir: Path = Path("D:\mue-maya-scripts\samples\settings"), skm_
     #-------------------------------------------------------
     settings_ue_path = _import_rig_module_data(settings_dir)
     skm_asset = unreal.load_asset(skm_object_path)
-    shape_lib = unreal.load_asset("/MUE_UE/Shapes/MUEGizmoLibrary.MUEGizmoLibrary")
-    rig = unreal.ControlRigBlueprintFactory.create_control_rig_from_skeletal_mesh_or_skeleton(
+    rig_post_process = unreal.ControlRigBlueprintFactory.create_control_rig_from_skeletal_mesh_or_skeleton(
         selected_object=skm_asset
     )
-    rig.set_editor_property("shape_libraries", [shape_lib])
-    controller = rig.get_controller()
-    cons_nodes = []
+
+    controller = rig_post_process.get_controller()
     forwards_nodes = []
-    backwards_nodes = []
-    construction_node = "PrepareForExecution"
-    controller.add_unit_node_from_struct_path(
-        '/Script/ControlRig.RigUnit_PrepareForExecution',
-        'Execute',
-        unreal.Vector2D(0, CONSTRUCTION_Y),
-        construction_node)
-    cons_nodes.append(construction_node)
-    
     forwards_solve_node = 'BeginExecution'
     controller.add_unit_node_from_struct_path(
         '/Script/ControlRig.RigUnit_BeginExecution',
@@ -41,32 +38,8 @@ def main(settings_dir: Path = Path("D:\mue-maya-scripts\samples\settings"), skm_
         unreal.Vector2D(0, FORWARDS_SOLVE_Y),
         forwards_solve_node)
     forwards_nodes.append(forwards_solve_node)
-    
-    backwards_solve_node ='InverseExecution'
-    controller.add_unit_node_from_struct_path(
-        '/Script/ControlRig.RigUnit_InverseExecution',
-        'Execute',
-        unreal.Vector2D(0, BACKWARDS_SOLVE_Y),
-        backwards_solve_node)
-    backwards_nodes.append(backwards_solve_node)
 
-    
-    root_cons, root_forwards, root_backwards = mue_addControl(
-        module_name="root",
-        control_name="root_ctrl",
-        target_name="root",
-        parent_control_name=None,
-        parent_target_name=None,
-        controller=controller,
-        column_index=1,
-        control_shape_name="root",
-        control_shape_scale=[1, 1, 1],
-        control_shape_offset=[0, 0, 0])
-    
-    cons_nodes.append(root_cons)
-    forwards_nodes.append(root_forwards)
-    backwards_nodes.append(root_backwards)
-    
+
     #-------------------------------------------------------
     # ここから、json file を読み込む。
     #-------------------------------------------------------
@@ -74,49 +47,40 @@ def main(settings_dir: Path = Path("D:\mue-maya-scripts\samples\settings"), skm_
     with open(settings_ue_path) as f:
         settings_ue_file = json.load(f)
     for i, module_name in enumerate(settings_ue_file["modules"], start=1):
-        rig_module = settings_ue_file["modules"][module_name]["rig_module"]
+        driver_type = data["driverType"]
+        driven_attr = data["drivenAttr"]
+        if driver_type == "oneAxisRotDriver":
+            if driven_attr == "t":
                 
-        if rig_module == "addControl":
-            target = settings_ue_file["modules"][module_name]["target"]
-            control_name = target + "_ctrl"
-            parent_control = settings_ue_file["modules"][module_name]["parent_control"]
-            parent_target = settings_ue_file["modules"][module_name]["parent_target"]
-            control_shape = settings_ue_file["modules"][module_name]["control_shape"]
-            control_scale = settings_ue_file["modules"][module_name]["control_scale"]
-            control_offset = settings_ue_file["modules"][module_name]["control_offset"]
-                        
-            hips_cons, hips_forwards, hips_backwards = mue_addControl(
-                module_name,
-                control_name,
-                target,
-                parent_control,
-                parent_target,
-                controller,
-                i+1,
-                control_shape,
-                control_scale,
-                control_offset
-            )
-            cons_nodes.append(hips_cons)
-            forwards_nodes.append(hips_forwards)
-            backwards_nodes.append(hips_backwards)
-        elif rig_module == "chain":
-            targets = settings_ue_file["modules"][module_name]["targets"]
-            parent_control = settings_ue_file["modules"][module_name]["parent_control"]
-            control_name_list = settings_ue_file["modules"][module_name]["control_name_list"]
-            parent_target = settings_ue_file["modules"][module_name]["parent_target"]
-            
-            hips_cons, hips_forwards, hips_backwards = mue_chain(
-                module_name=module_name,
-                control_name_list=control_name_list,
-                root_target_name=targets[0],
-                end_target_name=targets[-1],
-                parent_control_name=parent_control,
-                controller=controller,
-                column_index=i+1)
-            cons_nodes.append(hips_cons)
-            forwards_nodes.append(hips_forwards)
-            backwards_nodes.append(hips_backwards)
+                target = settings_ue_file["modules"][module_name]["target"]
+                control_name = target + "_ctrl"
+                parent_control = settings_ue_file["modules"][module_name]["parent_control"]
+                parent_target = settings_ue_file["modules"][module_name]["parent_target"]
+                control_shape = settings_ue_file["modules"][module_name]["control_shape"]
+                control_scale = settings_ue_file["modules"][module_name]["control_scale"]
+                control_offset = settings_ue_file["modules"][module_name]["control_offset"]
+                            
+                hips_forwards = mue_sdkOneAxisRotDriverPosDriven(
+                    driver_node_name=,
+                    helper_node_name=,
+                    key_translation=,
+                    driver_axis=,
+                    driven_node_name=,
+                     
+                    module_name,
+                    control_name,
+                    target,
+                    parent_control,
+                    parent_target,
+                    controller,
+                    i+1,
+                    control_shape,
+                    control_scale,
+                    control_offset
+                )
+
+                forwards_nodes.append(hips_forwards)
+
 
 
     for i, (cons, forwards, backwards) in enumerate(zip(cons_nodes[:-1], forwards_nodes[:-1], backwards_nodes[:-1])):
@@ -125,76 +89,46 @@ def main(settings_dir: Path = Path("D:\mue-maya-scripts\samples\settings"), skm_
         controller.add_link(f'{backwards}.ExecuteContext', f'{backwards_nodes[i+1]}.ExecuteContext')
 
 
-    finalize(rig)
+    finalize(rig_post_process)
 
 
-def mue_addControl(
-        module_name,
-        control_name,
-        target_name,
-        parent_control_name,
-        parent_target_name,
+def mue_sdkOneAxisRotDriverPosDriven(        
+        driver_node_name,
+        helper_node_name,
+        key_t,
+        key_translation,
+        driver_axis,
+        driven_node_name,
         controller,
-        column_index,
-        control_shape_name,
-        control_shape_scale,
-        control_shape_offset):
+        column_index):
 
-    # Construction Event
-    # Create Node
-    spawn_node = f"{module_name}_addControl_spawn"
-    controller.add_external_function_reference_node(
-        '/MUE_UE/FunctionLibrary.FunctionLibrary_C',
-        'mue_addControl_spawn',
-        unreal.Vector2D(column_index*NODE_SPACING_X, CONSTRUCTION_Y),
-        spawn_node)
-
-    # Set Attr
-    controller.set_pin_default_value(f'{spawn_node}.Target Name', f'{target_name}', False)
-    controller.set_pin_default_value(f'{spawn_node}.Control Name', f'{control_name}', False)
-    controller.set_pin_default_value(f'{spawn_node}.Parent Control Name', f'{parent_control_name}', False)
-
-    controller.set_pin_default_value(f'{spawn_node}.Control Shape Name', f'MUEGizmoLibrary.{control_shape_name}', False)
-
-    controller.set_pin_default_value(f'{spawn_node}.Control Shape Scale.X', f'{control_shape_scale[0]}', False)
-    controller.set_pin_default_value(f'{spawn_node}.Control Shape Scale.Y', f'{control_shape_scale[1]}', False)
-    controller.set_pin_default_value(f'{spawn_node}.Control Shape Scale.Z', f'{control_shape_scale[2]}', False)
-    
-    controller.set_pin_default_value(f'{spawn_node}.Control Shape Offset.X', f'{control_shape_offset[0]}', False)
-    controller.set_pin_default_value(f'{spawn_node}.Control Shape Offset.Y', f'{control_shape_offset[1]}', False)
-    controller.set_pin_default_value(f'{spawn_node}.Control Shape Offset.Z', f'{control_shape_offset[2]}', False)
-    
     # Forwards Solve
     # Create Node
-    root_forwards_node = f"{module_name}_addControl"
+    
+    sdk_node_name = driven_node_name + "_pos_sdk"
     controller.add_external_function_reference_node(
         '/MUE_UE/FunctionLibrary.FunctionLibrary_C',
-        "mue_addControl",
+        "mue_sdkOneAxisRotDriverPosDriven",
         unreal.Vector2D(column_index*NODE_SPACING_X, FORWARDS_SOLVE_Y),
-        root_forwards_node
+        sdk_node_name
     )
     # Set Attr
-    controller.set_pin_default_value(f'{root_forwards_node}.Target Name', f'{target_name}', False)
-    controller.set_pin_default_value(f'{root_forwards_node}.Control Name', f'{control_name}', False)
-    controller.set_pin_default_value(f'{root_forwards_node}.Parent Target Name', f'{parent_target_name}', False)
-    # Connect Attr
+    controller.set_pin_default_value(f'{sdk_node_name}.Driver Node Name', f'{driver_node_name}', False)
+    controller.set_pin_default_value(f'{sdk_node_name}.Helper Node Name', f'{helper_node_name}', False)
+    for i, key_t_value in enumerate(key_t):
+        controller.set_pin_default_value(f'{sdk_node_name}.Key T.{i}', f'{key_t_value}', False)
+    for i, key_translation_value in enumerate(key_translation):
+        controller.set_pin_default_value(f'{sdk_node_name}.Key Translation.{i}.X', f'{key_translation_value[0]}', False)
+        controller.set_pin_default_value(f'{sdk_node_name}.Key Translation.{i}.Y', f'{key_translation_value[1]}', False)
+        controller.set_pin_default_value(f'{sdk_node_name}.Key Translation.{i}.Z', f'{key_translation_value[2]}', False)
+    controller.set_pin_default_value(f'{sdk_node_name}.Driver Axis', f'{driver_axis}', False)
+    controller.set_pin_default_value(f'{sdk_node_name}.Driven Node Name', f'{driven_node_name}', False)
+
     
 
-    # Backwards Solve
-    # Create Node
-    root_node_backwards_node = f"{module_name}_addControl_backwards"
-    controller.add_external_function_reference_node(
-        '/MUE_UE/FunctionLibrary.FunctionLibrary_C',
-        "mue_addControl_backwardsSolve",
-        unreal.Vector2D(column_index*NODE_SPACING_X, BACKWARDS_SOLVE_Y),
-        root_node_backwards_node
-    )
-    # Set Attr
-    controller.set_pin_default_value(f'{root_node_backwards_node}.Target Name', f'{target_name}', False)
-    controller.set_pin_default_value(f'{root_node_backwards_node}.Control Name', f'{control_name}', False)
-    # Connect Attr
 
-    return spawn_node, root_forwards_node, root_node_backwards_node
+
+    return sdk_node_name
 
 
 def mue_chain(
