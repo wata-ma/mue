@@ -4,7 +4,10 @@ from maya import cmds
 
 import cymel.main as cm
 
-import scripts.mue_maya_scripts.rigutils.sdks.sdk as sdk
+
+from . import controls as mue_legfoot_ctrls
+import mue_maya_scripts.rigutils.sdk.main as sdk
+import mue_maya_scripts.rigutils.sdk.settings as sdk_settings
 from mue_maya_scripts.rigutils import joint_chain
 from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
@@ -12,7 +15,6 @@ import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_st
 import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
 import mue_maya_scripts.rigmodules.prebuild.naming as naming
 
-from . import controls as mue_legfoot_ctrls
 
 
 # TODO: foot ik scale
@@ -62,10 +64,11 @@ def main(
     ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3], naming)
     for ctrl_foot in ctrls_ik_foot:
         ctrl_sdk_driver.editSDK.connectTo(ctrl_foot.visibility)
-        
-    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot[0], r=True)
-    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot[-1], r=True)
-    sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrls_ik_foot[1], r=True)
+
+    driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
+    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot[0], driver_type, r=True)
+    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot[-1], driver_type, r=True)
+    sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrls_ik_foot[1], driver_type, r=True)
         
 
     mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1], naming=naming)

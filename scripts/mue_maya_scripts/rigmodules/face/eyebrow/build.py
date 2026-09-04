@@ -2,7 +2,8 @@ from maya import cmds
 
 import cymel.main as cm
 
-import scripts.mue_maya_scripts.rigutils.sdks.sdk as sdk
+import mue_maya_scripts.rigutils.sdk.main as sdk
+import mue_maya_scripts.rigutils.sdk.settings as sdk_settings
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as control_shape
 
@@ -51,6 +52,7 @@ def main(targets, ctrl_parent, naming, frames=None, driver_attrs=None):
     control_shape.apply_to_control(main_ctrl, "square_z", naming, scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1), world_axis=True)
     shape_size = (0.25, 0.25, 1)
     rev = cm.O(cmds.createNode("reverse"))
+    driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     for target in targets:
         ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
         control_shape.apply_to_control(ctrl_, "octagon_z", naming, scale=shape_size, world_axis=True)
@@ -61,21 +63,20 @@ def main(targets, ctrl_parent, naming, frames=None, driver_attrs=None):
             retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
         ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, ctrl_parent)
+        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, driver_type, t=True)
+        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, driver_type, t=True)
+        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, driver_type, t=True)
+        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, driver_type, t=True)
 
-        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, t=True)
-        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, t=True)
-        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, t=True)
-        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, t=True)
+        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, driver_type, r=True)
+        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, driver_type, r=True)
+        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, driver_type, r=True)
+        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, driver_type, r=True)
 
-        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, r=True)
-        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, r=True)
-        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, r=True)
-        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, r=True)
-
-        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, s=True)
-        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, s=True)
-        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, s=True)
-        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, s=True)
+        sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, driver_type, s=True)
+        sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, driver_type, s=True)
+        sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, driver_type, s=True)
+        sdk.initialize_sdk(main_ctrl.outUp, sdk_ctrl, driver_type, s=True)
         rev.outputX.connectTo(ctrl_.visibility)
 
     main_ctrl.editSDK.connectTo(rev.inputX)

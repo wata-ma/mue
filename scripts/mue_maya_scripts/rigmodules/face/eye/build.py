@@ -2,7 +2,8 @@ from maya import cmds
 
 import cymel.main as cm
 
-import scripts.mue_maya_scripts.rigutils.sdks.sdk as sdk
+import mue_maya_scripts.rigutils.sdk.main as sdk_main
+import mue_maya_scripts.rigutils.sdk.settings as sdk_settings
 import mue_maya_scripts.rigutils.transform as transform
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as control_shape
@@ -50,17 +51,18 @@ def main(main_target, targets, ctrl_parent, naming, frames=None, driver_attrs=No
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
         ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, ctrl_parent)
 
-        sdk.initialize_sdk(main_ctrl.blink, sdk_ctrl, t=True)
-        sdk.initialize_sdk(main_ctrl.wide, sdk_ctrl, t=True)
-        sdk.initialize_sdk(main_ctrl.squint, sdk_ctrl, t=True)
+        driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, t=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, t=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, t=True)
 
-        sdk.initialize_sdk(main_ctrl.blink, sdk_ctrl, r=True)
-        sdk.initialize_sdk(main_ctrl.wide, sdk_ctrl, r=True)
-        sdk.initialize_sdk(main_ctrl.squint, sdk_ctrl, r=True)
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, r=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, r=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, r=True)
 
-        sdk.initialize_sdk(main_ctrl.blink, sdk_ctrl, s=True)
-        sdk.initialize_sdk(main_ctrl.wide, sdk_ctrl, s=True)
-        sdk.initialize_sdk(main_ctrl.squint, sdk_ctrl, s=True)
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, s=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, s=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, s=True)
         rev.outputX.connectTo(ctrl_.visibility)
 
     main_ctrl.editSDK.connectTo(rev.inputX)

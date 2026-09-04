@@ -4,8 +4,8 @@ from maya import cmds
 import maya.api.OpenMaya as om
 
 import cymel.main as cm
-
-import scripts.mue_maya_scripts.rigutils.sdks.sdk as sdk
+import mue_maya_scripts.rigutils.sdk.settings as sdk_settings
+import mue_maya_scripts.rigutils.sdk.main as sdk
 from mue_maya_scripts import control
 from mue_maya_scripts import control_shape
 
@@ -54,7 +54,15 @@ def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
         return cm.Vector(c2)
 
 
-def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left, target_jaw, target_jaw_tip, ctrl_parent, naming):
+def main(
+    up_target_top,
+    up_targets_left,
+    bottom_target_top,
+    bottom_targets_left,
+    target_jaw,
+    target_jaw_tip,
+    ctrl_parent,
+    naming):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
 
@@ -225,26 +233,26 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     for ctrl in ctrls_sdk_bottom:
         control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5),world_axis=True)
 
+    driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_bottom:
-        
-        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, t=True)
-        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, t=True)
-        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, t=True)
-        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, t=True)
-        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, t=True)
+        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, driver_type, t=True)
+        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, driver_type, t=True)
+        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, driver_type, t=True)
+        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, driver_type, t=True)
+        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, driver_type, t=True)
 
-        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, r=True)
-        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, r=True)
-        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, r=True)
-        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, r=True)
-        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, r=True)
+        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, driver_type, r=True)
+        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, driver_type, r=True)
+        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, driver_type, r=True)
+        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, driver_type, r=True)
+        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, driver_type, r=True)
 
         
-        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, s=True)
-        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, s=True)
-        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, s=True)
-        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, s=True)
-        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, s=True)
+        sdk.initialize_sdk(ctrl_master.a, ctrl_sdk, driver_type, s=True)
+        sdk.initialize_sdk(ctrl_master.i, ctrl_sdk, driver_type, s=True)
+        sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, driver_type, s=True)
+        sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, driver_type, s=True)
+        sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, driver_type, s=True)
 
     all_ctrls = \
         [ctrl_jaw] + \
@@ -267,60 +275,146 @@ def main(up_target_top, up_targets_left, bottom_target_top, bottom_targets_left,
     ### build rig
     ############################################################
     # build controls
-    build_ctrl_tweak_top(ctrl_up_top, ctrl_sdk_up_top, ctrl_jaw, ctrl_main_up_top)
-    build_ctrl_tweak_top(ctrl_bottom_top, ctrl_sdk_bottom_top, ctrl_jaw, ctrl_main_bottom_top)
+    build_ctrl_tweak_top(
+        ctrl_up_top,
+        ctrl_sdk_up_top,
+        ctrl_jaw,
+        ctrl_main_up_top)
     
-    build_ctrls_tweak_side(ctrls_up_l, ctrls_sdk_up_l, ctrl_jaw, ctrl_main_up_top, ctrl_main_corner_l)
-    build_ctrls_tweak_side(ctrls_bottom_l, ctrls_sdk_bottom_l, ctrl_jaw, ctrl_main_bottom_top, ctrl_main_corner_l)
+    build_ctrl_tweak_top(
+        ctrl_bottom_top,
+        ctrl_sdk_bottom_top,
+        ctrl_jaw,
+        ctrl_main_bottom_top)
+    
+    build_ctrls_tweak_side(
+        ctrls_up_l,
+        ctrls_sdk_up_l,
+        ctrl_jaw,
+        ctrl_main_up_top,
+        ctrl_main_corner_l)
+    
+    build_ctrls_tweak_side(
+        ctrls_bottom_l,
+        ctrls_sdk_bottom_l,
+        ctrl_jaw,
+        ctrl_main_bottom_top,
+        ctrl_main_corner_l)
 
-    build_ctrls_tweak_side(ctrls_up_r, ctrls_sdk_up_r, ctrl_jaw, ctrl_main_up_top, ctrl_main_corner_r)
-    build_ctrls_tweak_side(ctrls_bottom_r, ctrls_sdk_bottom_r, ctrl_jaw, ctrl_main_bottom_top, ctrl_main_corner_r)
+    build_ctrls_tweak_side(
+        ctrls_up_r,
+        ctrls_sdk_up_r,
+        ctrl_jaw,
+        ctrl_main_up_top,
+        ctrl_main_corner_r)
+
+    build_ctrls_tweak_side(
+        ctrls_bottom_r,
+        ctrls_sdk_bottom_r,
+        ctrl_jaw,
+        ctrl_main_bottom_top,
+        ctrl_main_corner_r)
 
     # constrain top
     mat_jo_target_jaw = cm.E(target_jaw.jointOrient.get()).asM()
-    constrain_target_top_S(ctrl_up_top, ctrl_master, ctrl_main_up_top, ctrl_jaw, target_up_top, mat_jo_target_jaw)
-    constrain_target_top_S(ctrl_bottom_top, ctrl_master, ctrl_main_bottom_top, ctrl_jaw, target_bottom_top, mat_jo_target_jaw)
+    constrain_target_top_S(
+        ctrl_up_top,
+        ctrl_master,
+        ctrl_main_up_top,
+        ctrl_jaw,
+        target_up_top,
+        mat_jo_target_jaw)
 
-    constrain_target_R(ctrl_up_top, ctrl_master, target_up_top, ctrl_master_mat_scale_inv_)
-    constrain_target_R(ctrl_bottom_top, ctrl_master, target_bottom_top, ctrl_master_mat_scale_inv_)
+    constrain_target_top_S(
+        ctrl_bottom_top,
+        ctrl_master,
+        ctrl_main_bottom_top,
+        ctrl_jaw,
+        target_bottom_top,
+        mat_jo_target_jaw)
 
-    constrain_target_T(ctrl_up_top, ctrl_master, target_up_top)
-    constrain_target_T(ctrl_bottom_top, ctrl_master, target_bottom_top)
+    constrain_target_R(
+        ctrl_up_top,
+        ctrl_master,
+        target_up_top,
+        ctrl_master_mat_scale_inv_)
+
+    constrain_target_R(
+        ctrl_bottom_top,
+        ctrl_master,
+        target_bottom_top,
+        ctrl_master_mat_scale_inv_)
+
+    constrain_target_T(
+        ctrl_up_top,
+        ctrl_master,
+        target_up_top)
+
+    constrain_target_T(
+        ctrl_bottom_top,
+        ctrl_master,
+        target_bottom_top)
 
     # constrain
-    constrain_targets_side_S(ctrls_up_l,
-                             ctrl_master,
-                             ctrl_main_up_top,
-                             ctrl_main_corner_l,
-                             ctrl_jaw,
-                             targets_up_l,
-                             mat_jo_target_jaw)
-    constrain_targets_side_S(ctrls_bottom_l,
-                             ctrl_master,
-                             ctrl_main_bottom_top,
-                             ctrl_main_corner_l,
-                             ctrl_jaw,
-                             targets_bottom_l,
-                             mat_jo_target_jaw)
-    constrain_targets_side_S(ctrls_up_r,
-                             ctrl_master,
-                             ctrl_main_up_top,
-                             ctrl_main_corner_r,
-                             ctrl_jaw,
-                             targets_up_r,
-                             mat_jo_target_jaw)
-    constrain_targets_side_S(ctrls_bottom_r,
-                             ctrl_master,
-                             ctrl_main_bottom_top,
-                             ctrl_main_corner_r,
-                             ctrl_jaw,
-                             targets_bottom_r,
-                             mat_jo_target_jaw)
+    constrain_targets_side_S(
+        ctrls_up_l,
+        ctrl_master,
+        ctrl_main_up_top,
+        ctrl_main_corner_l,
+        ctrl_jaw,
+        targets_up_l,
+        mat_jo_target_jaw)
+    
+    constrain_targets_side_S(
+        ctrls_bottom_l,
+        ctrl_master,
+        ctrl_main_bottom_top,
+        ctrl_main_corner_l,
+        ctrl_jaw,
+        targets_bottom_l,
+        mat_jo_target_jaw)
 
-    constrain_targets_R(ctrls_up_l, ctrl_master, targets_up_l, ctrl_master_mat_scale_inv_)
-    constrain_targets_R(ctrls_bottom_l, ctrl_master, targets_bottom_l, ctrl_master_mat_scale_inv_)
-    constrain_targets_R(ctrls_up_r, ctrl_master, targets_up_r, ctrl_master_mat_scale_inv_)
-    constrain_targets_R(ctrls_bottom_r, ctrl_master, targets_bottom_r, ctrl_master_mat_scale_inv_)
+    constrain_targets_side_S(
+        ctrls_up_r,
+        ctrl_master,
+        ctrl_main_up_top,
+        ctrl_main_corner_r,
+        ctrl_jaw,
+        targets_up_r,
+        mat_jo_target_jaw)
+
+    constrain_targets_side_S(
+        ctrls_bottom_r,
+        ctrl_master,
+        ctrl_main_bottom_top,
+        ctrl_main_corner_r,
+        ctrl_jaw,
+        targets_bottom_r,
+        mat_jo_target_jaw)
+
+    constrain_targets_R(
+        ctrls_up_l,
+        ctrl_master,
+        targets_up_l,
+        ctrl_master_mat_scale_inv_)
+
+    constrain_targets_R(
+        ctrls_bottom_l,
+        ctrl_master,
+        targets_bottom_l,
+        ctrl_master_mat_scale_inv_)
+
+    constrain_targets_R(
+        ctrls_up_r,
+        ctrl_master,
+        targets_up_r,
+        ctrl_master_mat_scale_inv_)
+
+    constrain_targets_R(
+        ctrls_bottom_r,
+        ctrl_master,
+        targets_bottom_r,
+        ctrl_master_mat_scale_inv_)
 
     constrain_targets_T(ctrls_up_l, ctrl_master, targets_up_l)
     constrain_targets_T(ctrls_bottom_l, ctrl_master, targets_bottom_l)
@@ -348,9 +442,12 @@ def visibility_edit_sdk():
 
 
 def ctrl_master_mat_scale_inv(ctrl_master):
-    compose_scale_mat = cm.O(cmds.createNode("composeMatrix", name=ctrl_master.name() + "_composeScaleMatrix_cm"))
+    compose_scale_mat_name = ctrl_master.name() + "_composeScaleMatrix_cm"
+    compose_scale_mat = cm.O(cmds.createNode("composeMatrix", name=compose_scale_mat_name))
     ctrl_master.scale.connectTo(compose_scale_mat.inputScale)
-    inv_scale_mat = cm.O(cmds.createNode("inverseMatrix", name=ctrl_master.name() + "_inverseScaleMatrix_im"))
+
+    inv_scale_mat_name = ctrl_master.name() + "_inverseScaleMatrix_im"
+    inv_scale_mat = cm.O(cmds.createNode("inverseMatrix", name=inv_scale_mat_name))
     compose_scale_mat.outputMatrix.connectTo(inv_scale_mat.inputMatrix)
     return inv_scale_mat
 
@@ -426,7 +523,7 @@ def _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak, ctrl_jaw):
 
 def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top):
     ####################################################################################################
-    # T ################################################################################################
+    # T
     ####################################################################################################
     lerp_mat_jaw = _lerp_matrix_identity_and_jaw(ctrl_tweak_top, ctrl_jaw)
     
@@ -446,7 +543,7 @@ def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top):
     dm_result.otz.connectTo(ctrl_tweak_top.dst.tz)
     
     ####################################################################################################
-    # Rot ##############################################################################################
+    # R
     ####################################################################################################
     lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak_top, ctrl_jaw)
 
@@ -483,7 +580,7 @@ def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, 
         lerp_mat_top_corner = _lerp_matrix_top_and_corner(ctrl_tweak, ctrl_main_top, ctrl_main_corner)
 
         ####################################################################################################
-        # T ################################################################################################
+        # T
         ####################################################################################################
         lerp_mat_jaw = _lerp_matrix_identity_and_jaw(ctrl_tweak, ctrl_jaw)
         
@@ -503,7 +600,7 @@ def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, 
         dm_result.otz.connectTo(ctrl_tweak.dst.tz)
         
         ####################################################################################################
-        # Rot ##############################################################################################
+        # Rot
         ####################################################################################################
         lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak, ctrl_jaw)
 
