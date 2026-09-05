@@ -22,9 +22,12 @@ def main(inf_grp: cm.nt.Transform, naming):
         shape = "octagon_y"
     else:
         shape = "octagon_z"
-    ctrl_shape.apply_to_control(ctrl_root, shape, naming, scale=(17, 17, 17), world_axis=True)
-    ctrl_shape.apply_to_control(ctrl_global, shape, naming, scale=(170, 170, 170), world_axis=True)
-    ctrl_shape.apply_to_control(ctrl_local, shape, naming, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), world_axis=True)
+    ctrl_shape.apply_to_control(
+        ctrl_root, shape, naming, scale=(17, 17, 17), world_axis=False)
+    ctrl_shape.apply_to_control(
+        ctrl_global, shape, naming, scale=(170, 170, 170), world_axis=False)
+    ctrl_shape.apply_to_control(
+        ctrl_local, shape, naming, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), world_axis=False)
     
     mm = cm.O(cmds.createNode("multMatrix"))
     root_rot_mat = (cm.M(inf_grp.worldMatrix.get()).asE()).asM()

@@ -1,12 +1,9 @@
     
 from dataclasses import dataclass, fields
-from typing import Union
-
 
 from maya import cmds
 
 from . import controls as mue_clavicle_ctrls
-from ... import control_shape
 from ...riggimmicks import aim as mue_aim
 
 
@@ -31,14 +28,20 @@ def main(target_root, target_end, target_parent, naming):
     parent_control = settings.get_parent_control(target_parent)
     settings.build_data(
         target_root=target_root,
+        
         rig_module="clavicle",
         module_name=module_name,
-        controls = [ctrl_root.name(), ctrl_end.name()],
+
+        parent_target=target_parent,        
         parent_control=parent_control,
-        controlled_target = target_root.name(),
-        parent_target=target_parent,
+
+        controlled_target = target_root.name(),                
+        controls = [ctrl_root.name(), ctrl_end.name()],
+        control_shape_name=root_shape_name,
+
+        end_target=target_end,
         end_control=ctrl_root.name(),
-        control_shape_name=root_shape_name)
+        end_control_shape=end_shape_name)
 
 @dataclass
 class ClavicleSettings:
@@ -51,27 +54,37 @@ class ClavicleSettings:
 
     rig_module: str = "rigModule"
     module_name: str = "moduleName"
-    controls: str = "control"
     parent_control: str = "parentControl"
-    target: str = "target"
     parent_target: str = "parentTarget"
-    end_control: str = "endControl"
+
+    target: str = "target"
+    control: str = "control"
     control_shape_name: str = "controlShapeName"
+    
+    end_target: str = "endTarget"
+    end_control: str = "endControl"
+    end_control_shape: str = "endControlShapeName"
+
 
 
     def build_data(
         self,
         target_root,
+
         rig_module,
         module_name,
-        controls,
         parent_control,
-        controlled_target: str,
         parent_target,
-        end_control,
-        control_shape_name):
+
+        controlled_target: str,
+        controls,
+        control_shape_name,
         
-        controls = ",".join(controls)
+        end_target,
+        end_control,
+        end_control_shape):
+    
+        controls =  ",".join(controls)
         arg_values = list(locals().values())[2:]
         for field, arg_value in zip(fields(self), arg_values):
             long_name = getattr(self, field.name)
@@ -79,13 +92,13 @@ class ClavicleSettings:
             target_root.plug(long_name).set(arg_value)
 
 
-    def get_controls(self, target) -> str:
-        return target.plug(self.controls).get()
+    def get_controls(self, target) -> list:
+        return target.plug(self.control).get().split(",")
 
-
-    def get_control_shape_name(self, target) -> str:
-        return target.plug(self.control_shape_name).get()
-
+    def get_control_shape_names(self, target) -> list:
+        return [
+            target.plug(self.control_shape_name).get(),
+            target.plug(self.end_control_shape).get()]
 
     def get_parent_control(self, parent_target) -> str:
         return parent_target.plug(self.end_control).get()
