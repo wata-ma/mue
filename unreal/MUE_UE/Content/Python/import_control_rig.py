@@ -16,9 +16,24 @@ importlib.reload(finger)
 importlib.reload(leg_foot)
 
 
+"""
+Rig module を飛び越えてのスケール伝播は技術的にできない。
+
+Clavicle の子モジュールは、Add Control, Arm, Hand のどれか。
+
+それぞれ条件分岐して処理を書くのは面倒なので、とりあえず、
+Arm を子とする ClavicleArm モジュールを作る？
+
+if rig_module == "addControl":
+    apply_dummy_space = False
+    if parent_rig_module == "clavicle":
+        apply_dummy_space = True
+elif rig_module == "arm":
+    ...
+"""
+
 def main(
-    settings_dir = Path("D:/mue-maya-scripts/samples/settings"),
-    file_name = "control_rig",
+    settings_path = Path("D:/mue-maya-scripts/samples/settings/control_rig.json"),
     skm_object_path = "/Game/Characters/Miku/SKM_Miku.SKM_Miku"
     ):
     
@@ -62,7 +77,6 @@ def main(
     #-------------------------------------------------------
     # ここから、json file を読み込む。
     #-------------------------------------------------------
-    settings_path = settings_dir / (file_name + ".json")
     with open(settings_path, encoding="utf-8") as f:
         settings_file = json.load(f)
 
@@ -75,6 +89,7 @@ def main(
         except:
             rgb = data["fk_control_shape_rgb"]
         if i > 0:
+            # i == 0 のときは root だから、parent は無い。
             parent_target = data["parentTarget"]
             parent_control = data["parentControl"]
         if rig_module == "root":
@@ -140,14 +155,14 @@ def main(
                 parent_target_name=parent_target,
 
                 target_name=target,
-                root_control_name=control,
+                root_control_name=control[0],
                 control_shape_name=data["controlShapeName"],
                 control_shape_scale=scale[0],
                 control_shape_offset=offset[0],
 
 
                 end_target_name=data["endTarget"],
-                end_control_name=data["endControl"],
+                end_control_name=control[1],
                 end_control_shape_name=data["endControlShapeName"],
                 end_control_shape_scale=scale[1],
                 end_control_shape_offset=offset[1],
@@ -233,8 +248,6 @@ def main(
             f'{forwards}.ExecuteContext', f'{forwards_nodes[i+1]}.ExecuteContext')
         controller.add_link(
             f'{backwards}.ExecuteContext', f'{backwards_nodes[i+1]}.ExecuteContext')
-
-
     finalize(rig)
 
 
