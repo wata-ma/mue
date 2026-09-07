@@ -23,12 +23,16 @@ class Settings:
         twist_joints[0].plug(self.twistJoints).set(",".join([jnt.name() for jnt in twist_joints]))
         twist_joints[0].plug(self.sourceJoint).set(source_joint.name())
 
-    def get_data(self, twist_joint):
+    def get_data(self, first_twist_joint):
         data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = twist_joint.plug(long_name).get()
-            data[long_name] = value
+        twist_joints_str = first_twist_joint.plug(self.twistJoints).get()
+        if "," in twist_joints_str:
+            twist_joints = twist_joints_str.split(",")
+        else:
+            twist_joints = [twist_joints_str]
+        
+        data["twistJoints"] = twist_joints
+        data["sourceJoint"] = first_twist_joint.plug(self.sourceJoint).get()
         return data
 
 
