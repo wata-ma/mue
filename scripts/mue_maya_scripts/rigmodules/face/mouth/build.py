@@ -1,21 +1,85 @@
 import math
-from maya import cmds
+from dataclasses import dataclass, fields
 
+import maya.cmds as cmds
 import maya.api.OpenMaya as om
 
 import cymel.main as cm
-import mue_maya_scripts.rigutils.sdk.settings as sdk_settings
-import mue_maya_scripts.rigutils.sdk.main as sdk
-from mue_maya_scripts import control
-from mue_maya_scripts import control_shape
 
-from mue_maya_scripts.rigutils import transform
+from .... import control
+from .... import control_shape
+from ....rigutils import transform
+from ....rigutils.sdk import main as sdk
+from ....rigutils.sdk import settings as sdk_settings
 
 """
 TODO:(refac) build rig とconstrain srt が別々になっている
              build rig がcontrol のdst に対しての処理
              constrain srt がtargetに対しての処理
 """
+@dataclass
+class Settings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    controls: str = "control"
+    parent_control: str = "parentControl"
+    target: str = "target"
+    parent_target: str = "parentTarget"
+    end_control: str = "endControl"
+    control_shape_name: str = "controlShapeName"
+        
+
+    def build_data(
+        self,
+        target,
+        
+        rig_module,
+        module_name,
+        controls: list,
+        parent_control,
+        targets: list,
+        parent_target,
+        end_control,
+        control_shape_name):
+        
+        controls =  ",".join(controls)
+        targets = ",".join(targets)
+        
+        arg_values = list(locals().values())[2:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            target.addAttr(long_name, type="string")
+            target.plug(long_name).set(arg_value)
+
+
+    def get_control_shape_name(self, target):
+        return target.plug(self.control_shape_name).get()
+    
+    
+    def get_parent_control(self, parent_target):
+        return parent_target.plug(self.end_control).get()
+
+    
+    def get_control(self, target) -> str:
+        return target.plug(self.controls).get()
+    
+    
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            value = target.plug(long_name).get()
+            if "," in value:
+                value = value.split(",")
+            data[long_name] = value
+        return data
 
 
 def calc_master_ctrl_pos(pos_main_l, pos_main_r):
@@ -61,7 +125,7 @@ def main(
     bottom_targets_left,
     target_jaw,
     target_jaw_tip,
-    ctrl_parent,
+    target_parent,
     naming):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
@@ -79,11 +143,13 @@ def main(
 
     target_up_top = up_target_top
     targets_up_l = up_targets_left
-    targets_up_r = [cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_up_l]
+    targets_up_r = [
+        cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_up_l]
     
     target_bottom_top = bottom_target_top
     targets_bottom_l = bottom_targets_left
-    targets_bottom_r = [cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_bottom_l]
+    targets_bottom_r = [
+        cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_bottom_l]
      
     grp_sdk = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))    
     ############################################################
@@ -100,17 +166,23 @@ def main(
     target_master = cm.O(cmds.createNode("transform", name="mouth_master"))
     target_master.t.set(pos_master)
 
-    ctrl_master = control.Control.createNode(target_master, "_ctrl", ctrl_parent)
+    ctrl_master = control.Control.createNode(target_master, "_ctrl", target_parent)
     cmds.delete(target_master)
 
     yz = (pos_left - pos_right).length()
     ctrl_master_scale = (yz, yz, 1)
-    control_shape.apply_to_control(ctrl_master, "square_z", naming, scale=ctrl_master_scale, offset=(0, 0, yz), world_axis=True)
-    ctrl_master.addAttr(longName="a", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    ctrl_master.addAttr(longName="i", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    ctrl_master.addAttr(longName="u", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    ctrl_master.addAttr(longName="e", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    ctrl_master.addAttr(longName="o", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    control_shape.apply_to_control(
+        ctrl_master, "square_z", naming, scale=ctrl_master_scale, offset=(0, 0, yz), world_axis=True)
+    ctrl_master.addAttr(
+        longName="a", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    ctrl_master.addAttr(
+        longName="i", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    ctrl_master.addAttr(
+        longName="u", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    ctrl_master.addAttr(
+        longName="e", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    ctrl_master.addAttr(
+        longName="o", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
 
     ctrl_master.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(ctrl_master.editSDK.name(), e=True, channelBox=True)
@@ -127,7 +199,8 @@ def main(
     yz = (pos_left - pos_right).length()
     ctrl_jaw_scale = (1, yz, yz)
     ctrl_jaw_offset = (x, 0, 0)
-    control_shape.apply_to_control(ctrl_jaw, "cuboid_tall", naming, scale=ctrl_jaw_scale, offset=ctrl_jaw_offset)
+    control_shape.apply_to_control(
+        ctrl_jaw, "cuboid_tall", naming, scale=ctrl_jaw_scale, offset=ctrl_jaw_offset)
     cmds.addAttr(ctrl_jaw, ln="fixLip", at="double", keyable=True)
    
     #######################
@@ -144,7 +217,8 @@ def main(
     target_corner_r.t.set(pos_right)
     ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_r)
-    control_shape.apply_to_control(ctrl_main_corner_r, "arrow_x_pos", naming, world_axis=True, mirror_from_left=False)
+    control_shape.apply_to_control(
+        ctrl_main_corner_r, "arrow_x_pos", naming, world_axis=True, mirror_from_left=False)
 
     #######################
     # main top up, low
@@ -166,10 +240,13 @@ def main(
     ctrls_up_r = create_controls_tweak_side(targets_up_r, ctrl_master)
     ctrls_bottom_r = create_controls_tweak_side(targets_bottom_r, ctrl_master)
     tweak_ctrl_size = (0.25, 0.25, 0.25)
+    tweak_ctrl_shape = "octagon_z"
     for ctrl in [ctrl_up_top] + ctrls_up_l + ctrls_up_r:
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
+        control_shape.apply_to_control(
+            ctrl, tweak_ctrl_shape, naming, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
     for ctrl in [ctrl_bottom_top] + ctrls_bottom_l + ctrls_bottom_r:
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5), world_axis=True)
+        control_shape.apply_to_control(
+            ctrl, tweak_ctrl_shape, naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5), world_axis=True)
     #######################
     # Set initial weight jaw
     #######################
@@ -213,25 +290,31 @@ def main(
 
 
     ctrl_sdk_up_top = control.Control.createNode(target_up_top, "_sdk_ctrl", grp_sdk)
-    ctrls_sdk_up_l = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_up_l]
-    ctrls_sdk_up_r = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_up_r]
+    ctrls_sdk_up_l = [
+        control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_up_l]
+    ctrls_sdk_up_r = [
+        control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_up_r]
 
     ctrl_sdk_bottom_top = control.Control.createNode(target_bottom_top, "_sdk_ctrl", grp_sdk)
-    ctrls_sdk_bottom_l = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_l]
-    ctrls_sdk_bottom_r = [control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_r]
+    ctrls_sdk_bottom_l = [
+        control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_l]
+    ctrls_sdk_bottom_r = [
+        control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_r]
 
     ctrls_sdk_up = \
             [ctrl_sdk_up_top] + ctrls_sdk_up_l + ctrls_sdk_up_r
     
     for ctrl in ctrls_sdk_up:
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
+        control_shape.apply_to_control(
+            ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
 
 
     ctrls_sdk_bottom = \
             [ctrl_sdk_bottom_top] + ctrls_sdk_bottom_l + ctrls_sdk_bottom_r
 
     for ctrl in ctrls_sdk_bottom:
-        control_shape.apply_to_control(ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5),world_axis=True)
+        control_shape.apply_to_control(
+            ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5),world_axis=True)
 
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_bottom:
@@ -253,7 +336,8 @@ def main(
         sdk.initialize_sdk(ctrl_master.u, ctrl_sdk, driver_type, s=True)
         sdk.initialize_sdk(ctrl_master.e, ctrl_sdk, driver_type, s=True)
         sdk.initialize_sdk(ctrl_master.o, ctrl_sdk, driver_type, s=True)
-
+    
+    
     all_ctrls = \
         [ctrl_jaw] + \
         [ctrl_main_corner_r] + \
@@ -425,6 +509,37 @@ def main(
     constrain_S(ctrl_jaw, target_jaw, ctrl_master)
     constrain_target_R(ctrl_jaw, ctrl_master, target_jaw, ctrl_master_mat_scale_inv_)
     constrain_target_T(ctrl_jaw, ctrl_master, target_jaw)
+    
+    all_tweak_jaw_ctrls_ = \
+        [ctrl_jaw] + \
+        [ctrl_up_top] + \
+        [ctrl_bottom_top] + \
+        ctrls_up_l + \
+        ctrls_bottom_l + \
+        ctrls_up_r + \
+        ctrls_bottom_r
+    all_tweak_jaw_ctrls = [ctrl.name() for ctrl in all_tweak_jaw_ctrls_]
+    targets_all = \
+        [target_jaw] + \
+        [target_up_top] + \
+        [target_bottom_top] + \
+        targets_up_l + \
+        targets_bottom_l + \
+        targets_up_r + \
+        targets_bottom_r
+
+    settings = Settings()
+    settings.build_data(
+        target_jaw,
+        "mouth",
+        "mouth",
+        all_tweak_jaw_ctrls,
+        settings.get_parent_control(target_parent),
+        [target.name() for target in targets_all],
+        target_parent,
+        ctrl_jaw,
+        tweak_ctrl_shape
+    )
 
 def constrain_S(ctrl, target, target_parent):
     md = cm.O(cmds.createNode("multiplyDivide"))

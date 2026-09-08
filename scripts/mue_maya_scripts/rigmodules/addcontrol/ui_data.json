@@ -1,12 +1,12 @@
 {
-    "module_name": "hips",
-    "target": "hips_mue",
-    "parent_target": "root_mue",
-    "curve_name": 7,
+    "module_name": "head",
+    "target": "face_space_mue",
+    "parent_target": "face_root_mue",
+    "curve_name": 5,
     "curve_size": [
         20.0,
         20.0,
         20.0
     ],
-    "curve_size_presets": 1
+    "curve_size_presets": 3
 }
