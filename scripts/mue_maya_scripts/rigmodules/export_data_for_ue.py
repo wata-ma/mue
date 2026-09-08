@@ -51,6 +51,7 @@ def create_root_rig_data(
 
     if scene_axis_is_y:
         shape_name = shape_name.replace("_y", "_z")
+        control_shape_offset = [[offset[0], offset[1]*-1, offset[2]] for offset in control_shape_offset]
     data = settings.get_data(root_rig)
     data[settings.control_shape_name] = shape_name
     data["control_shape_offset"] = control_shape_offset

@@ -65,7 +65,7 @@ def main(inf_grp: cm.nt.Transform, naming):
         controls = [ctrl_root.name(), ctrl_global.name(), ctrl_local.name()],
         controlled_target = inf_grp.name(),
         end_control=ctrl_local.name(),
-        control_shape_name="octagon")
+        control_shape_name=shape)
 
 
 
