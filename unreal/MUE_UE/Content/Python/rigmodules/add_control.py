@@ -8,7 +8,6 @@ def build(
     control_name,
     target_name,
     parent_control_name,
-    parent_target_name,
     controller,
     column_index,
     control_shape_name,
@@ -71,8 +70,6 @@ def build(
         f'{root_forwards_node}.Target Name', f'{target_name}', False)
     controller.set_pin_default_value(
         f'{root_forwards_node}.Control Name', f'{control_name}', False)
-    controller.set_pin_default_value(
-        f'{root_forwards_node}.Parent Target Name', f'{parent_target_name}', False)
     # Connect Attr
     
 

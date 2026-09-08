@@ -4,7 +4,7 @@ import json
 import unreal
 
 import constants
-from rigmodules import root, add_control, spine, clavicle, arm, finger, leg_foot
+from rigmodules import root, add_control, spine, clavicle, arm, finger, leg_foot, mouth
 
 import importlib
 importlib.reload(root)
@@ -14,6 +14,7 @@ importlib.reload(clavicle)
 importlib.reload(arm)
 importlib.reload(finger)
 importlib.reload(leg_foot)
+importlib.reload(mouth)
 
 
 """
@@ -34,7 +35,8 @@ elif rig_module == "arm":
 
 def main(
     settings_path = Path("D:/mue-maya-scripts/samples/settings/control_rig.json"),
-    skm_object_path = "/Game/Characters/Miku/SKM_Miku.SKM_Miku"
+    skm_object_path = "/Game/Characters/Miku/SKM_Miku.SKM_Miku",
+    skeletal_mesh_prefix="SKM_"
     ):
     
     #-------------------------------------------------------
@@ -110,6 +112,7 @@ def main(
             )
         elif rig_module == "addControl":            
             control_name = data["control"]
+            parent_control = data["parentControl"]
             control_shape = data["controlShapeName"]
             control_scale = data["control_shape_size"]
             control_offset = data["control_shape_offset"]
@@ -118,7 +121,6 @@ def main(
                 control_name,
                 target,
                 parent_control,
-                parent_target,
                 controller,
                 i+1,
                 control_shape,
@@ -236,6 +238,19 @@ def main(
                 i+1,
                 controller
                 )
+        elif rig_module == "mouth":
+            cons, forwards, backwards = mouth.build(
+                module_name,
+                target,
+                data["control"],
+                parent_control,
+                data["controlShapeName"],
+                data["control_shape_size"],
+                data["control_shape_offset"],
+                data["control_shape_rgb"],
+                i+1,
+                controller)
+                
         cons_nodes.append(cons)
         forwards_nodes.append(forwards)
         backwards_nodes.append(backwards)
@@ -249,10 +264,13 @@ def main(
         controller.add_link(
             f'{backwards}.ExecuteContext', f'{backwards_nodes[i+1]}.ExecuteContext')
     finalize(rig)
-
+    old_path = rig.get_path_name()
+    new_path = old_path.replace(skeletal_mesh_prefix, "CR_").replace("_CtrlRig", "")
+    unreal.EditorAssetLibrary.rename_asset(old_path, new_path)
 
 def finalize(rig):
     # Compile / Init / Blueprint Compile
     rig.recompile_vm()
     rig.request_rig_vm_init()
     unreal.BlueprintEditorLibrary.compile_blueprint(rig)
+    
