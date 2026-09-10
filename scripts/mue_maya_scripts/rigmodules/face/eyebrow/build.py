@@ -1,3 +1,5 @@
+from dataclasses import dataclass, fields
+
 from maya import cmds
 
 import cymel.main as cm
@@ -9,18 +11,82 @@ import mue_maya_scripts.control_shape as control_shape
 
 
 # TODO: (feat) eyeball の制御が手つかず
+@dataclass
+class Settings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    controls: str = "control"
+    parent_control: str = "parentControl"
+    target: str = "target"
+    parent_target: str = "parentTarget"
+    end_control: str = "endControl"
+    control_shape_name: str = "controlShapeName"
+        
+
+    def build_data(
+        self,
+        target,
+        
+        rig_module,
+        module_name,
+        controls: list,
+        parent_control,
+        targets: list,
+        parent_target,
+        end_control,
+        control_shape_name):
+        
+        controls =  ",".join(controls)
+        targets = ",".join(targets)
+        
+        arg_values = list(locals().values())[2:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            target.addAttr(long_name, type="string")
+            target.plug(long_name).set(arg_value)
 
 
-def main(targets, ctrl_parent, naming, frames=None, driver_attrs=None):
+    def get_control_shape_name(self, target):
+        return target.plug(self.control_shape_name).get()
+    
+    
+    def get_parent_control(self, parent_target):
+        return parent_target.plug(self.end_control).get()
+
+    
+    def get_control(self, target) -> str:
+        return target.plug(self.controls).get()
+    
+    
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            value = target.plug(long_name).get()
+            if "," in value:
+                value = value.split(",")
+            data[long_name] = value
+        return data
+
+
+def main(targets, parent_target, naming, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
     # TODO: (fix): main_ctrl 見づらい。
     if naming.is_left(targets[0].name()):
-        setup_grp_name = "eyebrow_left_setup_grp"
+        module_name = "left_eyebrow"
     elif naming.is_right(targets[0].name()):
-        setup_grp_name = "eyebrow_right_setup_grp"
+        module_name = "right_eyebrow"
     else:
-        setup_grp_name = "eyebrow_setup_grp"
+        module_name = "eyebrow"
+    setup_grp_name = f"{module_name}_setup_grp"
             
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
 
@@ -36,33 +102,42 @@ def main(targets, ctrl_parent, naming, frames=None, driver_attrs=None):
     main_target_pos = (vec_target_end_in + vec_target_end_out) * 0.5
     main_target = cm.O(cmds.createNode("transform", name=targets[0].name() + "_main"))
     main_target.t.set(main_target_pos)
-    main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", ctrl_parent)
+    main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", parent_target)
     cmds.delete(main_target)
 
-    main_ctrl.addAttr(longName="up", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    main_ctrl.addAttr(longName="down", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    main_ctrl.addAttr(longName="inUp", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    main_ctrl.addAttr(longName="outUp", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    main_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    main_ctrl.addAttr(
+        longName="up", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(
+        longName="down", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(
+        longName="inUp", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(
+        longName="outUp", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(
+        longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
     main_ctrl.editSDK.connectTo(setup_grp.visibility)
 
 
     len_out_to_in = (vec_target_end_out - vec_target_end_in).length()
-    control_shape.apply_to_control(main_ctrl, "square_z", naming, scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1), world_axis=True)
+    control_shape.apply_to_control(
+        main_ctrl, "square_z", naming, scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1), world_axis=True)
     shape_size = (0.25, 0.25, 1)
     rev = cm.O(cmds.createNode("reverse"))
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
+    ctrls = []
+    ctrl_shape = "octagon_z"
     for target in targets:
         ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
-        control_shape.apply_to_control(ctrl_, "octagon_z", naming, scale=shape_size, world_axis=True)
+        ctrls.append(ctrl_.name())
+        control_shape.apply_to_control(ctrl_, ctrl_shape, naming, scale=shape_size, world_axis=True)
         
         sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
-        control_shape.apply_to_control(sdk_ctrl, "octagon_z", naming, scale=shape_size, world_axis=True)
+        control_shape.apply_to_control(sdk_ctrl, ctrl_shape, naming, scale=shape_size, world_axis=True)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
-        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, ctrl_parent)
+        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, parent_target)
         sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, driver_type, t=True)
         sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, driver_type, t=True)
         sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, driver_type, t=True)
@@ -80,7 +155,18 @@ def main(targets, ctrl_parent, naming, frames=None, driver_attrs=None):
         rev.outputX.connectTo(ctrl_.visibility)
 
     main_ctrl.editSDK.connectTo(rev.inputX)
-
+    settings = Settings()
+    settings.build_data(
+        targets[0],
+        "eyebrow",
+        module_name,
+        ctrls,
+        settings.get_parent_control(parent_target),
+        [target.name() for target in targets],
+        parent_target,
+        main_ctrl,
+        ctrl_shape
+    )
 
 def retarget_parent_constraint(inf, ctrl, frames):
     

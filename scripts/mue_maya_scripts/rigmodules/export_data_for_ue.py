@@ -13,6 +13,8 @@ from .arm import build as build_arm
 from .hand import build as build_hand
 from .legfoot import build as build_legFoot
 from .face.mouth import build as build_mouth
+from .face.eye import build as build_eye
+from .face.eyebrow import build as build_eyebrow
 from .. import control_shape
 
 
@@ -95,16 +97,16 @@ def create_spine_rig_data(
     return data
 
 
-def create_mouth_rig_data(
-    settings: build_mouth.Settings,
+def create_face_rig_data(
+    settings,
     target,
     scene_axis_is_y: bool
 ):
     shape_name = settings.get_control_shape_name(target)
     controls = settings.get_control(target).split(",")                
     control_shape_list = [
-        cmds.listRelatives(fk_ctrl, children=True, shapes=True)[0]
-        for fk_ctrl in controls]
+        cmds.listRelatives(ctrl, children=True, shapes=True)[0]
+        for ctrl in controls]
     control_shape_size = [
         control_shape.get_scale(cm.O(control_shape_), shape_name)
         for control_shape_ in control_shape_list]
@@ -123,7 +125,6 @@ def create_mouth_rig_data(
     data["control_shape_offset"] = control_shape_offset
     data["control_shape_size"] = control_shape_size
     data["control_shape_rgb"] = [control_shape.get_rgb(control_shape_) for control_shape_ in control_shape_list]
-
     return data
 
 
@@ -211,8 +212,10 @@ def main(
             settings = build_clavicle.ClavicleSettings()
             shape_names = settings.get_control_shape_names(target)
             controls = settings.get_controls(target)
-            control_shape_list = [cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
-            control_shape_size = [control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_, shape_name in zip(control_shape_list, shape_names)]
+            control_shape_list = [
+                cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
+            control_shape_size = [
+                control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_, shape_name in zip(control_shape_list, shape_names)]
             control_shape_offset = [control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
             if scene_axis_is_y:
                 shape_names = [
@@ -292,10 +295,11 @@ def main(
             modules.append(data)
             print("Append Leg")
 
-        elif rig_module == "mouth":
+        elif rig_module == "mouth" or rig_module == "eye" or rig_module == "eyebrow":
             settings = build_mouth.Settings()
-            data = create_mouth_rig_data(settings, target, scene_axis_is_y)
+            data = create_face_rig_data(settings, target, scene_axis_is_y)
             modules.append(data)
+
     # sort modules list
     # おそらくソートする必要なし。
     # 階層順にエクスポートしているので、ソートされた状態のはず。
