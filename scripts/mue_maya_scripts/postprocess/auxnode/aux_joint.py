@@ -2,9 +2,6 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from . import settings as aux_settings
-from ...rigutils.sdk import settings as sdk_settings
-
 
 def create(
     name,

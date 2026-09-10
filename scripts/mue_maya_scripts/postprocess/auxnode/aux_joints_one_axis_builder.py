@@ -7,11 +7,9 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from . import aux_joint
+
 from . import aux_joint_one_axis_rot_driver
-from ..helpernode import main as helper_joint
 from ...rigmodules import ui
-from ...rigutils.sdk import main as sdk
 
 
 class Widget(QtWidgets.QWidget):

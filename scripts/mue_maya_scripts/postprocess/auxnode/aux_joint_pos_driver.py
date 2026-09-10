@@ -3,7 +3,7 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 from . import aux_joint
-from ..helpernode import main as helper_node
+from .. import helper_node
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 

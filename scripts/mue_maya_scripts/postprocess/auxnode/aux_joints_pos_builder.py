@@ -3,8 +3,6 @@ try:
 except ImportError:
   from PySide2 import QtWidgets
 
-import maya.cmds as cmds
-
 import cymel.main as cm
 
 from . import aux_joint_pos_driver

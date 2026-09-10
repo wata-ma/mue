@@ -8,8 +8,6 @@ except ImportError:
 import maya.cmds as cmds
 import cymel.main as cm
 
-
-from ..helpernode import main as helper_joint
 from ...rigutils.sdk import main as sdk
 from ...rigmodules import ui
 

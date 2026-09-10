@@ -1,13 +1,11 @@
+from dataclasses import dataclass, fields
+
 import maya.cmds as cmds
 
 import cymel.main as cm
 
-from mue_maya_scripts.rigutils import rotation
-from . import settings as helper_node_settings
-from ...rigutils.sdk import settings as sdk_settings
-
-def add_attr(helper_joint):
-    helper_joint.addAttr(longName="helperJoint", type="message")
+from ..rigutils import rotation
+from ..rigutils.sdk import settings as sdk_settings
 
 
 def build_half_rot_joint(srcNode, half_rot_joint: cm.nt.Joint = None, rx=False, ry=False, rz=False):
@@ -43,7 +41,7 @@ def build_half_rot_joint(srcNode, half_rot_joint: cm.nt.Joint = None, rx=False, 
     srcNode.sx.connectTo(half_rot_joint.sx)
     srcNode.sy.connectTo(half_rot_joint.sy)
     srcNode.sz.connectTo(half_rot_joint.sz)
-    helper_node_settings_ = helper_node_settings.Settings()
+    helper_node_settings_ = Settings()
     helper_node_settings_.add_attr(half_rot_joint)
     helper_node_settings_.set_attr(
         half_rot_joint,
@@ -74,7 +72,7 @@ def build_half_bend_joint_if_not_exists(target, parent, twist=False):
     dr = rotation.decompose(target)    
     dr.to_half_bend(target_bend, twist)
 
-    helper_node_settings_ = helper_node_settings.Settings()
+    helper_node_settings_ = Settings()
     helper_node_settings_.add_attr(target_bend)
     helper_node_settings_.set_attr(
         target_bend,
@@ -84,3 +82,44 @@ def build_half_bend_joint_if_not_exists(target, parent, twist=False):
     )
     
     return target_bend
+
+# export
+# helper node name
+# driver node name
+# driver type
+# twist
+
+@dataclass(frozen=True)
+class Settings:
+    helperNode: str = "helperNode"
+    driverType: str = "driverType"
+    driverNode: str = "driverNode"
+    twist: str = "twist"
+
+
+    def add_attr(self, helper_node):
+        helper_node.addAttr(longName=self.helperNode, type="message")
+        helper_node.addAttr(longName=self.driverType, type="string")
+        helper_node.addAttr(longName=self.driverNode, type="string")
+        helper_node.addAttr(longName=self.twist, type="bool")
+
+
+    def set_attr(
+        self,
+        helper_node,
+        driver_type: sdk_settings.DriverType = None,
+        driver_node=None,
+        twist=False,
+        ):
+        
+        helper_node.plug(self.driverType).set(driver_type.value)
+        helper_node.plug(self.driverNode).set(driver_node.name())
+        helper_node.plug(self.twist).set(twist)
+
+    def get_data(self, aux):
+        data = {}
+        for field in fields(self)[1:]:
+            long_name = getattr(self, field.name)
+            value = aux.plug(long_name).get()
+            data[long_name] = value
+        return data

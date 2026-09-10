@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 from . import controls as mue_hand_ctrls
-from .. import export_data_for_ue
+from .. import export_control_rig
 from ...rigutils import transform as mue_transform
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings

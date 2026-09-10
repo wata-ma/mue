@@ -155,12 +155,11 @@ def create_add_control_rig_data(
 def main(
     root_rig,
     rig_joint_suffix = "_mue",
-    dir_path: Path = Path("D:/mue-maya-scripts/samples/settings"),
-    name="control_rig"):
-
-    dir_path.mkdir(parents=True, exist_ok=True)
-    path = dir_path / f"{name}.json"
-    clear_export_file(path)
+    settings_path: Path = Path("D:/mue-maya-scripts/samples/settings/control_rig.json")
+    ):
+    settings_path_parent = settings_path.parent
+    settings_path_parent.mkdir(parents=True, exist_ok=True)
+    clear_export_file(settings_path)
     scene_axis_is_y = cmds.upAxis(q=True, axis=True) == "y"
     modules = []
     settings = build_root.RootSettings()
@@ -311,7 +310,7 @@ def main(
                 #sorted_modules.append(module)
     data_dict = {"modules": modules}
     data = remove_rig_joint_suffix(data_dict, rig_joint_suffix)
-    with open(path, "w", encoding="utf-8") as f:
+    with open(settings_path, "w", encoding="utf-8") as f:
         json.dump(
             data,
             f,

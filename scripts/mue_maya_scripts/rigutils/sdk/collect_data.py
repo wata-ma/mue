@@ -6,32 +6,15 @@ from maya import cmds
 
 import cymel.main as cm
 
-from ..rigutils.sdk import settings as sdk_settings
-from ..rigutils.sdk import main as sdk_main
+from . import settings as sdk_settings
+from . import main as sdk_main
 
 
-###############################
-# export sdk value
-###############################
-def main(
-    inf_root,
-    dir_path: Path = Path("D:/mue-maya-scripts/samples/settings/postprocess"),
-    file_name="sdk"):
 
-    dir_path.mkdir(parents=True, exist_ok=True)
-    path = dir_path / f"{file_name}.json"
-    _clear_export_file(path)
-    sdk_nodes_ = _collect_sdk_nodes(inf_root)
-    sdk_nodes = [cm.O(sdk_node_) for sdk_node_ in sdk_nodes_]
-    sdk_node_data_ls = [create_data(sdk_node) for sdk_node in sdk_nodes]
-    data_dict = {"sdkNodes": sdk_node_data_ls}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(
-            data_dict,
-            f,
-            indent=4,
-            ensure_ascii=False
-        )
+def main(root_inf):
+    sdk_nodes = _collect_sdk_nodes(root_inf)
+    return [_create_data(cm.O(sdk_node)) for sdk_node in sdk_nodes]
+
 
 
 def _collect_sdk_nodes(root):
@@ -50,12 +33,7 @@ def _collect_sdk_nodes(root):
     return sdk_nodes
 
 
-def _clear_export_file(path):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump({"helperNodes": []}, f, indent=4)
-
-
-def create_data(sdk_node):
+def _create_data(sdk_node):
     settings = sdk_settings.Settings()
     driver_type = sdk_node.plug(settings.driverType).get()
     driven_attr = sdk_node.plug(settings.drivenAttr).get()

@@ -10,7 +10,6 @@ import cymel.main as cm
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
 
-from .. import settings_attr
 
 def main(inf_grp: cm.nt.Transform, naming):
     ctrls_root = mue_ctrl.create_controls_root()
