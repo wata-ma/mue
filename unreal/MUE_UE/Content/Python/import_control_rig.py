@@ -4,7 +4,7 @@ import json
 import unreal
 
 import constants
-from rigmodules import root, add_control, spine, clavicle, arm, finger, leg_foot, mouth
+from rigmodules import root, add_control, spine, clavicle, arm, finger, leg_foot, mouth, eye, eyebrow
 
 import importlib
 importlib.reload(root)
@@ -15,7 +15,8 @@ importlib.reload(arm)
 importlib.reload(finger)
 importlib.reload(leg_foot)
 importlib.reload(mouth)
-
+importlib.reload(eye)
+importlib.reload(eyebrow)
 
 """
 Rig module を飛び越えてのスケール伝播は技術的にできない。
@@ -82,6 +83,7 @@ def main(
     with open(settings_path, encoding="utf-8") as f:
         settings_file = json.load(f)
 
+    # Create control rig function node.
     for i, data in enumerate(settings_file["modules"]):
         rig_module = data["rigModule"]
         module_name = data["moduleName"]
@@ -94,6 +96,7 @@ def main(
             # i == 0 のときは root だから、parent は無い。
             parent_target = data["parentTarget"]
             parent_control = data["parentControl"]
+        column_index = i+1
         if rig_module == "root":
             ctrl = data["control"]
             control_shape = data["controlShapeName"]
@@ -108,7 +111,7 @@ def main(
                 control_offset,
                 rgb,
                 controller,
-                i+1
+                column_index
             )
         elif rig_module == "addControl":            
             control_name = data["control"]
@@ -122,7 +125,7 @@ def main(
                 target,
                 parent_control,
                 controller,
-                i+1,
+                column_index,
                 control_shape,
                 control_scale,
                 control_offset,
@@ -143,7 +146,7 @@ def main(
                 control_shape_offset_array=offset,
                 control_shape_rgb=rgb,
                 control_name_array=ctrl,
-                column_index=i+1,
+                column_index=column_index,
                 controller=controller
             )
         elif rig_module == "clavicle":
@@ -171,7 +174,7 @@ def main(
                 
                 control_shape_rgb=rgb,
                 controller=controller,
-                column_index=i+1                
+                column_index=column_index                
             )
         elif rig_module == "arm":
             shape = data["fkControlShapeName"]
@@ -190,7 +193,7 @@ def main(
                 offset,
                 rgb,
                 ctrl,
-                i+1,
+                column_index,
                 controller,
                 create_dummy_space,
                 target_parent)
@@ -212,7 +215,7 @@ def main(
                 offset,
                 rgb,
                 ctrl,
-                i+1,
+                column_index,
                 controller
                 )
         elif rig_module == "legFoot":
@@ -238,7 +241,7 @@ def main(
 
                 rgb,
 
-                i+1,
+                column_index,
                 controller
                 )
         elif rig_module == "mouth":
@@ -251,12 +254,40 @@ def main(
                 data["control_shape_size"],
                 data["control_shape_offset"],
                 data["control_shape_rgb"],
-                i+1,
+                column_index,
                 controller)
-                
+
+        elif rig_module == "eye":
+            cons, forwards, backwards = eye.build(
+                module_name,
+                target,
+                data["control"],
+                parent_control,
+                data["controlShapeName"],
+                data["control_shape_size"],
+                data["control_shape_offset"],
+                data["control_shape_rgb"],
+                column_index,
+                controller)
+
+        elif rig_module == "eyebrow":
+            cons, forwards, backwards = eyebrow.build(
+                module_name,
+                target,
+                data["control"],
+                parent_control,
+                data["controlShapeName"],
+                data["control_shape_size"],
+                data["control_shape_offset"],
+                data["control_shape_rgb"],
+                column_index,
+                controller)     
+            
         cons_nodes.append(cons)
         forwards_nodes.append(forwards)
         backwards_nodes.append(backwards)
+    
+    # Connect
     for i, (cons, forwards, backwards) \
         in enumerate(zip(cons_nodes[:-1], forwards_nodes[:-1], backwards_nodes[:-1])):
 
