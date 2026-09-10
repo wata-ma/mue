@@ -76,12 +76,8 @@ def build_anim_blueprint(
 
 
 def main(
-    bend_settings_path = \
-        Path("D:/mue-maya-scripts/samples/settings/postprocess/bend_node.json"),
-    twist_settings_path = \
-        Path("D:/mue-maya-scripts/samples/settings/postprocess/twist_nodes.json"),
-    skm_object_path = \
-        "/Game/Characters/Miku/SKM_Miku.SKM_Miku",
+    settings_path: str,
+    skm_object_path: str,
     template_abp_obj_path = \
         "/MUE_UE/PPABP_Template.PPABP_Template",
     skeletal_mesh_prefix = "SKM_",
@@ -125,14 +121,15 @@ def main(
         "post_process_anim_blueprint",
         abp_class)
 
+
+    settings_path = Path(settings_path.strip('"'))
+    with open(settings_path, encoding="utf-8") as f:
+        settings_file = json.load(f)
     #-------------------------------------------------------
     # Build bend.
-    #-------------------------------------------------------
-    with open(bend_settings_path, encoding="utf-8") as f:
-        bend_settings_file = json.load(f)
-    
+    #-------------------------------------------------------    
     bend_index = 1
-    for data in bend_settings_file["bendNodes"]:
+    for data in settings_file["bendNodes"]:
         src_bone_name = data["sourceJoint"]
         bend_bone_name = data["bendJoint"]
         forwards = bend_bone.build(bend_bone_name, src_bone_name, controller, bend_index)
@@ -141,16 +138,21 @@ def main(
     #-------------------------------------------------------
     # Build twist.
     #-------------------------------------------------------
-    with open(twist_settings_path, encoding="utf-8") as f:
-        twist_settings_file = json.load(f)
-    
     twist_index = bend_index
-    for data in twist_settings_file["twistNodes"]:
+    for data in settings_file["twistNodes"]:
         src_bone_name = data["sourceJoint"]
         twist_bone_name_ls = data["twistJoints"]
-        forwards = twist_bones.build(src_bone_name, twist_bone_name_ls, controller, twist_index)
+        forwards = twist_bones.build(
+            src_bone_name, twist_bone_name_ls, controller, twist_index)
         forwards_nodes.append(forwards)
         twist_index += 1
+    #-------------------------------------------------------
+    # Build helper.
+    #-------------------------------------------------------
+
+    #-------------------------------------------------------
+    # Build aux.
+    #-------------------------------------------------------
 
     #-------------------------------------------------------
     # Connect attr.
