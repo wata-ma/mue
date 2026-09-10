@@ -178,7 +178,8 @@ def main(
             scale = data["fk_control_shape_size"]
             offset = data["fk_control_shape_offset"]
             ctrl = data["fkControl"]
-                        
+            create_dummy_space = data["create_dummy_space"]
+            target_parent = data["parent_target"]
             cons, forwards, backwards = arm.build(
                 module_name,
                 target[0],
@@ -190,8 +191,10 @@ def main(
                 rgb,
                 ctrl,
                 i+1,
-                controller
-                )
+                controller,
+                create_dummy_space,
+                target_parent)
+
         elif rig_module == "hand":
             end_target = data["endTarget"]
             shape = data["controlShapeName"]
