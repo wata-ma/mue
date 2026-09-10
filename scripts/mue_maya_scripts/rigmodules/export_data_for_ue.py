@@ -244,8 +244,12 @@ def main(
             data["fk_control_shape_offset"] = control_shape_offset
             data["fk_control_shape_size"] = control_shape_size
             data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
+            parent_module_is_clavicle = modules[-1]["rigModule"] == "clavicle"
+            if parent_module_is_clavicle:
+                data["create_dummy_space"] = modules[-1]["rigModule"] == "clavicle"
+                data["parent_target"] = target.plug(settings.parent_target).get()
             modules.append(data)
-            print("Append Arm")
+
 
         elif rig_module == "hand":
             settings = build_hand.FingerSettings()
