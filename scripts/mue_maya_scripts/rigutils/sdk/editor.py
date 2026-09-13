@@ -399,3 +399,75 @@ def show():
     parent=ui.get_maya_main_window()
     window = MainWindow(parent=parent)
     window.show()
+
+
+
+class Widget(QtWidgets.QWidget):
+
+    def __init__(self, parent=None, *args, **kwargs):
+        super(Widget, self).__init__(parent, *args, **kwargs)
+        main_layout = QtWidgets.QGridLayout(self)
+
+
+
+        btn_layout = QtWidgets.QHBoxLayout()
+        btn_widget = QtWidgets.QWidget()
+        btn_widget.setLayout(btn_layout)
+
+        self.load_driven_btn = QtWidgets.QPushButton("Load Driven")
+        btn_layout.addWidget(self.load_driven_btn)
+
+        self.load_btn = QtWidgets.QPushButton("Load Keys")
+        btn_layout.addWidget(self.load_btn)
+
+                        
+        self.key_btn = QtWidgets.QPushButton("Key")
+        btn_layout.addWidget(self.key_btn)
+        ###################################################################
+        # driven
+        ###################################################################
+
+        driver_label = QtWidgets.QLabel("Driven")
+        driver_label.setFixedHeight(20)
+        driver_label.setStyleSheet("""
+        QLabel {
+            background: rgb(95, 95, 95);
+            color: rgb(230, 230, 230);
+            font-weight: bold;
+            padding-left: 6px;
+        }
+        """)
+        # driven node layout
+        # load ボタンを渡してクラス内で更新処理を書く
+        driven_node_widget = DrivenNodeWidget(self.load_driven_btn)
+        driven_node_widget.setFixedWidth(300)
+        # driven attribute layout
+        driven_attr_widget = DrivenAttributeWidget()
+        ###################################################################
+        # driver
+        ###################################################################
+        driven_label = QtWidgets.QLabel("Driver")
+        driven_label.setFixedHeight(20)
+        driven_label.setStyleSheet("""
+        QLabel {
+            background: rgb(95, 95, 95);
+            color: rgb(230, 230, 230);
+            font-weight: bold;
+            padding-left: 6px;
+        }
+        """)
+        driver_widget = SDKNodeListWidget(driven_node_widget, driven_attr_widget, self.load_driven_btn)
+        driver_widget.setFixedWidth(300)
+
+        keys = KeysWidget(driver_widget, self.load_btn, self.key_btn)
+
+        ####################################################################
+        # combine
+        ####################################################################
+        main_layout.addWidget(driver_label, 0, 0, 1, 2)
+        main_layout.addWidget(driven_node_widget, 1, 0)
+        main_layout.addWidget(driven_attr_widget, 1, 1)
+        main_layout.addWidget(driven_label, 2, 0, 1, 2)
+        main_layout.addWidget(driver_widget, 3, 0)
+        main_layout.addWidget(keys, 3, 1)
+        main_layout.addWidget(btn_widget, 4, 0, 1, 2)

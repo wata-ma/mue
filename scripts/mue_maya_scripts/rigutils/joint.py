@@ -133,7 +133,7 @@ def reset_joint_orient(joint):
     cmds.setAttr(joint + ".jointOrientZ", 0)
     
 
-def set_joint_orient(node, drivenJointOrientList):
+def set_joint_orient(node: str, drivenJointOrientList):
     cmds.setAttr(node + ".jointOrientX", drivenJointOrientList[0])
     cmds.setAttr(node + ".jointOrientY", drivenJointOrientList[1])
     cmds.setAttr(node + ".jointOrientZ", drivenJointOrientList[2])
