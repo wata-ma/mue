@@ -1,0 +1,107 @@
+from pathlib import Path
+
+import maya.cmds as cmds
+import maya.mel as mel
+
+
+
+
+def create():
+
+    SHELF_NAME = "MUE"
+
+    ICONS_DIR = Path(__file__).resolve().parent / "icons"
+
+    shelf_top = mel.eval("$tmp = $gShelfTopLevel")
+
+    if not cmds.shelfLayout(SHELF_NAME, exists=True):
+        cmds.shelfLayout(
+            SHELF_NAME,
+            parent=shelf_top,
+        )
+
+    # -------------------------------------------------------------------------
+    # mue exporter
+    # -------------------------------------------------------------------------
+    exporter_button_name = "MUE_Exporter"
+
+    if cmds.shelfButton(exporter_button_name, exists=True):
+        cmds.deleteUI(exporter_button_name)
+
+    cmds.shelfButton(
+        exporter_button_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open MUE Exporter UI",
+        image1=str(ICONS_DIR / "mue_exporter.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.mue_exporter as mue_exporter
+mue_exporter.show()
+"""
+    )
+    
+    # -------------------------------------------------------------------------
+    # mue control rig builder
+    # -------------------------------------------------------------------------
+    cr_builder_button_name = "MUE_ControlRigBuilder"
+
+    if cmds.shelfButton(cr_builder_button_name, exists=True):
+        cmds.deleteUI(cr_builder_button_name)
+
+    cmds.shelfButton(
+        cr_builder_button_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open Control Rig Builder UI",
+        image1=str(ICONS_DIR / "control_rig_builder.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.rigmodules.control_rig_builder as control_rig_builder
+control_rig_builder.show()
+"""
+    )
+
+    # -------------------------------------------------------------------------
+    # mue postprocess builder
+    # -------------------------------------------------------------------------
+    pp_builder_button_name = "MUE_PostprocessBuilder"
+
+    if cmds.shelfButton(pp_builder_button_name, exists=True):
+        cmds.deleteUI(pp_builder_button_name)
+
+    cmds.shelfButton(
+        pp_builder_button_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open Postprocess Builder UI",
+        image1=str(ICONS_DIR / "postprocess_builder.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.postprocess.builder as postprocess_builder
+postprocess_builder.show()
+"""
+    )
+
+    # -------------------------------------------------------------------------
+    # mue postprocess builder
+    # -------------------------------------------------------------------------
+    pp_editor_button_name = "MUE_PostprocessEditor"
+
+    if cmds.shelfButton(pp_editor_button_name, exists=True):
+        cmds.deleteUI(pp_editor_button_name)
+
+    cmds.shelfButton(
+        pp_editor_button_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open Postprocess Editor UI",
+        image1=str(ICONS_DIR / "postprocess_editor.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.postprocess.editor as postprocess_editor
+postprocess_editor.show()
+"""
+    )
+
+    cmds.saveAllShelves(shelf_top)
