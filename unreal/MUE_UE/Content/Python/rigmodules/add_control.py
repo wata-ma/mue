@@ -15,8 +15,9 @@ def build(
     control_shape_offset,
     control_shape_rgb):
 
+    # -------------------------------------------------------------------------
     # Construction Event
-    # Create Node
+    # -------------------------------------------------------------------------
     spawn_node = f"{module_name}_addControl_spawn"
     controller.add_external_function_reference_node(
         '/MUE_UE/FunctionLibrary.FunctionLibrary_C',
@@ -24,7 +25,6 @@ def build(
         unreal.Vector2D(column_index*constants.NODE_SPACING_X, constants.CONSTRUCTION_Y),
         spawn_node)
 
-    # Set Attr
     controller.set_pin_default_value(
         f'{spawn_node}.Target Name', f'{target_name}', False)
     controller.set_pin_default_value(
@@ -55,9 +55,10 @@ def build(
         f'{spawn_node}.Control Shape RGB.G', f'{control_shape_rgb[1]}', False)
     controller.set_pin_default_value(
         f'{spawn_node}.Control Shape RGB.B', f'{control_shape_rgb[2]}', False)
-    
+
+    # -------------------------------------------------------------------------
     # Forwards Solve
-    # Create Node
+    # -------------------------------------------------------------------------
     root_forwards_node = f"{module_name}_addControl"
     controller.add_external_function_reference_node(
         '/MUE_UE/FunctionLibrary.FunctionLibrary_C',
@@ -70,11 +71,13 @@ def build(
         f'{root_forwards_node}.Target Name', f'{target_name}', False)
     controller.set_pin_default_value(
         f'{root_forwards_node}.Control Name', f'{control_name}', False)
-    # Connect Attr
-    
+    controller.set_pin_default_value(
+        f'{root_forwards_node}.Parent Control Name', f'{parent_control_name}', False)
 
+
+    # -------------------------------------------------------------------------
     # Backwards Solve
-    # Create Node
+    # -------------------------------------------------------------------------
     root_node_backwards_node = f"{module_name}_addControl_backwards"
     controller.add_external_function_reference_node(
         '/MUE_UE/FunctionLibrary.FunctionLibrary_C',
@@ -82,11 +85,9 @@ def build(
         unreal.Vector2D(column_index*constants.NODE_SPACING_X, constants.BACKWARDS_SOLVE_Y),
         root_node_backwards_node
     )
-    # Set Attr
     controller.set_pin_default_value(
         f'{root_node_backwards_node}.Target Name', f'{target_name}', False)
     controller.set_pin_default_value(
         f'{root_node_backwards_node}.Control Name', f'{control_name}', False)
-    # Connect Attr
-
+    
     return spawn_node, root_forwards_node, root_node_backwards_node
