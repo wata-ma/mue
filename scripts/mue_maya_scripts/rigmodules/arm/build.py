@@ -7,6 +7,7 @@ import cymel.main as cm
 from . import controls as mue_arm_ctrls
 from ..prebuild import naming
 from ...constants import PrimaryAxis, SecondaryAxis
+from ...rigutils import hierarchy
 from ...rigutils import joint_chain
 from ...riggimmicks import fkChain as mue_fk_chain
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
@@ -53,12 +54,14 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
     
     settings = ArmSettings()
+    parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.build_data(
         targets[-1],
         "arm",
         module_name,
         [ctrl.name() for ctrl in ctrls_fk],
-        settings.get_parent_control(target_parent),
+        parent_control,
         [jnt.name() for jnt in targets],
         target_parent.name(),
         ctrls_fk[-1].name(),

@@ -6,9 +6,10 @@ import cymel.main as cm
 
 
 from . import controls as mue_legfoot_ctrls
-import mue_maya_scripts.rigutils.sdk.main as sdk
-import mue_maya_scripts.rigutils.sdk.settings as sdk_settings
-from mue_maya_scripts.rigutils import joint_chain
+from ...rigutils import hierarchy
+from ...rigutils.sdk import main as sdk
+from ...rigutils.sdk import settings as sdk_settings
+from mue_maya_scripts.rigutils import joint_chain, hierarchy
 from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
 import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
@@ -88,12 +89,14 @@ def main(
         module_name = "legFoot"
 
     settings = LegFootSettings()
+    parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.build_data(
         targets[-1],
         "legFoot",
         module_name,
         [ctrl.name() for ctrl in ctrls_fk],
-        settings.get_parent_control(parent_target),
+        parent_control,
         [jnt.name() for jnt in targets],
         parent_target.name(),
         ctrls_fk[-1].name(),

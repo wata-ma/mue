@@ -5,16 +5,15 @@ from maya import cmds
 import cymel.main as cm
 
 import json
-from pathlib import Path
-
 
 from . import controls as mue_hand_ctrls
-from .. import export_control_rig
+from ...rigutils import hierarchy
 from ...rigutils import transform as mue_transform
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 from ...riggimmicks import target as mue_target
 from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
+
 
 
 def main(fingers_root, target_parent, naming):
@@ -63,11 +62,11 @@ def main(fingers_root, target_parent, naming):
             sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
     
     
-    # --------------------------------------------------------------------------
-    # Export data
-    # --------------------------------------------------------------------------
+
     for finger_ctrls, finger_joints in zip(finger_ctrls_ls, finger_joints_ls):
         settings = FingerSettings()
+        parent_module_target = hierarchy.find_parent_with_attr(finger_joints[0].name(), "rigModule")
+        parent_control = settings.get_parent_control(cm.O(parent_module_target))
         settings.build_data(
             rig_module="hand",
             module_name=module_name,
@@ -75,7 +74,7 @@ def main(fingers_root, target_parent, naming):
             end_target=finger_joints[-1],
             controls=[ctrl.name() for ctrl in finger_ctrls],
             end_control=finger_ctrls[-1].name(),
-            parent_control=settings.get_parent_control(target_parent),
+            parent_control=parent_control,
             parent_target=target_parent.name(),
             control_shape_name=shape_name
         

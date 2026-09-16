@@ -10,15 +10,15 @@ import cymel.main as cm
 
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
-
+from ...rigutils import hierarchy
 
 def main(
-        module_name,
-        target,
-        parent_target,
-        naming,
-        shape_size=(1, 1, 1),
-        shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE):
+    module_name,
+    target,
+    parent_target,
+    naming,
+    shape_size=(1, 1, 1),
+    shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE):
 
     ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", parent_target)
     ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
@@ -34,7 +34,8 @@ def main(
         module_name = "right_" + module_name    
 
     settings = AddControlSettings()
-    parent_control = settings.get_parent_control(parent_target)
+    parent_module_target = hierarchy.find_parent_with_attr(target.name(), "rigModule")
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.build_data(
         target=target,
         rig_module="addControl",
@@ -75,6 +76,7 @@ class AddControlSettings:
         parent_target,
         end_control,
         control_shape_name):
+
         if isinstance(controlled_target, list):
             controlled_target = ",".join(controlled_target)
         arg_values = list(locals().values())[2:]

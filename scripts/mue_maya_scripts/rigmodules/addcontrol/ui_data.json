@@ -1,12 +1,12 @@
 {
-    "module_name": "head",
-    "target": "face_space_mue",
-    "parent_target": "face_root_mue",
-    "curve_name": 5,
+    "module_name": "forearm",
+    "target": "forearm_l_mue",
+    "parent_target": "arm_l_mue",
+    "curve_name": 8,
     "curve_size": [
-        20.0,
-        20.0,
-        20.0
+        5.0,
+        5.0,
+        5.0
     ],
-    "curve_size_presets": 3
+    "curve_size_presets": 2
 }

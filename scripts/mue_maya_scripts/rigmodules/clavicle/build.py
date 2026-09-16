@@ -1,10 +1,13 @@
     
 from dataclasses import dataclass, fields
 
-from maya import cmds
+import maya.cmds as cmds
+
+import cymel.main as cm
 
 from . import controls as mue_clavicle_ctrls
 from ...riggimmicks import aim as mue_aim
+from ...rigutils import hierarchy
 
 
 def main(target_root, target_end, target_parent, naming):
@@ -25,7 +28,8 @@ def main(target_root, target_end, target_parent, naming):
     mue_aim.build(ctrl_root, ctrl_end, target_root, target_parent, ctrl_end.twist)
     
     settings = ClavicleSettings()
-    parent_control = settings.get_parent_control(target_parent)
+    parent_module_target = hierarchy.find_parent_with_attr(target_root.name(), "rigModule")
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.build_data(
         target_root=target_root,
         
