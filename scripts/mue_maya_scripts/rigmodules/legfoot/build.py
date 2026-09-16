@@ -326,7 +326,6 @@ def constrain_T_ik_root(ctrl_root_ik, target_root_ik):
     cmds.addAttr(dm_t, ln='MUE_Module_Arm', at='message', hidden=True)
 
 
-# sub
 def _duplicate_transform(transform: str, name: str):
     """transform のシェイプを除く子階層を無視して複製"""
     if cmds.objExists(name):
@@ -336,38 +335,6 @@ def _duplicate_transform(transform: str, name: str):
     if len(duplicatedNodes) == 1:
         return
     cmds.delete(duplicatedNodes[1:])
-
-
-def visualize_pole_vector(
-    line_shape: str,
-    root_jnt: str,
-    mid_jnt: str,
-    pv_ctrl: str,
-    ctrl_space: str,
-    line_shape_tip_index = 1):
-
-    line_shape_tip = line_shape + f".controlPoints[{line_shape_tip_index}]"
-
-    cmds.setAttr(line_shape + ".template", 1)
-    cm = cmds.createNode("composeMatrix")
-    mm = cmds.createNode("multMatrix")
-    dm = cmds.createNode("decomposeMatrix")
-
-    cmds.connectAttr(mid_jnt + ".translate", cm + ".inputTranslate")
-    cmds.connectAttr(cm + ".outputMatrix", mm + ".matrixIn[0]")
-    cmds.connectAttr(root_jnt + ".matrix", mm + ".matrixIn[1]")
-    cmds.connectAttr(ctrl_space + ".inverseMatrix", mm + ".matrixIn[2]")
-    cmds.connectAttr(pv_ctrl + ".inverseMatrix", mm + ".matrixIn[3]")
-    cmds.connectAttr(mm + ".matrixSum", dm + ".inputMatrix")
-    cmds.connectAttr(dm + ".outputTranslateX", line_shape_tip + ".xValue")
-    cmds.connectAttr(dm + ".outputTranslateY", line_shape_tip + ".yValue")
-    cmds.connectAttr(dm + ".outputTranslateZ", line_shape_tip + ".zValue")
-
-
-def ctrl_parent_mat_scale(ctrl_parent):
-    compose_scale_mat = cm.O(cmds.createNode("composeMatrix", name=ctrl_parent.name() + "_composeScaleMatrix_cm"))
-    ctrl_parent.scale.connectTo(compose_scale_mat.inputScale)
-    return compose_scale_mat
 
 
 def create_effector(name, target_end, ctrl_ball):
