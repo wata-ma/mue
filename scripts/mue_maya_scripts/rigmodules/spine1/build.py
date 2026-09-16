@@ -5,14 +5,15 @@ from dataclasses import dataclass, fields
 from maya import cmds
 import cymel.main as cm
 
-import mue_maya_scripts.control as mue_ctrl
+
+from . import controls as mue_spine1_ctrls
+
+from ... import control as mue_ctrl
+from ...rigutils import joint_chain, hierarchy, control_rig
 
 import mue_maya_scripts.riggimmicks.constraint as constraint
 import mue_maya_scripts.riggimmicks.stretchSplineIk as stretch_spline_ik
 import mue_maya_scripts.riggimmicks.target as mue_target
-import mue_maya_scripts.rigutils.joint_chain as joint_chain
-
-from . import controls as mue_spine1_ctrls
 
 
 
@@ -121,17 +122,25 @@ def main(driven_jnt_chain, driven_parent, naming):
     dm.outputTranslateZ.connectTo(root_fk_ctrl.dst.translateZ)
     
     settings = SpineSettings()
+    parent_module_target = hierarchy.find_parent_with_attr(driven_jnt_chain[0].name(), "rigModule")
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
+    module_target = driven_jnt_chain[-1]
+    end_ctrl = fk_ctrl_chain[-1]
     settings.build_data(
-        driven_jnt_chain[-1],
+        module_target,
         "spine",
         module_name,
         [ctrl.name() for ctrl in fk_ctrl_chain],
-        settings.get_parent_control(driven_parent),
+        parent_control,
         [jnt.name() for jnt in driven_jnt_chain],
         driven_parent.name(),
-        fk_ctrl_chain[-1].name(),
+        end_ctrl.name(),
         fk_ctrl_shape_name
     )
+    child_targets = hierarchy.find_children_with_attr(module_target.name(), "rigModule")
+    if not child_targets:
+        return
+    control_rig.update_child_rig_parent_controls(child_targets, end_ctrl.name())
 
 @dataclass
 class SpineSettings:

@@ -7,10 +7,12 @@ import cymel.main as cm
 import json
 
 from . import controls as mue_hand_ctrls
-from ...rigutils import hierarchy
+
+from ...rigutils import hierarchy, control_rig
 from ...rigutils import transform as mue_transform
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
+
 from ...riggimmicks import target as mue_target
 from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
 
@@ -35,7 +37,9 @@ def main(fingers_root, target_parent, naming):
     finger_ctrls_ls = []
     shape_name = "cuboid_tall"
     for finger_root in fingers_root:
-        finger_joints_ = [finger_root.name()] + cmds.listRelatives(finger_root, allDescendents=True, type="joint")[::-1]
+        descendents = cmds.listRelatives(
+            finger_root, allDescendents=True, type="joint")[::-1]
+        finger_joints_ = [finger_root.name()] + descendents
         finger_joints = [cm.nt.Joint(target) for target in finger_joints_]
         finger_joints_ls.append(finger_joints)
         targets_sdk = mue_target.duplicate_target_chain(finger_root.name())
@@ -54,7 +58,8 @@ def main(fingers_root, target_parent, naming):
         ctrls_sdk = mue_hand_ctrls.create_sdk(targets_sdk, setup_grp)
         mue_hand_ctrls.apply_curves(ctrls_sdk, naming, "octagon")
 
-        mue_fk_sdk_chain.build(ctrls, ctrls_sdk, finger_joints, targets_sdk, target_parent, setup_grp)
+        mue_fk_sdk_chain.build(
+            ctrls, ctrls_sdk, finger_joints, targets_sdk, target_parent, setup_grp)
         driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
         for ctrl_sdk in ctrls_sdk:
             sdk.initialize_sdk(sdk_driver_ctrl.fist, ctrl_sdk, driver_type, r=True)
@@ -65,20 +70,28 @@ def main(fingers_root, target_parent, naming):
 
     for finger_ctrls, finger_joints in zip(finger_ctrls_ls, finger_joints_ls):
         settings = FingerSettings()
-        parent_module_target = hierarchy.find_parent_with_attr(finger_joints[0].name(), "rigModule")
+        parent_module_target = hierarchy.find_parent_with_attr(
+            finger_joints[0].name(), "rigModule")
         parent_control = settings.get_parent_control(cm.O(parent_module_target))
+        
+        module_target = finger_joints[-1] 
+        end_ctrl = finger_ctrls[-1]
         settings.build_data(
             rig_module="hand",
             module_name=module_name,
-            target=finger_joints[0],
-            end_target=finger_joints[-1],
+            root_target=finger_joints[0],
+            module_target=module_target,
             controls=[ctrl.name() for ctrl in finger_ctrls],
             end_control=finger_ctrls[-1].name(),
             parent_control=parent_control,
             parent_target=target_parent.name(),
             control_shape_name=shape_name
-        
         )
+        child_targets = hierarchy.find_children_with_attr(
+            module_target.name(), "rigModule")
+        if not child_targets:
+            return
+        control_rig.update_child_rig_parent_controls(child_targets, end_ctrl.name())
 
 
 @dataclass
@@ -106,8 +119,8 @@ class FingerSettings:
         
         rig_module,
         module_name,
-        target,
-        end_target,
+        root_target,
+        module_target,
         controls,
         end_control,
         parent_control,
@@ -118,8 +131,8 @@ class FingerSettings:
         arg_values = list(locals().values())[1:]
         for field, arg_value in zip(fields(self), arg_values):
             long_name = getattr(self, field.name)
-            end_target.addAttr(long_name, type="string")
-            end_target.plug(long_name).set(arg_value)
+            module_target.addAttr(long_name, type="string")
+            module_target.plug(long_name).set(arg_value)
 
 
     def get_control_shape_name(self, end_target) -> str:

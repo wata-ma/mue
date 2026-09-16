@@ -6,15 +6,19 @@ import cymel.main as cm
 
 
 from . import controls as mue_legfoot_ctrls
-from ...rigutils import hierarchy
+
+
+from ...constants import PrimaryAxis, SecondaryAxis
+
+from ...rigutils import joint_chain, hierarchy, control_rig
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
-from mue_maya_scripts.rigutils import joint_chain, hierarchy
-from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
-import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain
-import mue_maya_scripts.riggimmicks.switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
-import mue_maya_scripts.riggimmicks.switchIkFkTwoBone as mue_switch_ik_fk
-import mue_maya_scripts.rigmodules.prebuild.naming as naming
+
+from ...riggimmicks import fkChain as mue_fk_chain
+from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
+from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
+
+from ...rigmodules.prebuild import naming
 
 
 
@@ -103,7 +107,10 @@ def main(
         fk_control_shape_name
     )
 
-
+    child_targets = hierarchy.find_children_with_attr(targets[-1].name(), "rigModule")
+    if not child_targets:
+        return
+    control_rig.update_child_rig_parent_controls(child_targets, ctrls_fk[-1].name())
 @dataclass
 class LegFootSettings:
 

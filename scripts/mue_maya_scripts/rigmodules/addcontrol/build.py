@@ -10,7 +10,7 @@ import cymel.main as cm
 
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
-from ...rigutils import hierarchy
+from ...rigutils import hierarchy, control_rig
 
 def main(
     module_name,
@@ -34,7 +34,8 @@ def main(
         module_name = "right_" + module_name    
 
     settings = AddControlSettings()
-    parent_module_target = hierarchy.find_parent_with_attr(target.name(), "rigModule")
+    parent_module_target = hierarchy.find_parent_with_attr(
+        target.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.build_data(
         target=target,
@@ -46,7 +47,13 @@ def main(
         parent_target=parent_target,
         end_control=ctrl_.name(),
         control_shape_name=shape_name.value)
-
+    
+    child_targets = hierarchy.find_children_with_attr(
+        target.name(), "rigModule")
+    if not child_targets:
+        return
+    control_rig.update_child_rig_parent_controls(child_targets, ctrl_.name())
+        
 @dataclass
 class AddControlSettings:
 

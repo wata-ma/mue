@@ -7,7 +7,7 @@ import cymel.main as cm
 
 from . import controls as mue_clavicle_ctrls
 from ...riggimmicks import aim as mue_aim
-from ...rigutils import hierarchy
+from ...rigutils import hierarchy, control_rig
 
 
 def main(target_root, target_end, target_parent, naming):
@@ -46,6 +46,11 @@ def main(target_root, target_end, target_parent, naming):
         end_target=target_end,
         end_control=ctrl_root.name(),
         end_control_shape=end_shape_name)
+    child_targets = hierarchy.find_children_with_attr(target_root.name(), "rigModule")
+    if not child_targets:
+        return
+    control_rig.update_child_rig_parent_controls(child_targets, ctrl_root.name())
+
 
 @dataclass
 class ClavicleSettings:

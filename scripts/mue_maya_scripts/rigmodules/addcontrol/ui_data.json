@@ -1,12 +1,12 @@
 {
-    "module_name": "forearm",
-    "target": "forearm_l_mue",
-    "parent_target": "arm_l_mue",
+    "module_name": "arm",
+    "target": "arm_l_mue",
+    "parent_target": "clavicle_l_mue",
     "curve_name": 8,
     "curve_size": [
-        5.0,
-        5.0,
-        5.0
+        15.0,
+        15.0,
+        15.0
     ],
     "curve_size_presets": 2
 }

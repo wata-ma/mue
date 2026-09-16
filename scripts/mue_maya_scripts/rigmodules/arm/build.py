@@ -5,10 +5,14 @@ from maya import cmds
 import cymel.main as cm
 
 from . import controls as mue_arm_ctrls
+
 from ..prebuild import naming
 from ...constants import PrimaryAxis, SecondaryAxis
+
 from ...rigutils import hierarchy
 from ...rigutils import joint_chain
+from ...rigutils import control_rig
+
 from ...riggimmicks import fkChain as mue_fk_chain
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
@@ -56,17 +60,24 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     settings = ArmSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
+    module_target = targets[-1]
+    end_ctrl = ctrls_fk[-1]
     settings.build_data(
-        targets[-1],
+        module_target,
         "arm",
         module_name,
         [ctrl.name() for ctrl in ctrls_fk],
         parent_control,
         [jnt.name() for jnt in targets],
         target_parent.name(),
-        ctrls_fk[-1].name(),
+        end_ctrl.name(),
         control_shape_name
     )
+    # 
+    child_targets = hierarchy.find_children_with_attr(module_target.name(), "rigModule")
+    if not child_targets:
+        return
+    control_rig.update_child_rig_parent_controls(child_targets, end_ctrl.name())
 
 
 @dataclass
