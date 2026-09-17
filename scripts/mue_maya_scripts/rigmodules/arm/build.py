@@ -52,7 +52,7 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
-    ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent)
+    ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent, module_name)
     mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik, naming=naming)
     mue_arm_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])
     mue_arm_ctrls.lock_unused_attr_mid_ik(ctrls_ik[1])

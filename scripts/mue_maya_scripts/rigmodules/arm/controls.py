@@ -29,7 +29,7 @@ def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, naming, control_shape_name
     ctrl_shape.apply_to_control(ctrl_end, control_shape_name, naming, (scale_value, scale_value, scale_value))
     
 
-def create_ik(target_root, target_mid, target_end, target_parent):
+def create_ik(target_root, target_mid, target_end, target_parent, module_name):
     """_summary_
 
     Args:
@@ -49,26 +49,32 @@ def create_ik(target_root, target_mid, target_end, target_parent):
     # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
     #       別関数、またはクラスで定義するか？
     #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
-    ctrl_root_ik_name = target_root.name() + "_ik_ctrl"
     ctrl_root_ik = mue_ctrl.Control.createNode(target_root, "_ik_ctrl", target_parent)
-    ctrl_mid_ik_name = target_mid.name() + "_ik_ctrl"    
     ctrl_mid_ik = mue_ctrl.Control.createNode(target_mid, "_ik_ctrl", target_mid)
 
     #--------------------------------------------------------------------------------------------
     # effector control
     #--------------------------------------------------------------------------------------------
-    ctrl_end_ik_eff_name = target_end.name().replace(end_parts, limb_value) + "_eff_ik_ctrl"    # pos
-    ctrl_ik_eff = mue_ctrl.Control.createNode(target_end, "_eff_ik_ctrl", target_parent)
+    target_eff = cm.O(cmds.createNode("transform", name=module_name))
+    cmds.xform(
+        target_eff,
+        ws=True,
+        t=target_end.worldMatrix.get().asT()
+    )
+    
+    ctrl_ik_eff = mue_ctrl.Control.createNode(target_eff, "_eff_ik_ctrl", target_parent)
+    cmds.delete(target_eff)
+
     #----------------
     # dummy space
     #----------------
-    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_end_ik_eff_name + "_dummy")
+    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_ik_eff.name() + "_dummy")
     cmds.matchTransform(ctrl_root_dummy, target_root)
     cmds.makeIdentity(ctrl_root_dummy, apply=True)
     cmds.parent(ctrl_root_dummy, target_parent)
 
     # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
-    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_end_ik_eff_name + "_parent_dummy")
+    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_ik_eff.name() + "_parent_dummy")
     cmds.matchTransform(ctrl_parent_dummy, target_parent)
     cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
     cmds.parent(ctrl_ik_eff.offset, ctrl_parent_dummy)
@@ -78,14 +84,13 @@ def create_ik(target_root, target_mid, target_end, target_parent):
     #--------------------------------------------------------------------------------------------
     # hand control
     #--------------------------------------------------------------------------------------------
-    ctrl_end_ik_name = target_end.name() + "_ik_ctrl"    # scale and rot
     ctrl_ik_end = mue_ctrl.Control.createNode(target_end, "_ik_ctrl", ctrl_ik_eff)
     # TODO: ctrl_pv の位置を決める関数
     
     #--------------------------------------------------------------------------------------------
     # pole vector control
     #--------------------------------------------------------------------------------------------
-    target_pv = cm.O(cmds.createNode("transform"))
+    target_pv = cm.O(cmds.createNode("transform", name=module_name))
     target_pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
     cmds.xform(
         target_pv,

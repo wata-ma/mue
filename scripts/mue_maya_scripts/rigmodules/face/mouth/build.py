@@ -151,9 +151,9 @@ def main(
     targets_bottom_r = [
         cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_bottom_l]
      
-    grp_sdk = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
+    setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
     rig_root = hierarchy.find_top_parent(target_parent)
-    cmds.parent(grp_sdk, rig_root)
+    cmds.parent(setup_grp, rig_root)
     control_rig.lock_and_hide_setup_attrs(setup_grp)
     ############################################################
     ### create controls        
@@ -189,7 +189,7 @@ def main(
 
     ctrl_master.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(ctrl_master.editSDK.name(), e=True, channelBox=True)
-    ctrl_master.editSDK.connectTo(grp_sdk.visibility)
+    ctrl_master.editSDK.connectTo(setup_grp.visibility)
     
 
     ctrl_master_mat_scale_inv_ = ctrl_master_mat_scale_inv(ctrl_master)
@@ -292,17 +292,17 @@ def main(
         [target_bottom_top] + targets_bottom_l + targets_bottom_r
 
 
-    ctrl_sdk_up_top = control.Control.createNode(target_up_top, "_sdk_ctrl", grp_sdk)
+    ctrl_sdk_up_top = control.Control.createNode(target_up_top, "_sdk_ctrl", setup_grp)
     ctrls_sdk_up_l = [
-        control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_up_l]
+        control.Control.createNode(target, "_sdk_ctrl", setup_grp) for target in targets_up_l]
     ctrls_sdk_up_r = [
-        control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_up_r]
+        control.Control.createNode(target, "_sdk_ctrl", setup_grp) for target in targets_up_r]
 
-    ctrl_sdk_bottom_top = control.Control.createNode(target_bottom_top, "_sdk_ctrl", grp_sdk)
+    ctrl_sdk_bottom_top = control.Control.createNode(target_bottom_top, "_sdk_ctrl", setup_grp)
     ctrls_sdk_bottom_l = [
-        control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_l]
+        control.Control.createNode(target, "_sdk_ctrl", setup_grp) for target in targets_bottom_l]
     ctrls_sdk_bottom_r = [
-        control.Control.createNode(target, "_sdk_ctrl", grp_sdk) for target in targets_bottom_r]
+        control.Control.createNode(target, "_sdk_ctrl", setup_grp) for target in targets_bottom_r]
 
     ctrls_sdk_up = \
             [ctrl_sdk_up_top] + ctrls_sdk_up_l + ctrls_sdk_up_r

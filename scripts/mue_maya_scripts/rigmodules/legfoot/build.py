@@ -37,13 +37,13 @@ def main(
     targets はroot, mid, end, ball
     """
     if naming.is_left(targets[0].name()):
-
-        setup_grp_name = "left_leg_setup_grp"
-    if naming.is_right(targets[0].name()):
-
-        setup_grp_name = "right_leg_setup_grp"
+        module_name = "left_legFoot"
+    elif naming.is_right(targets[0].name()):
+        module_name = "right_legFoot"
+    else:
+        module_name = "legFoot"
         
-    setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
+    setup_grp = cm.O(cmds.createNode("transform", name=module_name + "_setup_grp"))
     cmds.matchTransform(setup_grp, parent_target)
     rig_root = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, rig_root)
@@ -66,7 +66,7 @@ def main(
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
-    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target)
+    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target, module_name)
     ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
     ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3], naming)
     for ctrl_foot in ctrls_ik_foot:
@@ -109,14 +109,6 @@ def main(
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
-
-    
-    if naming.is_left(targets[0].name()):
-        module_name = "left_legFoot"
-    elif naming.is_right(targets[0].name()):
-        module_name = "right_legFoot"
-    else:
-        module_name = "legFoot"
 
     settings = LegFootSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
