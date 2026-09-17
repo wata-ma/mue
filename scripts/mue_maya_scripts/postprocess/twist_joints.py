@@ -51,8 +51,9 @@ def create(src, src_end, num_twist_joints, parent, reverse_order=False):
         settings.add_attr(twist_joints[0])
         settings.set_attr(twist_joints, src)
         return twist_joints
-    for twist in twist_joints:
-        [jnt.jointOrient.set((0, 0, 0)) for jnt in twist_joints]
+    [jnt.jointOrient.set((0, 0, 0)) for jnt in twist_joints]
+    [jnt.segmentScaleCompensate.set(0) for jnt in twist_joints]
+
     settings = Settings()
     settings.add_attr(twist_joints[0])
     settings.set_attr(twist_joints, src)
