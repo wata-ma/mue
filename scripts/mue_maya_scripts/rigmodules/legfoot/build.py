@@ -45,7 +45,8 @@ def main(
         
     grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
     cmds.matchTransform(grp_setup, parent_target)
-
+    rig_root = hierarchy.find_top_parent(parent_target)
+    cmds.parent(grp_setup, rig_root)
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------

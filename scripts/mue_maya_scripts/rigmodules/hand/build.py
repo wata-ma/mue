@@ -249,4 +249,6 @@ def duplicate_target_chain(target_root, suffix="_sdk"):
 def _create_setup_grp(name, target_parent):
     setup_grp = cm.nt.Transform(cmds.createNode("transform", name=name))
     cmds.matchTransform(setup_grp, target_parent)
+    rig_root = hierarchy.find_top_parent(target_parent)
+    cmds.parent(setup_grp, rig_root)
     return setup_grp

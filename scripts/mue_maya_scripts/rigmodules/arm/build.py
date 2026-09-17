@@ -30,6 +30,8 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     grp_setup_name = module_name + "_setup_grp"
     grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
     cmds.matchTransform(grp_setup, target_parent)
+    rig_root = hierarchy.find_top_parent(target_parent)
+    cmds.parent(grp_setup, rig_root)
 
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], grp_setup)

@@ -4,10 +4,12 @@ from maya import cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.rigutils.sdk.main as sdk
-import mue_maya_scripts.rigutils.sdk.settings as sdk_settings
-import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as control_shape
+from .... import control as mue_ctrl
+from .... import control_shape as control_shape
+
+from ....rigutils import hierarchy
+from ....rigutils.sdk import main as sdk
+from ....rigutils.sdk import settings as sdk_settings
 
 
 # TODO: (feat) eyeball の制御が手つかず
@@ -89,7 +91,8 @@ def main(targets, parent_target, naming, frames=None, driver_attrs=None):
     setup_grp_name = f"{module_name}_setup_grp"
             
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-
+    rig_root = hierarchy.find_top_parent(parent_target)
+    cmds.parent(setup_grp, rig_root)
 
     # main control
     target_end_in = targets[0]

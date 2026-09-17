@@ -31,15 +31,19 @@ def main(driven_jnt_chain, driven_parent, naming):
     end_ik_jnt = ik_joint_chain[-1]
     setup_grp_name = module_name + "_setup_grp"
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
+    rig_root = hierarchy.find_top_parent(driven_parent)
+    cmds.parent(setup_grp, rig_root)
     cmds.parent(root_ik_jnt, setup_grp)
     
     # ------------------------------------------------------------------
     # Create controller
     # ------------------------------------------------------------------
-    fk_ctrl_chain = mue_ctrl.create_controller_chain(driven_jnt_chain, "_fk_ctrl", driven_parent)
+    fk_ctrl_chain = mue_ctrl.create_controller_chain(
+        driven_jnt_chain, "_fk_ctrl", driven_parent)
     
     fk_ctrl_shape_name = "cuboid_flat"
-    mue_spine1_ctrls.apply_curves_to_fk(fk_ctrl_chain, naming=naming, curve_name=fk_ctrl_shape_name)
+    mue_spine1_ctrls.apply_curves_to_fk(
+        fk_ctrl_chain, naming=naming, curve_name=fk_ctrl_shape_name)
 
     root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(driven_jnt_chain[0], driven_jnt_chain[-1], driven_parent)
     mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl, naming)

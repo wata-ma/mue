@@ -8,7 +8,7 @@ import cymel.main as cm
 
 from .... import control
 from .... import control_shape
-from ....rigutils import transform
+from ....rigutils import transform, hierarchy
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 
@@ -151,7 +151,9 @@ def main(
     targets_bottom_r = [
         cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_bottom_l]
      
-    grp_sdk = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))    
+    grp_sdk = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
+    rig_root = hierarchy.find_top_parent(target_parent)
+    cmds.parent(grp_sdk, rig_root)
     ############################################################
     ### create controls        
     ############################################################
