@@ -19,8 +19,8 @@ def main(target_root, target_end, target_parent, naming):
         module_name = "clavicle"
     
     ctrl_root, ctrl_end = mue_clavicle_ctrls.create(target_root, target_end, target_parent)
-    root_shape_name = "cuboid_flat"
-    end_shape_name = "cuboid_tall"
+    root_shape_name = "ik_effector"
+    end_shape_name = "cuboid_flat"
     mue_clavicle_ctrls.apply_curves(ctrl_root, ctrl_end, naming, root_shape_name, end_shape_name)
     cmds.matchTransform(ctrl_end.offset, target_root, rotation=True)
     cmds.makeIdentity(ctrl_end.offset, apply=True)

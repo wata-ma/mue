@@ -1,5 +1,7 @@
 from maya import cmds
 
+import cymel.main as cm
+
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
 import mue_maya_scripts.rigutils.transform as mue_transform
@@ -12,9 +14,28 @@ def create(target_root, target_end, target_parent):
 
 
 def apply_curves(ctrl_root, ctrl_end, naming, root_shape_name, end_shape_name):
-    scale_multiplier = 0.8
-    dist_up = mue_transform.get_distance(ctrl_root, ctrl_end)
-    scale_value = dist_up * scale_multiplier
+
+    dist_clavicle = mue_transform.get_distance(ctrl_root, ctrl_end)
+
+    scale_multiplier = 0.3
+    scale_value = dist_clavicle * scale_multiplier
     root_shape = ctrl_shape.apply_to_control(ctrl_root, root_shape_name, naming, (scale_value, scale_value, scale_value))
+
+    scale_multiplier = 0.8
+    scale_value = dist_clavicle * scale_multiplier
     end_shape = ctrl_shape.apply_to_control(ctrl_end, end_shape_name, naming, (scale_value, scale_value, scale_value))
+
+    line = cmds.curve(d=1, p=((0, 0, 0), (1, 0, 0)), k=(0,1))
+    line_shape = cm.O(cmds.listRelatives(line, children=True, shapes=True)[0])
+    line_shape_tip_point = line_shape.plug(f".controlPoints[{1}]")
+
+    cmds.parent(line_shape, ctrl_root, shape=True, relative=True)
+    cmds.delete(line)
+    cmds.setAttr(line_shape + ".template", 1)
+
+    root_shape.plug("center").connectTo(line_shape_tip_point)
+    
+    ctrl_root_pos = ctrl_root.worldMatrix.get().asT()
+    cmds.move(dist_clavicle, dist_clavicle, 0, f"{root_shape.name()}.cv[*]", relative=True, worldSpace=True)
+
     return root_shape, end_shape
