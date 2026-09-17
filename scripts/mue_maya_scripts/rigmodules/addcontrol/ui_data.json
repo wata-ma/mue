@@ -1,12 +1,12 @@
 {
-    "module_name": "arm",
-    "target": "arm_l_mue",
-    "parent_target": "clavicle_l_mue",
-    "curve_name": 8,
+    "module_name": "local",
+    "target": "C_local_mue",
+    "parent_target": "root_mue",
+    "curve_name": 7,
     "curve_size": [
-        15.0,
-        15.0,
-        15.0
+        20.0,
+        20.0,
+        20.0
     ],
-    "curve_size_presets": 2
+    "curve_size_presets": 1
 }
