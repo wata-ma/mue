@@ -215,3 +215,64 @@ def lock_unused_attr_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
         return
     if secondary_axis == SecondaryAxis.POSITIVE_Z or secondary_axis == SecondaryAxis.NEGATIVE_Z:
         ctrl_fk_mid.ry.lock()
+
+
+def lock_unused_attr_root_ik(ctrl_ik_root):
+    ctrl_ik_root.r.lock()
+    ctrl_ik_root.sx.lock()
+
+    ctrl_ik_root.rx.setKeyable(False)
+    ctrl_ik_root.ry.setKeyable(False)
+    ctrl_ik_root.rz.setKeyable(False)
+
+    ctrl_ik_root.sx.setKeyable(False)
+
+
+def lock_unused_attr_mid_ik(ctrl_ik_mid):
+    ctrl_ik_mid.t.lock()
+    ctrl_ik_mid.r.lock()
+    ctrl_ik_mid.sx.lock()
+
+    ctrl_ik_mid.tx.setKeyable(False)
+    ctrl_ik_mid.ty.setKeyable(False)
+    ctrl_ik_mid.tz.setKeyable(False)
+        
+    ctrl_ik_mid.rx.setKeyable(False)
+    ctrl_ik_mid.ry.setKeyable(False)
+    ctrl_ik_mid.rz.setKeyable(False)
+
+    ctrl_ik_mid.sx.setKeyable(False)
+
+
+def lock_unused_attr_eff_ik(ctrl_ik_eff):
+    ctrl_ik_eff.r.lock()
+    ctrl_ik_eff.s.lock()
+
+    ctrl_ik_eff.rx.setKeyable(False)
+    ctrl_ik_eff.ry.setKeyable(False)
+    ctrl_ik_eff.rz.setKeyable(False)
+
+    ctrl_ik_eff.sx.setKeyable(False)
+    ctrl_ik_eff.sy.setKeyable(False)
+    ctrl_ik_eff.sz.setKeyable(False)
+
+
+def lock_unused_attr_end_ik(ctrl_ik_end):
+    ctrl_ik_end.t.lock()
+
+    ctrl_ik_end.tx.setKeyable(False)
+    ctrl_ik_end.ty.setKeyable(False)
+    ctrl_ik_end.tz.setKeyable(False)
+
+
+def lock_unused_attr_pole_vector(ctrl_ik_pv):
+    ctrl_ik_pv.r.lock()
+    ctrl_ik_pv.s.lock()
+    
+    ctrl_ik_pv.rx.setKeyable(False)
+    ctrl_ik_pv.ry.setKeyable(False)
+    ctrl_ik_pv.rz.setKeyable(False)
+
+    ctrl_ik_pv.sx.setKeyable(False)
+    ctrl_ik_pv.sy.setKeyable(False)
+    ctrl_ik_pv.sz.setKeyable(False)

@@ -51,7 +51,11 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     cmds.parent(targets_ik[0], grp_setup)
     ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent)
     mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik, naming=naming)
-
+    mue_arm_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])
+    mue_arm_ctrls.lock_unused_attr_mid_ik(ctrls_ik[1])
+    mue_arm_ctrls.lock_unused_attr_eff_ik(ctrls_ik[2])
+    mue_arm_ctrls.lock_unused_attr_end_ik(ctrls_ik[3])
+    mue_arm_ctrls.lock_unused_attr_pole_vector(ctrls_ik[4])
     setup_ik(*targets_ik, *ctrls_ik, primary_axis, secondary_axis)
 
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)

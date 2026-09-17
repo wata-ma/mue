@@ -36,9 +36,7 @@ def apply_curves(controller_chain, naming, curve_name="cuboid_tall"):
     scale_values = []
     scale_multiplier = 0.8 * 1/2
     for ctrl_pairs in pairNextToEachOther(controller_chain):
-        print(ctrl_pairs)
         dist_up = mue_transform.get_distance(ctrl_pairs[0], ctrl_pairs[1])
-        print(dist_up)
         scale_value = dist_up * scale_multiplier
         scale_values.append(scale_value)
     for scale_value, ctrl in zip(scale_values, controller_chain):

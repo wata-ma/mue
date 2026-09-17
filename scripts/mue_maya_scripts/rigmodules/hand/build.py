@@ -21,17 +21,47 @@ from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
 def main(fingers_root, target_parent, naming):
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
     sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(fingers_root[0], target_parent, naming)
-    
-    sdk_driver_ctrl.addAttr(longName="fist", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    sdk_driver_ctrl.addAttr(longName="spread", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    sdk_driver_ctrl.addAttr(longName="open", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    sdk_driver_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    sdk_driver_ctrl.t.lock()
+    sdk_driver_ctrl.r.lock()
+    sdk_driver_ctrl.s.lock()
+
+    sdk_driver_ctrl.tx.setKeyable(False)
+    sdk_driver_ctrl.ty.setKeyable(False)
+    sdk_driver_ctrl.tz.setKeyable(False)
+
+    sdk_driver_ctrl.rx.setKeyable(False)
+    sdk_driver_ctrl.ry.setKeyable(False)
+    sdk_driver_ctrl.rz.setKeyable(False)
+
+    sdk_driver_ctrl.sx.setKeyable(False)
+    sdk_driver_ctrl.sy.setKeyable(False)
+    sdk_driver_ctrl.sz.setKeyable(False)
+
+    sdk_driver_ctrl.addAttr(
+        longName="fist",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
+    sdk_driver_ctrl.addAttr(
+        longName="spread",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
+    sdk_driver_ctrl.addAttr(
+        longName="open",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
+    sdk_driver_ctrl.addAttr(
+        longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
     sdk_driver_ctrl.editSDK.connectTo(setup_grp.visibility)
-    if naming.is_left(fingers_root[0].name()):
-        module_name = "left_hand"
-    elif naming.is_right(fingers_root[0].name()):
-        module_name = "right_hand"
     
     finger_joints_ls = []    # 全ての index , middle, ring... のジョイントを格納する。
     finger_ctrls_ls = []
@@ -66,7 +96,10 @@ def main(fingers_root, target_parent, naming):
             sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, driver_type, r=True)
             sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
     
-    
+    if naming.is_left(fingers_root[0].name()):
+        module_name = "left_hand"
+    elif naming.is_right(fingers_root[0].name()):
+        module_name = "right_hand"
 
     for finger_ctrls, finger_joints in zip(finger_ctrls_ls, finger_joints_ls):
         settings = FingerSettings()

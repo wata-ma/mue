@@ -35,7 +35,25 @@ def apply_curves(ctrl_root, ctrl_end, naming, root_shape_name, end_shape_name):
 
     root_shape.plug("center").connectTo(line_shape_tip_point)
     
-    ctrl_root_pos = ctrl_root.worldMatrix.get().asT()
     cmds.move(dist_clavicle, dist_clavicle, 0, f"{root_shape.name()}.cv[*]", relative=True, worldSpace=True)
 
     return root_shape, end_shape
+
+def lock_and_hide_unused_attributes(ctrl_root, ctrl_end):
+    ctrl_root.r.lock()
+
+    ctrl_root.rx.setKeyable(False)
+    ctrl_root.ry.setKeyable(False)
+    ctrl_root.rz.setKeyable(False)
+
+    ctrl_end.r.lock()
+
+    ctrl_end.rx.setKeyable(False)
+    ctrl_end.ry.setKeyable(False)
+    ctrl_end.rz.setKeyable(False)
+
+    ctrl_end.s.lock()
+
+    ctrl_end.sx.setKeyable(False)
+    ctrl_end.sy.setKeyable(False)
+    ctrl_end.sz.setKeyable(False)

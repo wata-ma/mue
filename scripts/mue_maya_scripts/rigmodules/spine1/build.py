@@ -43,6 +43,7 @@ def main(driven_jnt_chain, driven_parent, naming):
 
     root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(driven_jnt_chain[0], driven_jnt_chain[-1], driven_parent)
     mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl, naming)
+    mue_spine1_ctrls.lock_and_hide_unused_attributes(root_ik_ctrl, end_ik_ctrl)
     # ------------------------------------------------------------------
     # Setup ik
     # ------------------------------------------------------------------
@@ -90,10 +91,6 @@ def main(driven_jnt_chain, driven_parent, naming):
         dm.outputTranslateY.connectTo(rig.ty)
         dm.outputTranslateZ.connectTo(rig.tz)
 
-    
-
-
-    
     # ------------------------------------------------------------------
     # Scale constraint
     # ------------------------------------------------------------------

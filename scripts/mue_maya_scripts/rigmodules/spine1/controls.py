@@ -56,3 +56,17 @@ def pairNextToEachOther(list: list):
         except:
             pass
     return result
+
+
+def lock_and_hide_unused_attributes(ik_ctrl_root, ik_ctrl_end):
+    ik_ctrl_root.s.lock()
+
+    ik_ctrl_root.sx.setKeyable(False)
+    ik_ctrl_root.sy.setKeyable(False)
+    ik_ctrl_root.sz.setKeyable(False)
+
+    ik_ctrl_end.s.lock()
+
+    ik_ctrl_end.sx.setKeyable(False)
+    ik_ctrl_end.sy.setKeyable(False)
+    ik_ctrl_end.sz.setKeyable(False)

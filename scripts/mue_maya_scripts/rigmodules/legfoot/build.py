@@ -78,6 +78,30 @@ def main(
 
     mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1], naming=naming)
     mue_legfoot_ctrls.apply_curves_to_ik_foot(*ctrls_ik_foot, naming=naming)
+    # Lock and hide unused attrs
+    ctrl_sdk_driver.t.lock()
+    ctrl_sdk_driver.r.lock()
+    ctrl_sdk_driver.s.lock()
+
+    ctrl_sdk_driver.tx.setKeyable(False)
+    ctrl_sdk_driver.ty.setKeyable(False)
+    ctrl_sdk_driver.tz.setKeyable(False)
+
+    ctrl_sdk_driver.rx.setKeyable(False)
+    ctrl_sdk_driver.ry.setKeyable(False)
+    ctrl_sdk_driver.rz.setKeyable(False)
+
+    ctrl_sdk_driver.sx.setKeyable(False)
+    ctrl_sdk_driver.sy.setKeyable(False)
+    ctrl_sdk_driver.sz.setKeyable(False)
+    
+
+    mue_legfoot_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])
+    mue_legfoot_ctrls.lock_unused_attr_mid_ik(ctrls_ik[1])
+    mue_legfoot_ctrls.lock_unused_attr_eff_ik(ctrls_ik[2])
+    mue_legfoot_ctrls.lock_unused_attr_end_ik(ctrls_ik[3])
+    mue_legfoot_ctrls.lock_unused_attr_pole_vector(ctrls_ik[4])
+
     setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, primary_axis, secondary_axis)
     
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
@@ -193,10 +217,23 @@ def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
     mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
 
-def setup_ik(root_ik_jnt, mid_ik_jnt, end_ik_jnt, target_ball,
-             ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv, ctrl_ball, ctrl_toe, ctrl_heel,
+def setup_ik(root_ik_jnt,
+             mid_ik_jnt,
+             end_ik_jnt,
+             target_ball,
+
+             ctrl_root_ik,
+             ctrl_mid_ik,
+             ctrl_ik_eff,
+             ctrl_ik_end,
+             ctrl_ik_pv,
+             ctrl_ball,
+             ctrl_toe,
+             ctrl_heel,
+
              primary_axis: PrimaryAxis,
              secondary_axis: SecondaryAxis):
+
     dm_root = ctrl_root_ik.decompose_matrix_sum()
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
     
@@ -237,8 +274,17 @@ def constrain_R_ik_leg_ball(
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis
     ):
+
     # cons_R(root, mid)
-    ik_ = ik_two_bone(effector.matrixSum, ctrl_root_matrix_sum_decomposed, ctrl_pv_matrix_sum_decomposed, target_root, target_mid, target_end, primary_axis, secondary_axis)
+    ik_ = ik_two_bone(
+        effector.matrixSum,
+        ctrl_root_matrix_sum_decomposed,
+        ctrl_pv_matrix_sum_decomposed,
+        target_root,
+        target_mid,
+        target_end,
+        primary_axis,
+        secondary_axis)
     mm_root = multiply_ik_rot_mat_and_target_jo_inv_mat(ik_.rotateRoot, target_root)
     dm_root = cm.O(cmds.createNode("decomposeMatrix"))
     mm_root.matrixSum.connectTo(dm_root.inputMatrix)
