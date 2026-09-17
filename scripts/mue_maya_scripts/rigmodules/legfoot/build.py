@@ -38,20 +38,21 @@ def main(
     """
     if naming.is_left(targets[0].name()):
 
-        grp_setup_name = "left_leg_setup_grp"
+        setup_grp_name = "left_leg_setup_grp"
     if naming.is_right(targets[0].name()):
 
-        grp_setup_name = "right_leg_setup_grp"
+        setup_grp_name = "right_leg_setup_grp"
         
-    grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
-    cmds.matchTransform(grp_setup, parent_target)
+    setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
+    cmds.matchTransform(setup_grp, parent_target)
     rig_root = hierarchy.find_top_parent(parent_target)
-    cmds.parent(grp_setup, rig_root)
+    cmds.parent(setup_grp, rig_root)
+    control_rig.lock_and_hide_setup_attrs(setup_grp)
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
     targets_fk = _duplicate_joint_chain(targets, "_fk")
-    cmds.parent(targets_fk[0], grp_setup)
+    cmds.parent(targets_fk[0], setup_grp)
 
     ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], parent_target)
     fk_control_shape_name = "octagon"
@@ -64,7 +65,7 @@ def main(
     # Setup ik
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
-    cmds.parent(targets_ik[0], grp_setup)
+    cmds.parent(targets_ik[0], setup_grp)
     ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target)
     ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
     ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3], naming)

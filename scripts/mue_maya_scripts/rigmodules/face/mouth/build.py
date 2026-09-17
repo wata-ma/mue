@@ -8,7 +8,7 @@ import cymel.main as cm
 
 from .... import control
 from .... import control_shape
-from ....rigutils import transform, hierarchy
+from ....rigutils import transform, hierarchy, control_rig
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 
@@ -154,6 +154,7 @@ def main(
     grp_sdk = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(grp_sdk, rig_root)
+    control_rig.lock_and_hide_setup_attrs(setup_grp)
     ############################################################
     ### create controls        
     ############################################################

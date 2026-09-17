@@ -27,14 +27,15 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     else:
         module_name = "arm"
     
-    grp_setup_name = module_name + "_setup_grp"
-    grp_setup = cm.O(cmds.createNode("transform", name=grp_setup_name))
-    cmds.matchTransform(grp_setup, target_parent)
+    setup_grp_name = module_name + "_setup_grp"
+    setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
+    cmds.matchTransform(setup_grp, target_parent)
     rig_root = hierarchy.find_top_parent(target_parent)
-    cmds.parent(grp_setup, rig_root)
+    cmds.parent(setup_grp, rig_root)
+    control_rig.lock_and_hide_setup_attrs(setup_grp)
 
     targets_fk = _duplicate_joint_chain(targets, "_fk")
-    cmds.parent(targets_fk[0], grp_setup)
+    cmds.parent(targets_fk[0], setup_grp)
 
     # ----------------------------------------------------------------
     # Setup fk
@@ -50,7 +51,7 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     # Setup ik
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
-    cmds.parent(targets_ik[0], grp_setup)
+    cmds.parent(targets_ik[0], setup_grp)
     ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent)
     mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik, naming=naming)
     mue_arm_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])

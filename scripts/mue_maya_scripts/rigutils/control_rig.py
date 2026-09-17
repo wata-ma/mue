@@ -1,5 +1,16 @@
 import cymel.main as cm
 
+
+def lock_and_hide_setup_attrs(setup_grp):
+    setup_grp.t.lock()
+    setup_grp.r.lock()
+    setup_grp.s.lock()
+    for xyz in "xyz":
+        setup_grp.plug(f"t{xyz}").setKeyable(False)
+        setup_grp.plug(f"r{xyz}").setKeyable(False)
+        setup_grp.plug(f"s{xyz}").setKeyable(False)
+
+
 def update_child_rig_parent_controls(child_targets, end_control_name: str):
     # Update existing child rigs after inserting this rig into the hierarchy.
     for child_target_ in child_targets:

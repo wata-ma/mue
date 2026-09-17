@@ -8,7 +8,7 @@ from .... import control as mue_ctrl
 from .... import control_shape as control_shape
 from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
-from ....rigutils import hierarchy
+from ....rigutils import hierarchy, control_rig
 from ....rigutils import transform as transform
 
 # TODO: (feat) eyeball の制御が手つかず
@@ -89,11 +89,11 @@ def main(target_eyeball, targets, target_parent, naming, frames=None, driver_att
         module_name = "right_eye"
     else:
         module_name = "eye"
-    setup_grp_name = f"{module_name}_setup_grp"
-            
+    setup_grp_name = f"{module_name}_setup_grp"  
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
+    control_rig.lock_and_hide_setup_attrs(setup_grp)
     # main control
     main_ctrl = mue_ctrl.Control.createNode(target_eyeball, "_ctrl", target_parent)
     radius = transform.get_distance(target_eyeball, targets[0])

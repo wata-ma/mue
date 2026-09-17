@@ -7,7 +7,7 @@ import cymel.main as cm
 from .... import control as mue_ctrl
 from .... import control_shape as control_shape
 
-from ....rigutils import hierarchy
+from ....rigutils import hierarchy, control_rig
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 
@@ -93,6 +93,7 @@ def main(targets, parent_target, naming, frames=None, driver_attrs=None):
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     rig_root = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, rig_root)
+    control_rig.lock_and_hide_setup_attrs(setup_grp)
 
     # main control
     target_end_in = targets[0]
@@ -109,13 +110,33 @@ def main(targets, parent_target, naming, frames=None, driver_attrs=None):
     cmds.delete(main_target)
 
     main_ctrl.addAttr(
-        longName="up", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+        longName="up",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
     main_ctrl.addAttr(
-        longName="down", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+        longName="down",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
     main_ctrl.addAttr(
-        longName="inUp", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+        longName="inUp",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
     main_ctrl.addAttr(
-        longName="outUp", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+        longName="outUp",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
     main_ctrl.addAttr(
         longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
@@ -124,7 +145,11 @@ def main(targets, parent_target, naming, frames=None, driver_attrs=None):
 
     len_out_to_in = (vec_target_end_out - vec_target_end_in).length()
     control_shape.apply_to_control(
-        main_ctrl, "square_z", naming, scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1), world_axis=True)
+        main_ctrl,
+        "square_z",
+        naming,
+        scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1),
+        world_axis=True)
     shape_size = (0.25, 0.25, 1)
     rev = cm.O(cmds.createNode("reverse"))
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE

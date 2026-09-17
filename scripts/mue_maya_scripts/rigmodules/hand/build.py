@@ -251,4 +251,5 @@ def _create_setup_grp(name, target_parent):
     cmds.matchTransform(setup_grp, target_parent)
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
+    control_rig.lock_and_hide_setup_attrs(setup_grp)
     return setup_grp
