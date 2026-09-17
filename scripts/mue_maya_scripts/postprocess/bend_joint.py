@@ -13,20 +13,33 @@ from ..rigutils import joint, rotation
 from ..rigmodules import ui
 
 
-def build(target, bend_joint=None):
+def build(target, bend_joint_name, connect_to_t=True, connect_to_s=True):
     dr = rotation.decompose(target)
-    if bend_joint:
-        target_bend = bend_joint
-    if not bend_joint:
-        target_bend = cm.O(cmds.createNode("joint", name=target.name() + "_bend"))
+    if cmds.objExists(bend_joint_name):
+        target_bend = cm.O(bend_joint_name)
+    else:
+        target_bend = cm.O(cmds.createNode("joint", name=bend_joint_name))
         cmds.matchTransform(target_bend, target)
         cmds.makeIdentity(target_bend, apply=True)
         joint.set_joint_orient(target_bend.name(), target.jointOrient.get())
         target_bend.setParent(cmds.listRelatives(target, parent=True)[0])
-        settings = Settings()
+    settings = Settings()
+    try:
         settings.add_attr(target_bend)
-        settings.set_attr(target_bend, target)
+    except:
+        print("Settings attributes are already added to " + bend_joint_name + ".")
+    settings.set_attr(target_bend, target)
     dr.to_bend(target_bend)
+    if connect_to_t:
+        target.tx.connectTo(target_bend.tx)
+        target.ty.connectTo(target_bend.ty)
+        target.tz.connectTo(target_bend.tz)
+    if connect_to_s:
+        target.sx.connectTo(target_bend.sx)
+        target.sy.connectTo(target_bend.sy)
+        target.sz.connectTo(target_bend.sz)
+                
+                
     return target_bend
 
 
@@ -58,15 +71,34 @@ class BuilderWidget(QtWidgets.QWidget):
 
         form_layout = QtWidgets.QFormLayout()
         self.target_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Joint", self.target_line_edit)
+        form_layout.addRow("Target Joint", self.target_line_edit)
+        self.bend_line_edit = QtWidgets.QLineEdit()
+        form_layout.addRow("Bend Joint Name", self.bend_line_edit)
 
+        self.connect_to_t = QtWidgets.QCheckBox()
+        form_layout.addRow("Connect To Bend Joint Pos", self.connect_to_t)
+
+        self.connect_to_s = QtWidgets.QCheckBox()
+        form_layout.addRow("Connect To Bend Joint Scale", self.connect_to_s)
 
         ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
 
     def on_set_clicked(self):
-        self.target_line_edit.setText(cmds.ls(selection=True)[0])
-
+        sl = cmds.ls(selection=True)
+        if len(sl) == 1:
+            target_name = sl[0]
+            self.target_line_edit.setText(target_name)
+            self.bend_line_edit.setText(target_name + "_bend")
+            return
+        target_name, bend_target_name = sl
+        self.target_line_edit.setText(target_name)
+        self.bend_line_edit.setText(bend_target_name)
+                
     def on_build_clicked(self):
         text_target = self.target_line_edit.text()
         target = cm.nt.Joint(text_target)
-        build(target)
+        build(
+            target,
+            self.bend_line_edit.text(),
+            self.connect_to_t.isChecked(),
+            self.connect_to_s.isChecked())
