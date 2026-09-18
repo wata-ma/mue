@@ -2,9 +2,10 @@ from maya import cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as ctrl_shape
-import mue_maya_scripts.rigutils.transform as mue_transform
+from ... import control as mue_ctrl
+from ... import control_shape as ctrl_shape
+from ...rigutils import transform as mue_transform
+from ...rigutils import naming as mue_naming
 
 
 def create(target_root, target_end, target_parent):
@@ -36,6 +37,8 @@ def apply_curves(ctrl_root, ctrl_end, root_shape_name, end_shape_name):
     root_shape.plug("center").connectTo(line_shape_tip_point)
     
     cmds.move(dist_clavicle, dist_clavicle, 0, f"{root_shape.name()}.cv[*]", relative=True, worldSpace=True)
+    if mue_naming.is_right(ctrl_root.name()):
+        cmds.move(-dist_clavicle, -dist_clavicle, 0, f"{root_shape.name()}.cv[*]", relative=True, worldSpace=True)
 
     return root_shape, end_shape
 
