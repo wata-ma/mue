@@ -10,8 +10,91 @@ from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
 from ....rigutils import hierarchy, control_rig
 from ....rigutils import transform as transform
+from ....rigutils import naming as mue_naming
+
 
 # TODO: (feat) eyeball の制御が手つかず
+def main(target_eyeball, targets, target_parent, frames=None, driver_attrs=None):
+    # TODO: (fix) frames=(0) だとエラー
+    # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
+    # TODO: (fix): main_ctrl 見づらい。
+    
+    if mue_naming.is_left(targets[0].name()):
+        module_name = "left_eye"
+    elif mue_naming.is_right(targets[0].name()):
+        module_name = "right_eye"
+    else:
+        module_name = "eye"
+    setup_grp_name = f"{module_name}_setup_grp"  
+    setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
+    rig_root = hierarchy.find_top_parent(target_parent)
+    cmds.parent(setup_grp, rig_root)
+    control_rig.lock_and_hide_setup_attrs(setup_grp)
+    # main control
+    main_ctrl = mue_ctrl.Control.createNode(target_eyeball, "_ctrl", target_parent)
+    radius = transform.get_distance(target_eyeball, targets[0])
+    control_shape.apply_to_control(
+        main_ctrl, "square_z", scale=(radius * 1.5, radius * 1.5, 1), offset=(0, 0, 1), world_axis=True)
+
+    main_ctrl.addAttr(
+        longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(
+        longName="wide", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(
+        longName="squint", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    main_ctrl.addAttr(
+        longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
+    main_ctrl.editSDK.connectTo(setup_grp.visibility)
+
+    # tweak controls
+    rev = cm.O(cmds.createNode("reverse"))
+    shape_size = (0.25, 0.25, 1)
+    all_tweak_ctrls = []
+    all_tweak_ctrls.append(main_ctrl.name())
+    tweak_ctrl_shape = "octagon_z"
+    for target in targets:
+        ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
+        control_shape.apply_to_control(
+            ctrl_, tweak_ctrl_shape, scale=shape_size, world_axis=True)
+        all_tweak_ctrls.append(ctrl_.name())
+
+        sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
+        control_shape.apply_to_control(
+            sdk_ctrl, tweak_ctrl_shape, scale=shape_size, world_axis=True)
+        if frames:
+            retarget_parent_constraint(target, sdk_ctrl, frames)
+        sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
+        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, target_parent)
+
+        driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, t=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, t=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, t=True)
+
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, r=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, r=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, r=True)
+
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, s=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, s=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, s=True)
+        rev.outputX.connectTo(ctrl_.visibility)
+
+    main_ctrl.editSDK.connectTo(rev.inputX)
+
+    settings = Settings()
+    settings.build_data(
+        target_eyeball,
+        "eye",
+        module_name,
+        all_tweak_ctrls,
+        settings.get_parent_control(target_parent),
+        [target.name() for target in [target_eyeball] + targets],
+        target_parent,
+        main_ctrl,
+        tweak_ctrl_shape
+    )
 
 @dataclass
 class Settings:
@@ -76,89 +159,6 @@ class Settings:
                 value = value.split(",")
             data[long_name] = value
         return data
-
-
-def main(target_eyeball, targets, target_parent, naming, frames=None, driver_attrs=None):
-    # TODO: (fix) frames=(0) だとエラー
-    # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
-    # TODO: (fix): main_ctrl 見づらい。
-    
-    if naming.is_left(targets[0].name()):
-        module_name = "left_eye"
-    elif naming.is_right(targets[0].name()):
-        module_name = "right_eye"
-    else:
-        module_name = "eye"
-    setup_grp_name = f"{module_name}_setup_grp"  
-    setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-    rig_root = hierarchy.find_top_parent(target_parent)
-    cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_attrs(setup_grp)
-    # main control
-    main_ctrl = mue_ctrl.Control.createNode(target_eyeball, "_ctrl", target_parent)
-    radius = transform.get_distance(target_eyeball, targets[0])
-    control_shape.apply_to_control(
-        main_ctrl, "square_z", naming, scale=(radius * 1.5, radius * 1.5, 1), offset=(0, 0, 1), world_axis=True)
-
-    main_ctrl.addAttr(
-        longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    main_ctrl.addAttr(
-        longName="wide", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    main_ctrl.addAttr(
-        longName="squint", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
-    main_ctrl.addAttr(
-        longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
-    cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
-    main_ctrl.editSDK.connectTo(setup_grp.visibility)
-
-    # tweak controls
-    rev = cm.O(cmds.createNode("reverse"))
-    shape_size = (0.25, 0.25, 1)
-    all_tweak_ctrls = []
-    all_tweak_ctrls.append(main_ctrl.name())
-    tweak_ctrl_shape = "octagon_z"
-    for target in targets:
-        ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
-        control_shape.apply_to_control(
-            ctrl_, tweak_ctrl_shape, naming, scale=shape_size, world_axis=True)
-        all_tweak_ctrls.append(ctrl_.name())
-
-        sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
-        control_shape.apply_to_control(
-            sdk_ctrl, tweak_ctrl_shape, naming, scale=shape_size, world_axis=True)
-        if frames:
-            retarget_parent_constraint(target, sdk_ctrl, frames)
-        sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
-        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, target_parent)
-
-        driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, t=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, t=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, t=True)
-
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, r=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, r=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, r=True)
-
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, s=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, s=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, s=True)
-        rev.outputX.connectTo(ctrl_.visibility)
-
-    main_ctrl.editSDK.connectTo(rev.inputX)
-
-    settings = Settings()
-    settings.build_data(
-        target_eyeball,
-        "eye",
-        module_name,
-        all_tweak_ctrls,
-        settings.get_parent_control(target_parent),
-        [target.name() for target in [target_eyeball] + targets],
-        target_parent,
-        main_ctrl,
-        tweak_ctrl_shape
-    )
 
 
 def retarget_parent_constraint(inf, ctrl, frames):

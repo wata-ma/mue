@@ -8,6 +8,7 @@ from .... import control as mue_ctrl
 from .... import control_shape as control_shape
 
 from ....rigutils import hierarchy, control_rig
+from ....rigutils import naming as mue_naming
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 
@@ -78,13 +79,13 @@ class Settings:
         return data
 
 
-def main(targets, parent_target, naming, frames=None, driver_attrs=None):
+def main(targets, parent_target, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
     # TODO: (fix): main_ctrl 見づらい。
-    if naming.is_left(targets[0].name()):
+    if mue_naming.is_left(targets[0].name()):
         module_name = "left_eyebrow"
-    elif naming.is_right(targets[0].name()):
+    elif mue_naming.is_right(targets[0].name()):
         module_name = "right_eyebrow"
     else:
         module_name = "eyebrow"
@@ -147,7 +148,6 @@ def main(targets, parent_target, naming, frames=None, driver_attrs=None):
     control_shape.apply_to_control(
         main_ctrl,
         "square_z",
-        naming,
         scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1),
         world_axis=True)
     shape_size = (0.25, 0.25, 1)
@@ -158,10 +158,10 @@ def main(targets, parent_target, naming, frames=None, driver_attrs=None):
     for target in targets:
         ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
         ctrls.append(ctrl_.name())
-        control_shape.apply_to_control(ctrl_, ctrl_shape, naming, scale=shape_size, world_axis=True)
+        control_shape.apply_to_control(ctrl_, ctrl_shape, scale=shape_size, world_axis=True)
         
         sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
-        control_shape.apply_to_control(sdk_ctrl, ctrl_shape, naming, scale=shape_size, world_axis=True)
+        control_shape.apply_to_control(sdk_ctrl, ctrl_shape, scale=shape_size, world_axis=True)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)

@@ -10,6 +10,7 @@ from . import controls as mue_spine1_ctrls
 
 from ... import control as mue_ctrl
 from ...rigutils import joint_chain, hierarchy, control_rig
+from ...rigutils import naming as mue_naming
 
 import mue_maya_scripts.riggimmicks.constraint as constraint
 import mue_maya_scripts.riggimmicks.stretchSplineIk as stretch_spline_ik
@@ -17,10 +18,10 @@ import mue_maya_scripts.riggimmicks.target as mue_target
 
 
 
-def main(driven_jnt_chain, driven_parent, naming):
-    if naming.is_left(driven_jnt_chain[0].name()):
+def main(driven_jnt_chain, driven_parent):
+    if mue_naming.is_left(driven_jnt_chain[0].name()):
         module_name = "left_spine"
-    elif naming.is_right(driven_jnt_chain[0].name()):
+    elif mue_naming.is_right(driven_jnt_chain[0].name()):
         module_name = "right_spine"
     else:
         module_name = "spine"
@@ -45,10 +46,10 @@ def main(driven_jnt_chain, driven_parent, naming):
     
     fk_ctrl_shape_name = "cuboid_flat"
     mue_spine1_ctrls.apply_curves_to_fk(
-        fk_ctrl_chain, naming=naming, curve_name=fk_ctrl_shape_name)
+        fk_ctrl_chain, curve_name=fk_ctrl_shape_name)
 
     root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(driven_jnt_chain[0], driven_jnt_chain[-1], driven_parent)
-    mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl, naming)
+    mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl)
     mue_spine1_ctrls.lock_and_hide_unused_attributes(root_ik_ctrl, end_ik_ctrl)
     # ------------------------------------------------------------------
     # Setup ik

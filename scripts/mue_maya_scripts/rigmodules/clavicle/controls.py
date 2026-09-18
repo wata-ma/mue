@@ -13,17 +13,17 @@ def create(target_root, target_end, target_parent):
     return ctrl_root, ctrl_end
 
 
-def apply_curves(ctrl_root, ctrl_end, naming, root_shape_name, end_shape_name):
+def apply_curves(ctrl_root, ctrl_end, root_shape_name, end_shape_name):
 
     dist_clavicle = mue_transform.get_distance(ctrl_root, ctrl_end)
 
     scale_multiplier = 0.3
     scale_value = dist_clavicle * scale_multiplier
-    root_shape = ctrl_shape.apply_to_control(ctrl_root, root_shape_name, naming, (scale_value, scale_value, scale_value))
+    root_shape = ctrl_shape.apply_to_control(ctrl_root, root_shape_name, (scale_value, scale_value, scale_value))
 
     scale_multiplier = 0.8
     scale_value = dist_clavicle * scale_multiplier
-    end_shape = ctrl_shape.apply_to_control(ctrl_end, end_shape_name, naming, (scale_value, scale_value, scale_value))
+    end_shape = ctrl_shape.apply_to_control(ctrl_end, end_shape_name, (scale_value, scale_value, scale_value))
 
     line = cmds.curve(d=1, p=((0, 0, 0), (1, 0, 0)), k=(0,1))
     line_shape = cm.O(cmds.listRelatives(line, children=True, shapes=True)[0])

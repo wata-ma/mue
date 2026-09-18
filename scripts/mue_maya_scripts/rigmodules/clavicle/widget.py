@@ -48,7 +48,7 @@ class ClavicleWidget(QtWidgets.QWidget):
         text_target_parent = self.targets_parent_line_edit.text()
         target_parent = cm.nt.Joint(text_target_parent)
         
-        build_clavicle.main(target_root, target_end, target_parent, self.prebuild_widget.Naming)
+        build_clavicle.main(target_root, target_end, target_parent)
 
 
     def on_swap_side_clicked(self):

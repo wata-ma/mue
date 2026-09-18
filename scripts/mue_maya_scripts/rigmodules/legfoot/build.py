@@ -18,7 +18,7 @@ from ...riggimmicks import fkChain as mue_fk_chain
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
 
-from ...rigmodules.prebuild import naming
+from ...rigutils import naming as mue_naming
 
 
 
@@ -30,15 +30,14 @@ def main(
     target_toe,
     target_heel,
     parent_target,
-    naming: naming.Naming,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis):
     """
     targets はroot, mid, end, ball
     """
-    if naming.is_left(targets[0].name()):
+    if mue_naming.is_left(targets[0].name()):
         module_name = "left_legFoot"
-    elif naming.is_right(targets[0].name()):
+    elif mue_naming.is_right(targets[0].name()):
         module_name = "right_legFoot"
     else:
         module_name = "legFoot"
@@ -56,7 +55,7 @@ def main(
 
     ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], parent_target)
     fk_control_shape_name = "octagon"
-    mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, naming=naming, control_shape_name=fk_control_shape_name)
+    mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name=fk_control_shape_name)
     mue_legfoot_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_legfoot_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     setup_fk(targets_fk, ctrls_fk, parent_target)
@@ -68,7 +67,7 @@ def main(
     cmds.parent(targets_ik[0], setup_grp)
     ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target, module_name)
     ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
-    ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3], naming)
+    ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3])
     for ctrl_foot in ctrls_ik_foot:
         ctrl_sdk_driver.editSDK.connectTo(ctrl_foot.visibility)
 
@@ -78,8 +77,8 @@ def main(
     sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrls_ik_foot[1], driver_type, r=True)
         
 
-    mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1], naming=naming)
-    mue_legfoot_ctrls.apply_curves_to_ik_foot(*ctrls_ik_foot, naming=naming)
+    mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1])
+    mue_legfoot_ctrls.apply_curves_to_ik_foot(*ctrls_ik_foot)
     # Lock and hide unused attrs
     ctrl_sdk_driver.t.lock()
     ctrl_sdk_driver.r.lock()

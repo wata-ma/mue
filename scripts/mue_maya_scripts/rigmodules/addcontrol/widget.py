@@ -1,5 +1,4 @@
 from pathlib import Path
-import os
 import json
 
 
@@ -106,7 +105,6 @@ class AddControlWidget(QtWidgets.QWidget):
             text_module_name,
             target,
             target_parent,
-            self.prebuild_widget.Naming,
             shape_size=curve_size,
             shape_name=curve_name)
 

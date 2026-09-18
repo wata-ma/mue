@@ -6,23 +6,21 @@ import cymel.main as cm
 
 from . import controls as mue_arm_ctrls
 
-from ..prebuild import naming
 from ...constants import PrimaryAxis, SecondaryAxis
 
-from ...rigutils import hierarchy
-from ...rigutils import joint_chain
-from ...rigutils import control_rig
+from ...rigutils import control_rig, hierarchy, joint_chain
+from ...rigutils import naming as mue_naming
 
 from ...riggimmicks import fkChain as mue_fk_chain
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
 
 
-def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
+def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
     
-    if naming.is_left(targets[0].name()):
+    if mue_naming.is_left(targets[0].name()):
         module_name = "left_arm"
-    elif naming.is_right(targets[0].name()):
+    elif mue_naming.is_right(targets[0].name()):
         module_name = "right_arm"
     else:
         module_name = "arm"
@@ -42,7 +40,7 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     # ----------------------------------------------------------------
     ctrls_fk = mue_arm_ctrls.create_fk(*targets, target_parent)
     control_shape_name = "octagon"
-    mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, naming, control_shape_name)
+    mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
     mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     setup_fk(targets_fk, ctrls_fk, target_parent)
@@ -53,7 +51,7 @@ def main(targets, target_parent, naming: naming.Naming, primary_axis: PrimaryAxi
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
     ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent, module_name)
-    mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik, naming=naming)
+    mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik)
     mue_arm_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])
     mue_arm_ctrls.lock_unused_attr_mid_ik(ctrls_ik[1])
     mue_arm_ctrls.lock_unused_attr_eff_ik(ctrls_ik[2])

@@ -15,7 +15,7 @@ def create_ik(root_ik_jnt, end_ik_jnt, driven_parent):
     return root_ik_ctrl, end_ik_ctrl
 
 
-def apply_curves_to_fk(controller_chain, naming, curve_name):
+def apply_curves_to_fk(controller_chain, curve_name):
     scale_values = []
     ctrl_root = controller_chain[0]
     ctrl_end = controller_chain[-1]
@@ -26,16 +26,16 @@ def apply_curves_to_fk(controller_chain, naming, curve_name):
         scale_value = dist_up * scale_multiplier
         scale_values.append(scale_value)
     for scale_value, ctrl in zip(scale_values, controller_chain):
-        ctrl_shape.apply_to_control(ctrl, curve_name, naming, (scale_value, dist_root_end, dist_root_end))
-    ctrl_shape.apply_to_control(controller_chain[-1], curve_name, naming, (scale_values[-1], scale_values[-1] * 2, scale_values[-1] * 2))
+        ctrl_shape.apply_to_control(ctrl, curve_name, (scale_value, dist_root_end, dist_root_end))
+    ctrl_shape.apply_to_control(controller_chain[-1], curve_name, (scale_values[-1], scale_values[-1] * 2, scale_values[-1] * 2))
 
 
-def apply_curves_to_ik(ctrl_root, ctrl_end, naming):
+def apply_curves_to_ik(ctrl_root, ctrl_end):
     scale_multiplier = 0.8 * 1/2
     dist_up = mue_transform.get_distance(ctrl_root, ctrl_end)
     scale_value = dist_up * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_root, "octagon", naming, (scale_value, scale_value * 2, scale_value * 2))
-    ctrl_shape.apply_to_control(ctrl_end, "octagon", naming, (scale_value, scale_value * 2, scale_value * 2))
+    ctrl_shape.apply_to_control(ctrl_root, "octagon", (scale_value, scale_value * 2, scale_value * 2))
+    ctrl_shape.apply_to_control(ctrl_end, "octagon", (scale_value, scale_value * 2, scale_value * 2))
 
 
 def pairNextToEachOther(list: list):

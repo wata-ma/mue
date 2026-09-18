@@ -1,8 +1,8 @@
 {
-    "module_name": "head",
-    "target": "head_mue",
-    "parent_target": "neck_mue",
-    "curve_name": 5,
+    "module_name": "aaa",
+    "target": "lowLeg_r_mue",
+    "parent_target": "upLeg_r_mue",
+    "curve_name": 8,
     "curve_size": [
         20.0,
         20.0,

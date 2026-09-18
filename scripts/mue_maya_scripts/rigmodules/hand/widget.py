@@ -44,14 +44,8 @@ class HandWidget(QtWidgets.QWidget):
         targets_ = text_targets.split(", ")
         targets = [cm.nt.Joint(target) for target in targets_]
         text_targets_parent = self.targets_parent_line_edit.text()
-        build_hand.main(targets, cm.nt.Transform(text_targets_parent), self.prebuild_widget.Naming)
+        build_hand.main(targets, cm.nt.Transform(text_targets_parent))
 
 
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
-            (
-                self.targets_line_edit,
-                self.targets_parent_line_edit,
-            ),
-            self.prebuild_widget.Naming
-        )
+        pass

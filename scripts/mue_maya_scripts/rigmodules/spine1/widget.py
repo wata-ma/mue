@@ -37,4 +37,4 @@ class Spine1Widget(QtWidgets.QWidget):
         targets = [cm.nt.Joint(target) for target in targets_]
         text_targets_parent = self.targets_parent_line_edit.text()
 
-        build_spine1.main(targets, cm.nt.Transform(text_targets_parent), self.prebuild_widget.Naming)
+        build_spine1.main(targets, cm.nt.Transform(text_targets_parent))

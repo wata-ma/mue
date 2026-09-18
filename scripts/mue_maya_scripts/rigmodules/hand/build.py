@@ -9,6 +9,7 @@ import json
 from . import controls as mue_hand_ctrls
 
 from ...rigutils import hierarchy, control_rig
+from ...rigutils import naming as mue_naming
 from ...rigutils import transform as mue_transform
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
@@ -18,9 +19,9 @@ from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
 
 
 
-def main(fingers_root, target_parent, naming):
+def main(fingers_root, target_parent):
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
-    sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(fingers_root[0], target_parent, naming)
+    sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(fingers_root[0], target_parent)
     sdk_driver_ctrl.t.lock()
     sdk_driver_ctrl.r.lock()
     sdk_driver_ctrl.s.lock()
@@ -82,11 +83,11 @@ def main(fingers_root, target_parent, naming):
 
         for ctrl_ in ctrls:
             rev.outputX.connectTo(ctrl_.visibility)
-        mue_hand_ctrls.apply_curves(ctrls, naming, shape_name)
+        mue_hand_ctrls.apply_curves(ctrls, shape_name)
 
         # SDK
         ctrls_sdk = mue_hand_ctrls.create_sdk(targets_sdk, setup_grp)
-        mue_hand_ctrls.apply_curves(ctrls_sdk, naming, "octagon")
+        mue_hand_ctrls.apply_curves(ctrls_sdk, "octagon")
 
         mue_fk_sdk_chain.build(
             ctrls, ctrls_sdk, finger_joints, targets_sdk, target_parent, setup_grp)
@@ -96,9 +97,9 @@ def main(fingers_root, target_parent, naming):
             sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, driver_type, r=True)
             sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
     
-    if naming.is_left(fingers_root[0].name()):
+    if mue_naming.is_left(fingers_root[0].name()):
         module_name = "left_hand"
-    elif naming.is_right(fingers_root[0].name()):
+    elif mue_naming.is_right(fingers_root[0].name()):
         module_name = "right_hand"
 
     for finger_ctrls, finger_joints in zip(finger_ctrls_ls, finger_joints_ls):

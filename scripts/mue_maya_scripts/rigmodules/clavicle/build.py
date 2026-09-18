@@ -6,14 +6,15 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 from . import controls as mue_clavicle_ctrls
-from ...riggimmicks import aim as mue_aim
 from ...rigutils import hierarchy, control_rig
+from ...rigutils import naming as mue_naming
+from ...riggimmicks import aim as mue_aim
 
 
-def main(target_root, target_end, target_parent, naming):
-    if naming.is_left(target_root.name()):
+def main(target_root, target_end, target_parent):
+    if mue_naming.is_left(target_root.name()):
         module_name = "left_" + "clavicle"
-    elif naming.is_right(target_root.name()):
+    elif mue_naming.is_right(target_root.name()):
         module_name = "right_" + "clavicle"
     else:
         module_name = "clavicle"
@@ -21,7 +22,7 @@ def main(target_root, target_end, target_parent, naming):
     ctrl_root, ctrl_end = mue_clavicle_ctrls.create(target_root, target_end, target_parent)
     root_shape_name = "ik_effector"
     end_shape_name = "cuboid_flat"
-    mue_clavicle_ctrls.apply_curves(ctrl_root, ctrl_end, naming, root_shape_name, end_shape_name)
+    mue_clavicle_ctrls.apply_curves(ctrl_root, ctrl_end, root_shape_name, end_shape_name)
     cmds.matchTransform(ctrl_end.offset, target_root, rotation=True)
     cmds.makeIdentity(ctrl_end.offset, apply=True)
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)

@@ -85,7 +85,7 @@ class ArmWidget(QtWidgets.QWidget):
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
         primary_axis = build_arm.SecondaryAxis(self.button_group_primary_axis.checkedId())
         secondary_axis = build_arm.SecondaryAxis(self.button_group_secondary_axis.checkedId())
-        build_arm.main(targets, cm.nt.Transform(text_root_parent), self.prebuild_widget.Naming, primary_axis,secondary_axis)
+        build_arm.main(targets, cm.nt.Transform(text_root_parent), primary_axis, secondary_axis)
 
 
     def on_swap_side_clicked(self):

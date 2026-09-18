@@ -50,9 +50,8 @@ class EyebrowWidget(QtWidgets.QWidget):
         
         build_eyebrow.main(
            targets_eyebrow,
-           targets_parent,
-
-           self.prebuild_widget.Naming)
+           targets_parent
+           )
 
     def on_swap_side_clicked(self):
         ui.swap_side_lineedits(

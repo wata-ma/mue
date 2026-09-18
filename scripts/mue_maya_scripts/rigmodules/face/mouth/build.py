@@ -9,6 +9,7 @@ import cymel.main as cm
 from .... import control
 from .... import control_shape
 from ....rigutils import transform, hierarchy, control_rig
+from ....rigutils import naming as mue_naming
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 
@@ -17,105 +18,6 @@ TODO:(refac) build rig とconstrain srt が別々になっている
              build rig がcontrol のdst に対しての処理
              constrain srt がtargetに対しての処理
 """
-@dataclass
-class Settings:
-
-    # メンバ変数にリグデータを持たせるのは、
-    # インスタンス化するたびに引数を入れなきゃいけない。
-    # build rig, export 2回も同じ入力作業をしなきゃならない。
-    # build_data で値をアトリビュートにセットしたら、
-    # その後はいつでもインスタンス化して get_data できる。
-
-    rig_module: str = "rigModule"
-    module_name: str = "moduleName"
-    controls: str = "control"
-    parent_control: str = "parentControl"
-    target: str = "target"
-    parent_target: str = "parentTarget"
-    end_control: str = "endControl"
-    control_shape_name: str = "controlShapeName"
-        
-
-    def build_data(
-        self,
-        target,
-        
-        rig_module,
-        module_name,
-        controls: list,
-        parent_control,
-        targets: list,
-        parent_target,
-        end_control,
-        control_shape_name):
-        
-        controls =  ",".join(controls)
-        targets = ",".join(targets)
-        
-        arg_values = list(locals().values())[2:]
-        for field, arg_value in zip(fields(self), arg_values):
-            long_name = getattr(self, field.name)
-            target.addAttr(long_name, type="string")
-            target.plug(long_name).set(arg_value)
-
-
-    def get_control_shape_name(self, target):
-        return target.plug(self.control_shape_name).get()
-    
-    
-    def get_parent_control(self, parent_target):
-        return parent_target.plug(self.end_control).get()
-
-    
-    def get_control(self, target) -> str:
-        return target.plug(self.controls).get()
-    
-    
-    def get_data(self, target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
-
-
-def calc_master_ctrl_pos(pos_main_l, pos_main_r):
-    mx = (pos_main_l[0] + pos_main_r[0]) * 0.5
-    my = (pos_main_l[1] + pos_main_r[1]) * 0.5
-    mz = (pos_main_l[2] + pos_main_r[2]) * 0.5
-    return cm.Vector(mx, my, mz)
-
-
-def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
-    up_pos = cmds.xform(up, q=True, ws=True, t=True)
-    bottom_pos = cmds.xform(bottom, q=True, ws=True, t=True)
-    vx = bottom_pos[0] - up_pos[0]
-    vy = bottom_pos[1] - up_pos[1]
-    length = math.sqrt(vx * vx + vy * vy)
-    if math.isclose(length, 0):
-        return cm.Vector(up_pos)
-    mx = (up_pos[0] + bottom_pos[0]) * 0.5
-    my = (up_pos[1] + bottom_pos[1]) * 0.5
-    nx = -vy / length
-    ny =  vx / length
-    h = length * math.sqrt(3) * 0.5
-    c1 = (
-        mx + nx * h,
-        my + ny * h,
-        up_pos[2]
-    )
-    c2 = (
-        mx - nx * h,
-        my - ny * h,
-        up_pos[2]
-    )
-    if side == "Left":
-        return cm.Vector(c1)
-    elif side == "Right":
-        return cm.Vector(c2)
 
 
 def main(
@@ -125,8 +27,7 @@ def main(
     bottom_targets_left,
     target_jaw,
     target_jaw_tip,
-    target_parent,
-    naming):
+    target_parent):
     """
     TODO:(refac) 下の図は環境によって見え方が変わる
 
@@ -144,12 +45,12 @@ def main(
     target_up_top = up_target_top
     targets_up_l = up_targets_left
     targets_up_r = [
-        cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_up_l]
+        cm.O(mue_naming.swap_side(target_l.name())) for target_l in targets_up_l]
     
     target_bottom_top = bottom_target_top
     targets_bottom_l = bottom_targets_left
     targets_bottom_r = [
-        cm.O(naming.replace_left_to_right(target_l.name())) for target_l in targets_bottom_l]
+        cm.O(mue_naming.swap_side(target_l.name())) for target_l in targets_bottom_l]
      
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
     rig_root = hierarchy.find_top_parent(target_parent)
@@ -175,7 +76,7 @@ def main(
     yz = (pos_left - pos_right).length()
     ctrl_master_scale = (yz, yz, 1)
     control_shape.apply_to_control(
-        ctrl_master, "square_z", naming, scale=ctrl_master_scale, offset=(0, 0, yz), world_axis=True)
+        ctrl_master, "square_z", scale=ctrl_master_scale, offset=(0, 0, yz), world_axis=True)
     ctrl_master.addAttr(
         longName="a", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     ctrl_master.addAttr(
@@ -203,7 +104,7 @@ def main(
     ctrl_jaw_scale = (1, yz, yz)
     ctrl_jaw_offset = (x, 0, 0)
     control_shape.apply_to_control(
-        ctrl_jaw, "cuboid_tall", naming, scale=ctrl_jaw_scale, offset=ctrl_jaw_offset)
+        ctrl_jaw, "cuboid_tall", scale=ctrl_jaw_scale, offset=ctrl_jaw_offset)
     cmds.addAttr(ctrl_jaw, ln="fixLip", at="double", keyable=True)
    
     #######################
@@ -214,24 +115,24 @@ def main(
     target_corner_l.t.set(pos_left)
     ctrl_main_corner_l = control.Control.createNode(target_corner_l, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_l)
-    control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", naming, world_axis=True)
+    control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", world_axis=True)
 
     target_corner_r = cm.O(cmds.createNode("transform"))
     target_corner_r.t.set(pos_right)
     ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_r)
     control_shape.apply_to_control(
-        ctrl_main_corner_r, "arrow_x_pos", naming, world_axis=True, mirror_from_left=False)
+        ctrl_main_corner_r, "arrow_x_pos", world_axis=True, mirror_from_left=False)
 
     #######################
     # main top up, low
     #######################
 
     ctrl_main_up_top = control.Control.createNode(target_up_top, "_main_ctrl", ctrl_master)
-    control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", naming, world_axis=True)
+    control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", world_axis=True)
 
     ctrl_main_bottom_top = control.Control.createNode(target_bottom_top, "_main_ctrl", ctrl_master)
-    control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", naming, world_axis=True)
+    control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", world_axis=True)
     #######################
     # tweak up, low, l, r
     #######################
@@ -246,10 +147,10 @@ def main(
     tweak_ctrl_shape = "octagon_z"
     for ctrl in [ctrl_up_top] + ctrls_up_l + ctrls_up_r:
         control_shape.apply_to_control(
-            ctrl, tweak_ctrl_shape, naming, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
+            ctrl, tweak_ctrl_shape, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
     for ctrl in [ctrl_bottom_top] + ctrls_bottom_l + ctrls_bottom_r:
         control_shape.apply_to_control(
-            ctrl, tweak_ctrl_shape, naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5), world_axis=True)
+            ctrl, tweak_ctrl_shape, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5), world_axis=True)
     #######################
     # Set initial weight jaw
     #######################
@@ -309,7 +210,7 @@ def main(
     
     for ctrl in ctrls_sdk_up:
         control_shape.apply_to_control(
-            ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
+            ctrl, "octagon_z", scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
 
 
     ctrls_sdk_bottom = \
@@ -317,7 +218,7 @@ def main(
 
     for ctrl in ctrls_sdk_bottom:
         control_shape.apply_to_control(
-            ctrl, "octagon_z", naming, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5),world_axis=True)
+            ctrl, "octagon_z", scale=tweak_ctrl_size, offset=(0, -0.5, 0.5),world_axis=True)
 
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_bottom:
@@ -904,3 +805,104 @@ def delete_rig(ctrl_master, ctrls_sdk_all):
         ctrl_sdk.offset.delete()
 
     ctrl_master.offset.delete()
+
+
+@dataclass
+class Settings:
+
+    # メンバ変数にリグデータを持たせるのは、
+    # インスタンス化するたびに引数を入れなきゃいけない。
+    # build rig, export 2回も同じ入力作業をしなきゃならない。
+    # build_data で値をアトリビュートにセットしたら、
+    # その後はいつでもインスタンス化して get_data できる。
+
+    rig_module: str = "rigModule"
+    module_name: str = "moduleName"
+    controls: str = "control"
+    parent_control: str = "parentControl"
+    target: str = "target"
+    parent_target: str = "parentTarget"
+    end_control: str = "endControl"
+    control_shape_name: str = "controlShapeName"
+        
+
+    def build_data(
+        self,
+        target,
+        
+        rig_module,
+        module_name,
+        controls: list,
+        parent_control,
+        targets: list,
+        parent_target,
+        end_control,
+        control_shape_name):
+        
+        controls =  ",".join(controls)
+        targets = ",".join(targets)
+        
+        arg_values = list(locals().values())[2:]
+        for field, arg_value in zip(fields(self), arg_values):
+            long_name = getattr(self, field.name)
+            target.addAttr(long_name, type="string")
+            target.plug(long_name).set(arg_value)
+
+
+    def get_control_shape_name(self, target):
+        return target.plug(self.control_shape_name).get()
+    
+    
+    def get_parent_control(self, parent_target):
+        return parent_target.plug(self.end_control).get()
+
+    
+    def get_control(self, target) -> str:
+        return target.plug(self.controls).get()
+    
+    
+    def get_data(self, target):
+        data = {}
+        for field in fields(self):
+            long_name = getattr(self, field.name)
+            value = target.plug(long_name).get()
+            if "," in value:
+                value = value.split(",")
+            data[long_name] = value
+        return data
+
+
+def calc_master_ctrl_pos(pos_main_l, pos_main_r):
+    mx = (pos_main_l[0] + pos_main_r[0]) * 0.5
+    my = (pos_main_l[1] + pos_main_r[1]) * 0.5
+    mz = (pos_main_l[2] + pos_main_r[2]) * 0.5
+    return cm.Vector(mx, my, mz)
+
+
+def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
+    up_pos = cmds.xform(up, q=True, ws=True, t=True)
+    bottom_pos = cmds.xform(bottom, q=True, ws=True, t=True)
+    vx = bottom_pos[0] - up_pos[0]
+    vy = bottom_pos[1] - up_pos[1]
+    length = math.sqrt(vx * vx + vy * vy)
+    if math.isclose(length, 0):
+        return cm.Vector(up_pos)
+    mx = (up_pos[0] + bottom_pos[0]) * 0.5
+    my = (up_pos[1] + bottom_pos[1]) * 0.5
+    nx = -vy / length
+    ny =  vx / length
+    h = length * math.sqrt(3) * 0.5
+    c1 = (
+        mx + nx * h,
+        my + ny * h,
+        up_pos[2]
+    )
+    c2 = (
+        mx - nx * h,
+        my - ny * h,
+        up_pos[2]
+    )
+    if side == "Left":
+        return cm.Vector(c1)
+    elif side == "Right":
+        return cm.Vector(c2)

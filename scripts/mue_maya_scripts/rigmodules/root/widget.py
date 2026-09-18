@@ -9,7 +9,6 @@ import cymel.main as cm
 from . import build as build_root
 from .. import ui
 
-from .. prebuild import widget as widget_prebuild
 
 class RootWidget(QtWidgets.QWidget):
     def __init__(self, prebuild_widget, *args, **kwargs):
@@ -29,4 +28,4 @@ class RootWidget(QtWidgets.QWidget):
     def on_build_clicked(self):
         text_root = self.target_root_line_edit.text()
         target = cm.nt.Transform(text_root)
-        build_root.main(target, self.prebuild_widget.Naming)
+        build_root.main(target)

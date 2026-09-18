@@ -8,29 +8,28 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as ctrl_shape
+from ... import control as mue_ctrl
+from ... import control_shape as ctrl_shape
 from ...rigutils import hierarchy, control_rig
+from ...rigutils import naming as mue_naming
+
 
 def main(
     module_name,
     target,
     parent_target,
-    naming,
     shape_size=(1, 1, 1),
     shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE):
 
     ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", parent_target)
-    ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
+    ctrl_shape.apply_to_control(ctrl_, shape_name.value, scale=shape_size)
     constrain_S(ctrl_, target, parent_target)
     constrain_R(ctrl_, target)
     constrain_T(ctrl_, target)
-    ctrl_shape.apply_to_control(ctrl_, shape_name.value, naming, scale=shape_size)
 
-
-    if naming.is_left(target.name()):
+    if mue_naming.is_left(target.name()):
         module_name = "left_" + module_name
-    elif naming.is_right(target.name()):
+    elif mue_naming.is_right(target.name()):
         module_name = "right_" + module_name    
 
     settings = AddControlSettings()

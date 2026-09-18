@@ -105,5 +105,5 @@ class MouthWidget(QtWidgets.QWidget):
            targets_bottom_left,
            target_jaw,
            target_jaw_tip,
-           targets_parent,
-           self.prebuild_widget.Naming)
+           targets_parent
+           )
