@@ -3,7 +3,12 @@ import maya.cmds as cmds
 from ...rigutils import attribute, transform
 
 
-def build_rig_skeleton(inf_root: str, suffix = "_mue", infs_ignored=[], connect_to_inf=False):
+def build_rig_skeleton(
+    inf_root: str,
+    suffix = "_mue",
+    infs_ignored=[],
+    connect_to_inf=False):
+
     sk_infs = [sk_inf for sk_inf in cmds.ls(inf_root, dag=True) if not sk_inf in infs_ignored]
     sk_rigs = []
     for i, sk_inf in enumerate(sk_infs):
@@ -16,7 +21,7 @@ def build_rig_skeleton(inf_root: str, suffix = "_mue", infs_ignored=[], connect_
                 cmds.parent(sk_rig, world=True)
         else:
             sk_inf_parent = cmds.listRelatives(sk_inf, parent=True)[0] or []
-            cmds.parent(sk_rig, sk_inf_parent + "_mue")
+            cmds.parent(sk_rig, sk_inf_parent + suffix)
 
     # _rig にすると左右接尾辞とかぶる。
     if not connect_to_inf:

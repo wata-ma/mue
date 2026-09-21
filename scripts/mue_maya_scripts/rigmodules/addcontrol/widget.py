@@ -126,9 +126,7 @@ class AddControlWidget(QtWidgets.QWidget):
             (
                 self.target_line_edit,
                 self.target_parent_line_edit
-            ),
-            naming
-
+            )
         )
 
 def export_add_control_data(

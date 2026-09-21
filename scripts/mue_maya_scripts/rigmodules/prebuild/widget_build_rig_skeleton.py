@@ -4,9 +4,6 @@ try:
 except ImportError:
     from PySide2 import QtWidgets
 
-import cymel.main as cm
-
-from . import naming_settings
 from . import build
 from .. import ui
 

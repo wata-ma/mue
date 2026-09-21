@@ -68,6 +68,5 @@ class EyeWidget(QtWidgets.QWidget):
                 self.target_main_line_edit,
                 self.targets_eyelid_line_edit,
                 self.targets_parent_line_edit,
-            ),
-            self.prebuild_widget.Naming
+            )
         )

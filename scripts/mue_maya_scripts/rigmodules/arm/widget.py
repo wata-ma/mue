@@ -95,6 +95,5 @@ class ArmWidget(QtWidgets.QWidget):
                 self.target_mid_line_edit,
                 self.target_end_line_edit,
                 self.target_root_parent_line_edit,
-            ),
-            self.prebuild_widget.Naming
+            )
         )

@@ -58,6 +58,5 @@ class ClavicleWidget(QtWidgets.QWidget):
                 self.target_root_line_edit,
                 self.target_end_line_edit,
                 self.targets_parent_line_edit
-            ),
-            naming
+            )
         )

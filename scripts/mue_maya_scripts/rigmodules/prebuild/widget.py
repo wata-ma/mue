@@ -6,7 +6,6 @@ except ImportError:
 
 
 from . import widget_build_rig_skeleton
-from . import widget_settings
 
 
 class Widget(QtWidgets.QWidget):

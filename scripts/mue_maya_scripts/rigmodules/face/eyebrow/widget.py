@@ -58,6 +58,5 @@ class EyebrowWidget(QtWidgets.QWidget):
             (
                 self.targets_eyebrow_line_edit,
                 self.targets_parent_line_edit,
-            ),
-            self.prebuild_widget.Naming
+            )
         )

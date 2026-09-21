@@ -12,7 +12,7 @@ except ImportError:
 from maya import cmds
 from maya import OpenMayaUI
 
-from .prebuild import naming
+from ..rigutils import naming as mue_naming
 
 
 def get_maya_main_window():
@@ -88,19 +88,13 @@ class Callback:
             cmds.undoInfo(closeChunk=True)
 
 
-def swap_side_lineedits(lineedits, naming: naming.Naming):
+def swap_side_lineedits(lineedits):
     for lineedit in lineedits:
         text = lineedit.text()
         lineedit.setText(
-            swap_side(text, naming)
+            mue_naming.swap_side(text)
         )
 
-def swap_side(text: str, naming: naming.Naming):
-    if naming.is_left(text):
-        return naming.replace_left_to_right(text)
-    if naming.is_right(text):
-        return naming.replace_right_to_left(text)
-    return text
 
 def create_module_buttons(
     on_set_clicked,

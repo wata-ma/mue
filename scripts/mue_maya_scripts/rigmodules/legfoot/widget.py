@@ -123,6 +123,5 @@ class LegFootWidget(QtWidgets.QWidget):
                 self.target_toe_line_edit,
                 self.target_heel_line_edit,
                 self.target_root_parent_line_edit
-            ),
-            self.prebuild_widget.Naming
+            )
         )
