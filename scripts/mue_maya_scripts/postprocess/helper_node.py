@@ -8,10 +8,10 @@ from ..rigutils import rotation
 from ..rigutils.sdk import settings as sdk_settings
 
 
-def build_half_rot_joint(srcNode, half_rot_joint: cm.nt.Joint = None, rx=False, ry=False, rz=False):
+def build_half_rot_joint(srcNode, half_rot_joint=None, rx=False, ry=False, rz=False):
     # one axis rot
-    if rx==False and ry==False and rz==False:
-        raise
+    if sum((rx, ry, rz)) != 1:
+        raise ValueError("Exactly one rotation axis must be enabled: rx, ry, or rz.")
     pb = cm.O(cmds.createNode("pairBlend"))
     pb.rotInterpolation.set(1)
     pb.weight.set(0.5)
@@ -31,7 +31,7 @@ def build_half_rot_joint(srcNode, half_rot_joint: cm.nt.Joint = None, rx=False, 
     half_rot_joint = cm.O(cmds.createNode("joint", name=srcNode.name() + suffix))
     cmds.matchTransform(half_rot_joint, srcNode)
     cmds.makeIdentity(half_rot_joint, apply=True)
-    half_rot_joint.setParent(cmds.listRelatives(srcNode, parent=True)[0])
+    cmds.parent(half_rot_joint, cmds.listRelatives(srcNode, parent=True)[0])
     src, dst = pb.plug(src_plug), half_rot_joint.plug(dst_plug)
     src.connectTo(dst)
     srcNode.tx.connectTo(half_rot_joint.tx)
@@ -52,7 +52,7 @@ def build_half_rot_joint(srcNode, half_rot_joint: cm.nt.Joint = None, rx=False, 
     return half_rot_joint
 
 
-def build_half_bend_joint_if_not_exists(target, parent, twist=False):
+def build_half_bend_joint_if_not_exists(driver_node, parent, twist=False):
     """Three axis rot driver
 
     Args:
@@ -62,14 +62,14 @@ def build_half_bend_joint_if_not_exists(target, parent, twist=False):
     Returns:
         cm.nt.Joint: _description_
     """
-    name = target.name() + "_half_bend"
+    name = driver_node.name() + "_half_bend"
     if cmds.objExists(name):
         return cm.O(name)
     target_bend = cm.O(cmds.createNode("joint", name=name))
-    cmds.matchTransform(target_bend, target)
+    cmds.matchTransform(target_bend, driver_node)
     cmds.makeIdentity(target_bend, apply=True)
-    target_bend.setParent(parent)
-    dr = rotation.decompose(target)    
+    cmds.parent(target_bend, parent)
+    dr = rotation.decompose(driver_node)    
     dr.to_half_bend(target_bend, twist)
 
     helper_node_settings_ = Settings()
@@ -77,7 +77,7 @@ def build_half_bend_joint_if_not_exists(target, parent, twist=False):
     helper_node_settings_.set_attr(
         target_bend,
         sdk_settings.DriverType.THREE_AXIS_ROT,
-        target,
+        driver_node,
         twist
     )
     
