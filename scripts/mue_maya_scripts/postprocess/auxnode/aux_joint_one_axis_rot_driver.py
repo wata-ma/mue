@@ -24,6 +24,7 @@ def build(
         parent = helper_node.build_half_rot_joint(
             driver_node,
             None,
+            False,
             driver_ry,
             driver_rz)        
 
