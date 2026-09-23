@@ -91,6 +91,7 @@ def build_half_bend_joint_if_not_exists(driver_node, parent, twist=False):
 
 @dataclass(frozen=True)
 class Settings:
+    postprocess: str = "postprocess"
     helperNode: str = "helperNode"
     driverType: str = "driverType"
     driverNode: str = "driverNode"
@@ -98,6 +99,7 @@ class Settings:
 
 
     def add_attr(self, helper_node):
+        helper_node.addAttr(longName=self.postprocess, type="message")
         helper_node.addAttr(longName=self.helperNode, type="message")
         helper_node.addAttr(longName=self.driverType, type="string")
         helper_node.addAttr(longName=self.driverNode, type="string")
@@ -111,14 +113,14 @@ class Settings:
         driver_node=None,
         twist=False,
         ):
-        
         helper_node.plug(self.driverType).set(driver_type.value)
         helper_node.plug(self.driverNode).set(driver_node.name())
         helper_node.plug(self.twist).set(twist)
 
+
     def get_data(self, aux):
         data = {}
-        for field in fields(self)[1:]:
+        for field in fields(self)[2:]:
             long_name = getattr(self, field.name)
             value = aux.plug(long_name).get()
             data[long_name] = value

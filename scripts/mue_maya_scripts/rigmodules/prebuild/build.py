@@ -6,13 +6,18 @@ from ...rigutils import attribute, transform
 def build_rig_skeleton(
     inf_root: str,
     suffix = "_mue",
-    infs_ignored=[],
+    ignore_postprocess=False,
     connect_to_inf=False):
 
-    sk_infs = [sk_inf for sk_inf in cmds.ls(inf_root, dag=True) if not sk_inf in infs_ignored]
+    sk_infs = []
+    POSTPROCESS_ATTR = "postprocess"
+    for sk_inf in cmds.ls(inf_root, dag=True):
+        if ignore_postprocess:
+            if cmds.attributeQuery(POSTPROCESS_ATTR, node=sk_inf, exists=True):
+                continue
+        sk_infs.append(sk_inf)            
     sk_rigs = []
     for i, sk_inf in enumerate(sk_infs):
-
         sk_rig = transform.duplicate(sk_inf, sk_inf + suffix)
         sk_rigs.append(sk_rig)
         if i == 0:

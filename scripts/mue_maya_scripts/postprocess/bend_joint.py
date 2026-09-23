@@ -45,19 +45,27 @@ def build(target, bend_joint_name, connect_to_t=True, connect_to_s=True):
 
 @dataclass
 class Settings:
+    postprocess: str = "postprocess"
     bendJoint: str = "bendJoint"
     sourceJoint: str = "sourceJoint"
-    
+
     def add_attr(self, bend_joint):
+        bend_joint.addAttr(self.postprocess, type="message")
         bend_joint.addAttr(self.bendJoint, type="message")
         bend_joint.addAttr(self.sourceJoint, type="string")
 
     def set_attr(self, bend_joint, source_joint):
         bend_joint.plug(self.sourceJoint).set(source_joint.name())
 
+    def delete_attr(self, bend_joint):
+        for field in fields(self):
+            attr_name = getattr(self, field.name)
+            if cmds.attributeQuery(attr_name, node=bend_joint.name(), exists=True):
+                cmds.deleteAttr(bend_joint.name() + f".{attr_name}")
+
     def get_data(self, bend_joint):
         data = {}
-        for field in fields(self)[1:]:
+        for field in fields(self)[2:]:
             long_name = getattr(self, field.name)
             value = bend_joint.plug(long_name).get()
             data[long_name] = value

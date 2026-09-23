@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 try:
   from PySide6 import QtWidgets
@@ -55,7 +55,7 @@ def create(src, src_end, num_twist_joints, parent, reverse_order=False):
     [jnt.segmentScaleCompensate.set(0) for jnt in twist_joints]
 
     settings = Settings()
-    settings.add_attr(twist_joints[0])
+    settings.add_attr(twist_joints)
     settings.set_attr(twist_joints, src)
     return twist_joints
 
@@ -81,16 +81,27 @@ def _distributeTransformsBetween(from_node, to_node, twist_joints):
 
 @dataclass
 class Settings:
+    postprocess: str = "postprocess"
     twistJoints: str = "twistJoints"
     sourceJoint: str = "sourceJoint"
-    
-    def add_attr(self, first_twist_joint):
-        first_twist_joint.addAttr(self.twistJoints, type="string")
-        first_twist_joint.addAttr(self.sourceJoint, type="string")
+
+    def add_attr(self, twist_joints):
+        for twist_jnt in twist_joints:
+            twist_jnt.addAttr(self.postprocess, type="message")
+        twist_joints[0].addAttr(self.twistJoints, type="string")
+        twist_joints[0].addAttr(self.sourceJoint, type="string")
 
     def set_attr(self, twist_joints, source_joint):
         twist_joints[0].plug(self.twistJoints).set(",".join([jnt.name() for jnt in twist_joints]))
         twist_joints[0].plug(self.sourceJoint).set(source_joint.name())
+
+    def delete_attr(self, twist_joints):
+        for field in fields(self):
+            attr_name = getattr(self, field.name)
+            for twist_jnt in twist_joints:
+                if cmds.attributeQuery(attr_name, node=twist_jnt.name(), exists=True):
+                    cmds.deleteAttr(twist_jnt.name() + f".{attr_name}")
+
 
     def get_data(self, first_twist_joint):
         data = {}
@@ -103,6 +114,7 @@ class Settings:
         data["twistJoints"] = twist_joints
         data["sourceJoint"] = first_twist_joint.plug(self.sourceJoint).get()
         return data
+
 
 class BuilderWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
