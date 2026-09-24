@@ -1,11 +1,13 @@
 
+import math
+
 from maya import cmds
 import cymel.main as cm
 
 import cymel.main as cm
 
 from ... rigutils import joint_chain
-
+from ... rigutils.sdk import main as sdk
 
 # constrain bone
 def _get_offset_matrix(p, jnt):
@@ -15,60 +17,132 @@ def _get_offset_matrix(p, jnt):
 # sdk コントローラかそうじゃないかで処理が変わる。
 # これは カーブコントローラ
 
-def ik_to_fk(
-        ctrl_ik_pv, ctrl_ik_eff, ctrl_ik_foot, ctrl_ik_ball, ctrl_ik_toe, ctrl_ik_heel, eff_ik,
-        ctrl_fk_root, ctrl_fk_mid, ctrl_fk_foot, ctrl_fk_ball):
+def fk_to_ik(target_root, target_mid, target_end, target_ball):
+
+    ik_ctrl_str = target_ball.ikControl.get()
+    ik_ctrl_ls = [cm.O(ik_ctrl) for ik_ctrl in ik_ctrl_str.split(",")]
+    ctrl_ik_root = ik_ctrl_ls[0]
+    ctrl_ik_mid = ik_ctrl_ls[1]
+    ctrl_ik_foot = ik_ctrl_ls[-1]
+    ctrl_ik_pv = cm.O(target_ball.pvControl.get())
+    ctrl_ik_eff = cm.O(target_ball.effControl.get())
+    ctrl_ik_ball = cm.O(target_ball.ballControl.get())
+    ctrl_sdk_driver = cm.O(target_ball.sdkDriverControl.get())
     
+    fk_ctrl_str = target_ball.fkControl.get()
+    fk_ctrl_ls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrl_str.split(",")]
+    cmds.matchTransform(ctrl_ik_eff.name(), fk_ctrl_ls[2].name())
+    ctrl_ik_eff.plug("stretch").set(0)
     # TODO: scale
-
-    pv_pos = joint_chain.calculate_pole_vector_position(ctrl_fk_root, ctrl_fk_mid, ctrl_fk_foot)
-    cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))
+    # -------------------------------------------------------------------------
+    # Pole vector position
+    # -------------------------------------------------------------------------
     
+    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
+    cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))    
+
+    # -------------------------------------------------------------------------
+    # Driver
+    # -------------------------------------------------------------------------
+    ctrl_sdk_driver.plug("toeRoll").set(0)
     # foot control の roll 以外の回転は ctrl_ik_foot の方で吸収する。
-    ctrl_ik_ball.rotate.set((0, 0, 0))
-    ctrl_ik_toe.rotate.set((0, 0, 0))
-    ctrl_ik_heel.rotate.set((0, 0, 0))
-    
-    cmds.matchTransform(ctrl_ik_eff, ctrl_fk_foot, position=True, rotation=False)
-    cmds.matchTransform(ctrl_ik_foot, ctrl_fk_foot, position=False, rotation=True)
+    sdk_node = sdk.get_sdk_nodes(ctrl_ik_ball, driven_attr_r=True)[0]
+    input_t = sdk.calc_backwards_solve(sdk_node, target_ball.name())
+    ctrl_sdk_driver.plug("footRoll").set(-input_t)
 
-    # TODO: どのアトリビュートにどのようにセットするかはセカンダリ軸に依存する。
-    #       現状 NEGATIVE Y で実装する。
-    ctrl_fk_ball_rot = ctrl_fk_ball.ry.get()
-    ctrl_ik_heel.ry.set(ctrl_fk_ball_rot)
-    ctrl_ik_ball.ry.set(-ctrl_fk_ball_rot)
+    # -------------------------------------------------------------------------
+    # Rot
+    # -------------------------------------------------------------------------
+    # target foot world mat in fk
+    ctrl_ik_foot.plug("fk").set(1)
+    target_foot_fk = target_end.worldMatrix.get()
+
+    # ctrl and target offset in ik
+    ctrl_ik_foot.plug("fk").set(0)
+    target_foot_ik = target_end.worldMatrix.get()
+    ctrl_foot_ik = ctrl_ik_foot.worldInverseMatrix.get()
+    offset = target_foot_ik * ctrl_foot_ik
+
+    # set
+    cmds.xform(ctrl_ik_foot, rotation=(offset.inverse()*target_foot_fk).asD(), ws=True)
+    ctrl_ik_foot.plug("fk").set(1)
+
+    # -------------------------------------------------------------------------
+    # Pos
+    # -------------------------------------------------------------------------
+    ctrl_ik_foot.plug("fk").set(1)
+    target_foot_fk = target_end.worldMatrix.get()
+    # ctrl and target offset in ik
+    ctrl_ik_foot.plug("fk").set(0)
+    target_foot_ik = target_end.worldMatrix.get()
+    ctrl_foot_ik = ctrl_ik_foot.worldInverseMatrix.get()
+    offset = target_foot_ik*ctrl_foot_ik
+    # set
+    cmds.xform(ctrl_ik_eff, t=(offset.inverse()*target_foot_fk).asT(), ws=True)
+    ctrl_ik_foot.plug("fk").set(0)
 
 
-    offset_pos = _get_offset_matrix(ctrl_ik_eff, eff_ik).asT()
-    neg_offset_pos = offset_pos* -1
-    neg_offset_mat = cm.Matrix(cm.Vector(), cm.Vector(), cm.Vector(), neg_offset_pos)
-    foot_ik_ctrl_pos = (neg_offset_mat * ctrl_ik_eff.matrix.get()).asT()
-    ctrl_ik_eff.translate.set(foot_ik_ctrl_pos)
-    ctrl_ik_eff.fk.set(0)
+def ik_to_fk(target_root, target_mid, target_end, target_ball):
 
-
-
-def fk_to_ik(
-        ctrl_fk_root, ctrl_fk_mid, ctrl_fk_foot, ctrl_fk_ball,
-        target_root, target_mid, target_end, target_ball):
-    
+    fk_ctrl_str = target_ball.plug("fkControl").get()
+    fk_ctrls = fk_ctrl_str.split(",")
+    fk_ctrls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrls]
+    ctrl_fk_root = fk_ctrls[0]
+    ctrl_fk_mid = fk_ctrls[1]
+    ctrl_fk_hand = fk_ctrls[2]
+    ctrl_ball = fk_ctrls[-1]
     pos = []
     rot = []
     scale = []
-    for ctrl_fk, target in zip([ctrl_fk_root, ctrl_fk_mid, ctrl_fk_foot, ctrl_fk_ball], [target_root, target_mid, target_end, target_ball]):
+    for ctrl_fk, target in zip(
+        [ctrl_fk_root, ctrl_fk_mid, ctrl_fk_hand, ctrl_ball],
+        [target_root, target_mid, target_end, target_ball]):
+
         target_mat = target.worldMatrix.get() * ctrl_fk.parentInverseMatrix.get()
-    
+
         pos.append(target_mat.asT())
         rot.append(target_mat.asE())
         scale.append(target_mat.asS())
-    for i, ctrl_fk in enumerate([ctrl_fk_root, ctrl_fk_mid, ctrl_fk_foot, ctrl_fk_ball]):
-        ctrl_fk.t.set(pos[i])
-        ctrl_fk.r.set(rot[i])
-        if i == 0:
-            ctrl_fk.s.set(scale[i])
-        else:
-            ctrl_fk.sx.set(scale[i].x / scale[i-1].x)
-            ctrl_fk.sy.set(scale[i].y / scale[i-1].y)
-            ctrl_fk.sz.set(scale[i].z / scale[i-1].z)
-            
+    # -------------------------------------------------------------------------
+    # Set Root Attr
+    # -------------------------------------------------------------------------
+    ctrl_fk_root.t.set(pos[0])
+    ctrl_fk_root.r.set(rot[0])
+    ctrl_fk_root.s.set(scale[0])
+
+    # -------------------------------------------------------------------------
+    # Set Mid Attr
+    # -------------------------------------------------------------------------    
+    #ctrl_fk_mid.t.set(pos[1])
+    for i, xyz in enumerate("xyz"):
+        try:
+            ctrl_fk_mid.plug("r" + xyz).set(rot[1][i])
+        except:
+            pass
+    ctrl_fk_mid.sx.set(scale[1].x / scale[0].x)
+    ctrl_fk_mid.sy.set(scale[1].y / scale[0].y)
+    ctrl_fk_mid.sz.set(scale[1].z / scale[0].z)
+
+    # -------------------------------------------------------------------------
+    # Set End Attr
+    # -------------------------------------------------------------------------    
+    ctrl_fk_hand.t.set(pos[2])
+    ctrl_fk_hand.r.set(rot[2])
+    ctrl_fk_hand.sx.set(scale[2].x / scale[1].x)
+    ctrl_fk_hand.sy.set(scale[2].y / scale[1].y)
+    ctrl_fk_hand.sz.set(scale[2].z / scale[1].z)
+
+    # -------------------------------------------------------------------------
+    # Set Ball Attr
+    # -------------------------------------------------------------------------    
+    #ctrl_fk_mid.t.set(pos[1])
+    for i, xyz in enumerate("xyz"):
+        try:
+            ctrl_ball.plug("r" + xyz).set(rot[3][i])
+        except:
+            pass
+    ctrl_ball.sx.set(scale[3].x / scale[2].x)
+    ctrl_ball.sy.set(scale[3].y / scale[2].y)
+    ctrl_ball.sz.set(scale[3].z / scale[2].z)
+    
     ctrl_fk_root.fk.set(1)

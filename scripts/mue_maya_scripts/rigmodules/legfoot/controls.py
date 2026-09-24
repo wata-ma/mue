@@ -123,7 +123,7 @@ def create_sdk_driver_control(target_toe, target_parent):
     ctrl_shape.apply_to_control(sdk_driver_ctrl, "square")
 
     sdk_driver_ctrl.addAttr(longName="footRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
-    sdk_driver_ctrl.addAttr(longName="toeRoll", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
+    sdk_driver_ctrl.addAttr(longName="toeRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
     sdk_driver_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
     return sdk_driver_ctrl

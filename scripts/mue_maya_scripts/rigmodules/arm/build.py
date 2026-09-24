@@ -16,7 +16,11 @@ from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lo
 from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
 
 
-def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
+def main(
+    targets,
+    target_parent,
+    primary_axis: PrimaryAxis,
+    secondary_axis: SecondaryAxis):
     
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_arm"
@@ -67,11 +71,17 @@ def main(targets, target_parent, primary_axis: PrimaryAxis, secondary_axis: Seco
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
     module_target = targets[-1]
     end_ctrl = ctrls_fk[-1]
+    ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end = ctrls_ik[0].name(), ctrls_ik[1].name(), ctrls_ik[3].name()
+    ctrl_ik_eff = ctrls_ik[2].name()
+    ctrl_ik_pv = ctrls_ik[-1].name()
     settings.build_data(
         module_target,
         "arm",
         module_name,
         [ctrl.name() for ctrl in ctrls_fk],
+        [ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end],
+        ctrl_ik_pv,
+        ctrl_ik_eff,
         parent_control,
         [jnt.name() for jnt in targets],
         target_parent.name(),
@@ -97,6 +107,9 @@ class ArmSettings:
     rig_module: str = "rigModule"
     module_name: str = "moduleName"
     fk_controls: str = "fkControl"
+    ik_controls: str = "ikControl"
+    pv_control: str = "pvControl"
+    eff_control: str = "effControl"
     parent_control: str = "parentControl"
     target: str = "target"
     parent_target: str = "parentTarget"
@@ -111,6 +124,9 @@ class ArmSettings:
         rig_module,
         module_name,
         fk_controls: list,
+        ik_controls: list,
+        pv_control,
+        eff_control,
         parent_control,
         controlled_target: list,
         parent_target,
@@ -118,6 +134,7 @@ class ArmSettings:
         fk_control_shape_name):
         
         fk_controls =  ",".join(fk_controls)
+        ik_controls =  ",".join(ik_controls)
         controlled_target = ",".join(controlled_target)
         
         arg_values = list(locals().values())[2:]

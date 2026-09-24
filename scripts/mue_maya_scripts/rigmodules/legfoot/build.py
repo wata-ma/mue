@@ -112,11 +112,20 @@ def main(
     settings = LegFootSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
+    ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end = ctrls_ik[0].name(), ctrls_ik[1].name(), ctrls_ik[3].name()
+    ctrl_ik_eff = ctrls_ik[2].name()
+    ctrl_ik_pv = ctrls_ik[-1].name()
+    ctrl_ik_ball = ctrls_ik_foot[0]
     settings.build_data(
         targets[-1],
         "legFoot",
         module_name,
         [ctrl.name() for ctrl in ctrls_fk],
+        [ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end],
+        ctrl_ik_pv,
+        ctrl_ik_eff,
+        ctrl_ik_ball.name(),
+        ctrl_sdk_driver.name(),
         parent_control,
         [jnt.name() for jnt in targets],
         parent_target.name(),
@@ -128,6 +137,8 @@ def main(
     if not child_targets:
         return
     control_rig.update_child_rig_parent_controls(child_targets, ctrls_fk[-1].name())
+
+
 @dataclass
 class LegFootSettings:
 
@@ -140,6 +151,11 @@ class LegFootSettings:
     rig_module: str = "rigModule"
     module_name: str = "moduleName"
     fk_controls: str = "fkControl"
+    ik_controls: str = "ikControl"
+    pv_control: str = "pvControl"
+    eff_control: str = "effControl"
+    ball_control: str = "ballControl"
+    sdk_driver_control: str = "sdkDriverControl"
     parent_control: str = "parentControl"
     target: str = "target"
     parent_target: str = "parentTarget"
@@ -154,13 +170,19 @@ class LegFootSettings:
         rig_module,
         module_name,
         fk_controls: list,
+        ik_controls: list,
+        pv_control,
+        eff_control,
+        ball_control,
+        sdk_driver_control,
         parent_control,
         controlled_target: list,
         parent_target,
         end_control,
         fk_control_shape_name):
-        
+
         fk_controls =  ",".join(fk_controls)
+        ik_controls =  ",".join(ik_controls)
         controlled_target = ",".join(controlled_target)
         
         arg_values = list(locals().values())[2:]
