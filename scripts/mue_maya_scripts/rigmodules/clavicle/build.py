@@ -27,9 +27,7 @@ def main(target_root, target_end, target_parent):
     cmds.makeIdentity(ctrl_end.offset, apply=True)
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     mue_aim.build(ctrl_root, ctrl_end, target_root, target_parent, ctrl_end.twist)
-    ctrl_root.sx.connectTo(target_root.sx)
-    ctrl_root.sy.connectTo(target_root.sy)
-    ctrl_root.sz.connectTo(target_root.sz)    
+ 
 
     mue_clavicle_ctrls.lock_and_hide_unused_attributes(ctrl_root, ctrl_end)
     settings = ClavicleSettings()
