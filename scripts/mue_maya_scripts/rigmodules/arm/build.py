@@ -205,6 +205,28 @@ def setup_ik(
 
     constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt, primary_axis, secondary_axis)    # plugin がロードされていなければエラー
     constrain_target_ik_R_end(ctrl_ik_end, ctrl_ik_eff, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
+    ctrl_root_ik.sy.connectTo(root_ik_jnt.sy)
+    ctrl_root_ik.sz.connectTo(root_ik_jnt.sz)
+
+    md_mid = cm.O(cmds.createNode("multiplyDivide"))
+    ctrl_root_ik.sy.connectTo(md_mid.input1Y)
+    ctrl_root_ik.sz.connectTo(md_mid.input1Z)
+    ctrl_mid_ik.sy.connectTo(md_mid.input2Y)
+    ctrl_mid_ik.sz.connectTo(md_mid.input2Z)
+    md_mid.outputX.set(1)
+    md_mid.outputY.connectTo(mid_ik_jnt.sy)
+    md_mid.outputZ.connectTo(mid_ik_jnt.sz)
+
+    md_end = cm.O(cmds.createNode("multiplyDivide"))
+    md_end.input1X.set(1)
+    md_mid.outputY.connectTo(md_end.input1Y)
+    md_mid.outputZ.connectTo(md_end.input1Z)
+    ctrl_ik_end.sx.connectTo(md_end.input2X)
+    ctrl_ik_end.sy.connectTo(md_end.input2Y)
+    ctrl_ik_end.sz.connectTo(md_end.input2Z)
+    md_end.outputX.connectTo(end_ik_jnt.sx)
+    md_end.outputY.connectTo(end_ik_jnt.sy)
+    md_end.outputZ.connectTo(end_ik_jnt.sz)
 
     mue_switch_stretchy_lock.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,

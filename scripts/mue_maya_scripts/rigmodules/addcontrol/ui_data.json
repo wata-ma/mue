@@ -1,12 +1,12 @@
 {
-    "module_name": "neck",
-    "target": "C_neck_rig",
-    "parent_target": "C_spine_03_rig",
+    "module_name": "head",
+    "target": "C_head_rig",
+    "parent_target": "C_neck_rig",
     "curve_name": 8,
     "curve_size": [
-        15.0,
-        15.0,
-        15.0
+        20.0,
+        20.0,
+        20.0
     ],
-    "curve_size_presets": 2
+    "curve_size_presets": 3
 }
