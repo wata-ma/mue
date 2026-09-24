@@ -1,12 +1,12 @@
 {
-    "module_name": "aaa",
-    "target": "lowLeg_r_mue",
-    "parent_target": "upLeg_r_mue",
-    "curve_name": 3,
+    "module_name": "neck",
+    "target": "C_neck_rig",
+    "parent_target": "C_spine_03_rig",
+    "curve_name": 8,
     "curve_size": [
-        20.0,
-        20.0,
-        20.0
+        15.0,
+        15.0,
+        15.0
     ],
-    "curve_size_presets": 3
+    "curve_size_presets": 2
 }

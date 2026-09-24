@@ -14,6 +14,12 @@ from ...rigutils import hierarchy, control_rig
 from ...rigutils import naming as mue_naming
 
 
+def attr_out_scale_mat_target_parent(parent_target) -> cm.Plug:
+    compose_scale_mat = cm.O(cmds.createNode("composeMatrix", name=parent_target.name() + "_composeScaleMatrix_cm"))
+    parent_target.scale.connectTo(compose_scale_mat.inputScale)
+    return compose_scale_mat.outputMatrix
+
+
 def main(
     module_name,
     target,
@@ -24,7 +30,7 @@ def main(
     ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", parent_target)
     ctrl_shape.apply_to_control(ctrl_, shape_name.value, scale=shape_size)
     constrain_S(ctrl_, target, parent_target)
-    constrain_R(ctrl_, target)
+    constrain_R(ctrl_, target, attr_out_scale_mat_target_parent(parent_target))
     constrain_T(ctrl_, target)
 
     if mue_naming.is_left(target.name()):
