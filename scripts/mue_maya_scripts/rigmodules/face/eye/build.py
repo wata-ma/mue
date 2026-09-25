@@ -84,17 +84,31 @@ def main(target_eyeball, targets, target_parent, frames=None, driver_attrs=None)
     main_ctrl.editSDK.connectTo(rev.inputX)
 
     settings = Settings()
+    parent_module_target = hierarchy.find_parent_with_attr(
+        target_eyeball.name(),
+        "rigModule"
+    )
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.build_data(
         target_eyeball,
         "eye",
         module_name,
         all_tweak_ctrls,
-        settings.get_parent_control(target_parent),
+        parent_control,
         [target.name() for target in [target_eyeball] + targets],
         target_parent,
         main_ctrl,
         tweak_ctrl_shape
     )
+
+    child_targets = hierarchy.find_children_with_attr(
+        target_eyeball.name(),
+        "rigModule"
+    )
+    if not child_targets:
+        return
+    control_rig.update_child_rig_parent_controls(child_targets, main_ctrl.name())
+
 
 @dataclass
 class Settings:

@@ -184,17 +184,25 @@ def main(targets, parent_target, frames=None, driver_attrs=None):
 
     main_ctrl.editSDK.connectTo(rev.inputX)
     settings = Settings()
+    parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.build_data(
         targets[0],
         "eyebrow",
         module_name,
         ctrls,
-        settings.get_parent_control(parent_target),
+        parent_control,
         [target.name() for target in targets],
         parent_target,
         main_ctrl,
         ctrl_shape
     )
+
+    child_targets = hierarchy.find_children_with_attr(
+        targets[0].name(), "rigModule")
+    if not child_targets:
+        return
+    control_rig.update_child_rig_parent_controls(child_targets, main_ctrl.name())
 
 def retarget_parent_constraint(inf, ctrl, frames):
     

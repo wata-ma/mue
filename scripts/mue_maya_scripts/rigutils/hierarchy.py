@@ -10,7 +10,7 @@ def find_top_parent(node: str):
         current = parent[0]
 
 
-def find_parent_with_attr(node, attr_name):
+def find_parent_with_attr(node: str, attr_name: str):
     parent = cmds.listRelatives(node, parent=True)
     while parent:
         parent = parent[0]

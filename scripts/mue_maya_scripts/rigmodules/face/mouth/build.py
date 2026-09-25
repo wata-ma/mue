@@ -29,6 +29,7 @@ def main(
     target_jaw_tip,
     target_parent):
     """
+    End control is a jaw control.
     TODO:(refac) 下の図は環境によって見え方が変わる
 
                            target_top
@@ -433,17 +434,25 @@ def main(
         targets_bottom_r
 
     settings = Settings()
+    parent_module_target = hierarchy.find_parent_with_attr(target_jaw.name(), "rigModule")
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.build_data(
         target_jaw,
         "mouth",
         "mouth",
         all_tweak_jaw_ctrls,
-        settings.get_parent_control(target_parent),
+        parent_control,
         [target.name() for target in targets_all],
         target_parent,
         ctrl_jaw,
         tweak_ctrl_shape
     )
+    
+    child_targets = hierarchy.find_children_with_attr(
+        target_jaw.name(), "rigModule")
+    if not child_targets:
+        return
+    control_rig.update_child_rig_parent_controls(child_targets, ctrl_jaw.name())
 
 def constrain_S(ctrl, target, target_parent):
     md = cm.O(cmds.createNode("multiplyDivide"))
