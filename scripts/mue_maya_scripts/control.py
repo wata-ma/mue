@@ -57,7 +57,7 @@ def is_mue_control(node):
     )
 
 def reset_all_controls():
-    all_nodes = cmds.ls()
+    all_nodes = cmds.ls(type="transform")
     all_controls = [node for node in all_nodes if is_mue_control(node)]
 
     # Auto Keyによる意図しないキー作成を防ぐ

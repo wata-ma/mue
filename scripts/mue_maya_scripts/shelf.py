@@ -104,4 +104,26 @@ postprocess_editor.show()
 """
     )
 
+    # -------------------------------------------------------------------------
+    # Reset all controls
+    # -------------------------------------------------------------------------
+    reset_all_ctrls_btn_name = "MUE_ResetAllControls"
+
+    if cmds.shelfButton(reset_all_ctrls_btn_name, exists=True):
+        cmds.deleteUI(reset_all_ctrls_btn_name)
+
+    cmds.shelfButton(
+        reset_all_ctrls_btn_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Reset All Controls",
+        image1=str(ICONS_DIR / "reset_all_controls.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.control as control
+control.reset_all_controls()
+"""
+    )
+
+
     cmds.saveAllShelves(shelf_top)
