@@ -11,6 +11,65 @@ from . rigutils import nurbsCurve
 # それらがどちらもcontrol.py に依存しているから。
 # control.py は、riggimmicks, rigmodules のための機能を持っているから。
 # 今後、rigrigutils に置くかも。
+from maya import cmds
+
+
+def reset_attributes_to_default(node):
+    attrs = set()
+
+    attrs.update(cmds.listAttr(node, keyable=True) or [])
+    attrs.update(cmds.listAttr(node, channelBox=True) or [])
+
+    for attr in attrs:
+        plug = f"{node}.{attr}"
+        if cmds.getAttr(plug, lock=True):
+            continue
+        if not cmds.getAttr(plug, settable=True):
+            continue
+
+        default_values = cmds.attributeQuery(
+            attr,
+            node=node,
+            listDefault=True,
+        )
+
+        if default_values is None:
+            continue
+
+        try:
+            if len(default_values) == 1:
+                cmds.setAttr(plug, default_values[0])
+            else:
+                cmds.setAttr(plug, *default_values)
+
+        except (RuntimeError, TypeError):
+            # message, string, 特殊attributeなど
+            continue
+
+
+TAGS = ["mueControlTag", "mueControlsRootTag", "mueControlSDKTag"]
+
+
+def is_mue_control(node):
+    return any(
+        cmds.attributeQuery(tag, node=node, exists=True)
+        for tag in TAGS
+    )
+
+def reset_all_controls():
+    all_nodes = cmds.ls()
+    all_controls = [node for node in all_nodes if is_mue_control(node)]
+
+    # Auto Keyによる意図しないキー作成を防ぐ
+    auto_key_state = cmds.autoKeyframe(query=True, state=True)
+    try:
+        if auto_key_state:
+            cmds.autoKeyframe(state=False)
+
+        for node in all_controls:
+            reset_attributes_to_default(node)
+    finally:
+        cmds.autoKeyframe(state=auto_key_state)
 
 
 class Control(cm.nt.Transform):
