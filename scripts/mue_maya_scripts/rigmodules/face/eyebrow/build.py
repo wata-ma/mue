@@ -94,7 +94,6 @@ def main(targets, parent_target, frames=None, driver_attrs=None):
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     rig_root = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_attrs(setup_grp)
 
     # main control
     target_end_in = targets[0]
@@ -183,6 +182,12 @@ def main(targets, parent_target, frames=None, driver_attrs=None):
         rev.outputX.connectTo(ctrl_.visibility)
 
     main_ctrl.editSDK.connectTo(rev.inputX)
+
+    # -------------------------------------------------------------------------
+    # Finalize
+    # -------------------------------------------------------------------------
+    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = Settings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))

@@ -56,7 +56,6 @@ def main(
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_attrs(setup_grp)
     ############################################################
     ### create controls        
     ############################################################
@@ -433,6 +432,11 @@ def main(
         targets_up_r + \
         targets_bottom_r
 
+    # -------------------------------------------------------------------------
+    # Finalize
+    # -------------------------------------------------------------------------
+    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = Settings()
     parent_module_target = hierarchy.find_parent_with_attr(target_jaw.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))

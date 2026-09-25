@@ -34,7 +34,7 @@ def main(driven_jnt_chain, driven_parent):
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     rig_root = hierarchy.find_top_parent(driven_parent)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_attrs(setup_grp)
+    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
 
     cmds.parent(root_ik_jnt, setup_grp)
     

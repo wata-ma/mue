@@ -34,7 +34,7 @@ def main(
     cmds.matchTransform(setup_grp, target_parent)
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_attrs(setup_grp)
+    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
 
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], setup_grp)
@@ -65,7 +65,12 @@ def main(
 
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
-    
+    # -------------------------------------------------------------------------
+    # Finalize
+    # -------------------------------------------------------------------------
+    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
+    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = ArmSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))

@@ -29,7 +29,6 @@ def main(target_eyeball, targets, target_parent, frames=None, driver_attrs=None)
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_attrs(setup_grp)
     # main control
     main_ctrl = mue_ctrl.Control.createNode(target_eyeball, "_ctrl", target_parent)
     radius = transform.get_distance(target_eyeball, targets[0])
@@ -83,6 +82,11 @@ def main(target_eyeball, targets, target_parent, frames=None, driver_attrs=None)
 
     main_ctrl.editSDK.connectTo(rev.inputX)
 
+    # -------------------------------------------------------------------------
+    # Finalize
+    # -------------------------------------------------------------------------
+    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = Settings()
     parent_module_target = hierarchy.find_parent_with_attr(
         target_eyeball.name(),

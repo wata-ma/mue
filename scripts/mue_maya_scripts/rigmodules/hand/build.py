@@ -108,7 +108,7 @@ def main(fingers_root, target_parent):
             finger_joints[0].name(), "rigModule")
         parent_control = settings.get_parent_control(cm.O(parent_module_target))
         
-        module_target = finger_joints[-1] 
+        module_target = finger_joints[-1]
         end_ctrl = finger_ctrls[-1]
         settings.build_data(
             rig_module="hand",
@@ -124,8 +124,9 @@ def main(fingers_root, target_parent):
         child_targets = hierarchy.find_children_with_attr(
             module_target.name(), "rigModule")
         if not child_targets:
-            return
+            pass
         control_rig.update_child_rig_parent_controls(child_targets, end_ctrl.name())
+    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
 
 
 @dataclass
@@ -161,7 +162,7 @@ class FingerSettings:
         parent_target,
         control_shape_name):
         
-        controls =  ",".join(controls)
+        controls = ",".join(controls)
         arg_values = list(locals().values())[1:]
         for field, arg_value in zip(fields(self), arg_values):
             long_name = getattr(self, field.name)
@@ -252,5 +253,5 @@ def _create_setup_grp(name, target_parent):
     cmds.matchTransform(setup_grp, target_parent)
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_attrs(setup_grp)
+    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
     return setup_grp

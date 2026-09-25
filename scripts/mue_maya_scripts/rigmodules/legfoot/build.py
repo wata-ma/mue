@@ -46,7 +46,6 @@ def main(
     cmds.matchTransform(setup_grp, parent_target)
     rig_root = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_attrs(setup_grp)
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
@@ -109,6 +108,11 @@ def main(
     
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
 
+    # -------------------------------------------------------------------------
+    # Finalize
+    # -------------------------------------------------------------------------
+    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = LegFootSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
