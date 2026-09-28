@@ -120,7 +120,6 @@ def create_sdk_driver_control(target_toe, target_parent):
     cmds.matchTransform(sdk_driver_target, target_toe ,position=True, rotation=True)
     sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)
     cmds.delete(sdk_driver_target)
-    ctrl_shape.apply_to_control(sdk_driver_ctrl, "square")
 
     sdk_driver_ctrl.addAttr(longName="footRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
     sdk_driver_ctrl.addAttr(longName="toeRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
@@ -128,7 +127,7 @@ def create_sdk_driver_control(target_toe, target_parent):
     cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
     return sdk_driver_ctrl
 
-def create_ik_foot(target_ball, target_toe, target_heel, ctrl_foot):
+def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     """
     multMatrix で使用するから順番重要
 
@@ -141,18 +140,20 @@ def create_ik_foot(target_ball, target_toe, target_heel, ctrl_foot):
     # control chain で作れない。
     # TODO: inverseScale
 
-    ctrl_heel = mue_ctrl.Control.createNode(target_heel, "_eff_ik_ctrl", ctrl_foot)
+    ctrl_heel = mue_ctrl.Control.createNode(target_heel, "_eff_ik_sdk_ctrl", ctrl_foot)
     cmds.matchTransform(ctrl_heel.offset, target_ball, position=False, rotation=True)
     cmds.makeIdentity(ctrl_heel.offset, apply=True)
 
-
-    ctrl_toe = mue_ctrl.Control.createNode(target_toe, "_ik_ctrl", ctrl_heel)
+    ctrl_toe = mue_ctrl.Control.createNode(target_toe, "_ik_sdk_ctrl", ctrl_heel)
     cmds.matchTransform(ctrl_toe.offset, target_ball, position=False, rotation=True)
     cmds.makeIdentity(ctrl_toe.offset, apply=True)
 
-    ctrl_ball = mue_ctrl.Control.createNode(target_ball, "_ik_ctrl", ctrl_toe)
+    ctrl_ball = mue_ctrl.Control.createNode(target_ball, "_ik_sdk_ctrl", ctrl_toe)
     
     return ctrl_ball, ctrl_toe, ctrl_heel
+
+def create_ik_ball(target_ball, target_end):
+    return mue_ctrl.Control.createNode(target_ball, "_ik_ctrl", target_end)
 
 
 def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv, target_ball):
@@ -179,7 +180,7 @@ def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl
     ctrl_shape.apply_to_control(ctrl_ik_end, "cuboid_flat", (scale_value, scale_value, scale_value))
 
 
-def apply_curves_to_ik_foot(ctrl_ball, ctrl_toe, ctrl_heal):
+def apply_curves_to_ik_foot_sdk(ctrl_ball, ctrl_toe, ctrl_heal):
     scale_multiplier = 0.25
     
     dist_up = mue_transform.get_distance(ctrl_ball, ctrl_toe)
@@ -188,6 +189,14 @@ def apply_curves_to_ik_foot(ctrl_ball, ctrl_toe, ctrl_heal):
     ctrl_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value))
     ctrl_shape.apply_to_control(ctrl_heal, "cube", (scale_value, scale_value, scale_value))
 
+def apply_curves_to_ik_sdk_driver(sdk_driver_ctrl):
+    ctrl_shape.apply_to_control(sdk_driver_ctrl, "square")
+
+def apply_curves_to_ik_ball(ctrl_ik_ball, ctrl_ik_toe):
+    scale_multiplier = 1
+    dist_up = mue_transform.get_distance(ctrl_ik_ball, ctrl_ik_toe)
+    scale_value = dist_up * scale_multiplier
+    ctrl_shape.apply_to_control(ctrl_ik_ball, "square", (scale_value, scale_value, scale_value))
 
 def limit_transform_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
     jo = cmds.getAttr(ctrl_fk_mid.offset.name() + ".jointOrientY")

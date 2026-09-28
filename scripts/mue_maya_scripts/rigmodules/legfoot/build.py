@@ -74,21 +74,23 @@ def main(
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
-    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target, module_name)
-    ctrls_ik_foot = mue_legfoot_ctrls.create_ik_foot(targets[-1], target_toe, target_heel, ctrls_ik[3])
-    ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3])
-    for ctrl_foot in ctrls_ik_foot:
-        ctrl_sdk_driver.editSDK.connectTo(ctrl_foot.visibility)
 
-    driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot[0], driver_type, r=True)
-    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot[-1], driver_type, r=True)
-    sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrls_ik_foot[1], driver_type, r=True)
-        
+    # Create ik controls.
+    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target, module_name)
+    ctrls_ik_foot_sdk = mue_legfoot_ctrls.create_ik_foot_sdk(
+        targets[-1],
+        target_toe,
+        target_heel,
+        ctrls_ik[3])
+    ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3])
+    ctrl_ik_ball = mue_legfoot_ctrls.create_ik_ball(targets[-1], targets[-2])
 
     mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1])
-    mue_legfoot_ctrls.apply_curves_to_ik_foot(*ctrls_ik_foot)
-    # Lock and hide unused attrs
+    mue_legfoot_ctrls.apply_curves_to_ik_foot_sdk(*ctrls_ik_foot_sdk)
+    mue_legfoot_ctrls.apply_curves_to_ik_sdk_driver(ctrl_sdk_driver)
+    mue_legfoot_ctrls.apply_curves_to_ik_ball(ctrl_ik_ball, ctrls_ik_foot_sdk[1])
+
+    # Lock and hide unused attrs.
     ctrl_sdk_driver.t.lock()
     ctrl_sdk_driver.r.lock()
     ctrl_sdk_driver.s.lock()
@@ -104,7 +106,6 @@ def main(
     ctrl_sdk_driver.sx.setKeyable(False)
     ctrl_sdk_driver.sy.setKeyable(False)
     ctrl_sdk_driver.sz.setKeyable(False)
-    
 
     mue_legfoot_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])
     mue_legfoot_ctrls.lock_unused_attr_mid_ik(ctrls_ik[1])
@@ -112,15 +113,22 @@ def main(
     mue_legfoot_ctrls.lock_unused_attr_end_ik(ctrls_ik[3])
     mue_legfoot_ctrls.lock_unused_attr_pole_vector(ctrls_ik[4])
 
-    setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, identity_node, primary_axis, secondary_axis)
-    
-    mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
-    
+    # Setup ik.
+    setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot_sdk, ctrl_ik_ball, identity_node, primary_axis, secondary_axis)
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
+
+    # Setup SDK.
+    for ctrl_ik_foot_sdk in ctrls_ik_foot_sdk:
+        ctrl_sdk_driver.editSDK.connectTo(ctrl_ik_foot_sdk.visibility)
+    driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
+    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot_sdk[0], driver_type, r=True)
+    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot_sdk[-1], driver_type, r=True)
+    sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrls_ik_foot_sdk[1], driver_type, r=True)
 
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
+    mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
     control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = LegFootSettings()
@@ -129,7 +137,7 @@ def main(
     ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end = ctrls_ik[0].name(), ctrls_ik[1].name(), ctrls_ik[3].name()
     ctrl_ik_eff = ctrls_ik[2].name()
     ctrl_ik_pv = ctrls_ik[-1].name()
-    ctrl_ik_ball = ctrls_ik_foot[0]
+    ctrl_ik_ball_sdk = ctrls_ik_foot_sdk[0]
     settings.build_data(
         targets[-1],
         "legFoot",
@@ -138,7 +146,7 @@ def main(
         [ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end],
         ctrl_ik_pv,
         ctrl_ik_eff,
-        ctrl_ik_ball.name(),
+        ctrl_ik_ball_sdk.name(),
         ctrl_sdk_driver.name(),
         parent_control,
         [jnt.name() for jnt in targets],
@@ -246,39 +254,41 @@ def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
     mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
 
-def setup_ik(root_ik_jnt,
-             mid_ik_jnt,
-             end_ik_jnt,
-             target_ball,
-
-             ctrl_root_ik,
-             ctrl_mid_ik,
-             ctrl_ik_eff,
-             ctrl_ik_end,
-             ctrl_ik_pv,
-             ctrl_ball,
-             ctrl_toe,
-             ctrl_heel,
-             identity_node,
-             primary_axis: PrimaryAxis,
-             secondary_axis: SecondaryAxis):
+def setup_ik(
+    root_ik_jnt,
+    mid_ik_jnt,
+    end_ik_jnt,
+    target_ball,
+    ctrl_root_ik,
+    ctrl_mid_ik,
+    ctrl_ik_eff,
+    ctrl_ik_end,
+    ctrl_ik_pv,
+    ctrl_sdk_ball,
+    ctrl_sdk_toe,
+    ctrl_sdk_heel,
+    ctrl_ik_ball,
+    identity_node,
+    primary_axis: PrimaryAxis,
+    secondary_axis: SecondaryAxis):
 
     dm_root = ctrl_root_ik.decompose_matrix_sum()
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
     
     eff_name = end_ik_jnt.name().replace("foot", "leg") + "_eff"
-    eff = create_effector(eff_name, end_ik_jnt, ctrl_ball)
-    attr_mm_sum = matrix_sum_ctrls_eff_foot(eff, ctrl_ball, ctrl_toe, ctrl_heel, ctrl_ik_end, ctrl_ik_eff)
+    eff = create_effector(eff_name, end_ik_jnt, ctrl_sdk_ball)
+    attr_mm_sum = matrix_sum_ctrls_eff_foot(eff, ctrl_sdk_ball, ctrl_sdk_toe, ctrl_sdk_heel, ctrl_ik_end, ctrl_ik_eff)
     cmds.addAttr(eff, ln='matrixSum', dt='matrix', keyable=False)
     attr_mm_sum.connectTo(eff.matrixSum)
 
     constrain_R_ik_leg_ball(
         dm_root, dm_pv,
         root_ik_jnt, mid_ik_jnt, end_ik_jnt, target_ball,
-        eff, ctrl_toe, ctrl_heel, ctrl_ik_end, ctrl_ik_eff,
+        eff, ctrl_sdk_toe, ctrl_sdk_heel, ctrl_ik_end, ctrl_ik_eff,
         primary_axis,
         secondary_axis)
-    
+    constrain_S_ik_ball(ctrl_ik_ball, target_ball, end_ik_jnt)
+
     constrain_T_ik_root(ctrl_root_ik, root_ik_jnt)
 
     # constrain_S_ik_leg
@@ -409,6 +419,25 @@ def constrain_R_ik_ball(ctrl_toe, ctrl_heel, ctrl_end, ctrl_eff, target_root, ta
     dm.outputRotateX.connectTo(target_ball.rx)
     dm.outputRotateY.connectTo(target_ball.ry)
     dm.outputRotateZ.connectTo(target_ball.rz)
+
+
+def constrain_S_ik_ball(ctrl_ball, target_ik_ball, target_ik_parent):
+    md = cm.O(cmds.createNode("multiplyDivide"))
+    ctrl_ball.s.connectTo(md.input1)
+
+    mm = cm.O(cmds.createNode("multMatrix"))
+    target_jo_mat = cm.E(target_ik_ball.jointOrient.get()).asM()
+    mm.matrixIn[0].set(target_jo_mat)
+    target_parent_scale_mat = cm.O(cmds.createNode("composeMatrix"))
+    target_ik_parent.s.connectTo(target_parent_scale_mat.inputScale)
+    target_parent_scale_mat.outputMatrix.connectTo(mm.matrixIn[1])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+    dm.outputScale.connectTo(md.input2)
+
+    md.outputX.connectTo(target_ik_ball.sx)
+    md.outputY.connectTo(target_ik_ball.sy)
+    md.outputZ.connectTo(target_ik_ball.sz)
 
 
 def constrain_T_ik_root(ctrl_root_ik, target_root_ik):
