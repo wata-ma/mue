@@ -41,11 +41,21 @@ def main(
         module_name = "right_legFoot"
     else:
         module_name = "legFoot"
-        
+    #--------------------------------------------------------------------------
+    # Setup group
+    #--------------------------------------------------------------------------
     setup_grp = cm.O(cmds.createNode("transform", name=module_name + "_setup_grp"))
     cmds.matchTransform(setup_grp, parent_target)
     rig_root = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, rig_root)
+    #--------------------------------------------------------------------------
+    # Identity node
+    #--------------------------------------------------------------------------
+    identity_node = cm.O(cmds.createNode("transform", name=module_name + "_identity"))
+    identity_node.t.lock()
+    identity_node.r.lock()
+    identity_node.s.lock()
+    cmds.parent(identity_node, setup_grp)
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
@@ -102,7 +112,7 @@ def main(
     mue_legfoot_ctrls.lock_unused_attr_end_ik(ctrls_ik[3])
     mue_legfoot_ctrls.lock_unused_attr_pole_vector(ctrls_ik[4])
 
-    setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, primary_axis, secondary_axis)
+    setup_ik(*targets_ik, *ctrls_ik,  *ctrls_ik_foot, identity_node, primary_axis, secondary_axis)
     
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     
@@ -249,7 +259,7 @@ def setup_ik(root_ik_jnt,
              ctrl_ball,
              ctrl_toe,
              ctrl_heel,
-
+             identity_node,
              primary_axis: PrimaryAxis,
              secondary_axis: SecondaryAxis):
 
@@ -296,7 +306,7 @@ def setup_ik(root_ik_jnt,
     md_end.outputZ.connectTo(end_ik_jnt.sz)
     mue_switch_stretchy_lock.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
-        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, eff)
+        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node, eff)
 
 
 def constrain_R_ik_leg_ball(

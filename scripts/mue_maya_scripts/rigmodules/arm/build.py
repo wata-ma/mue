@@ -28,7 +28,9 @@ def main(
         module_name = "right_arm"
     else:
         module_name = "arm"
-    
+    #--------------------------------------------------------------------------
+    # Setup group
+    #--------------------------------------------------------------------------
     setup_grp_name = module_name + "_setup_grp"
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     cmds.matchTransform(setup_grp, target_parent)
@@ -36,12 +38,19 @@ def main(
     cmds.parent(setup_grp, rig_root)
     control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
 
-    targets_fk = _duplicate_joint_chain(targets, "_fk")
-    cmds.parent(targets_fk[0], setup_grp)
-
+    #--------------------------------------------------------------------------
+    # Identity node
+    #--------------------------------------------------------------------------
+    identity_node = cm.O(cmds.createNode("transform", name=module_name + "_identity"))
+    identity_node.t.lock()
+    identity_node.r.lock()
+    identity_node.s.lock()
+    cmds.parent(identity_node, setup_grp)
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
+    targets_fk = _duplicate_joint_chain(targets, "_fk")
+    cmds.parent(targets_fk[0], setup_grp)
     ctrls_fk = mue_arm_ctrls.create_fk(*targets, target_parent)
     control_shape_name = "octagon"
     mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
@@ -61,7 +70,7 @@ def main(
     mue_arm_ctrls.lock_unused_attr_eff_ik(ctrls_ik[2])
     mue_arm_ctrls.lock_unused_attr_end_ik(ctrls_ik[3])
     mue_arm_ctrls.lock_unused_attr_pole_vector(ctrls_ik[4])
-    setup_ik(*targets_ik, *ctrls_ik, primary_axis, secondary_axis)
+    setup_ik(*targets_ik, *ctrls_ik, identity_node, primary_axis, secondary_axis)
 
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
@@ -200,6 +209,7 @@ def setup_ik(
         ctrl_ik_eff,
         ctrl_ik_end,
         ctrl_ik_pv,
+        identity_node,
         primary_axis: PrimaryAxis,
         secondary_axis: SecondaryAxis):
 
@@ -232,10 +242,9 @@ def setup_ik(
     md_end.outputX.connectTo(end_ik_jnt.sx)
     md_end.outputY.connectTo(end_ik_jnt.sy)
     md_end.outputZ.connectTo(end_ik_jnt.sz)
-
     mue_switch_stretchy_lock.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
-        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv)
+        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node)
 
 
 # setup ik

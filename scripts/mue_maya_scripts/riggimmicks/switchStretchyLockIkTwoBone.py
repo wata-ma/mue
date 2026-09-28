@@ -19,7 +19,8 @@ def compute_stretchy_value(
         
         dist_root_to_end_ik,
         
-        len_limb_default):
+        len_limb_default,
+        identity_node):
     """
     return stretch_up.outputX: cm.Plug, stretch_low.outputX: cm.Plug
     """
@@ -33,7 +34,10 @@ def compute_stretchy_value(
     can_stretch = _can_stretch(dist_root_to_end_ik, len_limb_default, stretch_multiplier)
 
     # choice stretch or not
-    choice_stretch_or_not = _choice_stretch_or_not(attr_choice_stretchy_or_not, can_stretch)
+    choice_stretch_or_not = _choice_stretch_or_not(
+        attr_choice_stretchy_or_not,
+        can_stretch,
+        identity_node)
 
 
     # upper stretch
@@ -118,7 +122,8 @@ def _can_stretch(ik_root_to_end_length,
 
 def _choice_stretch_or_not(
     attr_stretch_or_not,
-    can_stretch
+    can_stretch,
+    identity_node
     ):
     """
     endControllerに追加されたアトリビュートで、ストレッチするかどうかを\n
@@ -126,8 +131,7 @@ def _choice_stretch_or_not(
     """
     choice_stretch_or_not_name = cm.O(cmds.createNode("mue_choiceTransform"))
     attr_stretch_or_not.connectTo(choice_stretch_or_not_name.selector)
-
-    choice_stretch_or_not_name.scale[0].scaleX.set(1)
+    identity_node.sx.connectTo(choice_stretch_or_not_name.scale[0].scaleX)
     can_stretch.outColorR.connectTo(choice_stretch_or_not_name.scale[1].scaleX)
     return choice_stretch_or_not_name
     
@@ -157,6 +161,7 @@ def build(
     mid_ik_controller,
     end_ik_controller,
     pole_vector_controller,
+    identity_node,
     eff=None
     ):
     """
@@ -188,7 +193,8 @@ def build(
         attr_stretch_up,
         attr_stretch_low,
         dist_ik_root_to_end,
-        default_full_length)
+        default_full_length,
+        identity_node)
 
     dist_root_to_pv = distance_ik(root_ik_controller, pole_vector_controller)
     if eff:
