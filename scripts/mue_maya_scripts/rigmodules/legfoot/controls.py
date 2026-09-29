@@ -29,7 +29,6 @@ def create_fk(
         keyable=True,
         min=0,
         defaultValue=1)
-
     end_ctrl.uniformScale.connectTo(end_ctrl.sx)
     end_ctrl.uniformScale.connectTo(end_ctrl.sy)
     end_ctrl.uniformScale.connectTo(end_ctrl.sz)
@@ -218,8 +217,18 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     
     return ctrl_ball, ctrl_toe, ctrl_heel
 
+
 def create_ik_ball(target_ball, target_end):
-    return mue_ctrl.Control.createNode(target_ball, "_ik_ctrl", target_end)
+    ball_ctrl =  mue_ctrl.Control.createNode(target_ball, "_ik_ctrl", target_end)
+    ball_ctrl.t.lock()
+    ball_ctrl.tx.setKeyable(False)
+    ball_ctrl.ty.setKeyable(False)
+    ball_ctrl.tz.setKeyable(False)
+    ball_ctrl.r.lock()
+    ball_ctrl.rx.setKeyable(False)
+    ball_ctrl.ry.setKeyable(False)
+    ball_ctrl.rz.setKeyable(False)
+    return ball_ctrl
 
 
 def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv, target_ball):
