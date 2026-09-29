@@ -2,7 +2,8 @@ from maya import cmds
 
 import cymel.main as cm
 
-from mue_maya_scripts.constants import SecondaryAxis
+
+from mue_maya_scripts.constants import SecondaryAxis, XYZ
 from mue_maya_scripts.rigutils import joint_chain
 import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
@@ -11,7 +12,13 @@ from ...rigutils import naming as mue_naming
 
 
 
-def create_fk(target_root, target_mid, target_end, target_ball, target_parent):
+def create_fk(
+    target_root,
+    target_mid,
+    target_end,
+    target_ball,
+    target_parent,
+    ball_rotate_axis: XYZ):
     targets_leg_foot = [target_root, target_mid, target_end, target_ball]
     ctrls = mue_ctrl.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
     # Foot
@@ -35,6 +42,34 @@ def create_fk(target_root, target_mid, target_end, target_ball, target_parent):
     end_ctrl.sy.setKeyable(False)
     end_ctrl.sz.setKeyable(False)
     end_ctrl.v.setKeyable(False)
+    # Ball
+    ball_ctrl = ctrls[-1]
+    ball_ctrl.t.lock()
+    ball_ctrl.tx.setKeyable(False)
+    ball_ctrl.ty.setKeyable(False)
+    ball_ctrl.tz.setKeyable(False)
+
+    if ball_rotate_axis == XYZ.X:
+        ball_ctrl.plug("ry").lock()
+        ball_ctrl.plug("rz").lock()
+        ball_ctrl.ry.setKeyable(False)
+        ball_ctrl.rz.setKeyable(False)
+
+    elif ball_rotate_axis == XYZ.Y:
+        ball_ctrl.plug("rx").lock()
+        ball_ctrl.plug("rz").lock()
+        ball_ctrl.rx.setKeyable(False)
+        ball_ctrl.rz.setKeyable(False)
+
+
+    elif ball_rotate_axis == XYZ.Z:
+        ball_ctrl.plug("rx").lock()
+        ball_ctrl.plug("ry").lock()
+        ball_ctrl.rx.setKeyable(False)
+        ball_ctrl.ry.setKeyable(False)
+        
+    else:
+        raise ValueError
     return ctrls
 
 def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, ctrl_ball, control_shape_name):

@@ -8,7 +8,7 @@ import cymel.main as cm
 from . import controls as mue_legfoot_ctrls
 
 
-from ...constants import PrimaryAxis, SecondaryAxis
+from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 
 from ...rigutils import joint_chain, hierarchy, control_rig
 from ...rigutils.sdk import main as sdk
@@ -31,6 +31,7 @@ def main(
     target_toe,
     target_heel,
     parent_target,
+    ball_rotate_axis: XYZ,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis):
     """
@@ -63,7 +64,7 @@ def main(
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], setup_grp)
 
-    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], parent_target)
+    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], parent_target, ball_rotate_axis)
     fk_control_shape_name = "octagon"
     mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name=fk_control_shape_name)
     mue_legfoot_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
