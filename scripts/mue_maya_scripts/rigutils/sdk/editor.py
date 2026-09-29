@@ -35,9 +35,9 @@ def _clear_layout(layout):
         if widget is not None:
             widget.deleteLater()
 
-##################################################
-# DRIVEN
-##################################################
+#------------------------------------------------------------------------------
+# Driven node (左上)
+#------------------------------------------------------------------------------
 
 class DrivenNodeWidget(QtWidgets.QWidget):
     """Keys配列"""
@@ -67,6 +67,10 @@ class DrivenNodeWidget(QtWidgets.QWidget):
     def driven_node(self):
         return self.driven_node_line_edit.text()
 
+
+#------------------------------------------------------------------------------
+# Driven attribute (右上)
+#------------------------------------------------------------------------------
 class DrivenAttributeWidget(QtWidgets.QWidget):
 
 
@@ -105,29 +109,27 @@ class DrivenAttributeWidget(QtWidgets.QWidget):
 
 
 ##################################################
-# DRIVER
+# SDK nodes (左下)
 ##################################################
 
 
-class SDKNodeListWidget(QtWidgets.QWidget):
-    """左上"""
-
+class DriversListWidget(QtWidgets.QWidget):
     def __init__(
             self,
             driven_node_widget: DrivenNodeWidget,
             driven_attr_widget: DrivenAttributeWidget,
             load_driven_button,
             parent=None):
-        super(SDKNodeListWidget, self).__init__(parent)
+        super(DriversListWidget, self).__init__(parent)
 
         self.driven_node_widget = driven_node_widget
         self.driven_attr_widget = driven_attr_widget
         layout = QtWidgets.QVBoxLayout(self)
 
-        title = QtWidgets.QLabel("SDK Nodes")
+        title = QtWidgets.QLabel("Driver Nodes")
         
         self.list_widget = QtWidgets.QListWidget()
-
+        self.list_widget.itemClicked.connect(self.select_node)
         layout.addWidget(title)
         layout.addWidget(self.list_widget)
         load_driven_button.clicked.connect(self.load)
@@ -137,14 +139,44 @@ class SDKNodeListWidget(QtWidgets.QWidget):
         r = self.driven_attr_widget.rotate_is_checked()
         s = self.driven_attr_widget.scale_is_checked()
         sdk_nodes = get_sdk_nodes(cm.O(self.driven_node_widget.driven_node()), t, r, s)
+        driver_nodes = [
+            cmds.listConnections(
+                sdk_node + ".inputT",
+                s=True,
+                d=False,
+                plugs=True,
+                skipConversionNodes=True)[0]
+            for sdk_node in sdk_nodes]
+            
         self.list_widget.clear()
-        self.list_widget.addItems(sdk_nodes)
-        print("Load SDK Nodes")
-
-    def selected(self):
-        return self.list_widget.selectedItems()[0].text()
+        self.list_widget.addItems(driver_nodes)
 
 
+    def get_sdk_node_from_selected_driver_node(self):
+        driver_attr = self.list_widget.selectedItems()[0].text()
+        t = self.driven_attr_widget.translate_is_checked()
+        r = self.driven_attr_widget.rotate_is_checked()
+        s = self.driven_attr_widget.scale_is_checked()
+        sdk_nodes = get_sdk_nodes(cm.O(self.driven_node_widget.driven_node()), t, r, s)
+        for sdk_node in sdk_nodes:
+            attr = cmds.listConnections(
+                sdk_node + ".inputT",
+                s=True,
+                d=False,
+                plugs=True,
+                skipConversionNodes=True)[0]
+            if driver_attr == attr:
+                return sdk_node
+    
+    def select_node(self):
+        driver_attr = self.list_widget.selectedItems()[0].text()
+        node_name = driver_attr.split(".")[0]
+        cmds.select(node_name)
+
+
+#------------------------------------------------------------------------------
+# 右下に表示される keys のうち、一つ分の key
+#------------------------------------------------------------------------------
 class KeyWidget(QtWidgets.QFrame):
     """Key1つ分"""
     def __init__(self, index=0, parent=None):
@@ -204,14 +236,17 @@ class KeyWidget(QtWidgets.QFrame):
             self.spin_z.value(),
         )
 
+#------------------------------------------------------------------------------
+# 右下
+#------------------------------------------------------------------------------
 class KeysWidget(QtWidgets.QWidget):
     """Keys配列。右上"""
 
-    def __init__(self, sdk_node_list_widget: SDKNodeListWidget, load_keys_button, key_button, parent=None):
+    def __init__(self, drivers_list_widget: DriversListWidget, load_keys_button, key_button, parent=None):
         super(KeysWidget, self).__init__(parent)
 
         self.items = []
-        self.sdk_node_list_widget = sdk_node_list_widget
+        self.sdk_node_list_widget = drivers_list_widget
 
         layout = QtWidgets.QVBoxLayout(self)
         title = QtWidgets.QLabel("Keys")
@@ -263,7 +298,8 @@ class KeysWidget(QtWidgets.QWidget):
     def on_load_keys_clicked(self):
         self.items.clear()
         _clear_layout(self.items_layout)
-        sdk_node = cm.O(self.sdk_node_list_widget.selected())
+        sdk_node = cm.O(self.sdk_node_list_widget.get_sdk_node_from_selected_driver_node())
+        print(sdk_node)
         sdk_plug = sdk_node.keys
         for i, key_ in enumerate(sdk_plug.elements()):
             key_t = cmds.getAttr(key_.child(0))
@@ -277,7 +313,7 @@ class KeysWidget(QtWidgets.QWidget):
 
 
     def on_key_clicked(self):
-        sdk_node = cm.O(self.sdk_node_list_widget.selected())
+        sdk_node = cm.O(self.sdk_node_list_widget.get_sdk_node_from_selected_driver_node())
         sdk_plug = sdk_node.keys
         indices = cmds.getAttr(f"{sdk_node.name()}.keys", multiIndices=True) or []
         for i in reversed(indices):
@@ -309,97 +345,6 @@ class KeysWidget(QtWidgets.QWidget):
     def updateIndices(self):
         for i, item in enumerate(self.items):
             item.setIndex(i)
-
-
-class MainWindow(QtWidgets.QMainWindow):
-
-    def __init__(self, parent=None, *args, **kwargs):
-        super(MainWindow, self).__init__(parent, *args, **kwargs)
-
-        self.setWindowTitle("MUE Set Driven Key Editor")
-        self.resize(800, 400)
-
-        grid_layout = QtWidgets.QGridLayout(self)
-
-
-
-        btn_layout = QtWidgets.QHBoxLayout()
-        btn_widget = QtWidgets.QWidget()
-        btn_widget.setLayout(btn_layout)
-
-        self.load_driven_btn = QtWidgets.QPushButton("Load Driven")
-        btn_layout.addWidget(self.load_driven_btn)
-
-        self.load_btn = QtWidgets.QPushButton("Load Keys")
-        btn_layout.addWidget(self.load_btn)
-
-                        
-        self.key_btn = QtWidgets.QPushButton("Key")
-        btn_layout.addWidget(self.key_btn)
-        ###################################################################
-        # driven
-        ###################################################################
-
-        driver_label = QtWidgets.QLabel("Driven")
-        driver_label.setFixedHeight(20)
-        driver_label.setStyleSheet("""
-        QLabel {
-            background: rgb(95, 95, 95);
-            color: rgb(230, 230, 230);
-            font-weight: bold;
-            padding-left: 6px;
-        }
-        """)
-        # driven node layout
-        # load ボタンを渡してクラス内で更新処理を書く
-        driven_node_widget = DrivenNodeWidget(self.load_driven_btn)
-
-        
-        driven_node_widget.setFixedWidth(300)
-
-        # driven attribute layout
-        driven_attr_widget = DrivenAttributeWidget()
-        ###################################################################
-        # driver
-        ###################################################################
-        
-
-        driven_label = QtWidgets.QLabel("Driver")
-        driven_label.setFixedHeight(20)
-        driven_label.setStyleSheet("""
-        QLabel {
-            background: rgb(95, 95, 95);
-            color: rgb(230, 230, 230);
-            font-weight: bold;
-            padding-left: 6px;
-        }
-        """)
-        driver_widget = SDKNodeListWidget(driven_node_widget, driven_attr_widget, self.load_driven_btn)
-        driver_widget.setFixedWidth(300)
-
-        keys = KeysWidget(driver_widget, self.load_btn, self.key_btn)
-
-        ####################################################################
-        # combine
-        ####################################################################
-        central_widget = QtWidgets.QWidget(self)
-        central_widget.setLayout(grid_layout)
-        self.setCentralWidget(central_widget)
-
-        grid_layout.addWidget(driver_label, 0, 0, 1, 2)
-        grid_layout.addWidget(driven_node_widget, 1, 0)
-        grid_layout.addWidget(driven_attr_widget, 1, 1)
-        grid_layout.addWidget(driven_label, 2, 0, 1, 2)
-        grid_layout.addWidget(driver_widget, 3, 0)
-        grid_layout.addWidget(keys, 3, 1)
-        grid_layout.addWidget(btn_widget, 4, 0, 1, 2)
-
-
-def show():
-    parent=ui.get_maya_main_window()
-    window = MainWindow(parent=parent)
-    window.show()
-
 
 
 class Widget(QtWidgets.QWidget):
@@ -443,9 +388,9 @@ class Widget(QtWidgets.QWidget):
         driven_node_widget.setFixedWidth(300)
         # driven attribute layout
         driven_attr_widget = DrivenAttributeWidget()
-        ###################################################################
+        #----------------------------------------------------------------------
         # driver
-        ###################################################################
+        #----------------------------------------------------------------------
         driven_label = QtWidgets.QLabel("Driver")
         driven_label.setFixedHeight(20)
         driven_label.setStyleSheet("""
@@ -456,14 +401,14 @@ class Widget(QtWidgets.QWidget):
             padding-left: 6px;
         }
         """)
-        driver_widget = SDKNodeListWidget(driven_node_widget, driven_attr_widget, self.load_driven_btn)
+        driver_widget = DriversListWidget(driven_node_widget, driven_attr_widget, self.load_driven_btn)
         driver_widget.setFixedWidth(300)
 
         keys = KeysWidget(driver_widget, self.load_btn, self.key_btn)
 
-        ####################################################################
+        #----------------------------------------------------------------------
         # combine
-        ####################################################################
+        #----------------------------------------------------------------------
         main_layout.addWidget(driver_label, 0, 0, 1, 2)
         main_layout.addWidget(driven_node_widget, 1, 0)
         main_layout.addWidget(driven_attr_widget, 1, 1)
