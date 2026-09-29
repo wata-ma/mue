@@ -15,6 +15,7 @@ from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 
 from ...riggimmicks import fkChain as mue_fk_chain
+from ...riggimmicks import constraint as mue_constraint
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
 
@@ -67,8 +68,24 @@ def main(
     mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name=fk_control_shape_name)
     mue_legfoot_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_legfoot_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
-    setup_fk(targets_fk, ctrls_fk, parent_target)
-
+    # Root
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(parent_target)
+    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
+    mue_fk_chain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
+    # Mid
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[0])
+    mue_constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
+    mue_fk_chain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
+    # End
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[1])
+    ctrls_fk[2].sx.connectTo(targets_fk[2].sx)
+    ctrls_fk[2].sy.connectTo(targets_fk[2].sy)
+    ctrls_fk[2].sz.connectTo(targets_fk[2].sz)
+    mue_fk_chain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
+    # Ball
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[2])
+    mue_constraint.constrain_S(ctrls_fk[3], targets_fk[3], targets_fk[2])
+    mue_fk_chain.constrain_R(ctrls_fk[3], targets_fk[3], attr_out_cm)
     # ----------------------------------------------------------------
     # Setup ik
     # ----------------------------------------------------------------
@@ -128,7 +145,7 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
-    mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
+    mue_switch_ik_fk.build(ctrls_ik + [ctrl_ik_ball], ctrls_fk, targets_ik, targets_fk, targets)
     control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
     control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = LegFootSettings()
@@ -148,6 +165,7 @@ def main(
         ctrl_ik_eff,
         ctrl_ik_ball_sdk.name(),
         ctrl_sdk_driver.name(),
+        ctrl_ik_ball.name(),
         parent_control,
         [jnt.name() for jnt in targets],
         parent_target.name(),
@@ -176,8 +194,9 @@ class LegFootSettings:
     ik_controls: str = "ikControl"
     pv_control: str = "pvControl"
     eff_control: str = "effControl"
-    ball_control: str = "ballControl"
+    ball_sdk_control: str = "ballSdkControl"
     sdk_driver_control: str = "sdkDriverControl"
+    ball_control: str = "ballControl"
     parent_control: str = "parentControl"
     target: str = "target"
     parent_target: str = "parentTarget"
@@ -195,8 +214,9 @@ class LegFootSettings:
         ik_controls: list,
         pv_control,
         eff_control,
-        ball_control,
+        ball_sdk_control,
         sdk_driver_control,
+        ball_control,
         parent_control,
         controlled_target: list,
         parent_target,
@@ -253,6 +273,24 @@ def _duplicate_joint_chain(joint_chain, suffix):
 def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
     mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
+    
+def constrain_S_fk_ball(ctrl_ball, target_ik_ball, target_ik_parent):
+    md = cm.O(cmds.createNode("multiplyDivide"))
+    ctrl_ball.s.connectTo(md.input1)
+
+    mm = cm.O(cmds.createNode("multMatrix"))
+    target_jo_mat = cm.E(target_ik_ball.jointOrient.get()).asM()
+    mm.matrixIn[0].set(target_jo_mat)
+    target_parent_scale_mat = cm.O(cmds.createNode("composeMatrix"))
+    target_ik_parent.s.connectTo(target_parent_scale_mat.inputScale)
+    target_parent_scale_mat.outputMatrix.connectTo(mm.matrixIn[1])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+    dm.outputScale.connectTo(md.input2)
+
+    md.outputX.connectTo(target_ik_ball.sx)
+    md.outputY.connectTo(target_ik_ball.sy)
+    md.outputZ.connectTo(target_ik_ball.sz)
 
 def setup_ik(
     root_ik_jnt,
@@ -287,9 +325,11 @@ def setup_ik(
         eff, ctrl_sdk_toe, ctrl_sdk_heel, ctrl_ik_end, ctrl_ik_eff,
         primary_axis,
         secondary_axis)
-    constrain_S_ik_ball(ctrl_ik_ball, target_ball, end_ik_jnt)
+    mue_constraint.constrain_S(ctrl_ik_ball, target_ball, end_ik_jnt)
+    #constrain_S_ik_ball(ctrl_ik_ball, target_ball, end_ik_jnt)
 
-    constrain_T_ik_root(ctrl_root_ik, root_ik_jnt)
+    mue_constraint.constrain_T(ctrl_root_ik, root_ik_jnt)
+    #constrain_T_ik_root(ctrl_root_ik, root_ik_jnt)
 
     # constrain_S_ik_leg
     ctrl_root_ik.sy.connectTo(root_ik_jnt.sy)
@@ -304,16 +344,11 @@ def setup_ik(
     md_mid.outputY.connectTo(mid_ik_jnt.sy)
     md_mid.outputZ.connectTo(mid_ik_jnt.sz)
 
-    md_end = cm.O(cmds.createNode("multiplyDivide"))
-    md_end.input1X.set(1)
-    md_mid.outputY.connectTo(md_end.input1Y)
-    md_mid.outputZ.connectTo(md_end.input1Z)
-    ctrl_ik_end.sx.connectTo(md_end.input2X)
-    ctrl_ik_end.sy.connectTo(md_end.input2Y)
-    ctrl_ik_end.sz.connectTo(md_end.input2Z)
-    md_end.outputX.connectTo(end_ik_jnt.sx)
-    md_end.outputY.connectTo(end_ik_jnt.sy)
-    md_end.outputZ.connectTo(end_ik_jnt.sz)
+
+    ctrl_ik_end.sx.connectTo(end_ik_jnt.sx)
+    ctrl_ik_end.sy.connectTo(end_ik_jnt.sy)
+    ctrl_ik_end.sz.connectTo(end_ik_jnt.sz)
+
     mue_switch_stretchy_lock.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
         ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node, eff)
@@ -378,7 +413,7 @@ def constrain_R_ik_end(attr_matrix_sum_ctrls_eff_foot, target_root, target_mid, 
     cm_.outputMatrix.connectTo(mm.matrixIn[3])
     
     target_jo_inv = cm.E(target_end.jointOrient.get()).asM().inverse()
-    mm.matrixIn[5].set(target_jo_inv)
+    mm.matrixIn[4].set(target_jo_inv)
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.matrixSum.connectTo(dm.inputMatrix)
     dm.orx.connectTo(target_end.rx)
@@ -419,36 +454,6 @@ def constrain_R_ik_ball(ctrl_toe, ctrl_heel, ctrl_end, ctrl_eff, target_root, ta
     dm.outputRotateX.connectTo(target_ball.rx)
     dm.outputRotateY.connectTo(target_ball.ry)
     dm.outputRotateZ.connectTo(target_ball.rz)
-
-
-def constrain_S_ik_ball(ctrl_ball, target_ik_ball, target_ik_parent):
-    md = cm.O(cmds.createNode("multiplyDivide"))
-    ctrl_ball.s.connectTo(md.input1)
-
-    mm = cm.O(cmds.createNode("multMatrix"))
-    target_jo_mat = cm.E(target_ik_ball.jointOrient.get()).asM()
-    mm.matrixIn[0].set(target_jo_mat)
-    target_parent_scale_mat = cm.O(cmds.createNode("composeMatrix"))
-    target_ik_parent.s.connectTo(target_parent_scale_mat.inputScale)
-    target_parent_scale_mat.outputMatrix.connectTo(mm.matrixIn[1])
-    dm = cm.O(cmds.createNode("decomposeMatrix"))
-    mm.matrixSum.connectTo(dm.inputMatrix)
-    dm.outputScale.connectTo(md.input2)
-
-    md.outputX.connectTo(target_ik_ball.sx)
-    md.outputY.connectTo(target_ik_ball.sy)
-    md.outputZ.connectTo(target_ik_ball.sz)
-
-
-def constrain_T_ik_root(ctrl_root_ik, target_root_ik):
-    mm_t = cm.O(cmds.createNode("multMatrix", name=ctrl_root_ik.name() + "_constrainT_mm"))
-    ctrl_root_ik.matrixSum.connectTo(mm_t.matrixIn[0])
-    dm_t = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_root_ik.name() + "_constrainT_dm"))
-    mm_t.matrixSum.connectTo(dm_t.inputMatrix)
-    dm_t.otx.connectTo(target_root_ik.tx)
-    dm_t.oty.connectTo(target_root_ik.ty)
-    dm_t.otz.connectTo(target_root_ik.tz)
-    cmds.addAttr(dm_t, ln='MUE_Module_Arm', at='message', hidden=True)
 
 
 def _duplicate_transform(transform: str, name: str):

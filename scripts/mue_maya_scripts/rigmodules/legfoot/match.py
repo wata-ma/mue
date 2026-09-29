@@ -22,18 +22,27 @@ def fk_to_ik(target_root, target_mid, target_end, target_ball):
     ik_ctrl_str = target_ball.ikControl.get()
     ik_ctrl_ls = [cm.O(ik_ctrl) for ik_ctrl in ik_ctrl_str.split(",")]
     ctrl_ik_root = ik_ctrl_ls[0]
+    if not ctrl_ik_root.plug("fk").get():
+        raise ValueError
     ctrl_ik_mid = ik_ctrl_ls[1]
     ctrl_ik_foot = ik_ctrl_ls[-1]
     ctrl_ik_pv = cm.O(target_ball.pvControl.get())
     ctrl_ik_eff = cm.O(target_ball.effControl.get())
-    ctrl_ik_ball = cm.O(target_ball.ballControl.get())
+    ctrl_sdk_ball = cm.O(target_ball.ballSdkControl.get())
     ctrl_sdk_driver = cm.O(target_ball.sdkDriverControl.get())
+    ctrl_ik_ball = cm.O(target_ball.ballControl.get())
+
+    ctrl_ik_pv.plug("lock").set(False)
+    ctrl_ik_eff.plug("stretch").set(True)
+    ctrl_ik_root.plug("stretchUp").set(1)
+    ctrl_ik_mid.plug("stretchLow").set(1)
+
     
     fk_ctrl_str = target_ball.fkControl.get()
     fk_ctrl_ls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrl_str.split(",")]
     cmds.matchTransform(ctrl_ik_eff.name(), fk_ctrl_ls[2].name())
-    ctrl_ik_eff.plug("stretch").set(0)
-    # TODO: scale
+
+
     # -------------------------------------------------------------------------
     # Pole vector position
     # -------------------------------------------------------------------------
@@ -46,10 +55,10 @@ def fk_to_ik(target_root, target_mid, target_end, target_ball):
     # -------------------------------------------------------------------------
     ctrl_sdk_driver.plug("toeRoll").set(0)
     # foot control の roll 以外の回転は ctrl_ik_foot の方で吸収する。
-    sdk_node = sdk.get_sdk_nodes(ctrl_ik_ball, driven_attr_r=True)[0]
+    sdk_node = sdk.get_sdk_nodes(ctrl_sdk_ball, driven_attr_r=True)[0]
     input_t = sdk.calc_backwards_solve(sdk_node, target_ball.name())
-    ctrl_sdk_driver.plug("footRoll").set(-input_t)
-
+    ctrl_sdk_driver.plug("footRoll").set(input_t)
+    
     # -------------------------------------------------------------------------
     # Rot
     # -------------------------------------------------------------------------
@@ -60,8 +69,8 @@ def fk_to_ik(target_root, target_mid, target_end, target_ball):
     # ctrl and target offset in ik
     ctrl_ik_foot.plug("fk").set(0)
     target_foot_ik = target_end.worldMatrix.get()
-    ctrl_foot_ik = ctrl_ik_foot.worldInverseMatrix.get()
-    offset = target_foot_ik * ctrl_foot_ik
+    ctrl_foot_ik_world_inv_mat = ctrl_ik_foot.worldInverseMatrix.get()
+    offset = target_foot_ik * ctrl_foot_ik_world_inv_mat
 
     # set
     cmds.xform(ctrl_ik_foot, rotation=(offset.inverse()*target_foot_fk).asD(), ws=True)
@@ -75,19 +84,44 @@ def fk_to_ik(target_root, target_mid, target_end, target_ball):
     # ctrl and target offset in ik
     ctrl_ik_foot.plug("fk").set(0)
     target_foot_ik = target_end.worldMatrix.get()
-    ctrl_foot_ik = ctrl_ik_foot.worldInverseMatrix.get()
-    offset = target_foot_ik*ctrl_foot_ik
+    ctrl_foot_ik_world_inv_mat = ctrl_ik_foot.worldInverseMatrix.get()
+    offset = target_foot_ik*ctrl_foot_ik_world_inv_mat
     # set
     cmds.xform(ctrl_ik_eff, t=(offset.inverse()*target_foot_fk).asT(), ws=True)
+    # -------------------------------------------------------------------------
+    # Scale
+    # -------------------------------------------------------------------------
+    ctrl_ik_foot.plug("fk").set(1)
+    target_root_scale_in_ik = target_root.sx.get()
+    stretch_up_value = target_root_scale_in_ik
+    ctrl_ik_root.plug("stretchUp").set(stretch_up_value)
+
+    target_mid_scale_in_fk = target_mid.sx.get()
+    stretch_low_value = target_mid_scale_in_fk
+    ctrl_ik_mid.plug("stretchLow").set(stretch_low_value)
+    
+    
+    ctrl_ik_foot.uniformScale.set(target_end.sx.get())
+
+    # ball
+    target_ball_scale_in_fk = target_ball.s.get()
+    target_end_scale_in_fk = target_end.s.get()
+    res = [
+        target_ball_scale_in_fk[0] / target_end_scale_in_fk[0],
+        target_ball_scale_in_fk[1] / target_end_scale_in_fk[1],
+        target_ball_scale_in_fk[2] / target_end_scale_in_fk[2]]
+    ctrl_ik_ball.s.set(res)
     ctrl_ik_foot.plug("fk").set(0)
-
-
+    ctrl_ik_eff.plug("stretch").set(False)
+    
 def ik_to_fk(target_root, target_mid, target_end, target_ball):
 
     fk_ctrl_str = target_ball.plug("fkControl").get()
     fk_ctrls = fk_ctrl_str.split(",")
     fk_ctrls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrls]
     ctrl_fk_root = fk_ctrls[0]
+    if ctrl_fk_root.plug("fk").get():
+        raise ValueError
     ctrl_fk_mid = fk_ctrls[1]
     ctrl_fk_hand = fk_ctrls[2]
     ctrl_ball = fk_ctrls[-1]
@@ -102,7 +136,7 @@ def ik_to_fk(target_root, target_mid, target_end, target_ball):
 
         pos.append(target_mat.asT())
         rot.append(target_mat.asE())
-        scale.append(target_mat.asS())
+        scale.append(cm.Vector(target.s.get()))
     # -------------------------------------------------------------------------
     # Set Root Attr
     # -------------------------------------------------------------------------
@@ -126,11 +160,12 @@ def ik_to_fk(target_root, target_mid, target_end, target_ball):
     # -------------------------------------------------------------------------
     # Set End Attr
     # -------------------------------------------------------------------------    
-    ctrl_fk_hand.t.set(pos[2])
+    #ctrl_fk_hand.t.set(pos[2])
     ctrl_fk_hand.r.set(rot[2])
-    ctrl_fk_hand.sx.set(scale[2].x / scale[1].x)
-    ctrl_fk_hand.sy.set(scale[2].y / scale[1].y)
-    ctrl_fk_hand.sz.set(scale[2].z / scale[1].z)
+    ctrl_fk_hand.uniformScale.set(target_end.sx.get())
+    #ctrl_fk_hand.sx.set(scale[2].x / scale[1].x)
+    #ctrl_fk_hand.sy.set(scale[2].y / scale[1].y)
+    #ctrl_fk_hand.sz.set(scale[2].z / scale[1].z)
 
     # -------------------------------------------------------------------------
     # Set Ball Attr

@@ -78,7 +78,7 @@ class Control(cm.nt.Transform):
         return mfn.hasAttribute('mueControlTag')
 
     @classmethod
-    def createNode(cls, target, suffix: str, parent, **kwargs):
+    def createNode(cls, target, suffix: str, parent, rotated_by_target=False, **kwargs):
         # create
         nodename = super(Control, cls).createNode(**kwargs)
         name = target.name() + suffix
@@ -104,7 +104,15 @@ class Control(cm.nt.Transform):
         ctrl.suffix.set(suffix)
         # connect
         mm = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSum"))
-        ctrl.matrix.connectTo(mm.matrixIn[0])
+        if rotated_by_target:
+            cm_t = cm.O(cmds.createNode("composeMatrix"))
+            ctrl.t.connectTo(cm_t.inputTranslate)
+            cm_t.outputMatrix.connectTo(mm.matrixIn[0])
+            target.rx.connectTo(ctrl.rx)
+            target.ry.connectTo(ctrl.ry)
+            target.rz.connectTo(ctrl.rz)
+        else:
+            ctrl.matrix.connectTo(mm.matrixIn[0])
         dst_node.matrix.connectTo(mm.matrixIn[1])
         offset_node.matrix.connectTo(mm.matrixIn[2])
         mm.matrixSum.connectTo(ctrl.matrixSum)

@@ -13,8 +13,29 @@ from ...rigutils import naming as mue_naming
 
 def create_fk(target_root, target_mid, target_end, target_ball, target_parent):
     targets_leg_foot = [target_root, target_mid, target_end, target_ball]
-    return mue_ctrl.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
+    ctrls = mue_ctrl.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
+    # Foot
+    end_ctrl = ctrls[2]
+    end_ctrl.addAttr(
+        longName="uniformScale",
+        type="double",
+        keyable=True,
+        min=0,
+        defaultValue=1)
 
+    end_ctrl.uniformScale.connectTo(end_ctrl.sx)
+    end_ctrl.uniformScale.connectTo(end_ctrl.sy)
+    end_ctrl.uniformScale.connectTo(end_ctrl.sz)
+    end_ctrl.t.lock()
+    end_ctrl.tx.setKeyable(False)
+    end_ctrl.ty.setKeyable(False)
+    end_ctrl.tz.setKeyable(False)
+    end_ctrl.s.lock()
+    end_ctrl.sx.setKeyable(False)
+    end_ctrl.sy.setKeyable(False)
+    end_ctrl.sz.setKeyable(False)
+    end_ctrl.v.setKeyable(False)
+    return ctrls
 
 def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, ctrl_ball, control_shape_name):
     scale_multiplier = 0.8 * 1/2
@@ -43,7 +64,11 @@ def create_ik(target_root, target_mid, target_end, target_parent, module_name):
     #--------------------------------------------------------------------------------------------
     # TODO: なぜctrl_chain じゃなくて個別で作っているか説明できる？    
     
-    ctrl_root_ik = mue_ctrl.Control.createNode(target_root, "_ik_ctrl", target_parent)
+    ctrl_root_ik = mue_ctrl.Control.createNode(
+        target_root,
+        "_ik_ctrl",
+        target_parent,
+        rotated_by_target=True)
     
     ctrl_mid_ik = mue_ctrl.Control.createNode(target_mid, "_ik_ctrl", target_mid)
 
@@ -81,6 +106,10 @@ def create_ik(target_root, target_mid, target_end, target_parent, module_name):
     # foot control
     #--------------------------------------------------------------------------------------------
     ctrl_ik_end = mue_ctrl.Control.createNode(target_end, "_ik_ctrl", ctrl_ik_eff)
+    ctrl_ik_end.addAttr(longName="uniformScale", type="double", keyable=True, min=0, defaultValue=1)
+    ctrl_ik_end.uniformScale.connectTo(ctrl_ik_end.sx)
+    ctrl_ik_end.uniformScale.connectTo(ctrl_ik_end.sy)
+    ctrl_ik_end.uniformScale.connectTo(ctrl_ik_end.sz)
  
     #--------------------------------------------------------------------------------------------
     # pole vector control
@@ -114,8 +143,10 @@ def create_ik(target_root, target_mid, target_end, target_parent, module_name):
 def create_sdk_driver_control(target_toe, target_parent):
     if mue_naming.is_left(target_toe.name()):
         target_sdk_driver_name = "left_foot_driver"
-    if mue_naming.is_right(target_toe.name()):
+    elif mue_naming.is_right(target_toe.name()):
         target_sdk_driver_name = "right_foot_driver"
+    else:
+        target_sdk_driver_name = "foot_driver"
     sdk_driver_target = cm.O(cmds.createNode("transform", name=target_sdk_driver_name))
     cmds.matchTransform(sdk_driver_target, target_toe ,position=True, rotation=True)
     sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)
@@ -280,7 +311,13 @@ def lock_unused_attr_end_ik(ctrl_ik_end):
     ctrl_ik_end.tx.setKeyable(False)
     ctrl_ik_end.ty.setKeyable(False)
     ctrl_ik_end.tz.setKeyable(False)
+    
+    ctrl_ik_end.s.lock()
 
+    ctrl_ik_end.sx.setKeyable(False)
+    ctrl_ik_end.sy.setKeyable(False)
+    ctrl_ik_end.sz.setKeyable(False)
+    
 
 def lock_unused_attr_pole_vector(ctrl_ik_pv):
     ctrl_ik_pv.r.lock()

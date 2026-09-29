@@ -1,8 +1,10 @@
 from maya import cmds
 
-import node
-import attribute
-import transform
+import cymel.main as cm
+
+from . import node
+from . import attribute
+from . import transform
 
 
 def compose_translation_matrix(srcNode, compose_matrix_name):
@@ -125,4 +127,4 @@ def offset_matrix(driven, driver) -> list:
         pass
     offsetMatrix = cmds.getAttr(nodeToGetOffsetMatrix + ".matrix")
     transform.delete(nodeToGetOffsetMatrix)
-    return offsetMatrix
+    return cm.M(offsetMatrix)

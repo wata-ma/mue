@@ -13,11 +13,13 @@ def build(ctrls, targets, target_parent, S=True, R=True, T=True):
     for i, (ctrl, target) in enumerate(zip(ctrls, targets)):
         if i == 0:
             attr_out_cm = attr_out_scale_mat_target_parent(target_parent)
-            constrain_S(ctrl, target, target_parent)
+            mue_constraint.constrain_S(ctrl, target, target_parent)
+            #constrain_S(ctrl, target, target_parent)
             constrain_R(ctrl, target, attr_out_cm)
         else:
             attr_out_cm = attr_out_scale_mat_target_parent(targets[i-1])
-            constrain_S(ctrl, target, targets[i-1])
+            mue_constraint.constrain_S(ctrl, target, targets[i-1])
+            #constrain_S(ctrl, target, targets[i-1])
             constrain_R(ctrl, target, attr_out_cm)
         mue_constraint.constrain_T(ctrl, target)
 
