@@ -7,7 +7,11 @@ from ... rigutils import joint_chain
 
 
 
-def fk_to_ik(target_root, target_mid, target_end):
+def fk_to_ik(ctrl_fk):
+    target_end = cm.O(ctrl_fk.plug("moduleTarget").get())
+    targets = [cm.O(target) for target in target_end.target.get().split(",")]
+    target_root = targets[0]
+    target_mid = targets[1]
 
     ik_ctrl_str = target_end.ikControl.get()
     ik_ctrl_ls = [cm.O(ik_ctrl) for ik_ctrl in ik_ctrl_str.split(",")]
@@ -37,7 +41,11 @@ def fk_to_ik(target_root, target_mid, target_end):
     
     
 
-def ik_to_fk(target_root, target_mid, target_end):
+def ik_to_fk(ctrl_ik):
+    target_end = cm.O(ctrl_ik.plug("moduleTarget").get())
+    targets = [cm.O(target) for target in target_end.target.get().split(",")]
+    target_root = targets[0]
+    target_mid = targets[1]
 
     fk_ctrl_str = target_end.plug("fkControl").get()
     fk_ctrls = fk_ctrl_str.split(",")

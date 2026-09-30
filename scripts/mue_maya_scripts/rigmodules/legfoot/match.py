@@ -17,7 +17,12 @@ def _get_offset_matrix(p, jnt):
 # sdk コントローラかそうじゃないかで処理が変わる。
 # これは カーブコントローラ
 
-def fk_to_ik(target_root, target_mid, target_end, target_ball):
+def fk_to_ik(ctrl_fk):
+    target_ball = cm.O(ctrl_fk.plug("moduleTarget").get())
+    targets = [cm.O(target) for target in target_ball.target.get().split(",")]
+    target_root = targets[0]
+    target_mid = targets[1]
+    target_end = targets[2]
 
     ik_ctrl_str = target_ball.ikControl.get()
     ik_ctrl_ls = [cm.O(ik_ctrl) for ik_ctrl in ik_ctrl_str.split(",")]
@@ -114,7 +119,12 @@ def fk_to_ik(target_root, target_mid, target_end, target_ball):
     ctrl_ik_foot.plug("fk").set(0)
     ctrl_ik_eff.plug("stretch").set(False)
     
-def ik_to_fk(target_root, target_mid, target_end, target_ball):
+def ik_to_fk(ctrl_ik):
+    target_ball = cm.O(ctrl_ik.plug("moduleTarget").get())
+    targets = [cm.O(target) for target in target_ball.target.get().split(",")]
+    target_root = targets[0]
+    target_mid = targets[1]
+    target_end = targets[2]
 
     fk_ctrl_str = target_ball.plug("fkControl").get()
     fk_ctrls = fk_ctrl_str.split(",")

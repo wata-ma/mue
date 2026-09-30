@@ -69,6 +69,12 @@ def create_fk(
         
     else:
         raise ValueError
+    
+    ctrl_fk_root = ctrls[0]
+    ctrl_fk_root.addAttr(longName="moduleTarget", type="string", keyable=True)
+    for ctrl in ctrls[1:]:
+        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ctrl_fk_root.name() + ".moduleTarget")
+    ctrl_fk_root.plug("moduleTarget").set(target_ball)
     return ctrls
 
 def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, ctrl_ball, control_shape_name):

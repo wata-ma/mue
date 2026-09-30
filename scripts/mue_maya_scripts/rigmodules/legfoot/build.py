@@ -103,6 +103,13 @@ def main(
     ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3])
     ctrl_ik_ball = mue_legfoot_ctrls.create_ik_ball(targets[-1], targets[-2])
 
+    ctrls_ik_all = ctrls_ik + [ctrl_ik_ball, ctrl_sdk_driver]
+    ctrl_ik_root = ctrls_ik_all[0]
+    ctrl_ik_root.addAttr(longName="moduleTarget", type="string", keyable=True)
+    for ctrl in ctrls_ik_all[1:]:
+        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ctrl_ik_root.name() + ".moduleTarget")
+    ctrl_ik_root.plug("moduleTarget").set(targets[-1])
+
     mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1])
     mue_legfoot_ctrls.apply_curves_to_ik_foot_sdk(*ctrls_ik_foot_sdk)
     mue_legfoot_ctrls.apply_curves_to_ik_sdk_driver(ctrl_sdk_driver, ctrl_ik_ball)

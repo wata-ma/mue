@@ -64,6 +64,13 @@ def main(
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
     ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent, module_name)
+
+    ctrl_ik_root = ctrls_ik[0]
+    ctrl_ik_root.addAttr(longName="moduleTarget", type="string", keyable=True)
+    for ctrl in ctrls_ik[1:]:
+        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ctrl_ik_root.name() + ".moduleTarget")
+    ctrl_ik_root.plug("moduleTarget").set(targets[-1])
+
     mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik)
     mue_arm_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])
     mue_arm_ctrls.lock_unused_attr_mid_ik(ctrls_ik[1])
