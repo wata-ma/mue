@@ -214,7 +214,18 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     cmds.makeIdentity(ctrl_toe.offset, apply=True)
 
     ctrl_ball = mue_ctrl.Control.createNode(target_ball, "_ik_sdk_ctrl", ctrl_toe)
-    
+
+    for ctrl in [ctrl_ball, ctrl_toe, ctrl_heel]:
+        ctrl.v.setKeyable(False)
+        ctrl.t.lock()
+        ctrl.tx.setKeyable(False)
+        ctrl.ty.setKeyable(False)
+        ctrl.tz.setKeyable(False)
+        ctrl.s.lock()
+        ctrl.sx.setKeyable(False)
+        ctrl.sy.setKeyable(False)
+        ctrl.sz.setKeyable(False)
+
     return ctrl_ball, ctrl_toe, ctrl_heel
 
 
