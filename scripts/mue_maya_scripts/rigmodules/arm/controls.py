@@ -49,7 +49,7 @@ def create_ik(target_root, target_mid, target_end, target_parent, module_name):
     # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
     #       別関数、またはクラスで定義するか？
     #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
-    ctrl_root_ik = mue_ctrl.Control.createNode(target_root, "_ik_ctrl", target_parent)
+    ctrl_root_ik = mue_ctrl.Control.createNode(target_root, "_ik_ctrl", target_parent, rotated_by_target=True)
     ctrl_mid_ik = mue_ctrl.Control.createNode(target_mid, "_ik_ctrl", target_mid)
 
     #--------------------------------------------------------------------------------------------
