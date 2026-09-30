@@ -12,6 +12,7 @@ from ...rigutils import control_rig, hierarchy, joint_chain
 from ...rigutils import naming as mue_naming
 
 from ...riggimmicks import fkChain as mue_fk_chain
+from ...riggimmicks import constraint as mue_constraint
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
 
@@ -56,7 +57,20 @@ def main(
     mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
     mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
-    setup_fk(targets_fk, ctrls_fk, target_parent)
+    # Root
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(target_parent)
+    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], target_parent)
+    mue_fk_chain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
+    # Mid
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[0])
+    mue_constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
+    mue_fk_chain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
+    # End
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[1])
+    ctrls_fk[2].sx.connectTo(targets_fk[2].sx)
+    ctrls_fk[2].sy.connectTo(targets_fk[2].sy)
+    ctrls_fk[2].sz.connectTo(targets_fk[2].sz)
+    mue_fk_chain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
 
     # ----------------------------------------------------------------
     # Setup ik
