@@ -105,7 +105,7 @@ def main(
 
     mue_legfoot_ctrls.apply_curves_to_ik(*ctrls_ik, targets[-1])
     mue_legfoot_ctrls.apply_curves_to_ik_foot_sdk(*ctrls_ik_foot_sdk)
-    mue_legfoot_ctrls.apply_curves_to_ik_sdk_driver(ctrl_sdk_driver)
+    mue_legfoot_ctrls.apply_curves_to_ik_sdk_driver(ctrl_sdk_driver, ctrl_ik_ball)
     mue_legfoot_ctrls.apply_curves_to_ik_ball(ctrl_ik_ball, ctrls_ik_foot_sdk[1])
 
     # Lock and hide unused attrs.

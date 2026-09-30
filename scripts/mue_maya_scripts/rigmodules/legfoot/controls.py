@@ -182,7 +182,7 @@ def create_sdk_driver_control(target_toe, target_parent):
     else:
         target_sdk_driver_name = "foot_driver"
     sdk_driver_target = cm.O(cmds.createNode("transform", name=target_sdk_driver_name))
-    cmds.matchTransform(sdk_driver_target, target_toe ,position=True, rotation=True)
+    cmds.matchTransform(sdk_driver_target, target_toe ,position=True, rotation=False)
     sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)
     cmds.delete(sdk_driver_target)
 
@@ -261,25 +261,26 @@ def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl
         ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, -scale_value * 1/2))
     else:
         ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, scale_value * 1/2))
-    dist_lw = mue_transform.get_distance(ctrl_ik_eff, target_ball)
-    scale_value = dist_lw * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_ik_end, "cuboid_flat", (scale_value, scale_value, scale_value))
+    ctrl_shape.apply_to_control(ctrl_ik_end, "square", (scale_value, scale_value, scale_value))
 
 
-def apply_curves_to_ik_foot_sdk(ctrl_ball, ctrl_toe, ctrl_heal):
+def apply_curves_to_ik_foot_sdk(ctrl_ball, ctrl_toe, ctrl_heel):
     scale_multiplier = 0.25
     
     dist_up = mue_transform.get_distance(ctrl_ball, ctrl_toe)
     scale_value = dist_up * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_ball, "cube", (scale_value, scale_value, scale_value))
-    ctrl_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value))
-    ctrl_shape.apply_to_control(ctrl_heal, "cube", (scale_value, scale_value, scale_value))
-
-def apply_curves_to_ik_sdk_driver(sdk_driver_ctrl):
-    ctrl_shape.apply_to_control(sdk_driver_ctrl, "square")
+    shape_ball = ctrl_shape.apply_to_control(ctrl_ball, "cube", (scale_value, scale_value, scale_value))
+    shape_toe = ctrl_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value))
+    shape_heel = ctrl_shape.apply_to_control(ctrl_heel, "cube", (scale_value, scale_value, scale_value))
+    for shape in [shape_ball, shape_toe, shape_heel]:
+        ctrl_shape.set_shapes_color(ctrl_shape.OverrideColor.LIGHT_BLUE, shape)
+    
+def apply_curves_to_ik_sdk_driver(sdk_driver_ctrl, ctrl_ik_ball):
+    offset = mue_transform.get_distance(sdk_driver_ctrl, ctrl_ik_ball)
+    ctrl_shape.apply_to_control(sdk_driver_ctrl, "square_y", scale=(1, 1, 2), offset=[0, 0, offset])
 
 def apply_curves_to_ik_ball(ctrl_ik_ball, ctrl_ik_toe):
-    scale_multiplier = 1
+    scale_multiplier = 0.5
     dist_up = mue_transform.get_distance(ctrl_ik_ball, ctrl_ik_toe)
     scale_value = dist_up * scale_multiplier
     ctrl_shape.apply_to_control(ctrl_ik_ball, "square", (scale_value, scale_value, scale_value))
