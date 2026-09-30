@@ -1,3 +1,4 @@
+import math
 
 from maya import cmds
 import cymel.main as cm
@@ -16,30 +17,80 @@ def fk_to_ik(ctrl_fk):
     ik_ctrl_str = target_end.ikControl.get()
     ik_ctrl_ls = [cm.O(ik_ctrl) for ik_ctrl in ik_ctrl_str.split(",")]
     ctrl_ik_root = ik_ctrl_ls[0]
+    if not ctrl_ik_root.plug("fk").get():
+        raise ValueError
     ctrl_ik_mid = ik_ctrl_ls[1]
     ctrl_ik_hand = ik_ctrl_ls[-1]
     ctrl_ik_pv = cm.O(target_end.pvControl.get())
     ctrl_ik_eff = cm.O(target_end.effControl.get())
 
-    # TODO: scale
-    ctrl_ik_eff.plug("stretch").set(0)
-    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
-    cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))
-    
-    cmds.matchTransform(ctrl_ik_root, target_root, position=True, rotation=False)
-    cmds.matchTransform(ctrl_ik_eff, target_end, position=True, rotation=False)
-    cmds.matchTransform(ctrl_ik_hand, target_end, position=False, rotation=True)
-    
-    target_root_scale = target_root.s.get()
-    target_mid_scale = target_mid.s.get()
-    ctrl_ik_mid_sx = target_mid_scale[0] / target_root_scale[0]
 
-    ctrl_ik_root.plug("stretchUp").set(target_root_scale[0])
-    ctrl_ik_mid.plug("stretchLow").set(target_mid_scale[0])
-    #ctrl_ik_mid.plug("stretchLow").set(ctrl_ik_mid_sx)
-    ctrl_ik_eff.fk.set(0)
+    ctrl_ik_pv.plug("lock").set(False)
+    ctrl_ik_eff.plug("stretch").set(True)
+    ctrl_ik_root.plug("stretchUp").set(1)
+    ctrl_ik_mid.plug("stretchLow").set(1)
+
     
+    fk_ctrl_str = target_end.fkControl.get()
+    fk_ctrl_ls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrl_str.split(",")]
+    cmds.matchTransform(ctrl_ik_eff.name(), fk_ctrl_ls[2].name())
+
+
+    # -------------------------------------------------------------------------
+    # Pole vector position
+    # -------------------------------------------------------------------------
     
+    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
+    cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))    
+
+    
+    # -------------------------------------------------------------------------
+    # Rot
+    # -------------------------------------------------------------------------
+    # target foot world mat in fk
+    ctrl_ik_hand.plug("fk").set(1)
+    target_foot_fk = target_end.worldMatrix.get()
+
+    # ctrl and target offset in ik
+    ctrl_ik_hand.plug("fk").set(0)
+    target_foot_ik = target_end.worldMatrix.get()
+    ctrl_foot_ik_world_inv_mat = ctrl_ik_hand.worldInverseMatrix.get()
+    offset = target_foot_ik * ctrl_foot_ik_world_inv_mat
+
+    # set
+    cmds.xform(ctrl_ik_hand, rotation=(offset.inverse()*target_foot_fk).asD(), ws=True)
+    ctrl_ik_hand.plug("fk").set(1)
+
+    # -------------------------------------------------------------------------
+    # Pos
+    # -------------------------------------------------------------------------
+    ctrl_ik_hand.plug("fk").set(1)
+    target_foot_fk = target_end.worldMatrix.get()
+    # ctrl and target offset in ik
+    ctrl_ik_hand.plug("fk").set(0)
+    target_foot_ik = target_end.worldMatrix.get()
+    ctrl_foot_ik_world_inv_mat = ctrl_ik_hand.worldInverseMatrix.get()
+    offset = target_foot_ik*ctrl_foot_ik_world_inv_mat
+    # set
+    cmds.xform(ctrl_ik_eff, t=(offset.inverse()*target_foot_fk).asT(), ws=True)
+    # -------------------------------------------------------------------------
+    # Scale
+    # -------------------------------------------------------------------------
+    ctrl_ik_hand.plug("fk").set(1)
+    target_root_scale_in_ik = target_root.sx.get()
+    stretch_up_value = target_root_scale_in_ik
+    ctrl_ik_root.plug("stretchUp").set(stretch_up_value)
+
+    target_mid_scale_in_fk = target_mid.sx.get()
+    stretch_low_value = target_mid_scale_in_fk
+    ctrl_ik_mid.plug("stretchLow").set(stretch_low_value)
+    
+        
+    ctrl_ik_hand.sx.set(target_end.sx.get())
+    ctrl_ik_hand.sy.set(target_end.sy.get())
+    ctrl_ik_hand.sz.set(target_end.sz.get())
+    ctrl_ik_hand.fk.set(0)
+
 
 def ik_to_fk(ctrl_ik):
     target_end = cm.O(ctrl_ik.plug("moduleTarget").get())
@@ -51,6 +102,8 @@ def ik_to_fk(ctrl_ik):
     fk_ctrls = fk_ctrl_str.split(",")
     fk_ctrls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrls]
     ctrl_fk_root = fk_ctrls[0]
+    if ctrl_fk_root.plug("fk").get():
+        raise ValueError
     ctrl_fk_mid = fk_ctrls[1]
     ctrl_fk_hand = fk_ctrls[2]
     pos = []
@@ -64,7 +117,7 @@ def ik_to_fk(ctrl_ik):
 
         pos.append(target_mat.asT())
         rot.append(target_mat.asE())
-        scale.append(target_mat.asS())
+        scale.append(cm.Vector(target.s.get()))
     # -------------------------------------------------------------------------
     # Set Root Attr
     # -------------------------------------------------------------------------
@@ -74,11 +127,13 @@ def ik_to_fk(ctrl_ik):
 
     # -------------------------------------------------------------------------
     # Set Mid Attr
-    # -------------------------------------------------------------------------    
-    #ctrl_fk_mid.t.set(pos[1])
+    # -------------------------------------------------------------------------
     for i, xyz in enumerate("xyz"):
         try:
-            ctrl_fk_mid.plug("r" + xyz).set(rot[1][i])
+            res = rot[1][i]
+            if res > math.pi:
+                res -= 2*math.pi
+            ctrl_fk_mid.plug("r" + xyz).set(res)
         except:
             pass
     ctrl_fk_mid.sx.set(scale[1].x / scale[0].x)
@@ -88,9 +143,10 @@ def ik_to_fk(ctrl_ik):
     # -------------------------------------------------------------------------
     # Set End Attr
     # -------------------------------------------------------------------------    
-    ctrl_fk_hand.t.set(pos[2])
+
     ctrl_fk_hand.r.set(rot[2])
-    ctrl_fk_hand.sx.set(scale[2].x / scale[1].x)
-    ctrl_fk_hand.sy.set(scale[2].y / scale[1].y)
-    ctrl_fk_hand.sz.set(scale[2].z / scale[1].z)
+        
+    ctrl_fk_hand.sx.set(target_end.sx.get())
+    ctrl_fk_hand.sy.set(target_end.sy.get())
+    ctrl_fk_hand.sz.set(target_end.sz.get())
     ctrl_fk_root.fk.set(1)

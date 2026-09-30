@@ -160,7 +160,10 @@ def ik_to_fk(ctrl_ik):
     #ctrl_fk_mid.t.set(pos[1])
     for i, xyz in enumerate("xyz"):
         try:
-            ctrl_fk_mid.plug("r" + xyz).set(rot[1][i])
+            res = rot[1][i]
+            if res > math.pi:
+                res -= 2*math.pi
+            ctrl_fk_mid.plug("r" + xyz).set(res)
         except:
             pass
     ctrl_fk_mid.sx.set(scale[1].x / scale[0].x)
