@@ -167,7 +167,7 @@ def build(
     """
     limb ikに伸縮性と肘膝固定機能を追加する。
     """
-    cmds.addAttr(end_ik_controller, longName="stretch", attributeType="enum", enumName="off:on", keyable=True)
+    cmds.addAttr(end_ik_controller, longName="stretch", attributeType="enum", enumName="off:on", keyable=True, defaultValue=1)
     cmds.addAttr(root_ik_controller, longName="stretchUp", defaultValue=1, attributeType="double", keyable=True)
     cmds.addAttr(mid_ik_controller, longName="stretchLow", defaultValue=1, attributeType="double", keyable=True)
     
