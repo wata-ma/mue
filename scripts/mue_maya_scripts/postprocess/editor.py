@@ -4,6 +4,7 @@ except ImportError:
     from PySide2 import QtWidgets
 
 from ..rigutils.sdk import editor as sdk_editor
+#from ..rigutils.sdk import editor_test as sdk_editor_test
 from ..rigmodules import ui
 
 

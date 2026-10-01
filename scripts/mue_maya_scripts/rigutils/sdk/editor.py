@@ -6,6 +6,7 @@ except ImportError:
 import maya.cmds as cmds
 import cymel.main as cm
 from mue_maya_scripts.rigmodules import ui
+from . import main as sdk
 
 
 def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_attr_s=False):
@@ -245,7 +246,7 @@ class KeysWidget(QtWidgets.QWidget):
     def __init__(self, drivers_list_widget: DriversListWidget, load_keys_button, key_button, parent=None):
         super(KeysWidget, self).__init__(parent)
 
-        self.items = []
+        self.keys_list = []
         self.sdk_node_list_widget = drivers_list_widget
 
         layout = QtWidgets.QVBoxLayout(self)
@@ -289,61 +290,56 @@ class KeysWidget(QtWidgets.QWidget):
 
     def on_add_key_clicked(self):
 
-        key = KeyWidget(len(self.items))
-        self.items.append(key)
+        key = KeyWidget(len(self.keys_list))
+        self.keys_list.append(key)
         self.items_layout.addWidget(key)
         self.updateIndices()
 
 
     def on_load_keys_clicked(self):
-        self.items.clear()
+        self.keys_list.clear()
         _clear_layout(self.items_layout)
         sdk_node = cm.O(self.sdk_node_list_widget.get_sdk_node_from_selected_driver_node())
         print(sdk_node)
-        sdk_plug = sdk_node.keys
+        sdk_plug = sdk_node.plug("keys")
         for i, key_ in enumerate(sdk_plug.elements()):
             key_t = cmds.getAttr(key_.child(0))
             key_value = cmds.getAttr(key_.child(1))[0]
             key = KeyWidget(i)
             key.setKeyT(key_t)
             key.setKeyVector(key_value[0], key_value[1], key_value[2])
-            self.items.append(key)
+            self.keys_list.append(key)
             self.items_layout.addWidget(key)
             self.updateIndices()
 
 
     def on_key_clicked(self):
         sdk_node = cm.O(self.sdk_node_list_widget.get_sdk_node_from_selected_driver_node())
-        sdk_plug = sdk_node.keys
         indices = cmds.getAttr(f"{sdk_node.name()}.keys", multiIndices=True) or []
         for i in reversed(indices):
             cmds.removeMultiInstance(f"{sdk_node.name()}.keys[{i}]", b=True)
-        for i, key in enumerate(self.items):
+        for i, key in enumerate(self.keys_list):
             key_t_value = key.keyT()
-            key_vec = key.keyVector()
-            sdk_plug[i].get()    # setAttr できるようにするため。
-            key = sdk_plug.elements()[i]
-            key_t = key.child(0)
-            key_t.set(key_t_value)
-            cmds.setAttr(key.child(1).name(), *key_vec)
-
+            key_vec = key.keyVector()   
+            sdk.set_key_value(sdk_node, i, key_t_value, key_vec)
+            
             
     def on_sort_keys_clicked(self):
-        self.items.sort(key=lambda k: k.keyT())
-        for key in self.items:
+        self.keys_list.sort(key=lambda k: k.keyT())
+        for key in self.keys_list:
             self.items_layout.addWidget(key)
             self.updateIndices()
 
 
     def removeItem(self):
-        widget = self.items.pop()
+        widget = self.keys_list.pop()
         self.items_layout.removeWidget(widget)
         widget.deleteLater()
         self.updateIndices()
 
 
     def updateIndices(self):
-        for i, item in enumerate(self.items):
+        for i, item in enumerate(self.keys_list):
             item.setIndex(i)
 
 

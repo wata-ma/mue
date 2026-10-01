@@ -2,15 +2,15 @@ from dataclasses import dataclass, fields
 
 from maya import cmds
 
+
 import cymel.main as cm
 
 
 from . import controls as mue_legfoot_ctrls
 
-
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 
-from ...rigutils import joint_chain, hierarchy, control_rig
+from ...rigutils import naming, joint_chain, hierarchy, control_rig, matrix
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 
@@ -18,12 +18,6 @@ from ...riggimmicks import fkChain as mue_fk_chain
 from ...riggimmicks import constraint as mue_constraint
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
 from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
-
-from ...rigutils import naming as mue_naming
-
-
-
-# TODO: foot ik scale
 
 
 def main(
@@ -115,23 +109,6 @@ def main(
     mue_legfoot_ctrls.apply_curves_to_ik_sdk_driver(ctrl_sdk_driver, ctrl_ik_ball)
     mue_legfoot_ctrls.apply_curves_to_ik_ball(ctrl_ik_ball, ctrls_ik_foot_sdk[1])
 
-    # Lock and hide unused attrs.
-    ctrl_sdk_driver.t.lock()
-    ctrl_sdk_driver.r.lock()
-    ctrl_sdk_driver.s.lock()
-
-    ctrl_sdk_driver.tx.setKeyable(False)
-    ctrl_sdk_driver.ty.setKeyable(False)
-    ctrl_sdk_driver.tz.setKeyable(False)
-
-    ctrl_sdk_driver.rx.setKeyable(False)
-    ctrl_sdk_driver.ry.setKeyable(False)
-    ctrl_sdk_driver.rz.setKeyable(False)
-
-    ctrl_sdk_driver.sx.setKeyable(False)
-    ctrl_sdk_driver.sy.setKeyable(False)
-    ctrl_sdk_driver.sz.setKeyable(False)
-
     mue_legfoot_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])
     mue_legfoot_ctrls.lock_unused_attr_mid_ik(ctrls_ik[1])
     mue_legfoot_ctrls.lock_unused_attr_eff_ik(ctrls_ik[2])
@@ -146,9 +123,34 @@ def main(
     for ctrl_ik_foot_sdk in ctrls_ik_foot_sdk:
         ctrl_sdk_driver.editSDK.connectTo(ctrl_ik_foot_sdk.visibility)
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot_sdk[0], driver_type, r=True)
-    sdk.initialize_sdk(ctrl_sdk_driver.footRoll, ctrls_ik_foot_sdk[-1], driver_type, r=True)
-    sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrls_ik_foot_sdk[1], driver_type, r=True)
+    ctrl_ik_ball_sdk = ctrls_ik_foot_sdk[0]
+    ctrl_ik_toe_sdk = ctrls_ik_foot_sdk[1]
+    ctrl_ik_heel_sdk = ctrls_ik_foot_sdk[2]
+    sdk_node_ball = sdk.initialize_sdk(ctrl_sdk_driver.ballRoll, ctrl_ik_ball_sdk, driver_type, r=True)
+    sdk_node_toe = sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrl_ik_toe_sdk, driver_type, r=True)
+    sdk_node_heel = sdk.initialize_sdk(ctrl_sdk_driver.heelRoll, ctrl_ik_heel_sdk, driver_type, r=True)
+
+    if ball_rotate_axis == XYZ.X:
+        key_value_positive = (60, 0, 0)
+        key_value_negative = (-60, 0, 0)
+    elif ball_rotate_axis == XYZ.Y:
+        key_value_positive = (0, 60, 0)
+        key_value_negative = (0, -60, 0)
+    elif ball_rotate_axis == XYZ.Z:
+        key_value_positive = (0, 0, 60)
+        key_value_negative = (0, 0, -60)
+
+    sdk.set_key_value(sdk_node_ball, index=0, key_t=-1, key_value=key_value_positive)
+    sdk.set_key_value(sdk_node_ball, index=1, key_t=0, key_value=(0, 0, 0))
+    sdk.set_key_value(sdk_node_ball, index=2, key_t=1, key_value=key_value_negative)
+
+    sdk.set_key_value(sdk_node_toe, index=0, key_t=-1, key_value=key_value_positive)
+    sdk.set_key_value(sdk_node_toe, index=1, key_t=0, key_value=(0, 0, 0))
+    #sdk.set_key_value(sdk_node_toe, index=2, key_t=1, key_value=key_value_negative)
+
+    #sdk.set_key_value(sdk_node_heel, index=0, key_t=-1, key_value=key_value_positive)
+    sdk.set_key_value(sdk_node_heel, index=0, key_t=0, key_value=(0, 0, 0))
+    sdk.set_key_value(sdk_node_heel, index=1, key_t=1, key_value=key_value_negative)
 
     # -------------------------------------------------------------------------
     # Finalize
@@ -456,9 +458,14 @@ def constrain_R_ik_ball(ctrl_toe, ctrl_heel, ctrl_end, ctrl_eff, target_root, ta
 
     target_jo_mat_inv = cm.E(target_ball.jointOrient.get()).asM().inverse()
     mm.matrixIn[7].set(target_jo_mat_inv)
-
+    
+    mm_offset = cm.O(cmds.createNode("multMatrix"))
+    offset_mat = matrix.offset_matrix(driven=target_ball, driver=ctrl_toe)
+    mm_offset.matrixIn[0].set(offset_mat)
+    mm.matrixSum.connectTo(mm_offset.matrixIn[1])
     dm = cm.O(cmds.createNode("decomposeMatrix"))
-    mm.matrixSum.connectTo(dm.inputMatrix)
+    mm_offset.matrixSum.connectTo(dm.inputMatrix)
+
     dm.outputRotateX.connectTo(target_ball.rx)
     dm.outputRotateY.connectTo(target_ball.ry)
     dm.outputRotateZ.connectTo(target_ball.rz)

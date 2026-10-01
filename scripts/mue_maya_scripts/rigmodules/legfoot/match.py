@@ -59,10 +59,11 @@ def fk_to_ik(ctrl_fk):
     # Driver
     # -------------------------------------------------------------------------
     ctrl_sdk_driver.plug("toeRoll").set(0)
+    ctrl_sdk_driver.plug("heelRoll").set(0)
     # foot control の roll 以外の回転は ctrl_ik_foot の方で吸収する。
     sdk_node = sdk.get_sdk_nodes(ctrl_sdk_ball, driven_attr_r=True)[0]
     input_t = sdk.calc_backwards_solve(sdk_node, target_ball.name())
-    ctrl_sdk_driver.plug("footRoll").set(input_t)
+    ctrl_sdk_driver.plug("ballRoll").set(input_t)
     
     # -------------------------------------------------------------------------
     # Rot

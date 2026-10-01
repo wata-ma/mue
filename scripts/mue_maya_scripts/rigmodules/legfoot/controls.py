@@ -1,10 +1,14 @@
+import math
+
 from maya import cmds
+from maya.api import OpenMaya as om
+
 
 import cymel.main as cm
 
 
 from mue_maya_scripts.constants import SecondaryAxis, XYZ
-from mue_maya_scripts.rigutils import joint_chain
+from mue_maya_scripts.rigutils import joint_chain, rotation
 import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
@@ -192,11 +196,31 @@ def create_sdk_driver_control(target_toe, target_parent):
     sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)
     cmds.delete(sdk_driver_target)
 
-    sdk_driver_ctrl.addAttr(longName="footRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
-    sdk_driver_ctrl.addAttr(longName="toeRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
+    sdk_driver_ctrl.addAttr(longName="ballRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
+    sdk_driver_ctrl.addAttr(longName="toeRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=0)
+    sdk_driver_ctrl.addAttr(longName="heelRoll", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     sdk_driver_ctrl.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
+    
+    # Lock and hide unused attrs.
+    sdk_driver_ctrl.t.lock()
+    sdk_driver_ctrl.r.lock()
+    sdk_driver_ctrl.s.lock()
+
+    sdk_driver_ctrl.tx.setKeyable(False)
+    sdk_driver_ctrl.ty.setKeyable(False)
+    sdk_driver_ctrl.tz.setKeyable(False)
+
+    sdk_driver_ctrl.rx.setKeyable(False)
+    sdk_driver_ctrl.ry.setKeyable(False)
+    sdk_driver_ctrl.rz.setKeyable(False)
+
+    sdk_driver_ctrl.sx.setKeyable(False)
+    sdk_driver_ctrl.sy.setKeyable(False)
+    sdk_driver_ctrl.sz.setKeyable(False)
+    
     return sdk_driver_ctrl
+
 
 def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     """
@@ -209,17 +233,26 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     """
     # reverse foot のコントロール階層は、separated なので、
     # control chain で作れない。
-    # TODO: inverseScale
-
+    mue_toe_target = _create_mue_toe_target(
+        target_foot=ctrl_foot,
+        target_ball=target_ball,
+        target_toe=target_toe)
+    
     ctrl_heel = mue_ctrl.Control.createNode(target_heel, "_eff_ik_sdk_ctrl", ctrl_foot)
-    cmds.matchTransform(ctrl_heel.offset, target_ball, position=False, rotation=True)
+    cmds.matchTransform(ctrl_heel.offset, mue_toe_target, position=False, rotation=True)
+    #rotation.match_rotation_nearest_axes(target_toe.name(), ctrl_heel.offset.name())
     cmds.makeIdentity(ctrl_heel.offset, apply=True)
 
     ctrl_toe = mue_ctrl.Control.createNode(target_toe, "_ik_sdk_ctrl", ctrl_heel)
-    cmds.matchTransform(ctrl_toe.offset, target_ball, position=False, rotation=True)
+    cmds.matchTransform(ctrl_toe.offset, mue_toe_target, position=False, rotation=True)
+    
+    #rotation.match_rotation_nearest_axes(target_toe.name(), ctrl_toe.offset.name())
     cmds.makeIdentity(ctrl_toe.offset, apply=True)
 
     ctrl_ball = mue_ctrl.Control.createNode(target_ball, "_ik_sdk_ctrl", ctrl_toe)
+    cmds.matchTransform(ctrl_ball.offset, mue_toe_target, position=False, rotation=True)
+    #rotation.match_rotation_nearest_axes(target_toe.name(), ctrl_ball.offset.name())
+    cmds.makeIdentity(ctrl_ball.offset, apply=True)
 
     for ctrl in [ctrl_ball, ctrl_toe, ctrl_heel]:
         ctrl.v.setKeyable(False)
@@ -231,8 +264,32 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
         ctrl.sx.setKeyable(False)
         ctrl.sy.setKeyable(False)
         ctrl.sz.setKeyable(False)
-
+    
+    cmds.delete(mue_toe_target)
     return ctrl_ball, ctrl_toe, ctrl_heel
+
+
+
+def _create_mue_toe_target(target_foot, target_ball, target_toe):
+    target_toe_mue = cm.O(cmds.createNode("joint", name=target_toe.name() + "_mue"))
+    value = math.radians(90)
+    target_toe_mue.jo.set((-value, -value, 0))
+    a_mat = cm.M(cmds.xform(target_foot, q=True, ws=True, matrix=True))
+    b_mat = cm.M(cmds.xform(target_ball, q=True, ws=True, matrix=True))
+        
+    
+    a_pos = a_mat.asT()
+    b_pos = b_mat.asT()
+
+    ab = b_pos - a_pos
+    angle = math.atan2(ab[0], ab[2])
+
+    print(ab)
+    print(angle)
+    if mue_naming.is_right(target_toe.name()):
+        angle = -angle
+    target_toe_mue.rz.set(angle)
+    return target_toe_mue
 
 
 def create_ik_ball(target_ball, target_end):

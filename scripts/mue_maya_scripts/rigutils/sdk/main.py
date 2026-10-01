@@ -8,6 +8,15 @@ import cymel.main as cm
 from . import settings as sdk_settings
 
 
+def set_key_value(sdk_node, index, key_t, key_value):
+    sdk_plug = sdk_node.plug("keys")
+    sdk_plug[index].get()    # setAttr できるようにするため。
+    key_plug = sdk_plug.elements()[index]
+    key_plug.child(0).set(key_t)    # keyT
+    # key_value が回転値のとき、radians ではなく degrees でセットしたいから cmds を使う。
+    cmds.setAttr(key_plug.child(1).name(), *key_value)    # keyVector
+
+
 def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_attr_s=False):
     if driven_attr_t and not driven_attr_r and not driven_attr_s:
         driven_attr_x = driven_node.tx
@@ -33,6 +42,19 @@ def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_
         return src_nodes
 
 
+def set_keys(sdk_node, keys):
+    sdk_plug = sdk_node.keys
+    indices = cmds.getAttr(f"{sdk_node.name()}.keys", multiIndices=True) or []
+    for i in reversed(indices):
+        cmds.removeMultiInstance(f"{sdk_node.name()}.keys[{i}]", b=True)
+    for i, key in enumerate(keys):
+        key_t_value = key.keyT()
+        key_vec = key.keyVector()
+        sdk_plug[i].get()    # setAttr できるようにするため。
+        key = sdk_plug.elements()[i]
+        key_t = key.child(0)
+        key_t.set(key_t_value)
+        cmds.setAttr(key.child(1).name(), *key_vec)
 #################################################################################
 # One axis
 #################################################################################
@@ -45,7 +67,7 @@ def initialize_sdk(driver_attr: cm.Plug, aux, driver_type: sdk_settings.DriverTy
         driver_attr (_type_): _description_
         aux_joint (cm.nt.Joint): _description_
     Return:
-        sdk node
+        sdk node (cm.O)
     """
     if not s and not r and not t:
         raise ValueError("At least one of s, r, or t must be True.")
