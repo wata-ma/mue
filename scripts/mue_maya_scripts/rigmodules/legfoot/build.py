@@ -176,6 +176,7 @@ def main(
         ctrl_ik_ball_sdk.name(),
         ctrl_sdk_driver.name(),
         ctrl_ik_ball.name(),
+        ball_rotate_axis,
         parent_control,
         [jnt.name() for jnt in targets],
         parent_target.name(),
@@ -207,6 +208,7 @@ class LegFootSettings:
     ball_sdk_control: str = "ballSdkControl"
     sdk_driver_control: str = "sdkDriverControl"
     ball_control: str = "ballControl"
+    ball_rotate_axis: str = "ballRotateAxis"
     parent_control: str = "parentControl"
     target: str = "target"
     parent_target: str = "parentTarget"
@@ -227,6 +229,7 @@ class LegFootSettings:
         ball_sdk_control,
         sdk_driver_control,
         ball_control,
+        ball_rotate_axis: XYZ,
         parent_control,
         controlled_target: list,
         parent_target,
@@ -235,6 +238,7 @@ class LegFootSettings:
 
         fk_controls =  ",".join(fk_controls)
         ik_controls =  ",".join(ik_controls)
+        ball_rotate_axis = str(ball_rotate_axis.value)
         controlled_target = ",".join(controlled_target)
         
         arg_values = list(locals().values())[2:]

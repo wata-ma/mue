@@ -1,21 +1,17 @@
-
 import math
 
+
 from maya import cmds
-import cymel.main as cm
+
 
 import cymel.main as cm
 
+
+from ...import utils
+from ...constants import XYZ
 from ... rigutils import joint_chain
 from ... rigutils.sdk import main as sdk
 
-# constrain bone
-def _get_offset_matrix(p, jnt):
-    jnt_world_mat = jnt.worldMatrix.get()
-    p_world_inv_mat = p.worldInverseMatrix.get()
-    return jnt_world_mat * p_world_inv_mat
-# sdk コントローラかそうじゃないかで処理が変わる。
-# これは カーブコントローラ
 
 def fk_to_ik(ctrl_fk):
     target_ball = cm.O(ctrl_fk.plug("moduleTarget").get())
@@ -51,18 +47,22 @@ def fk_to_ik(ctrl_fk):
     # -------------------------------------------------------------------------
     # Pole vector position
     # -------------------------------------------------------------------------
-    
+    ctrl_ik_root.plug("fk").set(1)
     pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
     cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))    
 
     # -------------------------------------------------------------------------
     # Driver
     # -------------------------------------------------------------------------
+    ctrl_ik_root.plug("fk").set(1)
     ctrl_sdk_driver.plug("toeRoll").set(0)
     ctrl_sdk_driver.plug("heelRoll").set(0)
     # foot control の roll 以外の回転は ctrl_ik_foot の方で吸収する。
     sdk_node = sdk.get_sdk_nodes(ctrl_sdk_ball, driven_attr_r=True)[0]
-    input_t = sdk.calc_backwards_solve(sdk_node, target_ball.name())
+    
+    ball_rotate_axis = XYZ(int(target_ball.plug("ballRotateAxis").get()))
+    _extend_key_range(sdk_node, fk_ctrl_ls[-1], ctrl_sdk_ball, ball_rotate_axis)
+    input_t = sdk.calc_input_t_from_out_rot(sdk_node, target_ball.name())
     ctrl_sdk_driver.plug("ballRoll").set(input_t)
     
     # -------------------------------------------------------------------------
@@ -97,19 +97,28 @@ def fk_to_ik(ctrl_fk):
     # -------------------------------------------------------------------------
     # Scale
     # -------------------------------------------------------------------------
+    ctrl_ik_foot.plug("fk").set(0)
+    target_root_s_in_ik = target_root.s.get()
+    target_mid_s_in_ik = target_mid.s.get()
     ctrl_ik_foot.plug("fk").set(1)
-    target_root_scale_in_ik = target_root.sx.get()
-    stretch_up_value = target_root_scale_in_ik
-    ctrl_ik_root.plug("stretchUp").set(stretch_up_value)
-
-    target_mid_scale_in_fk = target_mid.sx.get()
-    stretch_low_value = target_mid_scale_in_fk
-    ctrl_ik_mid.plug("stretchLow").set(stretch_low_value)
+    target_root_s_in_fk = target_root.s.get()
+    target_mid_s_in_fk = target_mid.s.get()
+    stretch_up_value = target_root_s_in_fk[0] / target_root_s_in_ik[0]
+    stretch_low_value = target_mid_s_in_fk[0] / target_mid_s_in_ik[0]
     
+    ctrl_ik_foot.plug("fk").set(0)
+    ctrl_ik_root.plug("stretchUp").set(stretch_up_value)
+    ctrl_ik_root.sy.set(fk_ctrl_ls[0].sy.get())
+    ctrl_ik_root.sz.set(fk_ctrl_ls[0].sz.get())
+
+    ctrl_ik_mid.plug("stretchLow").set(stretch_low_value)
+    ctrl_ik_mid.sy.set(fk_ctrl_ls[1].sy.get())
+    ctrl_ik_mid.sz.set(fk_ctrl_ls[1].sz.get())
     
     ctrl_ik_foot.uniformScale.set(target_end.sx.get())
 
     # ball
+    ctrl_ik_foot.plug("fk").set(1)
     target_ball_scale_in_fk = target_ball.s.get()
     target_end_scale_in_fk = target_end.s.get()
     res = [
@@ -118,8 +127,23 @@ def fk_to_ik(ctrl_fk):
         target_ball_scale_in_fk[2] / target_end_scale_in_fk[2]]
     ctrl_ik_ball.s.set(res)
     ctrl_ik_foot.plug("fk").set(0)
-    ctrl_ik_eff.plug("stretch").set(False)
+    ctrl_ik_eff.plug("stretch").set(True)
+
+
+def _extend_key_range(sdk_node, ball_fk_ctrl, ball_ik_sdk_ctrl, axis: XYZ):
     
+    ball_fk_ctrl_rot = cmds.getAttr(ball_fk_ctrl.r)[0]
+    sdk_node = cm.O(sdk.get_sdk_nodes(ball_ik_sdk_ctrl, driven_attr_r=True)[0])
+    keys_values = sdk_node.plug("keys").get()
+    key_t_values = [keys_value[0] for keys_value in keys_values]
+    key_rot_values = [keys_value[1:] for keys_value in keys_values]
+
+    replaced_key_rot_values = utils.replace_out_of_range_value(ball_fk_ctrl_rot, key_rot_values, axis.value)
+    for i, (t, r) in enumerate(zip(key_t_values, replaced_key_rot_values)):
+        sdk.set_key_value(sdk_node, i, t, r)
+
+
+
 def ik_to_fk(ctrl_ik):
     target_ball = cm.O(ctrl_ik.plug("moduleTarget").get())
     targets = [cm.O(target) for target in target_ball.target.get().split(",")]
@@ -143,11 +167,11 @@ def ik_to_fk(ctrl_ik):
         [ctrl_fk_root, ctrl_fk_mid, ctrl_fk_hand, ctrl_ball],
         [target_root, target_mid, target_end, target_ball]):
 
-        target_mat = target.worldMatrix.get() * ctrl_fk.parentInverseMatrix.get()
+            target_mat = target.worldMatrix.get() * ctrl_fk.parentInverseMatrix.get()
 
-        pos.append(target_mat.asT())
-        rot.append(target_mat.asE())
-        scale.append(cm.Vector(target.s.get()))
+            pos.append(target_mat.asT())
+            rot.append(target_mat.asE())
+            scale.append(cm.Vector(target.s.get()))
     # -------------------------------------------------------------------------
     # Set Root Attr
     # -------------------------------------------------------------------------
@@ -183,8 +207,7 @@ def ik_to_fk(ctrl_ik):
 
     # -------------------------------------------------------------------------
     # Set Ball Attr
-    # -------------------------------------------------------------------------    
-    #ctrl_fk_mid.t.set(pos[1])
+    # -------------------------------------------------------------------------
     for i, xyz in enumerate("xyz"):
         try:
             ctrl_ball.plug("r" + xyz).set(rot[3][i])

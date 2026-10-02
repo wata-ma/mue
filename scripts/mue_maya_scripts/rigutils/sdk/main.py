@@ -287,6 +287,7 @@ def mirror_sdk_value_behavior(target_sdk, opposite_sdk):
         target_sdk.keys[i].keyVector.set((key_vec.x, key_vec.y, key_vec.z))
 
 
+
 #----------------------------------------------------------------------------
 # Inverse SDK
 #----------------------------------------------------------------------------
@@ -444,7 +445,7 @@ def _inverse_slerp(q0, q1, target):
     return local_t, error
 
 
-def calc_backwards_solve(
+def calc_input_t_from_out_rot(
     sdk_node,
     target,
     tolerance=1e-4,

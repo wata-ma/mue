@@ -272,23 +272,17 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
 
 def _create_mue_toe_target(target_foot, target_ball, target_toe):
     target_toe_mue = cm.O(cmds.createNode("joint", name=target_toe.name() + "_mue"))
-    value = math.radians(90)
-    target_toe_mue.jo.set((-value, -value, 0))
-    a_mat = cm.M(cmds.xform(target_foot, q=True, ws=True, matrix=True))
-    b_mat = cm.M(cmds.xform(target_ball, q=True, ws=True, matrix=True))
-        
-    
-    a_pos = a_mat.asT()
-    b_pos = b_mat.asT()
-
-    ab = b_pos - a_pos
-    angle = math.atan2(ab[0], ab[2])
-
-    print(ab)
-    print(angle)
-    if mue_naming.is_right(target_toe.name()):
-        angle = -angle
-    target_toe_mue.rz.set(angle)
+    cmds.matchTransform(target_toe_mue, target_ball, position=True, rotation=False)
+    cmds.aimConstraint(
+        target_toe,
+        target_toe_mue,
+        offset=(0, 0, 0),
+        weight=1,
+        aimVector=(1, 0, 0),
+        upVector=(0, 0, 1),
+        worldUpType="vector",
+        worldUpVector=(0, 1, 0),
+    )
     return target_toe_mue
 
 
