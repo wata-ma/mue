@@ -48,6 +48,7 @@ def apply_curves(controller_chain, curve_name="cuboid_tall"):
         shapes.append(shape)
     shape = ctrl_shape.apply_to_control(controller_chain[-1], curve_name, (scale_values[-1], scale_values[-1], scale_values[-1]))
     shapes.append(shape)
+    return shapes
 
 
 def pairNextToEachOther(list: list):

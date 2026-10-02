@@ -7,7 +7,7 @@ import cymel.main as cm
 import json
 
 from . import controls as mue_hand_ctrls
-
+from ...import control_shape
 from ...rigutils import hierarchy, control_rig
 from ...rigutils import naming as mue_naming
 from ...rigutils import transform as mue_transform
@@ -87,7 +87,9 @@ def main(fingers_root, target_parent):
 
         # SDK
         ctrls_sdk = mue_hand_ctrls.create_sdk(targets_sdk, setup_grp)
-        mue_hand_ctrls.apply_curves(ctrls_sdk, "octagon")
+        sdk_shapes = mue_hand_ctrls.apply_curves(ctrls_sdk, "octagon")
+        for shape in sdk_shapes:
+            control_shape.set_shapes_color(control_shape.OverrideColor.LIGHT_BLUE, shape)
 
         mue_fk_sdk_chain.build(
             ctrls, ctrls_sdk, finger_joints, targets_sdk, target_parent, setup_grp)
