@@ -17,6 +17,7 @@ class Widget(QtWidgets.QWidget):
         self.infs_ignored_box = QtWidgets.QCheckBox()
         self.suffix_box = QtWidgets.QLineEdit()
         self.suffix_box.setFixedWidth(50)
+        self.suffix_box.setText("_rig")
         self.connect_to_infs_box = QtWidgets.QCheckBox()
 
         self.build_btn = QtWidgets.QPushButton("Build Rig Skeleton")
@@ -42,6 +43,7 @@ class Widget(QtWidgets.QWidget):
         form_layout.addRow("Root Skeleton", root_widget)
         form_layout.addRow("Suffix", self.suffix_box)
         form_layout.addRow("Ignore Postprocess Infs", self.infs_ignored_box)
+        self.infs_ignored_box.setChecked(True)
         form_layout.addRow("Connect To Influences",self.connect_to_infs_box)
         main_layout.addStretch()
 
