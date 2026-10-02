@@ -13,20 +13,23 @@ def create(targets, target_parent):
 
 def create_sdk_driver_control(target_chain_root, target_parent):
     if mue_naming.is_left(target_chain_root.name()):
-        target_name = "left_hand_driver"
+        target_name = "left_hand_sdk_driver"
+
     elif mue_naming.is_right(target_chain_root.name()):
         target_name = "right_hand_sdk_driver"
+
     else:
         target_name = "hand_sdk_driver"
-            
-    
+
     sdk_driver_target = cm.O(cmds.createNode("transform", name=target_name))
     cmds.matchTransform(sdk_driver_target, target_parent ,position=True, rotation=True)
     sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)
     cmds.delete(sdk_driver_target)
-    offset = target_parent.worldMatrix.get().asT()
     ctrl_shape.apply_to_control(sdk_driver_ctrl, "square", scale=(8, 8, 8), offset=(20, 0, 0))
+
     return sdk_driver_ctrl
+
+
 def create_sdk(targets_sdk, setup_grp):
     
     return mue_ctrl.create_controller_chain(targets_sdk, "_ctrl", setup_grp)
@@ -39,9 +42,12 @@ def apply_curves(controller_chain, curve_name="cuboid_tall"):
         dist_up = mue_transform.get_distance(ctrl_pairs[0], ctrl_pairs[1])
         scale_value = dist_up * scale_multiplier
         scale_values.append(scale_value)
+    shapes = []
     for scale_value, ctrl in zip(scale_values, controller_chain):
-        ctrl_shape.apply_to_control(ctrl, curve_name, (scale_value, scale_value, scale_value))
-    ctrl_shape.apply_to_control(controller_chain[-1], curve_name, (scale_values[-1], scale_values[-1], scale_values[-1]))
+        shape = ctrl_shape.apply_to_control(ctrl, curve_name, (scale_value, scale_value, scale_value))
+        shapes.append(shape)
+    shape = ctrl_shape.apply_to_control(controller_chain[-1], curve_name, (scale_values[-1], scale_values[-1], scale_values[-1]))
+    shapes.append(shape)
 
 
 def pairNextToEachOther(list: list):

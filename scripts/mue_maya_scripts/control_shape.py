@@ -7,7 +7,7 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from . import control_shape as mue_control_shape
+from .import control
 
 from .rigutils import naming as mue_naming
 from .rigutils import transform as transform
@@ -79,7 +79,7 @@ def get_curve_json_path(curve_name, world_axis=False):
 
 
 def apply_to_control(
-    ctrl: cm.nt.Transform,
+    ctrl: control.Control,
     curve_name,
     scale=(1.0, 1.0, 1.0),
     offset=(0, 0, 0),
@@ -109,12 +109,16 @@ def apply_to_control(
 
     tx = ctrl.getMatrix(ws=True).asT().x
     epsilon = 1e-4
-    target_name = ctrl.name().replace(ctrl.suffix.get(), "")
+    ctrl_name = ctrl.name()
+
     if mirror_from_left:
-        is_right = mue_naming.is_right(target_name)
+        is_right = mue_naming.is_right(ctrl_name)
         if is_right:
-            if cmds.objExists(mue_naming.swap_side(target_name) + ctrl.suffix.get()):
-                shape = duplicate_and_mirror_shape(cm.O(mue_naming.swap_side(target_name) + ctrl.suffix.get()), ctrl)
+            right_ctrl_name = ctrl.name()
+            left_ctrl_name = mue_naming.swap_side(right_ctrl_name)
+            if cmds.objExists(left_ctrl_name):
+                print(cmds.objExists(left_ctrl_name))
+                shape = duplicate_and_mirror_shape(left_ctrl_name, cm.O(right_ctrl_name))
             else:
                 cmds.parent(shape, ctrl.name(), s=True, r=True)
 
@@ -149,7 +153,7 @@ def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
     # わざわざ新たなノードを作るのは、transformLimits がセットされた状態で複製されると、
     # makeIdentity する際、シェイプが正しくミラーされない。
 
-    ctrl_left_dup = cm.O(cmds.createNode("transform", name=ctrl_left.name() + "DUP"))
+    ctrl_left_dup = cm.O(cmds.createNode("transform", name=ctrl_left + "DUP"))
     cmds.matchTransform(ctrl_left_dup, ctrl_left)
     ctrl_left_dup_shape = _duplicate_shape(ctrl_left)
     cmds.parent(ctrl_left_dup_shape, ctrl_left_dup, s=True, r=True)
@@ -289,9 +293,9 @@ def get_scale(ctrl_shape, shape_name):
     Returns:
         _type_: _description_
     """
-    path = mue_control_shape.get_curve_json_path(shape_name, False)
+    path = get_curve_json_path(shape_name, False)
 
-    orig_curve = mue_control_shape.import_from_json(path)
+    orig_curve = import_from_json(path)
     try:
         orig_shape = cm.O(cmds.listRelatives(orig_curve)[0])
 

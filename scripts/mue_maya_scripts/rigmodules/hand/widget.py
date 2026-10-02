@@ -21,11 +21,9 @@ class HandWidget(QtWidgets.QWidget):
 
 
         self.targets_line_edit = QtWidgets.QLineEdit()
-        self.targets_line_edit.setReadOnly(True)
         module_layout.addRow("Fingers thumb root joints", self.targets_line_edit)
         
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
-        self.targets_parent_line_edit.setReadOnly(True)
         module_layout.addRow("Fingers thumb parent joint", self.targets_parent_line_edit)
 
         
@@ -48,4 +46,9 @@ class HandWidget(QtWidgets.QWidget):
 
 
     def on_swap_side_clicked(self):
-        pass
+        ui.swap_side_lineedits(
+            (
+                self.targets_line_edit,
+                self.targets_parent_line_edit
+            )
+        )
