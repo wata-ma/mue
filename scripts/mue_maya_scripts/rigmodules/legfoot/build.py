@@ -31,9 +31,9 @@ def main(
     """
     targets はroot, mid, end, ball
     """
-    if mue_naming.is_left(targets[0].name()):
+    if naming.is_left(targets[0].name()):
         module_name = "left_legFoot"
-    elif mue_naming.is_right(targets[0].name()):
+    elif naming.is_right(targets[0].name()):
         module_name = "right_legFoot"
     else:
         module_name = "legFoot"
@@ -95,7 +95,7 @@ def main(
         target_heel,
         ctrls_ik[3])
     ctrl_sdk_driver =  mue_legfoot_ctrls.create_sdk_driver_control(target_toe,  ctrls_ik[3])
-    ctrl_ik_ball = mue_legfoot_ctrls.create_ik_ball(targets[-1], targets[-2])
+    ctrl_ik_ball = mue_legfoot_ctrls.create_ik_ball(targets[-1])
 
     ctrls_ik_all = ctrls_ik + [ctrl_ik_ball, ctrl_sdk_driver]
     ctrl_ik_root = ctrls_ik_all[0]

@@ -292,8 +292,8 @@ def _create_mue_toe_target(target_foot, target_ball, target_toe):
     return target_toe_mue
 
 
-def create_ik_ball(target_ball, target_end):
-    ball_ctrl =  mue_ctrl.Control.createNode(target_ball, "_ik_ctrl", target_end)
+def create_ik_ball(target_ball):
+    ball_ctrl =  mue_ctrl.Control.createNode(target_ball, "_ik_ctrl", target_ball)
     ball_ctrl.t.lock()
     ball_ctrl.tx.setKeyable(False)
     ball_ctrl.ty.setKeyable(False)
