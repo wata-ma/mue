@@ -130,15 +130,11 @@ def main(
     sdk_node_toe = sdk.initialize_sdk(ctrl_sdk_driver.toeRoll, ctrl_ik_toe_sdk, driver_type, r=True)
     sdk_node_heel = sdk.initialize_sdk(ctrl_sdk_driver.heelRoll, ctrl_ik_heel_sdk, driver_type, r=True)
 
-    if ball_rotate_axis == XYZ.X:
-        key_value_positive = (60, 0, 0)
-        key_value_negative = (-60, 0, 0)
-    elif ball_rotate_axis == XYZ.Y:
-        key_value_positive = (0, 60, 0)
-        key_value_negative = (0, -60, 0)
-    elif ball_rotate_axis == XYZ.Z:
-        key_value_positive = (0, 0, 60)
-        key_value_negative = (0, 0, -60)
+
+
+    key_value_positive = (0, 60, 0)
+    key_value_negative = (0, -60, 0)
+
 
     sdk.set_key_value(sdk_node_ball, index=0, key_t=-1, key_value=key_value_positive)
     sdk.set_key_value(sdk_node_ball, index=1, key_t=0, key_value=(0, 0, 0))
