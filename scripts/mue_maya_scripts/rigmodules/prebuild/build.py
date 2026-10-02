@@ -27,8 +27,9 @@ def build_rig_skeleton(
         else:
             sk_inf_parent = cmds.listRelatives(sk_inf, parent=True)[0] or []
             cmds.parent(sk_rig, sk_inf_parent + suffix)
-
-    # _rig にすると左右接尾辞とかぶる。
+    
+    top_node = cmds.createNode("transform", name="control_rig")
+    cmds.parent(sk_rigs[0], top_node)
     if not connect_to_inf:
         return sk_rigs
     for rig, inf in zip(sk_rigs, sk_infs):

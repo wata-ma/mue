@@ -55,6 +55,8 @@ def main(inf_grp):
     md1.ox.connectTo(inf_grp.sx)
     md1.oy.connectTo(inf_grp.sy)
     md1.oz.connectTo(inf_grp.sz)
+    
+    cmds.parent(ctrl_root, "control_rig")
 
     settings = RootSettings()
     settings.build_data(
