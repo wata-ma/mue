@@ -91,6 +91,11 @@ class Callback:
 def swap_side_lineedits(lineedits):
     for lineedit in lineedits:
         text = lineedit.text()
+        if "," in text:
+            text_list = text.split(", ")
+            swapped_text_list = [mue_naming.swap_side(t) for t in text_list]
+            lineedit.setText(", ".join(swapped_text_list))
+            continue
         lineedit.setText(
             mue_naming.swap_side(text)
         )
