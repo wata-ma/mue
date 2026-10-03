@@ -77,7 +77,10 @@ class ControlRigExporterWidget(QtWidgets.QWidget):
             )[0]
             
         file_path = Path(file_path_)
-        export_control_rig.main(cm.O(rig_root), settings_path = file_path)
+        export_control_rig.main(
+            cm.O(rig_root),
+            rig_joint_suffix=self.suffix_box.text(),
+            settings_path=file_path)
 
 
     def on_set_root_rig_btn_clicked(self):

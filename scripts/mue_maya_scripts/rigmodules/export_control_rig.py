@@ -11,6 +11,7 @@ from .spine1 import build as build_spine
 from .clavicle import build as build_clavicle
 from .arm import build as build_arm
 from .hand import build as build_hand
+from .legfoot import build as build_legFoot
 from .legrevfoot import build as build_legRevFoot
 from .face.mouth import build as build_mouth
 from .face.eye import build as build_eye
@@ -271,6 +272,27 @@ def main(
             data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
             print("Append Hand")
+
+        elif rig_module == "legFoot":
+            settings = build_legFoot.LegFootSettings()
+            shape_name = settings.get_fk_control_shape_name(target)
+            controls = settings.get_fk_controls(target).split(",") + [target.plug(settings.ball_control).get()]
+            control_shape_list = [
+                cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
+            control_shape_size = [
+                control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_ in control_shape_list]
+            control_shape_offset = [
+                control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
+            if scene_axis_is_y:
+                if "_y" in shape_name:
+                    shape_name = shape_name.replace("_y", "_z")
+            data = settings.get_data(target)
+            data[settings.fk_control_shape_name] = shape_name
+            data["fk_control_shape_offset"] = control_shape_offset
+            data["fk_control_shape_size"] = control_shape_size
+            data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
+            modules.append(data)
+            print("Append Leg")
 
         elif rig_module == "legRevFoot":
             settings = build_legRevFoot.LegFootSettings()
