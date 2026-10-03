@@ -11,7 +11,7 @@ from .spine1 import build as build_spine
 from .clavicle import build as build_clavicle
 from .arm import build as build_arm
 from .hand import build as build_hand
-from .legfoot import build as build_legFoot
+from .legrevfoot import build as build_legRevFoot
 from .face.mouth import build as build_mouth
 from .face.eye import build as build_eye
 from .face.eyebrow import build as build_eyebrow
@@ -272,8 +272,8 @@ def main(
             modules.append(data)
             print("Append Hand")
 
-        elif rig_module == "legFoot":
-            settings = build_legFoot.LegFootSettings()
+        elif rig_module == "legRevFoot":
+            settings = build_legRevFoot.LegFootSettings()
             shape_name = settings.get_fk_control_shape_name(target)
             controls = settings.get_fk_controls(target).split(",")
             control_shape_list = [
