@@ -14,6 +14,7 @@ from . spine1 import widget as widget_spine1
 from . clavicle import widget as widget_clavicle
 from . arm import widget as widget_arm
 from . hand import widget as widget_hand
+from . legfoot import widget as widget_legfoot
 from . legrevfoot import widget as widget_legrevfoot
 from . face.mouth import widget as widget_mouth
 from . face.eye import widget as widget_eye
@@ -62,6 +63,7 @@ class MainWindow(QtWidgets.QMainWindow):
             ("Clavicle", widget_clavicle.ClavicleWidget),
             ("Arm", widget_arm.ArmWidget),
             ("Hand", widget_hand.HandWidget),
+            ("Leg Foot", widget_legfoot.LegFootWidget),
             ("Leg Reverse Foot", widget_legrevfoot.LegRevFootWidget),
         ]
 
