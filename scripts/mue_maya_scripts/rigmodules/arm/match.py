@@ -73,23 +73,25 @@ def fk_to_ik(ctrl_fk):
     offset = target_foot_ik*ctrl_foot_ik_world_inv_mat
     # set
     cmds.xform(ctrl_ik_eff, t=(offset.inverse()*target_foot_fk).asT(), ws=True)
-    # -------------------------------------------------------------------------
-    # Scale
-    # -------------------------------------------------------------------------
-    ctrl_ik_hand.plug("fk").set(1)
-    target_root_scale_in_ik = target_root.sx.get()
-    stretch_up_value = target_root_scale_in_ik
-    ctrl_ik_root.plug("stretchUp").set(stretch_up_value)
-
-    target_mid_scale_in_fk = target_mid.sx.get()
-    stretch_low_value = target_mid_scale_in_fk
-    ctrl_ik_mid.plug("stretchLow").set(stretch_low_value)
+    ctrl_ik_root.plug("fk").set(0)
+    target_root_s_in_ik = target_root.s.get()
+    target_mid_s_in_ik = target_mid.s.get()
+    ctrl_ik_root.plug("fk").set(1)
+    target_root_s_in_fk = target_root.s.get()
+    target_mid_s_in_fk = target_mid.s.get()
+    stretch_up_value = target_root_s_in_fk[0] / target_root_s_in_ik[0]
+    stretch_low_value = target_mid_s_in_fk[0] / target_mid_s_in_ik[0]
     
-        
-    ctrl_ik_hand.sx.set(target_end.sx.get())
-    ctrl_ik_hand.sy.set(target_end.sy.get())
-    ctrl_ik_hand.sz.set(target_end.sz.get())
-    ctrl_ik_hand.fk.set(0)
+    ctrl_ik_root.plug("fk").set(0)
+    ctrl_ik_root.plug("stretchUp").set(stretch_up_value)
+    ctrl_ik_root.sy.set(fk_ctrl_ls[0].sy.get())
+    ctrl_ik_root.sz.set(fk_ctrl_ls[0].sz.get())
+
+    ctrl_ik_mid.plug("stretchLow").set(stretch_low_value)
+    ctrl_ik_mid.sy.set(fk_ctrl_ls[1].sy.get())
+    ctrl_ik_mid.sz.set(fk_ctrl_ls[1].sz.get())
+    
+    ctrl_ik_hand.s.set(target_end.s.get())
 
 
 def ik_to_fk(ctrl_ik):
