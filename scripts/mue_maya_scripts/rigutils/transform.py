@@ -1,21 +1,45 @@
 from __future__ import annotations
-import json
-from typing import Union
-
 
 from maya import cmds
 from maya.api import OpenMaya as om2
 
 import cymel.main as cm
 
-import dagNode
-import joint
-import nurbsCurve
-import nurbsCurves
-import attribute
-import translation
-import rotation
-import matrix
+from ..constants import XYZ
+from .import dagNode
+from .import joint
+from .import nurbsCurves
+from .import translation
+from .import rotation
+
+
+def get_world_pos(node):
+    return cm.Matrix(node.worldMatrix.get()).asT()
+
+def get_world_axis(node, axis: XYZ):
+    """
+    axis:
+        0 = X
+        1 = Y
+        2 = Z
+    """
+    matrix = cm.M(
+        cmds.xform(node, query=True, worldSpace=True, matrix=True)
+    )
+
+
+
+    local_axes = (
+        cm.Vector(1.0, 0.0, 0.0),
+        cm.Vector(0.0, 1.0, 0.0),
+        cm.Vector(0.0, 0.0, 1.0),
+    )
+
+    rotation_matrix = matrix.asRM()
+
+    world_axis = local_axes[axis.value].xform3(rotation_matrix)
+
+    return world_axis.normal()
 
 
 def mirror_pos(target, target_opposite, target_parent):
@@ -27,9 +51,12 @@ def mirror_pos(target, target_opposite, target_parent):
     target.t.set(target_pos)
 
 
+def a_to_b_vector(node_a, node_b):
+    return (cm.Matrix(node_b.worldMatrix.get()).asT() - cm.Matrix(node_a.worldMatrix.get())).asT()
+
 
 def get_distance(node_a, node_b) -> float:
-    return (cm.Matrix(node_b.worldMatrix.get()).asT() - cm.Matrix(node_a.worldMatrix.get()).asT()).length()
+    return a_to_b_vector(node_a, node_b).length()
 
 
 def apply_space_node(transform, node_type, name):
