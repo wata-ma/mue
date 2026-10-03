@@ -1,6 +1,8 @@
 import maya.cmds as cmds
 
-from ...rigutils import attribute, transform
+import cymel.main as cm
+
+from ...rigutils import attribute, transform, control_rig
 
 
 def build_rig_skeleton(
@@ -28,7 +30,9 @@ def build_rig_skeleton(
             sk_inf_parent = cmds.listRelatives(sk_inf, parent=True)[0] or []
             cmds.parent(sk_rig, sk_inf_parent + suffix)
     
-    top_node = cmds.createNode("transform", name="control_rig")
+    top_node = cm.O(cmds.createNode("transform", name="control_rig"))
+    control_rig.lock_and_hide_setup_SRT_attrs(top_node)
+    #control_rig.lock_and_hide_setup_visibility_attr(top_node)
     cmds.parent(sk_rigs[0], top_node)
     if not connect_to_inf:
         return sk_rigs
