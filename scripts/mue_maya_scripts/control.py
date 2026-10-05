@@ -14,7 +14,7 @@ from . rigutils import nurbsCurve
 from maya import cmds
 
 
-def reset_attributes_to_default(node):
+def reset_attributes_to_default(node: str):
     attrs = set()
 
     attrs.update(cmds.listAttr(node, keyable=True) or [])
@@ -45,6 +45,10 @@ def reset_attributes_to_default(node):
         except (RuntimeError, TypeError):
             # message, string, 特殊attributeなど
             continue
+    try:
+        cmds.setAttr(node + ".scalePivot", 0, 0, 0)
+    except:
+        pass
 
 
 TAGS = ["mueControlTag", "mueControlsRootTag", "mueControlSDKTag"]
@@ -78,7 +82,15 @@ class Control(cm.nt.Transform):
         return mfn.hasAttribute('mueControlTag')
 
     @classmethod
-    def createNode(cls, target, suffix: str, parent, rotated_by_target=False, **kwargs):
+    def createNode(
+            cls,
+            target,
+            suffix: str,
+            parent,
+            rotated_by_target=False,
+            rotate_pivot=False,
+            scale_pivot=False,
+            **kwargs):
         # create
         nodename = super(Control, cls).createNode(**kwargs)
         name = target.name() + suffix
@@ -117,6 +129,23 @@ class Control(cm.nt.Transform):
         offset_node.matrix.connectTo(mm.matrixIn[2])
         mm.matrixSum.connectTo(ctrl.matrixSum)
         
+        # pivot
+        ctrl.rotatePivotTranslate.lock()
+        ctrl.scalePivotTranslate.lock()
+        if rotate_pivot:
+            ctrl.rotatePivotX.setKeyable(True)
+            ctrl.rotatePivotY.setKeyable(True)
+            ctrl.rotatePivotZ.setKeyable(True)
+        elif not rotate_pivot:
+            ctrl.rotatePivot.lock()
+        if scale_pivot:
+            ctrl.scalePivotX.setKeyable(True)
+            ctrl.scalePivotY.setKeyable(True)
+            ctrl.scalePivotZ.setKeyable(True)
+        if not rotate_pivot and not scale_pivot:
+            ctrl.rotatePivot.lock()
+            ctrl.scalePivot.lock()
+        # D キーを押したときにピボットを動かせなくなるからロックはしない。
         return cls(ctrl)
     
     @property

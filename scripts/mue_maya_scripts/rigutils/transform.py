@@ -52,7 +52,7 @@ def mirror_pos(target, target_opposite, target_parent):
 
 
 def a_to_b_vector(node_a, node_b):
-    return (cm.Matrix(node_b.worldMatrix.get()).asT() - cm.Matrix(node_a.worldMatrix.get())).asT()
+    return cm.Matrix(node_b.worldMatrix.get()).asT() - cm.Matrix(node_a.worldMatrix.get()).asT()
 
 
 def get_distance(node_a, node_b) -> float:

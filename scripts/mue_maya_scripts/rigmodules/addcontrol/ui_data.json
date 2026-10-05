@@ -1,7 +1,7 @@
 {
     "module_name": "lowerbody",
-    "target": "C_lowerbody_rig",
-    "parent_target": "C_local_rig",
+    "target": "arm_l_rig",
+    "parent_target": "clavicle_l_rig",
     "curve_name": 8,
     "curve_size": [
         20.0,
