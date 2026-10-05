@@ -15,6 +15,7 @@ def set_key_value(sdk_node, index, key_t, key_value):
     key_plug.child(0).set(key_t)    # keyT
     # key_value が回転値のとき、radians ではなく degrees でセットしたいから cmds を使う。
     cmds.setAttr(key_plug.child(1).name(), *key_value)    # keyVector
+    sdk_node.keys[index].keyExists.set(True)
 
 
 def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_attr_s=False):
@@ -41,20 +42,6 @@ def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_
     if cmds.nodeType(src_nodes[0]) == plugin_sdk:
         return src_nodes
 
-
-def set_keys(sdk_node, keys):
-    sdk_plug = sdk_node.keys
-    indices = cmds.getAttr(f"{sdk_node.name()}.keys", multiIndices=True) or []
-    for i in reversed(indices):
-        cmds.removeMultiInstance(f"{sdk_node.name()}.keys[{i}]", b=True)
-    for i, key in enumerate(keys):
-        key_t_value = key.keyT()
-        key_vec = key.keyVector()
-        sdk_plug[i].get()    # setAttr できるようにするため。
-        key = sdk_plug.elements()[i]
-        key_t = key.child(0)
-        key_t.set(key_t_value)
-        cmds.setAttr(key.child(1).name(), *key_vec)
 #################################################################################
 # One axis
 #################################################################################
@@ -132,8 +119,11 @@ def _initialize_sdk_vector_driven(
     if scale_driven:
         sdk_node.keys[0].keyVector.set((1, 1, 1))
         sdk_node.keys[0].keyT.set(0)
+        sdk_node.keys[0].keyExists.set(True)
         sdk_node.keys[1].keyVector.set((1, 1, 1))
         sdk_node.keys[1].keyT.set(1)
+        sdk_node.keys[1].keyExists.set(True)
+
     driver_attr.connectTo(sdk_node.inputT)
     _connect_to_aux(sdk_node, driven_node, driven_s=scale_driven, driven_t=translate_driven)
     return sdk_node
@@ -285,6 +275,7 @@ def mirror_sdk_value_behavior(target_sdk, opposite_sdk):
         key_vec = key_vec_opposite.neg()
         target_sdk.keys[i].keyT.set(key_t_opposite)
         target_sdk.keys[i].keyVector.set((key_vec.x, key_vec.y, key_vec.z))
+        target_sdk.keys[i].keyExists.set(True)
 
 
 
