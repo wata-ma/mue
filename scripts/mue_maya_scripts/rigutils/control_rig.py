@@ -5,6 +5,11 @@ def lock_and_hide_setup_SRT_attrs(setup_grp):
     setup_grp.t.lock()
     setup_grp.r.lock()
     setup_grp.s.lock()
+    setup_grp.rotatePivot.lock()
+    setup_grp.rotatePivotTranslate.lock()
+    setup_grp.scalePivot.lock()
+    setup_grp.scalePivotTranslate.lock()
+    
     for xyz in "xyz":
         setup_grp.plug(f"t{xyz}").setKeyable(False)
         setup_grp.plug(f"r{xyz}").setKeyable(False)
