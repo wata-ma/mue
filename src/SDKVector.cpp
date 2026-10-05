@@ -17,6 +17,7 @@
 MObject SDKVector::inputT;
 
 MObject SDKVector::keys;
+MObject SDKVector::keyExists;
 MObject SDKVector::keyT;
 MObject SDKVector::keyVector;
 MObject SDKVector::keyVectorX;
@@ -51,6 +52,22 @@ MStatus SDKVector::initialize()
     inputT = nAttr.create("inputT", "it", MFnNumericData::kDouble, 0.0, &status);
     nAttr.setKeyable(true);
     addAttribute(inputT);
+
+    //--------------------------------------------------
+    // keyExists
+    //--------------------------------------------------
+
+    keyExists = nAttr.create(
+        "keyExists",
+        "ke",
+        MFnNumericData::kBoolean,
+        false,
+        &status
+    );
+
+    nAttr.setKeyable(false);
+    nAttr.setStorable(true);
+    nAttr.setHidden(true);
 
     //--------------------------------------------------
     // keyT
@@ -107,6 +124,7 @@ MStatus SDKVector::initialize()
 
     cAttr.setArray(true);
     cAttr.setUsesArrayDataBuilder(true);
+    cAttr.addChild(keyExists);
 
     addAttribute(keys);
 

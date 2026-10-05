@@ -17,6 +17,7 @@
 MObject SDKRotate::inputT;
 
 MObject SDKRotate::keys;
+MObject SDKRotate::keyExists;
 MObject SDKRotate::keyT;
 MObject SDKRotate::keyRotate;
 MObject SDKRotate::keyRotateX;
@@ -51,6 +52,22 @@ MStatus SDKRotate::initialize()
     inputT = nAttr.create("inputT", "it", MFnNumericData::kDouble, 0.0, &status);
     nAttr.setKeyable(true);
     addAttribute(inputT);
+
+    //--------------------------------------------------
+    // keyExists
+    //--------------------------------------------------
+
+    keyExists = nAttr.create(
+        "keyExists",
+        "ke",
+        MFnNumericData::kBoolean,
+        false,
+        &status
+    );
+
+    nAttr.setKeyable(false);
+    nAttr.setStorable(true);
+    nAttr.setHidden(true);
 
     //--------------------------------------------------
     // keyT
@@ -106,7 +123,8 @@ MStatus SDKRotate::initialize()
 
     cAttr.addChild(keyT);
     cAttr.addChild(keyRotate);
-
+    cAttr.addChild(keyExists);
+    
     cAttr.setArray(true);
     cAttr.setUsesArrayDataBuilder(true);
 

@@ -17,6 +17,7 @@ public:
 
     static MObject inputT;
     static MObject keys;
+    static MObject keyExists;
     static MObject keyT;
     static MObject keyRotate;
     static MObject keyRotateX;
