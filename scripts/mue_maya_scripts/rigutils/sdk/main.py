@@ -505,7 +505,7 @@ def calc_input_t_from_out_rot(
     current_rotation = cmds.getAttr(
         f"{target}.rotate"
     )[0]
-
+    current_rotation = [-r for r in current_rotation]
     target_q = _euler_to_quaternion(current_rotation)
 
     best_result = None

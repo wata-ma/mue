@@ -4,6 +4,7 @@ import cymel.main as cm
 
 import mue_maya_scripts.riggimmicks.target as mue_target
 import mue_maya_scripts.riggimmicks.constraint as mue_constraint
+from ..rigutils import matrix
 
 # ctrl_parent を指定するとそれ以下のスケール伝播できない
 # inverseScale を繋ぐ
@@ -34,7 +35,7 @@ def constrain_S(ctrl, target, target_parent):
     cmds.addAttr(md, ln='MUE_Gimmick_fkChain', at='message', hidden=True)
 
 
-def constrain_R(ctrl, target, attr_out_scale_mat_target_parent):
+def constrain_R(ctrl, target, attr_out_scale_mat_target_parent, maintain_offset=False):
     """_summary_
 
     Args:
@@ -47,8 +48,16 @@ def constrain_R(ctrl, target, attr_out_scale_mat_target_parent):
     attr_out_scale_mat_target_parent.connectTo(mm.matrixIn[1])
     target_jo_inv = mue_target.get_joint_orient_inverse_matrix(target)
     mm.matrixIn[2].set(target_jo_inv)
+    if maintain_offset:
+        offset_mat = matrix.offset_matrix(target, ctrl)
+        mm_offset = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_offset_mm"))
+        mm_offset.matrixIn[0].set(offset_mat)
+        mm.matrixSum.connectTo(mm_offset.matrixIn[1])
+        mm_out = mm_offset.matrixSum
+    else:
+        mm_out = mm.matrixSum
     dm = cm.O(cmds.createNode("decomposeMatrix", name=ctrl.name() + "_constrainR_dm"))
-    mm.matrixSum.connectTo(dm.inputMatrix)
+    mm_out.connectTo(dm.inputMatrix)
     dm.orx.connectTo(target.rx)
     dm.ory.connectTo(target.ry)
     dm.orz.connectTo(target.rz)

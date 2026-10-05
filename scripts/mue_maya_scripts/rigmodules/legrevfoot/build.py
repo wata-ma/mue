@@ -58,7 +58,7 @@ def main(
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], setup_grp)
 
-    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], parent_target, ball_rotate_axis)
+    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[0:4], target_toe, parent_target, ball_rotate_axis)
     fk_control_shape_name = "octagon"
     mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name=fk_control_shape_name)
     mue_legfoot_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
@@ -80,7 +80,7 @@ def main(
     # Ball
     attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[2])
     mue_constraint.constrain_S(ctrls_fk[3], targets_fk[3], targets_fk[2])
-    mue_fk_chain.constrain_R(ctrls_fk[3], targets_fk[3], attr_out_cm)
+    mue_fk_chain.constrain_R(ctrls_fk[3], targets_fk[3], attr_out_cm, maintain_offset=True)
     # ----------------------------------------------------------------
     # Setup ik
     # ----------------------------------------------------------------

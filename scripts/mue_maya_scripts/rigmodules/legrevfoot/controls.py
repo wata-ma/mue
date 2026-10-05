@@ -21,10 +21,16 @@ def create_fk(
     target_mid,
     target_end,
     target_ball,
+    target_toe,
     target_parent,
     ball_rotate_axis: XYZ):
-    targets_leg_foot = [target_root, target_mid, target_end, target_ball]
+    targets_leg_foot = [target_root, target_mid, target_end]
     ctrls = mue_ctrl.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
+    mue_ball_target = _create_mue_ball_target(target_ball, target_toe)
+    ball_ctrl = mue_ctrl.Control.createNode(mue_ball_target, "_fk_ctrl", target_end)
+    cmds.delete(mue_ball_target)
+    ctrls.append(ball_ctrl)
+    
     # Foot
     end_ctrl = ctrls[2]
     end_ctrl.addAttr(
@@ -233,8 +239,7 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     """
     # reverse foot のコントロール階層は、separated なので、
     # control chain で作れない。
-    mue_toe_target = _create_mue_toe_target(
-        target_foot=ctrl_foot,
+    mue_toe_target = _create_mue_ball_target(
         target_ball=target_ball,
         target_toe=target_toe)
     
@@ -270,21 +275,24 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
 
 
 
-def _create_mue_toe_target(target_foot, target_ball, target_toe):
-    target_toe_mue = cm.O(cmds.createNode("joint", name=target_toe.name() + "_mue"))
-    cmds.matchTransform(target_toe_mue, target_ball, position=True, rotation=False)
-    cmds.aimConstraint(
-        target_toe,
-        target_toe_mue,
-        offset=(0, 0, 0),
-        weight=1,
-        aimVector=(1, 0, 0),
-        upVector=(0, 0, 1),
-        worldUpType="vector",
-        worldUpVector=(0, 1, 0),
-    )
-    return target_toe_mue
+def _create_mue_ball_target(target_ball, target_toe):
+    target_ball_mue = cm.O(cmds.createNode("joint", name=target_toe.name() + "_mue"))
+    cmds.matchTransform(target_ball_mue, target_ball, position=True, rotation=False)
+    _aim_x_at_target_on_xz_plane(target_ball_mue, target_toe)
+    return target_ball_mue
 
+def _aim_x_at_target_on_xz_plane(node, target):
+    node_pos = node.getTranslation(ws=True)
+    target_pos = target.getTranslation(ws=True)
+
+    direction = target_pos - node_pos
+
+    if abs(direction.x) < 1e-8 and abs(direction.z) < 1e-8:
+        return
+
+    angle_y = math.atan2(-direction.z, direction.x)
+
+    node.r.set((math.radians(-90), angle_y, 0.0))
 
 def create_ik_ball(target_ball):
     ball_ctrl =  mue_ctrl.Control.createNode(target_ball, "_ik_ctrl", target_ball)

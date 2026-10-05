@@ -43,14 +43,6 @@ def fk_to_ik(ctrl_fk):
     fk_ctrl_ls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrl_str.split(",")]
     cmds.matchTransform(ctrl_ik_eff.name(), fk_ctrl_ls[2].name())
 
-
-    # -------------------------------------------------------------------------
-    # Pole vector position
-    # -------------------------------------------------------------------------
-    ctrl_ik_root.plug("fk").set(1)
-    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
-    cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))    
-
     # -------------------------------------------------------------------------
     # Driver
     # -------------------------------------------------------------------------
@@ -62,8 +54,16 @@ def fk_to_ik(ctrl_fk):
     
     ball_rotate_axis = XYZ(int(target_ball.plug("ballRotateAxis").get()))
     _extend_key_range(sdk_node, fk_ctrl_ls[-1], ctrl_sdk_ball, ball_rotate_axis)
-    input_t = sdk.calc_input_t_from_out_rot(sdk_node, target_ball.name())
+    input_t = sdk.calc_input_t_from_out_rot(sdk_node, fk_ctrl_ls[-1].name())
     ctrl_sdk_driver.plug("ballRoll").set(input_t)
+    ctrl_ik_root.plug("fk").set(0)
+
+    # -------------------------------------------------------------------------
+    # Pole vector position
+    # -------------------------------------------------------------------------
+    ctrl_ik_root.plug("fk").set(1)
+    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
+    cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))    
     
     # -------------------------------------------------------------------------
     # Rot
@@ -133,14 +133,22 @@ def fk_to_ik(ctrl_fk):
 def _extend_key_range(sdk_node, ball_fk_ctrl, ball_ik_sdk_ctrl, axis: XYZ):
     
     ball_fk_ctrl_rot = cmds.getAttr(ball_fk_ctrl.r)[0]
+    #ball_fk_ctrl_rot = [-r for r in ball_fk_ctrl_rot]
     sdk_node = cm.O(sdk.get_sdk_nodes(ball_ik_sdk_ctrl, driven_attr_r=True)[0])
     keys_values = sdk_node.plug("keys").get()
     key_t_values = [keys_value[0] for keys_value in keys_values]
     key_rot_values = [keys_value[1:] for keys_value in keys_values]
-
+    print("value: ", ball_fk_ctrl_rot)
+    print("values: ", key_rot_values)
+    print("index: ", axis.value)
     replaced_key_rot_values = utils.replace_out_of_range_value(ball_fk_ctrl_rot, key_rot_values, axis.value)
-    for i, (t, r) in enumerate(zip(key_t_values, replaced_key_rot_values)):
-        sdk.set_key_value(sdk_node, i, t, r)
+    print("key t: ", key_t_values)
+    end_y_value = replaced_key_rot_values[-1][axis.value]
+    start_y_value = replaced_key_rot_values[0][axis.value]
+    #key_t_values = key_t_values[::-1]
+    print("result: ", replaced_key_rot_values)
+    for i, (t, rot) in enumerate(zip(key_t_values, replaced_key_rot_values[::-1])):
+        sdk.set_key_value(sdk_node, i, t, [-r for r in rot])
 
 
 
