@@ -6,7 +6,7 @@ from ..constants import XYZ, Tolerance
 from ..rigutils import transform
 
 
-def validate_limb_targets(root, mid, end):
+def validate(root, mid, end):
     """
     MUE Two Bone Rig 用のジョイント構造をvalidateする。
 
