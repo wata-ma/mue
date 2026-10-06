@@ -167,7 +167,6 @@ def main(
     root_rig = cm.O(root_rig)
     data = create_root_rig_data(settings, root_rig, scene_axis_is_y)
     modules.append(data)
-    print("Append Root")
     for target in cmds.ls(root_rig, dag=True, type="joint"):
         target = cm.O(target)
         try:
@@ -180,8 +179,6 @@ def main(
             settings = build_addCtrl.AddControlSettings()
             data = create_add_control_rig_data(settings, target, scene_axis_is_y)
             modules.append(data)
-            print("Append Add Control")
-            print(data["moduleName"])
 
         elif rig_module == "spine":
             settings = build_spine.SpineSettings()
@@ -206,7 +203,6 @@ def main(
             data["fk_control_shape_size"] = control_shape_size
             data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
-            print("Append Spine")
 
         elif rig_module == "clavicle":
             settings = build_clavicle.ClavicleSettings()
@@ -227,7 +223,6 @@ def main(
             data["control_shape_size"] = control_shape_size
             data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
-            print("Append Clavicle")
 
         elif rig_module == "arm":
             settings = build_arm.ArmSettings()
@@ -271,7 +266,6 @@ def main(
             data["control_shape_size"] = control_shape_size
             data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
-            print("Append Hand")
 
         elif rig_module == "legFoot":
             settings = build_legFoot.LegFootSettings()
@@ -292,7 +286,6 @@ def main(
             data["fk_control_shape_size"] = control_shape_size
             data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
-            print("Append Leg")
 
         elif rig_module == "legRevFoot":
             settings = build_legRevFoot.LegFootSettings()
@@ -313,7 +306,6 @@ def main(
             data["fk_control_shape_size"] = control_shape_size
             data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
             modules.append(data)
-            print("Append Leg")
 
         elif rig_module == "mouth" or rig_module == "eye" or rig_module == "eyebrow":
             settings = build_mouth.Settings()

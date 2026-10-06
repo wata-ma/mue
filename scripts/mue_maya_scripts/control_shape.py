@@ -117,7 +117,6 @@ def apply_to_control(
             right_ctrl_name = ctrl.name()
             left_ctrl_name = mue_naming.swap_side(right_ctrl_name)
             if cmds.objExists(left_ctrl_name):
-                print(cmds.objExists(left_ctrl_name))
                 shape = duplicate_and_mirror_shape(left_ctrl_name, cm.O(right_ctrl_name))
             else:
                 cmds.parent(shape, ctrl.name(), s=True, r=True)

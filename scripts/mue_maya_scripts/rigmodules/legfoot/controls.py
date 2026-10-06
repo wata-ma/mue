@@ -192,7 +192,6 @@ def limit_transform_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
         cmds.transformLimits(ctrl_fk_mid, rotationZ = [min, max], enableRotationZ = [True, True])
         return
     if secondary_axis == SecondaryAxis.NEGATIVE_Z:
-        print("- z")  
         max = 180 - jo
         min = -jo
         cmds.transformLimits(ctrl_fk_mid, rotationZ = [min, max], enableRotationZ = [True, True])

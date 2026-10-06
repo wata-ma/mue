@@ -300,7 +300,7 @@ class KeysWidget(QtWidgets.QWidget):
         self.keys_list.clear()
         _clear_layout(self.items_layout)
         sdk_node = cm.O(self.sdk_node_list_widget.get_sdk_node_from_selected_driver_node())
-        print(sdk_node)
+
         sdk_plug = sdk_node.plug("keys")
         for i, key_ in enumerate(sdk_plug.elements()):
             key_t = cmds.getAttr(key_.child(0))
