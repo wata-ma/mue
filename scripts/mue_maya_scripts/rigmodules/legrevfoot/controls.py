@@ -58,28 +58,11 @@ def create_fk(
     ball_ctrl.ty.setKeyable(False)
     ball_ctrl.tz.setKeyable(False)
 
-    if ball_rotate_axis == XYZ.X:
-        ball_ctrl.plug("ry").lock()
-        ball_ctrl.plug("rz").lock()
-        ball_ctrl.ry.setKeyable(False)
-        ball_ctrl.rz.setKeyable(False)
+    ball_ctrl.plug("rx").lock()
+    ball_ctrl.plug("rz").lock()
+    ball_ctrl.rx.setKeyable(False)
+    ball_ctrl.rz.setKeyable(False)
 
-    elif ball_rotate_axis == XYZ.Y:
-        ball_ctrl.plug("rx").lock()
-        ball_ctrl.plug("rz").lock()
-        ball_ctrl.rx.setKeyable(False)
-        ball_ctrl.rz.setKeyable(False)
-
-
-    elif ball_rotate_axis == XYZ.Z:
-        ball_ctrl.plug("rx").lock()
-        ball_ctrl.plug("ry").lock()
-        ball_ctrl.rx.setKeyable(False)
-        ball_ctrl.ry.setKeyable(False)
-        
-    else:
-        raise ValueError
-    
     ctrl_fk_root = ctrls[0]
     ctrl_fk_root.addAttr(longName="moduleTarget", type="string", keyable=True)
     for ctrl in ctrls[1:]:

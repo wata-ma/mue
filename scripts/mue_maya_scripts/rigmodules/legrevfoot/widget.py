@@ -45,23 +45,6 @@ class LegRevFootWidget(QtWidgets.QWidget):
         self.target_root_parent_line_edit.setReadOnly(True)
         module_layout.addRow("Leg Parent Joint", self.target_root_parent_line_edit)
         
-        # Ball Rotate Button
-        self.button_group_ball_rotate_axis = QtWidgets.QButtonGroup()
-        layout_radio = QtWidgets.QHBoxLayout()
-        self._buttons = {}
-        for enum_member in XYZ:
-            btn = QtWidgets.QRadioButton(enum_member.name)
-            self.button_group_ball_rotate_axis.addButton(
-                btn,
-                enum_member.value
-            )
-            self._buttons[enum_member] = btn
-            layout_radio.addWidget(btn)
-        self._buttons[
-            XYZ.Y
-        ].setChecked(True)
-        module_layout.addRow("Ball Rotate Axis", layout_radio)
-        
         # Primary Axis Button
         self.button_group_primary_axis = QtWidgets.QButtonGroup(self)
         layout_radio = QtWidgets.QHBoxLayout()
@@ -120,14 +103,13 @@ class LegRevFootWidget(QtWidgets.QWidget):
 
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end), cm.nt.Transform(text_ball))
-        ball_rotate_axis = XYZ(self.button_group_ball_rotate_axis.checkedId())
         primary_axis = build_leg_rev_foot.SecondaryAxis(self.button_group_primary_axis.checkedId())
         secondary_axis = build_leg_rev_foot.SecondaryAxis(self.button_group_secondary_axis.checkedId())
         build_leg_rev_foot.main(
             targets,
             cm.nt.Joint(text_toe), cm.nt.Joint(text_heel),
             cm.nt.Transform(text_root_parent),
-            ball_rotate_axis,
+            XYZ(1),
             primary_axis,
             secondary_axis)
 

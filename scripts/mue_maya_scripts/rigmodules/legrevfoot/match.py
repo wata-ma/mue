@@ -137,7 +137,7 @@ def _extend_key_range(sdk_node, ball_fk_ctrl, ball_ik_sdk_ctrl, axis: XYZ):
     sdk_node = cm.O(sdk.get_sdk_nodes(ball_ik_sdk_ctrl, driven_attr_r=True)[0])
     keys_values = sdk_node.plug("keys").get()
     key_t_values = [keys_value[0] for keys_value in keys_values]
-    key_rot_values = [keys_value[1:] for keys_value in keys_values]
+    key_rot_values = [keys_value[1:-1] for keys_value in keys_values]
     print("value: ", ball_fk_ctrl_rot)
     print("values: ", key_rot_values)
     print("index: ", axis.value)
