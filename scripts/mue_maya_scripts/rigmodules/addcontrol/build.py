@@ -118,12 +118,9 @@ class AddControlSettings:
     
     
 def constrain_S(ctrl, target, parent_target):
-    md = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_multiplyScaleCtrlCtrlParent_md"))
-    parent_target.scale.connectTo(md.input1)
-    ctrl.scale.connectTo(md.input2)
-    md.ox.connectTo(target.sx)
-    md.oy.connectTo(target.sy)
-    md.oz.connectTo(target.sz)
+    ctrl.sx.connectTo(target.sx)
+    ctrl.sy.connectTo(target.sy)
+    ctrl.sz.connectTo(target.sz)
 
 
 def constrain_R(ctrl, target, attr_out_compose_mat_inv_parent_target_scale=None):

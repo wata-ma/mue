@@ -1,7 +1,7 @@
 {
-    "module_name": "lowerbody",
-    "target": "arm_l_rig",
-    "parent_target": "clavicle_l_rig",
+    "module_name": "jaw",
+    "target": "rp_claudia_rigged_002_noCtrlRig_native:jaw_rig",
+    "parent_target": "rp_claudia_rigged_002_noCtrlRig_native:head_rig",
     "curve_name": 8,
     "curve_size": [
         20.0,

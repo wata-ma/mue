@@ -1,3 +1,4 @@
+import maya.cmds as cmds
 import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
@@ -9,9 +10,26 @@ def create_fk(driven_jnt_chain, driven_parent):
     return controller_chain
 
 
-def create_ik(root_ik_jnt, end_ik_jnt, driven_parent):
-    root_ik_ctrl = mue_ctrl.Control.createNode(root_ik_jnt, "_ik_ctrl", driven_parent)
-    end_ik_ctrl = mue_ctrl.Control.createNode(end_ik_jnt, "_ik_ctrl", driven_parent)
+def create_ik(root_ik_jnt, end_ik_jnt, target_parent):
+    root_ik_ctrl = mue_ctrl.Control.createNode(root_ik_jnt, "_ik_ctrl", target_parent)
+    end_ik_ctrl = mue_ctrl.Control.createNode(end_ik_jnt, "_ik_ctrl", target_parent)
+    
+    #----------------
+    # dummy space
+    #----------------
+    end_ik_ctrl_dummy = cmds.createNode("joint", name=end_ik_ctrl.name() + "_dummy")
+    cmds.matchTransform(end_ik_ctrl_dummy, root_ik_ctrl)
+    cmds.makeIdentity(end_ik_ctrl_dummy, apply=True)
+    cmds.parent(end_ik_ctrl_dummy, target_parent)
+
+    # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
+    ctrl_parent_dummy = cmds.createNode("joint", name=end_ik_ctrl.name() + "_parent_dummy")
+    cmds.matchTransform(ctrl_parent_dummy, target_parent)
+    cmds.parent(ctrl_parent_dummy, end_ik_ctrl_dummy)
+    cmds.parent(end_ik_ctrl.offset, ctrl_parent_dummy)
+
+    #cmds.xform(end_ik_ctrl.offset.name(), rotation=(0.0, 0.0, 0.0), worldSpace=True)
+    
     return root_ik_ctrl, end_ik_ctrl
 
 

@@ -14,6 +14,7 @@ def validate(targets):
     b = _is_valid_rotation(targets[0].matrix.get().asE().asD())
     print(error_ls, b)
 
+
 def _is_multiple_of_90(angle, tolerance=1e-4):
     remainder = angle % 90.0
 

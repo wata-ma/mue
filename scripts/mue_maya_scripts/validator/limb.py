@@ -2,6 +2,7 @@ import math
 
 from maya import cmds
 
+from . import joint_chain
 from ..constants import XYZ, Tolerance
 from ..rigutils import transform
 
@@ -41,7 +42,6 @@ def validate(root, mid, end):
 
     for node in (root, mid, end):
         scale = cmds.getAttr(f"{node}.scale")[0]
-
         if not all(_is_one(value) for value in scale):
             errors.append(
                 f"{node}: Scale must be (1, 1, 1). "
@@ -89,23 +89,22 @@ def validate(root, mid, end):
     # ---------------------------------------------------------
     # primary axis
     # ---------------------------------------------------------
-
-    if not is_axis_aligned_to_child(root, mid):
+    if (not joint_chain.is_axis_pointing_to_child(root, mid) or
+        not joint_chain.is_axis_pointing_away_from_child(root, mid)):
         errors.append(
             f"{root}: Local X axis must point toward "
             f"{mid}, or exactly opposite."
         )
 
-    if not is_axis_aligned_to_child(mid, end):
+    if (not joint_chain.is_axis_pointing_to_child(mid, end) or
+        not joint_chain.is_axis_pointing_away_from_child(mid, end)):
         errors.append(
             f"{mid}: Local X axis must point toward "
             f"{end}, or exactly opposite."
         )
-
     # ---------------------------------------------------------
     # mid bend / twist
     # ---------------------------------------------------------
-
     if not has_valid_mid_bend_axis(root, mid, end):
         errors.append(
             f"{mid}: Joint orientation contains an invalid twist. "
@@ -113,28 +112,6 @@ def validate(root, mid, end):
         )
 
     return errors
-
-
-def is_axis_aligned_to_child(node, child):
-    """
-    node のローカルX軸が child の方向、
-    またはその真逆を向いているか。
-    """
-    node_pos = transform.get_world_pos(node)
-    child_pos = transform.get_world_pos(child)
-
-    direction = child_pos - node_pos
-
-    if direction.length() <= Tolerance.POSITION:
-        return False
-
-    direction.normalize()
-
-    x_axis = transform.get_world_axis(node, XYZ.X)
-
-    dot = abs(x_axis * direction)
-
-    return dot >= 1.0 - Tolerance.AXIS_DOT
 
 
 def _is_zero(value, tolerance=Tolerance.POSITION):
@@ -213,33 +190,3 @@ def has_valid_straight_mid_orientation(root, mid):
     )
 
     return max(dots) >= 1.0 - Tolerance.AXIS_DOT
-
-
-def is_axis_aligned_to_child(node, child):
-    """
-    node のローカルX軸が child の方向、
-    またはその真逆を向いているか。
-    """
-    node_pos = transform.get_world_pos(node)
-    child_pos = transform.get_world_pos(child)
-
-    direction = child_pos - node_pos
-
-    if direction.length() <= Tolerance.POSITION:
-        return False
-
-    direction.normalize()
-
-    x_axis = transform.get_world_axis(node, XYZ.X)
-
-    dot = abs(x_axis * direction)
-
-    return dot >= 1.0 - Tolerance.AXIS_DOT
-
-
-def _is_zero(value, tolerance=Tolerance.POSITION):
-    return abs(value) <= tolerance
-
-
-def _is_one(value, tolerance=Tolerance.SCALE):
-    return abs(value - 1.0) <= tolerance

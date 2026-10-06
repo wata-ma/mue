@@ -18,7 +18,7 @@ import mue_maya_scripts.riggimmicks.target as mue_target
 
 
 
-def main(driven_jnt_chain, driven_parent):
+def main(driven_jnt_chain, target_parent):
     if mue_naming.is_left(driven_jnt_chain[0].name()):
         module_name = "left_spine"
     elif mue_naming.is_right(driven_jnt_chain[0].name()):
@@ -32,7 +32,7 @@ def main(driven_jnt_chain, driven_parent):
     end_ik_jnt = ik_joint_chain[-1]
     setup_grp_name = module_name + "_setup_grp"
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-    rig_root = hierarchy.find_top_parent(driven_parent)
+    rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
     control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
 
@@ -42,13 +42,13 @@ def main(driven_jnt_chain, driven_parent):
     # Create controller
     # ------------------------------------------------------------------
     fk_ctrl_chain = mue_ctrl.create_controller_chain(
-        driven_jnt_chain, "_fk_ctrl", driven_parent)
+        driven_jnt_chain, "_fk_ctrl", target_parent)
     
     fk_ctrl_shape_name = "cuboid_flat"
     mue_spine1_ctrls.apply_curves_to_fk(
         fk_ctrl_chain, curve_name=fk_ctrl_shape_name)
 
-    root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(driven_jnt_chain[0], driven_jnt_chain[-1], driven_parent)
+    root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(driven_jnt_chain[0], driven_jnt_chain[-1], target_parent)
     mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl)
     mue_spine1_ctrls.lock_and_hide_unused_attributes(root_ik_ctrl, end_ik_ctrl)
     # ------------------------------------------------------------------
@@ -60,27 +60,27 @@ def main(driven_jnt_chain, driven_parent):
     stretch_spline_ik.build(ik_joint_chain, root_ik_ctrl, end_ik_ctrl, setup_grp, root_inf_curve, end_inf_curve)
     
     # ik jnt rot to fk ctrl input rot
-    for ik, ctrl in zip(ik_joint_chain, fk_ctrl_chain):
-        ik.rotateX.connectTo(ctrl.dst.rotateX)
-        ik.rotateY.connectTo(ctrl.dst.rotateY)
-        ik.rotateZ.connectTo(ctrl.dst.rotateZ)
+    for ik, ctrl_fk in zip(ik_joint_chain, fk_ctrl_chain):
+        ik.rotateX.connectTo(ctrl_fk.dst.rotateX)
+        ik.rotateY.connectTo(ctrl_fk.dst.rotateY)
+        ik.rotateZ.connectTo(ctrl_fk.dst.rotateZ)
         
     
     # ------------------------------------------------------------------
     # Setup fk
     # ------------------------------------------------------------------
     # root
-    attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(driven_parent)
+    attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(target_parent)
     constrain_R(fk_ctrl_chain[0], driven_jnt_chain[0], attr_out_scale_mat_target_parent_)
     constraint.constrain_T(fk_ctrl_chain[0], driven_jnt_chain[0])
     
     # jnt chain under root
 
-    for i,(ctrl, rig) in enumerate(zip(fk_ctrl_chain[1:], driven_jnt_chain[1:]), start=1):
+    for i,(ctrl_fk, rig) in enumerate(zip(fk_ctrl_chain[1:], driven_jnt_chain[1:]), start=1):
         attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(driven_jnt_chain[i-1])
-        constrain_R(ctrl, rig, attr_out_scale_mat_target_parent_)
+        constrain_R(ctrl_fk, rig, attr_out_scale_mat_target_parent_)
 
-    for i, (ctrl, rig) in enumerate(zip(fk_ctrl_chain[1:], driven_jnt_chain[1:]), start=1):
+    for i, (ctrl_fk, rig) in enumerate(zip(fk_ctrl_chain[1:], driven_jnt_chain[1:]), start=1):
         parent_driven = driven_jnt_chain[i -1]
         parent_driven_s_mat = cm.O(cmds.createNode("composeMatrix"))
         parent_driven.sy.connectTo(parent_driven_s_mat.inputScaleY)
@@ -89,7 +89,7 @@ def main(driven_jnt_chain, driven_parent):
         parent_driven_s_mat.outputMatrix.connectTo(inv_mat.inputMatrix)
         
         mm = cm.O(cmds.createNode("math_MultiplyMatrix"))
-        ctrl.matrixSum.connectTo(mm.input1)
+        ctrl_fk.matrixSum.connectTo(mm.input1)
         inv_mat.outputMatrix.connectTo(mm.input2)
         
         dm = cm.O(cmds.createNode("decomposeMatrix"))
@@ -101,19 +101,17 @@ def main(driven_jnt_chain, driven_parent):
     # ------------------------------------------------------------------
     # Scale constraint
     # ------------------------------------------------------------------
-    for i, (ctrl, jnt, jnt_ik) in enumerate(zip(fk_ctrl_chain, driven_jnt_chain, ik_joint_chain)):
+    for i, (ctrl_fk, jnt_rig, jnt_ik) in enumerate(zip(fk_ctrl_chain, driven_jnt_chain, ik_joint_chain)):
         try:
             ctrl_child_parent_scale = cm.O(fk_ctrl_chain[i + 1].name() + "_parent_scale")
         except:
             ctrl_child_parent_scale = None
         if i == 0:
             # Root
-
-            constrain_S_x(driven_parent, ctrl, jnt_ik, jnt, ctrl_child_parent_scale)
-            constrain_S_yz(driven_parent, ctrl, jnt)
+            constrain_root_S(ctrl_fk, jnt_ik, jnt_rig)
         else:
-            constrain_S_x(driven_jnt_chain[i -1], ctrl, jnt_ik, jnt, ctrl_child_parent_scale)
-            constrain_S_yz(driven_jnt_chain[i -1], ctrl, jnt)
+            constrain_S_x(driven_jnt_chain[i -1], ctrl_fk, jnt_ik, jnt_rig, ctrl_child_parent_scale)
+            constrain_S_yz(driven_jnt_chain[i -1], ctrl_fk, jnt_rig)
     
     root_fk_ctrl = fk_ctrl_chain[0]
     mm = cm.O(cmds.createNode("multMatrix"))
@@ -137,7 +135,7 @@ def main(driven_jnt_chain, driven_parent):
         [ctrl.name() for ctrl in fk_ctrl_chain],
         parent_control,
         [jnt.name() for jnt in driven_jnt_chain],
-        driven_parent.name(),
+        target_parent.name(),
         end_ctrl.name(),
         fk_ctrl_shape_name
     )
@@ -211,17 +209,25 @@ class SpineSettings:
         return data
 
 
-def constrain_S_x(jnt_parent, ctrl_fk, jnt_ik, jnt, ctrl_fk_child_parent_scale=None):
+def constrain_root_S(ctrl_fk, root_target_ik, root_target):
     # To spine01_rig and spine02_rig_fk_ctrl_crl_parent
+    mult_ik_fk = cm.O(cmds.createNode("math_Multiply", name="mult_ik_fk"))
+    ctrl_fk.sx.connectTo(mult_ik_fk.input1)
+    root_target_ik.sx.connectTo(mult_ik_fk.input2)
+    mult_ik_fk.output.connectTo(root_target.sx)
+    ctrl_fk.sy.connectTo(root_target.sy)
+    ctrl_fk.sz.connectTo(root_target.sz)
 
+
+def constrain_S_x(target_parent, ctrl_fk, jnt_ik, jnt, ctrl_fk_child_parent_scale=None):
+    # To spine01_rig and spine02_rig_fk_ctrl_crl_parent
     mult_ik_fk = cm.O(cmds.createNode("math_Multiply", name="mult_ik_fk"))
     ctrl_fk.sx.connectTo(mult_ik_fk.input1)
     jnt_ik.sx.connectTo(mult_ik_fk.input2)
 
-
     mult_parent = cm.O(cmds.createNode("math_Multiply", name="mult_parent"))
     mult_ik_fk.output.connectTo(mult_parent.input1)
-    jnt_parent.sx.connectTo(mult_parent.input2)
+    target_parent.sx.connectTo(mult_parent.input2)
     
     mult_ik_fk.output.connectTo(jnt.sx)
     if ctrl_fk_child_parent_scale:
