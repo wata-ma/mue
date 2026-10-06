@@ -3,7 +3,7 @@ import maya.api.OpenMaya as om
 
 import cymel.main as cm
 import mue_maya_scripts.rigutils.transform as mue_transform
-
+from ..constants import SecondaryAxis
 
 def duplicate(joint_chain, suffix):
     # duplicateHierarchy
@@ -23,10 +23,10 @@ def duplicate(joint_chain, suffix):
 
 def get_world_position(node):
     pos = cmds.xform(node, q=True, ws=True, t=True)
-    return om.MVector(pos)
+    return cm.Vector(pos)
 
 
-def calculate_pole_vector_position(root, mid, end, scale=1.0):
+def calculate_pole_vector_position(root, mid, end, secondary_axis: SecondaryAxis, scale=1.0):
     """
     root-mid-end の3ジョイントから
     Pole Vector の推奨位置を返す
@@ -45,7 +45,6 @@ def calculate_pole_vector_position(root, mid, end, scale=1.0):
     # root→mid
     root_to_mid = mid_pos - root_pos
 
-    # straight check
     if root_to_end.length() < 0.0001:
         raise RuntimeError("Root and End joints are coincident.")
 
@@ -59,7 +58,15 @@ def calculate_pole_vector_position(root, mid, end, scale=1.0):
 
     # 完全に一直線の場合
     if pole_direction.length() < 0.0001:
-        pole_direction = om.MVector(0, 0, 1)
+        if secondary_axis == SecondaryAxis.POSITIVE_Y:
+            pole_direction = cm.Vector(0, 0, -1)
+        elif secondary_axis == SecondaryAxis.NEGATIVE_Y:
+            pole_direction = cm.Vector(0, 0, 1)
+        if secondary_axis == SecondaryAxis.POSITIVE_Z:
+            pole_direction = cm.Vector(0, 1, 0)
+        elif secondary_axis == SecondaryAxis.NEGATIVE_Z:
+            pole_direction = cm.Vector(0, -1, 0)
+        
 
     pole_direction.normalize()
 

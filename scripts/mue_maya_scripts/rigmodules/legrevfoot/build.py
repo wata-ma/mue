@@ -88,7 +88,7 @@ def main(
     cmds.parent(targets_ik[0], setup_grp)
 
     # Create ik controls.
-    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target, module_name)
+    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target, secondary_axis, module_name)
     ctrls_ik_foot_sdk = mue_legfoot_ctrls.create_ik_foot_sdk(
         targets[-1],
         target_toe,
@@ -177,7 +177,8 @@ def main(
         [jnt.name() for jnt in targets],
         parent_target.name(),
         ctrls_fk[-1].name(),
-        fk_control_shape_name
+        fk_control_shape_name,
+        secondary_axis
     )
 
     child_targets = hierarchy.find_children_with_attr(targets[-1].name(), "rigModule")
@@ -210,6 +211,7 @@ class LegFootSettings:
     parent_target: str = "parentTarget"
     end_control: str = "endControl"
     fk_control_shape_name: str = "fkControlShapeName"
+    secondary_axis: str = "secondaryAxis"
         
 
     def build_data(
@@ -230,12 +232,14 @@ class LegFootSettings:
         controlled_target: list,
         parent_target,
         end_control,
-        fk_control_shape_name):
+        fk_control_shape_name,
+        secondary_axis: SecondaryAxis):
 
         fk_controls =  ",".join(fk_controls)
         ik_controls =  ",".join(ik_controls)
         ball_rotate_axis = str(ball_rotate_axis.value)
         controlled_target = ",".join(controlled_target)
+        secondary_axis = secondary_axis.value
         
         arg_values = list(locals().values())[2:]
         for field, arg_value in zip(fields(self), arg_values):

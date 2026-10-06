@@ -77,7 +77,7 @@ def main(
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
-    ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent, module_name)
+    ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent, secondary_axis, module_name)
 
     ctrl_ik_root = ctrls_ik[0]
     ctrl_ik_root.addAttr(longName="moduleTarget", type="string", keyable=True)
@@ -121,7 +121,8 @@ def main(
         [jnt.name() for jnt in targets],
         target_parent.name(),
         end_ctrl.name(),
-        control_shape_name
+        control_shape_name,
+        secondary_axis
     )
     # 
     child_targets = hierarchy.find_children_with_attr(module_target.name(), "rigModule")
@@ -150,6 +151,7 @@ class ArmSettings:
     parent_target: str = "parentTarget"
     end_control: str = "endControl"
     fk_control_shape_name: str = "fkControlShapeName"
+    secondary_axis: str = "secondaryAxis"
         
 
     def build_data(
@@ -166,12 +168,14 @@ class ArmSettings:
         controlled_target: list,
         parent_target,
         end_control,
-        fk_control_shape_name):
+        fk_control_shape_name,
+        secondary_axis: SecondaryAxis):
         
         fk_controls =  ",".join(fk_controls)
         ik_controls =  ",".join(ik_controls)
         controlled_target = ",".join(controlled_target)
-        
+        secondary_axis = secondary_axis.value
+    
         arg_values = list(locals().values())[2:]
         for field, arg_value in zip(fields(self), arg_values):
             long_name = getattr(self, field.name)

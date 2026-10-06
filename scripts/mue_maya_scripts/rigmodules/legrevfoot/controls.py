@@ -84,7 +84,7 @@ def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, ctrl_ball, control_shape_n
     ctrl_shape.apply_to_control(ctrl_ball, control_shape_name, (scale_value * 1/2, scale_value * 1/2, scale_value * 1/2))
 
 
-def create_ik(target_root, target_mid, target_end, target_parent, module_name):
+def create_ik(target_root, target_mid, target_end, target_parent, secondary_axis, module_name):
     """
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
     """
@@ -148,7 +148,7 @@ def create_ik(target_root, target_mid, target_end, target_parent, module_name):
     # pole vector control
     #--------------------------------------------------------------------------------------------
     target_pv = cm.O(cmds.createNode("transform", name=module_name))
-    target_pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end)
+    target_pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end, secondary_axis)
     cmds.xform(
         target_pv,
         ws=True,
