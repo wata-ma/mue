@@ -3,7 +3,7 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 from ...rigutils import attribute, transform, control_rig
-
+from ...validator import skeleton as skeleton_validator
 
 def validate_root_scale_inheritance(inf_root):
     if cmds.nodeType(inf_root) != "joint":
@@ -35,7 +35,7 @@ def build_rig_skeleton(
     ignore_postprocess=False,
     connect_to_inf=False
 ):
-
+    skeleton_validator.validate(inf_root)
     validate_root_scale_inheritance(inf_root)
 
     sk_infs = []

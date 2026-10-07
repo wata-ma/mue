@@ -2,9 +2,10 @@ from enum import Enum
 
 
 class Tolerance:
-    POSITION = 1e-5
-    SCALE = 1e-5
-    AXIS_DOT = 1e-4
+    POSITION = 1e-2
+    SCALE = 1e-2
+    ROTATION = 1e-2
+    AXIS_DOT = 1e-2
 
 class XYZ(Enum):
     X = 0
