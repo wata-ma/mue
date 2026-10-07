@@ -1,9 +1,8 @@
 from maya import cmds
-import maya.api.OpenMaya as om
 
 import cymel.main as cm
 import mue_maya_scripts.rigutils.transform as mue_transform
-from ..constants import SecondaryAxis
+from ..constants import XYZ, PrimaryAxis, SecondaryAxis, Tolerance
 
 def duplicate(joint_chain, suffix):
     # duplicateHierarchy
@@ -26,7 +25,14 @@ def get_world_position(node):
     return cm.Vector(pos)
 
 
-def calculate_pole_vector_position(root, mid, end, secondary_axis: SecondaryAxis, scale=1.0):
+def calculate_pole_vector_position(
+    root,
+    mid,
+    end,
+    primary_axis: PrimaryAxis,
+    secondary_axis: SecondaryAxis,
+    scale=1.0
+):
     """
     root-mid-end の3ジョイントから
     Pole Vector の推奨位置を返す
@@ -45,7 +51,7 @@ def calculate_pole_vector_position(root, mid, end, secondary_axis: SecondaryAxis
     # root→mid
     root_to_mid = mid_pos - root_pos
 
-    if root_to_end.length() < 0.0001:
+    if root_to_end.length() < Tolerance.POSITION:
         raise RuntimeError("Root and End joints are coincident.")
 
     root_to_end_normal = root_to_end.normal()
@@ -56,25 +62,40 @@ def calculate_pole_vector_position(root, mid, end, secondary_axis: SecondaryAxis
     # pole direction
     pole_direction = root_to_mid - projected
 
-    # 完全に一直線の場合
-    if pole_direction.length() < 0.0001:
-        if secondary_axis == SecondaryAxis.POSITIVE_Y:
-            pole_direction = cm.Vector(0, 0, -1)
-        elif secondary_axis == SecondaryAxis.NEGATIVE_Y:
-            pole_direction = cm.Vector(0, 0, 1)
-        if secondary_axis == SecondaryAxis.POSITIVE_Z:
-            pole_direction = cm.Vector(0, 1, 0)
-        elif secondary_axis == SecondaryAxis.NEGATIVE_Z:
-            pole_direction = cm.Vector(0, -1, 0)
-        
-
-    pole_direction.normalize()
-
     # チェーン長
     distance = (
         (mid_pos - root_pos).length()
         + (end_pos - mid_pos).length()
     ) * scale
+
+    # 完全に一直線の場合    
+    if pole_direction.length() < Tolerance.POSITION:
+        primary = mue_transform.get_world_axis(mid, XYZ.X)
+
+        if primary_axis == PrimaryAxis.NEGATIVE_X:
+            primary *= -1.0
+
+        if secondary_axis in (
+            SecondaryAxis.POSITIVE_Y,
+            SecondaryAxis.NEGATIVE_Y,
+        ):
+            secondary = mue_transform.get_world_axis(mid, XYZ.Y)
+        else:
+            secondary = mue_transform.get_world_axis(mid, XYZ.Z)
+
+        if secondary_axis in (
+            SecondaryAxis.NEGATIVE_Y,
+            SecondaryAxis.NEGATIVE_Z,
+        ):
+            secondary *= -1.0
+
+        pole_direction = secondary ^ primary
+        pole_direction.normalize()
+
+        return mid_pos + pole_direction * distance
+        
+
+    pole_direction.normalize()
 
     pv_position = mid_pos + pole_direction * distance
 
