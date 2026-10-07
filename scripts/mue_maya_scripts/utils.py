@@ -25,3 +25,7 @@ def replace_out_of_range_value(value, values, index):
         result[max_index] = list(value)
 
     return result
+
+
+def format_values(values, precision=8):
+    return ", ".join(f"{value:.{precision}f}" for value in values)

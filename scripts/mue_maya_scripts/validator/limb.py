@@ -3,6 +3,7 @@ import math
 from maya import cmds
 
 from . import joint_chain
+from ..import utils
 from ..constants import XYZ, Tolerance
 from ..rigutils import transform
 
@@ -27,16 +28,17 @@ def validate(root, mid, end):
     for node in (root, mid, end):
         rotate = cmds.getAttr(f"{node}.rotate")[0]
         if not all(_is_zero(value) for value in rotate):
+            rotate_text = utils.format_values(rotate)
             errors.append(
                 f"{node}: Rotate must be (0, 0, 0). "
-                f"Current: {rotate}"
+                f"Current: ({rotate_text})"
             )
 
     mid_jox = mid.jointOrientX.get()
     if not _is_zero(mid_jox):
         errors.append(
             f"{mid.name()}: JointOrientX must be 0. "
-            f"Current: {math.degrees(mid_jox)}"
+            f"Current: {utils.format_values(math.degrees(mid_jox))}"
         )
 
     # ---------------------------------------------------------
@@ -45,9 +47,10 @@ def validate(root, mid, end):
     for node in (root, mid, end):
         scale = cmds.getAttr(f"{node}.scale")[0]
         if not all(_is_one(value) for value in scale):
+            scale_text = utils.format_values(scale)
             errors.append(
                 f"{node}: Scale must be (1, 1, 1). "
-                f"Current: {scale}"
+                f"Current: ({scale_text})"
             )
 
     # ---------------------------------------------------------
@@ -60,13 +63,13 @@ def validate(root, mid, end):
         if not _is_zero(ty):
             errors.append(
                 f"{node}: TranslateY must be 0. "
-                f"Current: {ty}"
+                f"Current: {utils.format_values(ty)}"
             )
 
         if not _is_zero(tz):
             errors.append(
                 f"{node}: TranslateZ must be 0. "
-                f"Current: {tz}"
+                f"Current: {utils.format_values(tz)}"
             )
 
     # ---------------------------------------------------------
