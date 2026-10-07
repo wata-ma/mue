@@ -1,6 +1,7 @@
-import math
-
 from . import limb
+from ..constants import XYZ, Tolerance
+from ..rigutils import transform
+
 
 def validate(targets, reverse_foot=False):
     """_summary_
@@ -9,35 +10,28 @@ def validate(targets, reverse_foot=False):
         targets (_type_): root, mid, end, ball
     """
     
-    error_ls = limb.validate(*targets[0:-1])
+    limb.validate(*targets[0:-1])
     if reverse_foot:
-        b = _is_valid_rotation(targets[0].matrix.get().asE().asD())
-    else:
-        b = None
-    return error_ls + [b]
+        validate_reverse_foot_ball(targets[3])
 
 
-def _is_multiple_of_90(angle, tolerance=1e-4):
-    remainder = angle % 90.0
+def validate_reverse_foot_ball(ball):
+    """
+    ball のいずれかの軸がワールドY軸と平行か検証する。
+    上向き・下向きのどちらも許可する。
+    """
+    if not _is_axis_aligned_to_world_y(ball):
+        raise ValueError(
+            f"{ball}: One of the local X, Y, or Z axes "
+            "must be parallel to the world Y axis."
+        )
 
-    return (
-        math.isclose(remainder, 0.0, abs_tol=tolerance)
-        or math.isclose(remainder, 90.0, abs_tol=tolerance)
-    )
 
+def _is_axis_aligned_to_world_y(node):
+    for axis in (XYZ.X, XYZ.Y, XYZ.Z):
+        world_axis = transform.get_world_axis(node, axis)
 
-def _is_valid_rotation(rot, tolerance=1e-4):
-    x, y, z = rot
+        if abs(world_axis.y) >= 1.0 - Tolerance.AXIS_DOT:
+            return True
 
-    # X twist は90度単位のみ許可
-    if not _is_multiple_of_90(x, tolerance):
-        return False
-
-    y_has_rotation = not math.isclose(y, 0.0, abs_tol=tolerance)
-    z_has_rotation = not math.isclose(z, 0.0, abs_tol=tolerance)
-
-    # YとZの両方が回転していたらNG
-    if y_has_rotation and z_has_rotation:
-        return False
-
-    return True
+    return False

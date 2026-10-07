@@ -9,19 +9,21 @@ from ..rigutils import transform
 
 def validate(root, mid, end):
     """
-    MUE Two Bone Rig 用のジョイント構造をvalidateする。
+    MUE Two Bone Rig 用のジョイント構造を検証する。
+
+    すべての検証結果を蓄積し、最後にまとめて例外を送出する。
 
     Returns:
-        list[str]:
-            問題がなければ []。
-            問題があればエラーメッセージのリスト。
+        None: 問題がなければ何も返さない。
+
+    Raises:
+        ValueError: 検証で見つかった問題をまとめたエラーメッセージ。
     """
     errors = []
 
     # ---------------------------------------------------------
     # rotate
     # ---------------------------------------------------------
-
     for node in (root, mid, end):
         rotate = cmds.getAttr(f"{node}.rotate")[0]
         if not all(_is_zero(value) for value in rotate):
@@ -29,6 +31,7 @@ def validate(root, mid, end):
                 f"{node}: Rotate must be (0, 0, 0). "
                 f"Current: {rotate}"
             )
+
     mid_jox = mid.jointOrientX.get()
     if not _is_zero(mid_jox):
         errors.append(
@@ -39,7 +42,6 @@ def validate(root, mid, end):
     # ---------------------------------------------------------
     # scale
     # ---------------------------------------------------------
-
     for node in (root, mid, end):
         scale = cmds.getAttr(f"{node}.scale")[0]
         if not all(_is_one(value) for value in scale):
@@ -51,7 +53,6 @@ def validate(root, mid, end):
     # ---------------------------------------------------------
     # translate
     # ---------------------------------------------------------
-
     for node in (mid, end):
         ty = cmds.getAttr(f"{node}.translateY")
         tz = cmds.getAttr(f"{node}.translateZ")
@@ -71,7 +72,6 @@ def validate(root, mid, end):
     # ---------------------------------------------------------
     # bone length
     # ---------------------------------------------------------
-
     root_pos = transform.get_world_pos(root)
     mid_pos = transform.get_world_pos(mid)
     end_pos = transform.get_world_pos(end)
@@ -89,8 +89,10 @@ def validate(root, mid, end):
     # ---------------------------------------------------------
     # primary axis
     # ---------------------------------------------------------
-    if not (joint_chain.is_axis_pointing_to_child(root, mid) or
-            joint_chain.is_axis_pointing_away_from_child(root, mid)):
+    if not (
+        joint_chain.is_axis_pointing_to_child(root, mid)
+        or joint_chain.is_axis_pointing_away_from_child(root, mid)
+    ):
         errors.append(
             f"{root}: Local X axis must point toward "
             f"{mid}, or exactly opposite."
@@ -104,16 +106,21 @@ def validate(root, mid, end):
             f"{mid}: Local X axis must point toward "
             f"{end}, or exactly opposite."
         )
+
     # ---------------------------------------------------------
     # mid bend / twist
     # ---------------------------------------------------------
     if not has_valid_mid_bend_axis(root, mid, end):
         errors.append(
             f"{mid}: Joint orientation contains an invalid twist. "
-            f"The chain must bend around a single local Y or Z axis."
+            "The chain must bend around a single local Y or Z axis."
         )
 
-    return errors
+    if errors:
+        raise ValueError(
+            "Limb joint validation failed:\n"
+            + "\n".join(errors)
+        )
 
 
 def _is_zero(value, tolerance=Tolerance.POSITION):
@@ -126,7 +133,7 @@ def _is_one(value, tolerance=Tolerance.SCALE):
 
 def has_valid_mid_bend_axis(root, mid, end):
     """
-    mid が変に twist しておらず、
+    mid が不適切に twist しておらず、
     Y または Z の一軸で bend できる状態か判定する。
 
     root -> mid と mid -> end が作る平面の法線が、
@@ -135,7 +142,7 @@ def has_valid_mid_bend_axis(root, mid, end):
     root_pos = transform.get_world_pos(root)
     mid_pos = transform.get_world_pos(mid)
     end_pos = transform.get_world_pos(end)
-    
+
     root_to_mid = mid_pos - root_pos
     mid_to_end = end_pos - mid_pos
 
@@ -151,7 +158,6 @@ def has_valid_mid_bend_axis(root, mid, end):
     plane_normal = root_to_mid ^ mid_to_end
 
     # 完全に真っ直ぐな場合はbend平面を定義できない。
-    # この場合は別途チェックする。
     if plane_normal.length() <= Tolerance.POSITION:
         return has_valid_straight_mid_orientation(root, mid)
 
@@ -163,7 +169,6 @@ def has_valid_mid_bend_axis(root, mid, end):
     y_dot = abs(mid_y * plane_normal)
     z_dot = abs(mid_z * plane_normal)
 
-    # mid のローカルY軸またはZ軸と plane_normal がほぼ平行、またはほぼ真逆かどうか。
     return (
         y_dot >= 1.0 - Tolerance.AXIS_DOT
         or z_dot >= 1.0 - Tolerance.AXIS_DOT
@@ -180,7 +185,7 @@ def has_valid_straight_mid_orientation(root, mid):
     """
     root_y = transform.get_world_axis(root, XYZ.Y)
     root_z = transform.get_world_axis(root, XYZ.Z)
-    
+
     mid_y = transform.get_world_axis(mid, XYZ.Y)
     mid_z = transform.get_world_axis(mid, XYZ.Z)
 

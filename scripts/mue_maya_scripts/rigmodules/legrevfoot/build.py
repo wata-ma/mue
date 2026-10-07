@@ -9,7 +9,7 @@ import cymel.main as cm
 from . import controls as mue_legfoot_ctrls
 
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
-
+from ...validator import leg_foot as leg_foot_validator
 from ...rigutils import naming, joint_chain, hierarchy, control_rig, matrix
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
@@ -31,6 +31,8 @@ def main(
     """
     targets はroot, mid, end, ball
     """
+    leg_foot_validator.validate(targets, reverse_foot=True)
+
     if naming.is_left(targets[0].name()):
         module_name = "left_legRevFoot"
     elif naming.is_right(targets[0].name()):
