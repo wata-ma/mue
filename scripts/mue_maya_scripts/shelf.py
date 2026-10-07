@@ -125,5 +125,25 @@ control.reset_all_controls()
 """
     )
 
+    # -------------------------------------------------------------------------
+    # Match IK/FK
+    # -------------------------------------------------------------------------
+    match_btn_name = "MUE_MatchIkFk"
+
+    if cmds.shelfButton(match_btn_name, exists=True):
+        cmds.deleteUI(match_btn_name)
+
+    cmds.shelfButton(
+        match_btn_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Match Ik Fk",
+        image1="pythonFamily.png",
+        sourceType="python",
+        command="""
+import mue_maya_scripts.rigmodules.match as match
+match.ik_fk()
+"""
+    )
 
     cmds.saveAllShelves(shelf_top)
