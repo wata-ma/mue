@@ -10,7 +10,7 @@ from ...constants import PrimaryAxis, SecondaryAxis
 
 from ...rigutils import control_rig, hierarchy, joint_chain
 from ...rigutils import naming as mue_naming
-
+from ...validator import arm as arm_validator
 from ...riggimmicks import fkChain as mue_fk_chain
 from ...riggimmicks import constraint as mue_constraint
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
@@ -21,8 +21,13 @@ def main(
     targets,
     target_parent,
     primary_axis: PrimaryAxis,
-    secondary_axis: SecondaryAxis):
+    secondary_axis: SecondaryAxis
+):
     
+    infs = [control_rig.get_inf_target(target) for target in targets]
+    control_rig.sync_rig_skeleton(infs, targets)
+    arm_validator.validate(infs)
+
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_arm"
     elif mue_naming.is_right(targets[0].name()):

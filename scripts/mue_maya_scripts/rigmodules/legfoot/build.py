@@ -25,7 +25,10 @@ def main(
     """
     targets はroot, mid, end, ball
     """
-    leg_foot_validator.validate(targets, reverse_foot=False)
+    infs = [control_rig.get_inf_target(target) for target in targets]
+    control_rig.sync_rig_skeleton(infs, targets)
+    leg_foot_validator.validate(infs, reverse_foot=False)
+    # TODO sync
 
     if naming.is_left(targets[0].name()):
         module_name = "left_legFoot"

@@ -61,6 +61,13 @@ def build_rig_skeleton(
     control_rig.lock_and_hide_setup_SRT_attrs(top_node)
     #control_rig.lock_and_hide_setup_visibility_attr(top_node)
     cmds.parent(sk_rigs[0], top_node)
+
+    for rig, inf in zip(sk_rigs, sk_infs):
+        rig = cm.O(rig)
+        inf = cm.O(inf)
+        rig.addAttr(longName="influenceJoint", type="string")
+        rig.influenceJoint.set(inf.name())
+
     if not connect_to_inf:
         return sk_rigs
     for rig, inf in zip(sk_rigs, sk_infs):

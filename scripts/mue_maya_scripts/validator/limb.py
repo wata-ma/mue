@@ -25,20 +25,24 @@ def validate(root, mid, end):
     # ---------------------------------------------------------
     # rotate
     # ---------------------------------------------------------
+    rotation_tolerance = Tolerance.POSITION
+    tolerance_text = utils.format_values((rotation_tolerance,))
     for node in (root, mid, end):
         rotate = cmds.getAttr(f"{node}.rotate")[0]
-        if not all(_is_zero(value) for value in rotate):
-            rotate_text = utils.format_values(rotate)
-            errors.append(
-                f"{node}: Rotate must be (0, 0, 0). "
-                f"Current: ({rotate_text})"
-            )
+        for axis, value in zip(("X", "Y", "Z"), rotate):
+            if not _is_zero(value, tolerance=rotation_tolerance):
+                value_text = utils.format_values((value,))
+                errors.append(
+                    f"{node}: Rotate{axis} must be within "
+                    f"±{tolerance_text} of 0. "
+                    f"Current: {value_text}"
+                )
 
     mid_jox = mid.jointOrientX.get()
     if not _is_zero(mid_jox):
         errors.append(
             f"{mid.name()}: JointOrientX must be 0. "
-            f"Current: {utils.format_values(math.degrees(mid_jox))}"
+            f"Current: {utils.format_values((math.degrees(mid_jox),))}"
         )
 
     # ---------------------------------------------------------
@@ -63,13 +67,13 @@ def validate(root, mid, end):
         if not _is_zero(ty):
             errors.append(
                 f"{node}: TranslateY must be 0. "
-                f"Current: {utils.format_values(ty)}"
+                f"Current: {utils.format_values((ty,))}"
             )
 
         if not _is_zero(tz):
             errors.append(
                 f"{node}: TranslateZ must be 0. "
-                f"Current: {utils.format_values(tz)}"
+                f"Current: {utils.format_values((tz,))}"
             )
 
     # ---------------------------------------------------------
