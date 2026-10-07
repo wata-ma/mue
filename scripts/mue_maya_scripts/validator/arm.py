@@ -7,6 +7,5 @@ def validate(targets):
         targets (_type_): root, mid, end
     """
     
-    error_ls = limb.validate(*targets)
-
-    print(error_ls)
+    
+    return limb.validate(*targets)

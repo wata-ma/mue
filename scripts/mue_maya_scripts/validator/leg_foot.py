@@ -2,7 +2,7 @@ import math
 
 from . import limb
 
-def validate(targets):
+def validate(targets, reverse_foot=False):
     """_summary_
     LegFoot, LegRevFoot 共通。
     Args:
@@ -10,9 +10,11 @@ def validate(targets):
     """
     
     error_ls = limb.validate(*targets[0:-1])
-    
-    b = _is_valid_rotation(targets[0].matrix.get().asE().asD())
-    print(error_ls, b)
+    if reverse_foot:
+        b = _is_valid_rotation(targets[0].matrix.get().asE().asD())
+    else:
+        b = None
+    return error_ls + [b]
 
 
 def _is_multiple_of_90(angle, tolerance=1e-4):

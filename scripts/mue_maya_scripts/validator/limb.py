@@ -89,15 +89,17 @@ def validate(root, mid, end):
     # ---------------------------------------------------------
     # primary axis
     # ---------------------------------------------------------
-    if (not joint_chain.is_axis_pointing_to_child(root, mid) or
-        not joint_chain.is_axis_pointing_away_from_child(root, mid)):
+    if not (joint_chain.is_axis_pointing_to_child(root, mid) or
+            joint_chain.is_axis_pointing_away_from_child(root, mid)):
         errors.append(
             f"{root}: Local X axis must point toward "
             f"{mid}, or exactly opposite."
         )
 
-    if (not joint_chain.is_axis_pointing_to_child(mid, end) or
-        not joint_chain.is_axis_pointing_away_from_child(mid, end)):
+    if not (
+        joint_chain.is_axis_pointing_to_child(mid, end)
+        or joint_chain.is_axis_pointing_away_from_child(mid, end)
+    ):
         errors.append(
             f"{mid}: Local X axis must point toward "
             f"{end}, or exactly opposite."
