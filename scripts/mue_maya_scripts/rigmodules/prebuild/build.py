@@ -5,29 +5,6 @@ import cymel.main as cm
 from ...rigutils import attribute, transform, control_rig
 from ...validator import skeleton as skeleton_validator
 
-def validate_root_scale_inheritance(inf_root):
-    if cmds.nodeType(inf_root) != "joint":
-        return
-
-    child_joints = cmds.listRelatives(
-        inf_root,
-        children=True,
-        type="joint",
-    ) or []
-
-    invalid_joints = []
-
-    for joint in child_joints:
-        if cmds.getAttr(joint + ".segmentScaleCompensate"):
-            invalid_joints.append(joint)
-
-    if invalid_joints:
-        raise RuntimeError(
-            "MUE Rig requires segmentScaleCompensate to be disabled "
-            "on joints directly below a joint-type skeleton root.\n"
-            "Invalid joints: {}".format(", ".join(invalid_joints))
-        )
-
 
 def build_rig_skeleton(
     inf_root: str,
@@ -36,7 +13,6 @@ def build_rig_skeleton(
     connect_to_inf=False
 ):
     skeleton_validator.validate(inf_root)
-    validate_root_scale_inheritance(inf_root)
 
     sk_infs = []
     POSTPROCESS_ATTR = "postprocess"
