@@ -82,7 +82,7 @@ def main(
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
-    ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent, secondary_axis, module_name)
+    ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent, primary_axis, secondary_axis, module_name)
 
     ctrl_ik_root = ctrls_ik[0]
     ctrl_ik_root.addAttr(longName="moduleTarget", type="string", keyable=True)
@@ -127,6 +127,7 @@ def main(
         target_parent.name(),
         end_ctrl.name(),
         control_shape_name,
+        primary_axis,
         secondary_axis
     )
     # 
@@ -156,6 +157,7 @@ class ArmSettings:
     parent_target: str = "parentTarget"
     end_control: str = "endControl"
     fk_control_shape_name: str = "fkControlShapeName"
+    primary_axis: str = "primaryAxis"
     secondary_axis: str = "secondaryAxis"
         
 
@@ -174,11 +176,13 @@ class ArmSettings:
         parent_target,
         end_control,
         fk_control_shape_name,
+        primary_axis: PrimaryAxis,
         secondary_axis: SecondaryAxis):
         
         fk_controls =  ",".join(fk_controls)
         ik_controls =  ",".join(ik_controls)
         controlled_target = ",".join(controlled_target)
+        primary_axis = primary_axis.value
         secondary_axis = secondary_axis.value
     
         arg_values = list(locals().values())[2:]

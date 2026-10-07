@@ -4,7 +4,7 @@ from maya import cmds
 import cymel.main as cm
 
 from ... rigutils import joint_chain
-from ...constants import SecondaryAxis
+from ...constants import PrimaryAxis, SecondaryAxis
 
 
 
@@ -39,8 +39,9 @@ def fk_to_ik(ctrl_fk):
     # -------------------------------------------------------------------------
     # Pole vector position
     # -------------------------------------------------------------------------
+    primary_axis = PrimaryAxis(int(target_end.primaryAxis.get()))
     sec_axis = SecondaryAxis(int(target_end.secondaryAxis.get()))
-    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end, sec_axis)
+    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end, primary_axis, sec_axis)
     cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))    
 
     

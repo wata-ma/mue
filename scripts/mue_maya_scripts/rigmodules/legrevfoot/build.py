@@ -92,7 +92,7 @@ def main(
     cmds.parent(targets_ik[0], setup_grp)
 
     # Create ik controls.
-    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target, secondary_axis, module_name)
+    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[0:3], parent_target, primary_axis, secondary_axis, module_name)
     ctrls_ik_foot_sdk = mue_legfoot_ctrls.create_ik_foot_sdk(
         targets[-1],
         target_toe,
@@ -182,6 +182,7 @@ def main(
         parent_target.name(),
         ctrls_fk[-1].name(),
         fk_control_shape_name,
+        primary_axis,
         secondary_axis
     )
 
@@ -215,6 +216,7 @@ class LegFootSettings:
     parent_target: str = "parentTarget"
     end_control: str = "endControl"
     fk_control_shape_name: str = "fkControlShapeName"
+    primary_axis: str = "primaryAxis"
     secondary_axis: str = "secondaryAxis"
         
 
@@ -237,12 +239,14 @@ class LegFootSettings:
         parent_target,
         end_control,
         fk_control_shape_name,
+        primary_axis: PrimaryAxis,
         secondary_axis: SecondaryAxis):
 
         fk_controls =  ",".join(fk_controls)
         ik_controls =  ",".join(ik_controls)
         ball_rotate_axis = str(ball_rotate_axis.value)
         controlled_target = ",".join(controlled_target)
+        primary_axis = primary_axis.value
         secondary_axis = secondary_axis.value
         
         arg_values = list(locals().values())[2:]

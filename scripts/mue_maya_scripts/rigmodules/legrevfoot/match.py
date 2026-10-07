@@ -8,7 +8,7 @@ import cymel.main as cm
 
 
 from ...import utils
-from ...constants import XYZ, SecondaryAxis
+from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ... rigutils import joint_chain
 from ... rigutils.sdk import main as sdk
 
@@ -62,8 +62,9 @@ def fk_to_ik(ctrl_fk):
     # Pole vector position
     # -------------------------------------------------------------------------
     ctrl_ik_root.plug("fk").set(1)
+    pri_axis = PrimaryAxis(int(target_ball.primaryAxis.get()))
     sec_axis = SecondaryAxis(int(target_ball.secondaryAxis.get()))
-    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end, sec_axis)
+    pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end, pri_axis, sec_axis)
     cmds.xform(ctrl_ik_pv, worldSpace=True, translation=(pv_pos.x, pv_pos.y, pv_pos.z))    
     
     # -------------------------------------------------------------------------
