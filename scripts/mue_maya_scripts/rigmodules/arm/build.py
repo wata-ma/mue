@@ -103,7 +103,6 @@ def main(
     # -------------------------------------------------------------------------
     control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
-    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = ArmSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
