@@ -61,6 +61,9 @@ def main(inf_root):
     cmds.createNode("transform", name="control_rig")
     cmds.parent(ctrl_root, "control_rig")
     rig_root_parent = cmds.listRelatives(rig_root, parent=True) or []
+    if rig_root_parent:
+        if not rig_root_parent[0] == "control_rig":
+            cmds.parent(rig_root, "control_rig")    
     if not rig_root_parent:
         cmds.parent(rig_root, "control_rig")
     settings = RootSettings()
