@@ -18,16 +18,16 @@ from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
 
 
 def main(
-    targets,
-    target_parent,
-    primary_axis: PrimaryAxis,
-    secondary_axis: SecondaryAxis
+    infs,
+    inf_parent,
+    primary_axis,
+    secondary_axis,
 ):
-    
-    infs = [control_rig.get_inf_target(target) for target in targets]
-    control_rig.sync_rig_skeleton(infs, targets)
     arm_validator.validate(infs)
 
+    targets = control_rig.get_or_create_rig_chain(infs)
+    control_rig.sync_rig_skeleton(infs, targets)
+    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_arm"
     elif mue_naming.is_right(targets[0].name()):

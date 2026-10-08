@@ -7,11 +7,14 @@ from typing import Union
 import maya.cmds as cmds
 import cymel.main as cm
 
+from ...rigutils import control_rig
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
 
 
-def main(inf_grp):
+def main(inf_root):
+    rig_root = control_rig.get_or_create_rig_joint(inf_root, inf_root=inf_root)
+    
     ctrls_root = mue_ctrl.create_controls_root()
     ctrl_root = ctrls_root[0]
     ctrl_global = ctrls_root[1]
@@ -29,19 +32,19 @@ def main(inf_grp):
         ctrl_local, shape, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), world_axis=False)
     
     mm = cm.O(cmds.createNode("multMatrix"))
-    root_rot_mat = (cm.M(inf_grp.worldMatrix.get()).asE()).asM()
+    root_rot_mat = (cm.M(rig_root.worldMatrix.get()).asE()).asM()
     mm.matrixIn[0].set(root_rot_mat)
     ctrl_local.worldMatrix.connectTo(mm.matrixIn[1])
     
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.matrixSum.connectTo(dm.inputMatrix)
-    dm.otx.connectTo(inf_grp.tx)
-    dm.oty.connectTo(inf_grp.ty)
-    dm.otz.connectTo(inf_grp.tz)
+    dm.otx.connectTo(rig_root.tx)
+    dm.oty.connectTo(rig_root.ty)
+    dm.otz.connectTo(rig_root.tz)
 
-    dm.orx.connectTo(inf_grp.rx)
-    dm.ory.connectTo(inf_grp.ry)
-    dm.orz.connectTo(inf_grp.rz)
+    dm.orx.connectTo(rig_root.rx)
+    dm.ory.connectTo(rig_root.ry)
+    dm.orz.connectTo(rig_root.rz)
 
     # scale
     md = cm.O(cmds.createNode("multiplyDivide"))
@@ -52,19 +55,21 @@ def main(inf_grp):
     md.output.connectTo(md1.input1)
     ctrl_local.s.connectTo(md1.input2)
 
-    md1.ox.connectTo(inf_grp.sx)
-    md1.oy.connectTo(inf_grp.sy)
-    md1.oz.connectTo(inf_grp.sz)
-    
+    md1.ox.connectTo(rig_root.sx)
+    md1.oy.connectTo(rig_root.sy)
+    md1.oz.connectTo(rig_root.sz)
+    cmds.createNode("transform", name="control_rig")
     cmds.parent(ctrl_root, "control_rig")
-
+    rig_root_parent = cmds.listRelatives(rig_root, parent=True) or []
+    if not rig_root_parent:
+        cmds.parent(rig_root, "control_rig")
     settings = RootSettings()
     settings.build_data(
-        target=inf_grp,
+        target=rig_root,
         rig_module="root",
         module_name="root",
         controls = [ctrl_root.name(), ctrl_global.name(), ctrl_local.name()],
-        controlled_target = inf_grp.name(),
+        controlled_target = rig_root.name(),
         end_control=ctrl_local.name(),
         control_shape_name=shape)
 

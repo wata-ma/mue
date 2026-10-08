@@ -1,6 +1,127 @@
+from maya import cmds
+
 import cymel.main as cm
 
-from maya import cmds
+from . import transform
+
+
+INFLUENCE_JOINT_ATTR = "influenceJoint"
+
+
+def get_rig_joint(inf_joint):
+    inf_joint = str(inf_joint)
+
+    for rig_joint in cmds.ls() or []:
+        if not cmds.attributeQuery(
+            INFLUENCE_JOINT_ATTR,
+            node=rig_joint,
+            exists=True,
+        ):
+            continue
+
+        if cmds.getAttr(
+            f"{rig_joint}.{INFLUENCE_JOINT_ATTR}"
+        ) == inf_joint:
+            return cm.O(rig_joint)
+
+    return None
+
+
+def get_or_create_rig_chain(inf_joints, suffix="_rig"):
+    return [get_or_create_rig_joint(inf_jnt, suffix) for inf_jnt in inf_joints]
+
+
+def get_or_create_rig_joint(
+    inf_joint,
+    suffix="_rig",
+    inf_root=None,
+):
+    inf_joint = cm.O(inf_joint)
+
+    rig_joint = get_rig_joint(inf_joint)
+
+    # root_inf に到達したら、それより上は見ない
+    is_root = inf_root and inf_joint == cm.O(inf_root)
+
+    rig_parent = None
+
+    if not is_root:
+        inf_parent = _get_parent(inf_joint)
+
+        if inf_parent:
+            rig_parent = get_or_create_rig_joint(
+                inf_parent,
+                suffix=suffix,
+                inf_root=inf_root,
+            )
+
+    if not rig_joint:
+        rig_joint = _create_rig_joint(
+            inf_joint,
+            suffix=suffix,
+        )
+
+    if rig_parent:
+        _parent_rig_joint(
+            rig_joint,
+            rig_parent,
+        )
+
+    return rig_joint
+
+def _parent_rig_joint(rig_joint, rig_parent):
+    rig_joint = cm.O(rig_joint)
+    rig_parent = cm.O(rig_parent)
+
+    current_parent = cmds.listRelatives(
+        rig_joint,
+        parent=True,
+    )
+
+    if current_parent:
+        current_parent = cm.O(current_parent[0])
+
+        if current_parent == rig_parent:
+            return
+
+    cmds.parent(
+        rig_joint,
+        rig_parent
+    )
+
+
+def _get_parent(inf_node):
+    parent = cmds.listRelatives(
+        inf_node,
+        parent=True,
+    )
+
+    if not parent:
+        return None
+
+    return cm.O(parent[0])
+
+
+def _create_rig_joint(inf_joint, suffix="_rig"):
+    inf_joint = cm.O(inf_joint)
+
+    rig_joint_name = inf_joint.name().rsplit(":", 1)[-1] + suffix
+
+    rig_joint = transform.duplicate(
+        inf_joint,
+        rig_joint_name,
+    )
+
+    rig_joint.addAttr(
+        longName=INFLUENCE_JOINT_ATTR,
+        type="string",
+    )
+
+    rig_joint.plug(INFLUENCE_JOINT_ATTR).set(
+        inf_joint.name()
+    )
+
+    return rig_joint
 
 
 def get_inf_target(rig_target):

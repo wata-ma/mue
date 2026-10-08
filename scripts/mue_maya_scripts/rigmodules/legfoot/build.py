@@ -18,17 +18,17 @@ from ...riggimmicks import constraint as mue_constraint
 
 
 def main(
-    targets,
-    parent_target,
+    infs,
+    inf_parent,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis):
     """
     targets はroot, mid, end, ball
     """
-    infs = [control_rig.get_inf_target(target) for target in targets]
-    control_rig.sync_rig_skeleton(infs, targets)
     leg_foot_validator.validate(infs, reverse_foot=False)
-    # TODO sync
+    targets = control_rig.get_or_create_rig_chain(infs)
+    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    control_rig.sync_rig_skeleton(infs, targets)
 
     if naming.is_left(targets[0].name()):
         module_name = "left_legFoot"
@@ -40,8 +40,8 @@ def main(
     # Setup group
     #--------------------------------------------------------------------------
     setup_grp = cm.O(cmds.createNode("transform", name=module_name + "_setup_grp"))
-    cmds.matchTransform(setup_grp, parent_target)
-    rig_root = hierarchy.find_top_parent(parent_target)
+    cmds.matchTransform(setup_grp, target_parent)
+    rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
     #--------------------------------------------------------------------------
     # Identity node
@@ -57,14 +57,14 @@ def main(
     targets_fk = _duplicate_joint_chain(targets[:-1], "_fk")
     cmds.parent(targets_fk[0], setup_grp)
 
-    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[:-1], parent_target)
+    ctrls_fk = mue_legfoot_ctrls.create_fk(*targets[:-1], target_parent)
     fk_control_shape_name = "octagon"
     mue_legfoot_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name=fk_control_shape_name)
     mue_legfoot_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_legfoot_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     # Root
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(parent_target)
-    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(target_parent)
+    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], target_parent)
     mue_fk_chain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
     # Mid
     attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[0])
@@ -84,7 +84,7 @@ def main(
     cmds.parent(targets_ik[0], setup_grp)
 
     # Create ik controls.
-    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[:-1], parent_target, primary_axis, secondary_axis, module_name)
+    ctrls_ik = mue_legfoot_ctrls.create_ik(*targets[:-1], target_parent, primary_axis, secondary_axis, module_name)
 
 
     ctrls_ik_all = ctrls_ik
@@ -156,7 +156,7 @@ def main(
         ctrl_ball.name(),
         parent_control,
         [jnt.name() for jnt in targets],
-        parent_target.name(),
+        target_parent.name(),
         ctrls_fk[-1].name(),
         fk_control_shape_name,
         primary_axis,

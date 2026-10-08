@@ -74,16 +74,18 @@ def apply_space_node(transform, node_type, name):
 
 
 def duplicate(transform: str, name: str):
-    """transformのシェイプを除く子階層を無視して複製"""
-    
+    """子階層を含めず、指定ノードだけを複製する。"""
+
     if cmds.objExists(name):
         return
-    # transformがシェイプを持っていてもduplicatedNodesには含まれない
-    duplicatedNodes = cmds.duplicate(transform, name=name, renameChildren=True)
-    if len(duplicatedNodes) == 1:
-        return cm.O(duplicatedNodes[0])
-    cmds.delete(duplicatedNodes[1:])
-    return cm.O(duplicatedNodes[0])
+
+    duplicated = cmds.duplicate(
+        transform,
+        name=name,
+        parentOnly=True,
+    )[0]
+
+    return cm.O(duplicated)
 
 
 def create_transform_curve_text(nodeName, text="Hello Maya!!"):
