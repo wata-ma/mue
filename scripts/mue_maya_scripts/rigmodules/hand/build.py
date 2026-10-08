@@ -19,7 +19,8 @@ from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
 
 
 
-def main(fingers_root, target_parent):
+def main(fingers_root, inf_parent):
+    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
     sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(fingers_root[0], target_parent)
     sdk_driver_ctrl.t.lock()
@@ -71,6 +72,7 @@ def main(fingers_root, target_parent):
         descendents = cmds.listRelatives(
             finger_root, allDescendents=True, type="joint")[::-1]
         finger_joints_ = [finger_root.name()] + descendents
+        finger_joints_ = control_rig.get_or_create_rig_chain(finger_joints_)
         finger_joints = [cm.nt.Joint(target) for target in finger_joints_]
         finger_joints_ls.append(finger_joints)
         targets_sdk = mue_target.duplicate_target_chain(finger_root.name())
