@@ -28,7 +28,7 @@ def main(
     leg_foot_validator.validate(infs, reverse_foot=False)
     targets = control_rig.get_or_create_rig_chain(infs)
     target_parent = control_rig.get_or_create_rig_joint(inf_parent)
-    control_rig.sync_rig_skeleton(infs, targets)
+    control_rig.sync_rig_skeleton(targets)
 
     if naming.is_left(targets[0].name()):
         module_name = "left_legFoot"

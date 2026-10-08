@@ -128,7 +128,7 @@ def get_inf_target(rig_target):
     return cm.O(rig_target.plug("influenceJoint").get())
 
 
-def sync_rig_skeleton(inf_joints, rig_joints):
+def sync_rig_skeleton(rig_joints):
     """
     インフルエンス側のローカル属性をリグ側へ同期する。
 
@@ -141,10 +141,7 @@ def sync_rig_skeleton(inf_joints, rig_joints):
         対応する親の座標系と、inverseScale の接続構成が揃っている。
         階層の追加・削除・親変更は扱わない。
     """
-    if len(inf_joints) != len(rig_joints):
-        raise ValueError(
-            "Influence and rig joint counts must match."
-        )
+
 
     attributes = [
         "rotateOrder",
@@ -165,10 +162,9 @@ def sync_rig_skeleton(inf_joints, rig_joints):
     updates = []
 
     # 全ジョイントの値を取得し、書き込み可能か確認する。
-    for inf_joint, rig_joint in zip(inf_joints, rig_joints):
-        inf_joint = str(inf_joint)
+    for rig_joint in rig_joints:
         rig_joint = str(rig_joint)
-
+        inf_joint = cmds.getAttr(rig_joint + ".influenceJoint")
         valid_pair = True
 
         for node in (inf_joint, rig_joint):

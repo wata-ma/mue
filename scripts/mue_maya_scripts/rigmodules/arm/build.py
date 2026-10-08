@@ -24,10 +24,9 @@ def main(
     secondary_axis,
 ):
     arm_validator.validate(infs)
-
     targets = control_rig.get_or_create_rig_chain(infs)
-    control_rig.sync_rig_skeleton(infs, targets)
     target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    control_rig.sync_rig_skeleton(targets)
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_arm"
     elif mue_naming.is_right(targets[0].name()):
