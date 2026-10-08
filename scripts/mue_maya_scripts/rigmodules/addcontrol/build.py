@@ -22,11 +22,13 @@ def attr_out_scale_mat_target_parent(parent_target) -> cm.Plug:
 
 def main(
     module_name,
-    target,
-    parent_target,
+    inf,
+    inf_parent,
     shape_size=(1, 1, 1),
-    shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE):
-
+    shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE
+):
+    target = control_rig.get_or_create_rig_joint(inf)    
+    parent_target = control_rig.get_or_create_rig_joint(inf_parent)
     ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", parent_target)
     ctrl_shape.apply_to_control(ctrl_, shape_name.value, scale=shape_size)
     constrain_S(ctrl_, target, parent_target)
