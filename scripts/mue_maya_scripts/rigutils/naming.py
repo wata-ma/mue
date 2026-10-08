@@ -100,7 +100,6 @@ def _find_side_token(node_name: str):
         result_start = start
         result_end = end
 
-        # 区切りの "_" は結果に含める
         if prev_char == "_":
             result_start -= 1
 
@@ -109,22 +108,37 @@ def _find_side_token(node_name: str):
 
         matches.append(node_name[result_start:result_end])
 
-    # l_ / _l_ / L_ / _L_
-    # right 側も同様に r / R を許可
+    # l_ / _l_ / _l / L_ / _L_ / _L
+    # r / R も同様
     for match in re.finditer(r"[lLrR]", node_name):
         start, end = match.span()
 
         prev_char = node_name[start - 1] if start > 0 else ""
         next_char = node_name[end] if end < len(node_name) else ""
 
-        if next_char != "_":
+        # 左側は文字列先頭か "_"
+        valid_prev = (
+            start == 0
+            or prev_char == "_"
+        )
+
+        # 右側は文字列末尾か "_"
+        valid_next = (
+            end == len(node_name)
+            or next_char == "_"
+        )
+
+        if not valid_prev or not valid_next:
             continue
 
-        if start != 0 and prev_char != "_":
-            continue
+        result_start = start
+        result_end = end
 
-        result_start = start - 1 if prev_char == "_" else start
-        result_end = end + 1
+        if prev_char == "_":
+            result_start -= 1
+
+        if next_char == "_":
+            result_end += 1
 
         matches.append(node_name[result_start:result_end])
 
