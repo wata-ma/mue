@@ -174,15 +174,67 @@ def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
     return cm.O(ctrl_left_dup_shape.rename(result_nurbs_curve))
 
 
-def _duplicate_shape(transform_curve: str, suffix = "DUPShape"):
+def _duplicate_shape(transform_curve: str, suffix="DUPShape"):
     dup_transform_curve = transform_curve + "_DUP"
-    transform.duplicate(transform_curve, dup_transform_curve)
-    dup_nurbs_curve = cmds.listRelatives(dup_transform_curve, shapes=True, children=True)[0]
-    cmds.parent(dup_nurbs_curve, transform_curve, shape=True, relative=True)
-    result_nurbs_curve = dup_nurbs_curve.replace("_DUP", suffix)
-    cmds.rename(dup_nurbs_curve, result_nurbs_curve)
+
+    duplicate(
+        transform_curve,
+        dup_transform_curve,
+    )
+
+    dup_nurbs_curve = cmds.listRelatives(
+        dup_transform_curve,
+        shapes=True,
+        children=True,
+    )[0]
+
+    cmds.parent(
+        dup_nurbs_curve,
+        transform_curve,
+        shape=True,
+        relative=True,
+    )
+
+    result_nurbs_curve = dup_nurbs_curve.replace(
+        "_DUP",
+        suffix,
+    )
+
+    result_nurbs_curve = cmds.rename(
+        dup_nurbs_curve,
+        result_nurbs_curve,
+    )
+
     transform.delete(dup_transform_curve)
+
     return result_nurbs_curve
+
+
+def duplicate(transform_curve: str, name: str):
+    """
+    TransformとそのShapeを複製する。
+    子Transform階層は複製しない。
+    """
+    if cmds.objExists(name):
+        return
+
+    duplicated = cmds.duplicate(
+        transform_curve,
+        name=name,
+        renameChildren=True,
+    )[0]
+
+    children = cmds.listRelatives(
+        duplicated,
+        children=True,
+        fullPath=True,
+    ) or []
+
+    for child in children:
+        if cmds.nodeType(child) in ("transform", "joint"):
+            cmds.delete(child)
+
+    return cm.O(duplicated)
 
 
 def import_from_json(curve_info_json):
