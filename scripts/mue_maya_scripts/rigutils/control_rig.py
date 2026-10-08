@@ -6,6 +6,190 @@ from . import transform
 
 
 INFLUENCE_JOINT_ATTR = "influenceJoint"
+RIG_ROOT_NAME = "rig_root"
+
+
+def connect_rig_to_influences(rig_root):
+    _validate_rig_root(rig_root)
+
+    rig_nodes = _get_mapped_rig_nodes(rig_root)
+
+    errors = []
+    connections = []
+
+    for rig_node in rig_nodes:
+        inf_node = get_inf_target(cm.O(rig_node)).name()
+
+        if not cmds.objExists(inf_node):
+            errors.append(
+                f"{rig_node}: Influence node does not exist: {inf_node}"
+            )
+            continue
+
+        for attr in ("translate", "rotate", "scale"):
+            for axis in ("X", "Y", "Z"):
+                source = f"{rig_node}.{attr}{axis}"
+                destination = f"{inf_node}.{attr}{axis}"
+
+                if cmds.isConnected(source, destination):
+                    continue
+
+                input_plugs = cmds.listConnections(
+                    destination,
+                    source=True,
+                    destination=False,
+                    plugs=True,
+                ) or []
+
+                if input_plugs:
+                    errors.append(
+                        f"{destination}: Already driven by {input_plugs[0]}."
+                    )
+                    continue
+
+                connections.append(
+                    (source, destination)
+                )
+
+    if errors:
+        raise ValueError(
+            "Cannot connect Rig Skeleton to Influence Skeleton:\n"
+            + "\n".join(errors)
+        )
+
+    cmds.undoInfo(
+        openChunk=True,
+        chunkName="connect_rig_to_influences",
+    )
+    try:
+        for source, destination in connections:
+            cmds.connectAttr(
+                source,
+                destination,
+            )
+    finally:
+        cmds.undoInfo(closeChunk=True)
+
+
+def disconnect_rig_from_influences(rig_root):
+    _validate_rig_root(rig_root)
+
+    rig_nodes = _get_mapped_rig_nodes(rig_root)
+
+    connections = []
+
+    for rig_node in rig_nodes:
+        inf_node = get_inf_target(cm.O(rig_node)).name()
+
+        if not cmds.objExists(inf_node):
+            continue
+
+        for attr in ("translate", "rotate", "scale"):
+            for axis in ("X", "Y", "Z"):
+                source = f"{rig_node}.{attr}{axis}"
+                destination = f"{inf_node}.{attr}{axis}"
+
+                if not cmds.isConnected(
+                    source,
+                    destination,
+                ):
+                    continue
+
+                connections.append(
+                    (source, destination)
+                )
+
+    cmds.undoInfo(
+        openChunk=True,
+        chunkName="disconnect_rig_from_influences",
+    )
+    try:
+        for source, destination in connections:
+            cmds.disconnectAttr(
+                source,
+                destination,
+            )
+    finally:
+        cmds.undoInfo(closeChunk=True)
+
+
+def connect_selected_rig_to_influences():
+    selection = cmds.ls(
+        selection=True,
+        long=True,
+    )
+
+    if len(selection) != 1:
+        raise ValueError("Select rig_root.")
+
+    connect_rig_to_influences(
+        selection[0]
+    )
+
+
+def disconnect_selected_rig_from_influences():
+    selection = cmds.ls(
+        selection=True,
+        long=True,
+    )
+
+    if len(selection) != 1:
+        raise ValueError("Select rig_root.")
+
+    disconnect_rig_from_influences(
+        selection[0]
+    )
+
+
+def _validate_rig_root(rig_root):
+    rig_root = str(rig_root)
+
+    if not cmds.objExists(rig_root):
+        raise ValueError("Select rig_root.")
+
+    short_name = rig_root.rsplit("|", 1)[-1]
+    short_name = short_name.rsplit(":", 1)[-1]
+
+    if short_name != RIG_ROOT_NAME:
+        raise ValueError("Select rig_root.")
+
+    if not cmds.attributeQuery(
+        "rigModule",
+        node=rig_root,
+        exists=True,
+    ):
+        raise ValueError("Select rig_root.")
+
+    if cmds.getAttr(
+        rig_root + ".rigModule"
+    ) != "root":
+        raise ValueError("Select rig_root.")
+
+
+def _get_mapped_rig_nodes(rig_root):
+    rig_nodes = cmds.listRelatives(
+        rig_root,
+        allDescendents=True,
+        fullPath=True,
+    ) or []
+
+    rig_nodes.append(
+        cmds.ls(rig_root, long=True)[0]
+    )
+
+    result = []
+
+    for rig_node in rig_nodes:
+        if not cmds.attributeQuery(
+            INFLUENCE_JOINT_ATTR,
+            node=rig_node,
+            exists=True,
+        ):
+            continue
+
+        result.append(rig_node)
+
+    return result
 
 
 def get_rig_joint(inf_joint):
