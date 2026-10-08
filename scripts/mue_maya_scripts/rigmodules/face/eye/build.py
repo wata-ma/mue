@@ -3,12 +3,12 @@ from dataclasses import dataclass, fields
 from maya import cmds
 
 import cymel.main as cm
-
+from ... import utils as rig_module_utils
 from .... import control as mue_ctrl
 from .... import control_shape as control_shape
 from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
-from ....rigutils import hierarchy, control_rig
+from ....rigutils import hierarchy, rig_skeleton
 from ....rigutils import transform as transform
 from ....rigutils import naming as mue_naming
 
@@ -18,9 +18,9 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
     # TODO: (fix): main_ctrl 見づらい。
-    target_eyeball = control_rig.prepare_rig_joint(inf_eyeball)
-    targets = control_rig.prepare_rig_joints(infs)
-    target_parent = control_rig.get_or_create_rig_joint(parent_inf)
+    target_eyeball = rig_skeleton.prepare_rig_joint(inf_eyeball)
+    targets = rig_skeleton.prepare_rig_joints(infs)
+    target_parent = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_eye"
     elif mue_naming.is_right(targets[0].name()):
@@ -87,8 +87,8 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
-    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = Settings()
     parent_module_target = hierarchy.find_parent_with_attr(
         target_eyeball.name(),
@@ -113,7 +113,7 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     )
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, main_ctrl.name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, main_ctrl.name())
 
 
 @dataclass

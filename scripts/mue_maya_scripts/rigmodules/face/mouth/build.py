@@ -6,9 +6,10 @@ import maya.api.OpenMaya as om
 
 import cymel.main as cm
 
+from ... import utils as rig_module_utils
 from .... import control
 from .... import control_shape
-from ....rigutils import transform, hierarchy, control_rig
+from ....rigutils import transform, hierarchy, rig_skeleton
 from ....rigutils import naming as mue_naming
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
@@ -42,14 +43,14 @@ def main(
     """
     up_infs_right = [cm.O(mue_naming.swap_side(inf.name())) for inf in up_infs_left]
     bottom_infs_right = [cm.O(mue_naming.swap_side(inf.name())) for inf in bottom_infs_left]
-    target_up_top = control_rig.prepare_rig_joint(up_inf_top)
-    targets_up_l = control_rig.prepare_rig_joints(up_infs_left)
-    target_bottom_top = control_rig.prepare_rig_joint(bottom_inf_top)
-    targets_bottom_l = control_rig.prepare_rig_joints(bottom_infs_left)
-    targets_up_r = control_rig.prepare_rig_joints(up_infs_right)
-    targets_bottom_r = control_rig.prepare_rig_joints(bottom_infs_right)
-    target_jaw = control_rig.prepare_rig_joint(inf_jaw)
-    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    target_up_top = rig_skeleton.prepare_rig_joint(up_inf_top)
+    targets_up_l = rig_skeleton.prepare_rig_joints(up_infs_left)
+    target_bottom_top = rig_skeleton.prepare_rig_joint(bottom_inf_top)
+    targets_bottom_l = rig_skeleton.prepare_rig_joints(bottom_infs_left)
+    targets_up_r = rig_skeleton.prepare_rig_joints(up_infs_right)
+    targets_bottom_r = rig_skeleton.prepare_rig_joints(bottom_infs_right)
+    target_jaw = rig_skeleton.prepare_rig_joint(inf_jaw)
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
     rig_root = hierarchy.find_top_parent(target_parent)
@@ -433,8 +434,8 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
-    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = Settings()
     parent_module_target = hierarchy.find_parent_with_attr(target_jaw.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
@@ -454,7 +455,7 @@ def main(
         target_jaw.name(), "rigModule")
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, ctrl_jaw.name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, ctrl_jaw.name())
 
 def constrain_S(ctrl, target, target_parent):
     md = cm.O(cmds.createNode("multiplyDivide"))

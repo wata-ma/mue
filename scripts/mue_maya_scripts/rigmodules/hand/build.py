@@ -7,8 +7,9 @@ import cymel.main as cm
 import json
 
 from . import controls as mue_hand_ctrls
+from .. import utils as rig_module_utils
 from ...import control_shape
-from ...rigutils import hierarchy, control_rig
+from ...rigutils import hierarchy, rig_skeleton
 from ...rigutils import naming as mue_naming
 from ...rigutils import transform as mue_transform
 from ...rigutils.sdk import main as sdk
@@ -20,7 +21,7 @@ from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
 
 
 def main(fingers_root_inf, inf_parent):
-    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
     sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(fingers_root_inf[0], target_parent)
     sdk_driver_ctrl.t.lock()
@@ -75,7 +76,7 @@ def main(fingers_root_inf, inf_parent):
             type="joint"
         )[::-1]
         finger_chain_inf_ = [finger_root_inf.name()] + descendents
-        finger_chain_rig_ = control_rig.prepare_rig_joints(finger_chain_inf_)
+        finger_chain_rig_ = rig_skeleton.prepare_rig_joints(finger_chain_inf_)
         finger_chain_rig = [cm.nt.Joint(target) for target in finger_chain_rig_]
         finger_chains_ls.append(finger_chain_rig)
         finger_chain_sdk = mue_target.duplicate_target_chain(finger_root_inf.name())
@@ -132,8 +133,8 @@ def main(fingers_root_inf, inf_parent):
             module_target.name(), "rigModule")
         if not child_targets:
             pass
-        control_rig.update_child_rig_parent_controls(child_targets, end_ctrl.name())
-    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
+        rig_module_utils.update_child_rig_parent_controls(child_targets, end_ctrl.name())
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
 
 
 @dataclass
@@ -260,5 +261,5 @@ def _create_setup_grp(name, target_parent):
     cmds.matchTransform(setup_grp, target_parent)
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     return setup_grp

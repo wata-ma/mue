@@ -5,10 +5,10 @@ from maya import cmds
 import cymel.main as cm
 
 from . import controls as mue_arm_ctrls
-
+from .. import utils as rig_module_utils
 from ...constants import PrimaryAxis, SecondaryAxis
 
-from ...rigutils import control_rig, hierarchy, joint_chain
+from ...rigutils import hierarchy, joint_chain, rig_skeleton
 from ...rigutils import naming as mue_naming
 from ...validator import arm as arm_validator
 from ...riggimmicks import fkChain as mue_fk_chain
@@ -24,8 +24,8 @@ def main(
     secondary_axis,
 ):
     arm_validator.validate(infs)
-    targets = control_rig.prepare_rig_joints(infs)
-    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    targets = rig_skeleton.prepare_rig_joints(infs)
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_arm"
     elif mue_naming.is_right(targets[0].name()):
@@ -40,7 +40,7 @@ def main(
     cmds.matchTransform(setup_grp, target_parent)
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
 
     #--------------------------------------------------------------------------
     # Identity node
@@ -101,8 +101,8 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
-    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     settings = ArmSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
@@ -131,7 +131,7 @@ def main(
     child_targets = hierarchy.find_children_with_attr(module_target.name(), "rigModule")
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, end_ctrl.name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, end_ctrl.name())
 
 
 @dataclass

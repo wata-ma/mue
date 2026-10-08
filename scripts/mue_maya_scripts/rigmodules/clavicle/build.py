@@ -6,16 +6,16 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 from . import controls as mue_clavicle_ctrls
-from ...rigutils import hierarchy, control_rig
+from .. import utils as rig_module_utils
+from ...rigutils import hierarchy, rig_skeleton
 from ...rigutils import naming as mue_naming
 from ...riggimmicks import aim as mue_aim
 
 
 def main(inf_root, inf_end, inf_parent):
-    target_root = control_rig.prepare_rig_joint(inf_root)
-    target_end = control_rig.prepare_rig_joint(inf_end)
-    
-    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    target_root = rig_skeleton.prepare_rig_joint(inf_root)
+    target_end = rig_skeleton.prepare_rig_joint(inf_end)
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     
     if mue_naming.is_left(target_root.name()):
         module_name = "left_" + "clavicle"
@@ -59,7 +59,7 @@ def main(inf_root, inf_end, inf_parent):
     child_targets = hierarchy.find_children_with_attr(target_root.name(), "rigModule")
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, ctrl_root.name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, ctrl_root.name())
 
 
 @dataclass

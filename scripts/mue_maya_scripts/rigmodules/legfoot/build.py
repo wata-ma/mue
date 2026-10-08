@@ -7,9 +7,10 @@ import cymel.main as cm
 
 from . import controls as mue_legfoot_ctrls
 from ... import control
+from .. import utils as rig_module_utils
 from ...validator import leg_foot as leg_foot_validator
 from ...constants import PrimaryAxis, SecondaryAxis
-from ...rigutils import naming, joint_chain, hierarchy, control_rig
+from ...rigutils import naming, joint_chain, hierarchy, rig_skeleton
 from ...riggimmicks import fkChain as mue_fk_chain
 from ...riggimmicks import constraint as mue_constraint
 from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
@@ -26,8 +27,8 @@ def main(
     targets はroot, mid, end, ball
     """
     leg_foot_validator.validate(infs, reverse_foot=False)
-    targets = control_rig.prepare_rig_joints(infs)
-    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    targets = rig_skeleton.prepare_rig_joints(infs)
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     if naming.is_left(targets[0].name()):
         module_name = "left_legFoot"
@@ -136,8 +137,8 @@ def main(
     # Finalize
     # -------------------------------------------------------------------------
     mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
-    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = LegFootSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
@@ -165,7 +166,7 @@ def main(
     child_targets = hierarchy.find_children_with_attr(targets[-1].name(), "rigModule")
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, ctrls_fk[-1].name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, ctrls_fk[-1].name())
 
 
 @dataclass

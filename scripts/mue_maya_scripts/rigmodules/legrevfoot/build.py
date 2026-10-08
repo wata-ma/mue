@@ -7,10 +7,10 @@ import cymel.main as cm
 
 
 from . import controls as mue_legfoot_ctrls
-
+from .. import utils as rig_module_utils
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...validator import leg_foot as leg_foot_validator
-from ...rigutils import naming, joint_chain, hierarchy, control_rig, matrix
+from ...rigutils import naming, joint_chain, hierarchy, matrix, rig_skeleton
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 
@@ -32,8 +32,8 @@ def main(
     targets はroot, mid, end, ball
     """
     leg_foot_validator.validate(infs, reverse_foot=True)
-    targets = control_rig.prepare_rig_joints(infs)
-    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    targets = rig_skeleton.prepare_rig_joints(infs)
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     if naming.is_left(targets[0].name()):
         module_name = "left_legRevFoot"
@@ -156,8 +156,8 @@ def main(
     # Finalize
     # -------------------------------------------------------------------------
     mue_switch_ik_fk.build(ctrls_ik + [ctrl_ik_ball], ctrls_fk, targets_ik, targets_fk, targets)
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
-    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = LegFootSettings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
@@ -189,7 +189,7 @@ def main(
     child_targets = hierarchy.find_children_with_attr(targets[-1].name(), "rigModule")
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, ctrls_fk[-1].name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, ctrls_fk[-1].name())
 
 
 @dataclass

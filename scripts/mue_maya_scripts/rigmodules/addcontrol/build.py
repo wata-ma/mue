@@ -7,10 +7,11 @@ from typing import Union
 import maya.cmds as cmds
 
 import cymel.main as cm
+from .. import utils as rig_module_utils
 
 from ... import control as mue_ctrl
 from ... import control_shape as ctrl_shape
-from ...rigutils import hierarchy, control_rig
+from ...rigutils import hierarchy, rig_skeleton
 from ...rigutils import naming as mue_naming
 
 
@@ -27,8 +28,8 @@ def main(
     shape_size=(1, 1, 1),
     shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE
 ):
-    target = control_rig.prepare_rig_joint(inf)    
-    parent_target = control_rig.get_or_create_rig_joint(inf_parent)
+    target = rig_skeleton.prepare_rig_joint(inf)    
+    parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", parent_target)
     ctrl_shape.apply_to_control(ctrl_, shape_name.value, scale=shape_size)
@@ -60,7 +61,7 @@ def main(
         target.name(), "rigModule")
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, ctrl_.name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, ctrl_.name())
         
 @dataclass
 class AddControlSettings:

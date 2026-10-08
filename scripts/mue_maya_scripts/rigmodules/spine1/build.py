@@ -8,20 +8,21 @@ import cymel.main as cm
 
 from . import controls as mue_spine1_ctrls
 
+from .. import utils as rig_module_utils
 from ... import control as mue_ctrl
-from ...rigutils import joint_chain, hierarchy, control_rig
+from ...rigutils import joint_chain, hierarchy, rig_skeleton
 from ...rigutils import naming as mue_naming
 
-import mue_maya_scripts.riggimmicks.constraint as constraint
-import mue_maya_scripts.riggimmicks.stretchSplineIk as stretch_spline_ik
-import mue_maya_scripts.riggimmicks.target as mue_target
+from ...riggimmicks import constraint
+from ...riggimmicks import stretchSplineIk as stretch_spline_ik
+from ...riggimmicks import target as mue_target
 
 
 
 def main(infs, inf_parent):
 
-    targets = control_rig.prepare_rig_joints(infs)
-    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    targets = rig_skeleton.prepare_rig_joints(infs)
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_spine"
@@ -38,7 +39,7 @@ def main(infs, inf_parent):
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
 
     cmds.parent(root_ik_jnt, setup_grp)
     
@@ -146,7 +147,7 @@ def main(infs, inf_parent):
     child_targets = hierarchy.find_children_with_attr(module_target.name(), "rigModule")
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, end_ctrl.name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, end_ctrl.name())
 
 @dataclass
 class SpineSettings:

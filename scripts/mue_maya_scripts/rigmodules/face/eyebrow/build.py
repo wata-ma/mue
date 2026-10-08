@@ -3,11 +3,12 @@ from dataclasses import dataclass, fields
 from maya import cmds
 
 import cymel.main as cm
+from ... import utils as rig_module_utils
 
 from .... import control as mue_ctrl
 from .... import control_shape as control_shape
 
-from ....rigutils import hierarchy, control_rig
+from ....rigutils import hierarchy, rig_skeleton
 from ....rigutils import naming as mue_naming
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
@@ -83,8 +84,8 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
     # TODO: (fix): main_ctrl 見づらい。
-    targets = control_rig.prepare_rig_joints(infs)
-    parent_target = control_rig.get_or_create_rig_joint(parent_inf)
+    targets = rig_skeleton.prepare_rig_joints(infs)
+    parent_target = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_eyebrow"
     elif mue_naming.is_right(targets[0].name()):
@@ -188,8 +189,8 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
-    control_rig.lock_and_hide_setup_SRT_attrs(setup_grp)
-    control_rig.lock_and_hide_setup_visibility_attr(setup_grp)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = Settings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
@@ -209,7 +210,7 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
         targets[0].name(), "rigModule")
     if not child_targets:
         return
-    control_rig.update_child_rig_parent_controls(child_targets, main_ctrl.name())
+    rig_module_utils.update_child_rig_parent_controls(child_targets, main_ctrl.name())
 
 def retarget_parent_constraint(inf, ctrl, frames):
     
