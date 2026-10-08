@@ -40,7 +40,11 @@ def get_or_create_rig_joint(
 
     rig_joint = get_rig_joint(inf_joint)
 
-    # root_inf に到達したら、それより上は見ない
+    # 既存のRoot Rigに到達したら、それより上には進まない。
+    if rig_joint and _is_root_rig_joint(rig_joint):
+        return rig_joint
+
+    # Root Moduleを初めて作るとき用。
     is_root = inf_root and inf_joint == cm.O(inf_root)
 
     rig_parent = None
@@ -68,6 +72,21 @@ def get_or_create_rig_joint(
         )
 
     return rig_joint
+
+
+def _is_root_rig_joint(rig_joint):
+    rig_joint = str(rig_joint)
+
+    if not cmds.attributeQuery(
+        "rigModule",
+        node=rig_joint,
+        exists=True,
+    ):
+        return False
+
+    return cmds.getAttr(
+        rig_joint + ".rigModule"
+    ) == "root"
 
 def _parent_rig_joint(rig_joint, rig_parent):
     rig_joint = cm.O(rig_joint)
