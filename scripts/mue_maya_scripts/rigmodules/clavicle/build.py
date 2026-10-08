@@ -11,7 +11,12 @@ from ...rigutils import naming as mue_naming
 from ...riggimmicks import aim as mue_aim
 
 
-def main(target_root, target_end, target_parent):
+def main(inf_root, inf_end, inf_parent):
+    target_root = control_rig.get_or_create_rig_joint(inf_root)
+    target_end = control_rig.get_or_create_rig_joint(inf_end)
+    
+    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
+    
     if mue_naming.is_left(target_root.name()):
         module_name = "left_" + "clavicle"
     elif mue_naming.is_right(target_root.name()):

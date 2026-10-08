@@ -1,8 +1,8 @@
-from pathlib import Path
 import json
-
+from pathlib import Path
 
 from maya import cmds
+
 try:
   from PySide6 import QtWidgets
 except ImportError:
@@ -14,9 +14,8 @@ from . import build as add_ctrl_build
 from .. import ui
 from ... import control_shape
 
-
 class AddControlWidget(QtWidgets.QWidget):
-    def __init__(self, prebuild_widget, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(AddControlWidget, self).__init__(*args, **kwargs)
 
         form_layout = QtWidgets.QFormLayout()
@@ -62,7 +61,6 @@ class AddControlWidget(QtWidgets.QWidget):
         self.curve_size_presets_box.currentIndexChanged.connect(lambda _: self.on_curve_size_presets_changed())
         
         ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
-        self.prebuild_widget = prebuild_widget
         try:
             self.initialize_value()
         except:
@@ -121,7 +119,6 @@ class AddControlWidget(QtWidgets.QWidget):
             self.curve_size_presets_box.currentIndex())
     
     def on_swap_side_clicked(self):
-        naming = self.prebuild_widget.Naming
         ui.swap_side_lineedits(
             (
                 self.target_line_edit,

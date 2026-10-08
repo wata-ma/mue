@@ -2,23 +2,21 @@ try:
   from PySide6 import QtWidgets
 except ImportError:
   from PySide2 import QtWidgets
-from pathlib import Path
 
 from . import ui
 
-from . prebuild import widget as widget_prebuild
-from . root import widget as widget_root
-from . addcontrol import widget as widget_addctrl
-from . spine import widget as widget_spine
-from . spine1 import widget as widget_spine1
-from . clavicle import widget as widget_clavicle
-from . arm import widget as widget_arm
-from . hand import widget as widget_hand
-from . legfoot import widget as widget_legfoot
-from . legrevfoot import widget as widget_legrevfoot
-from . face.mouth import widget as widget_mouth
-from . face.eye import widget as widget_eye
-from . face.eyebrow import widget as widget_eyebrow
+from .root import widget as widget_root
+from .addcontrol import widget as widget_addctrl
+from .spine1 import widget as widget_spine1
+from .clavicle import widget as widget_clavicle
+from .arm import widget as widget_arm
+from .hand import widget as widget_hand
+from .legfoot import widget as widget_legfoot
+from .legrevfoot import widget as widget_legrevfoot
+from .face.mouth import widget as widget_mouth
+from .face.eye import widget as widget_eye
+from .face.eyebrow import widget as widget_eyebrow
+
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(MainWindow, self).__init__(parent, *args, **kwargs)
@@ -30,10 +28,7 @@ class MainWindow(QtWidgets.QMainWindow):
         #############################################
         # Main tabs
         #############################################
-        prebuild = widget_prebuild.Widget()
-        main_tabs.addTab(prebuild, "Pre Build")
-
-        main_tabs.addTab(widget_root.RootWidget(prebuild), "Root")
+        main_tabs.addTab(widget_root.RootWidget(), "Root")
 
         util_tabs = QtWidgets.QTabWidget()
         main_tabs.addTab(util_tabs, "Utils")
@@ -52,13 +47,12 @@ class MainWindow(QtWidgets.QMainWindow):
 
         ]
         for label, widget_cls in UTIL_MODULES:
-            util_tabs.addTab(widget_cls(prebuild), label)
+            util_tabs.addTab(widget_cls(), label)
 
         #############################################
         # Body tabs
         #############################################
         BODY_MODULES = [
-            #("Spine", widget_spine.SpineWidget),
             ("Spine1", widget_spine1.Spine1Widget),
             ("Clavicle", widget_clavicle.ClavicleWidget),
             ("Arm", widget_arm.ArmWidget),
@@ -69,7 +63,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         
         for label, widget_cls in BODY_MODULES:
-            body_tabs.addTab(widget_cls(prebuild), label)
+            body_tabs.addTab(widget_cls(), label)
         #############################################
         # Face tabs
         #############################################
@@ -81,7 +75,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         
         for label, widget_cls in FACE_MODULES:
-            face_tabs.addTab(widget_cls(prebuild), label)
+            face_tabs.addTab(widget_cls(), label)
 
 
 def show():

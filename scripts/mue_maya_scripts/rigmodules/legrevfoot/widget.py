@@ -12,7 +12,7 @@ from .. import ui
 
 
 class LegRevFootWidget(QtWidgets.QWidget):
-    def __init__(self, prebuild_widget, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(LegRevFootWidget, self).__init__(*args, **kwargs)
 
         module_layout = QtWidgets.QFormLayout()
@@ -78,7 +78,6 @@ class LegRevFootWidget(QtWidgets.QWidget):
             build_leg_rev_foot.SecondaryAxis.POSITIVE_Y
         ].setChecked(True)
         module_layout.addRow("Secondary Axis", layout_radio)
-        self.prebuild_widget = prebuild_widget
         ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 

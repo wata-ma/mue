@@ -11,7 +11,7 @@ from ... import ui
 
 
 class MouthWidget(QtWidgets.QWidget):
-    def __init__(self, prebuild_widget, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(MouthWidget, self).__init__(*args, **kwargs)
         module_layout = QtWidgets.QFormLayout()
 
@@ -51,7 +51,6 @@ class MouthWidget(QtWidgets.QWidget):
 
         ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked)
 
-        self.prebuild_widget = prebuild_widget
 
     def on_set_up_targets_clicked(self):
        selection = cmds.ls(selection=True)

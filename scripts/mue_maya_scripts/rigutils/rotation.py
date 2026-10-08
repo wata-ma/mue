@@ -181,8 +181,9 @@ def halve_rotationY(target, dstNode):
     cmds.connectAttr(target + ".rotateY", nodeToHalveOneAxis_ + ".inRotateY" + "1")
     cmds.connectAttr(nodeToHalveOneAxis_ + ".outRotateY", dstNode + ".rotateY")
 
+from ..constants import Tolerance
 
-def rotation_is_identity(target):
+def is_identity(target):
     rotation = cmds.getAttr(target + ".rotate")[0]
     for r in rotation:
         if not math.isclose(r, 0, rel_tol=1e-5, abs_tol=1e-5):

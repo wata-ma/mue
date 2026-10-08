@@ -7,7 +7,6 @@ except ImportError:
 import cymel.main as cm
 
 from . import build as build_hand
-from ..prebuild import widget as prebuild_widget
 from .. import ui
 
 
@@ -15,7 +14,7 @@ from .. import ui
 
 
 class HandWidget(QtWidgets.QWidget):
-    def __init__(self, prebuild_widget: prebuild_widget.Widget, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(HandWidget, self).__init__(*args, **kwargs)
         module_layout = QtWidgets.QFormLayout()
 
@@ -28,7 +27,7 @@ class HandWidget(QtWidgets.QWidget):
 
         
         ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
-        self.prebuild_widget = prebuild_widget
+
 
 
     def on_set_clicked(self):

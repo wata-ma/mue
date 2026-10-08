@@ -11,7 +11,7 @@ from ... import ui
 
 
 class EyeWidget(QtWidgets.QWidget):
-    def __init__(self, prebuild_widget, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(EyeWidget, self).__init__(*args, **kwargs)
         module_layout = QtWidgets.QFormLayout()
 
@@ -31,11 +31,7 @@ class EyeWidget(QtWidgets.QWidget):
 
         ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
-        self.prebuild_widget = prebuild_widget
 
-
-
-       
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
         self.target_main_line_edit.setText(selection[0])
