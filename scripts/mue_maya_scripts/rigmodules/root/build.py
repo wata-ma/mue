@@ -15,6 +15,7 @@ import mue_maya_scripts.control_shape as ctrl_shape
 def main(inf_root):
     root_validator.validate(inf_root)
     rig_root = control_rig.get_or_create_rig_joint(inf_root, inf_root=inf_root)
+    rig_root = cm.O(rig_root.rename(":rig_root"))
 
     ctrls_root = mue_ctrl.create_controls_root()
     ctrl_root = ctrls_root[0]
