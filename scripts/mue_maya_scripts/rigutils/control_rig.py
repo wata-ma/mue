@@ -36,6 +36,13 @@ def get_or_create_rig_joint(
     suffix="_rig",
     inf_root=None,
 ):
+    """
+    Influence Joint に対応する Rig Joint を取得または作成する。
+
+    既存の Rig Joint は再作成・再同期しない。
+    別モジュールのビルドによって対象 Joint が先に作成されている場合があるため、
+    Influence 側を変更した後に使用する場合は sync_rig_skeleton() が必要。
+    """
     inf_joint = cm.O(inf_joint)
 
     rig_joint = get_rig_joint(inf_joint)
