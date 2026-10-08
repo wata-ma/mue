@@ -6,15 +6,17 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
+from ...validator import influence_skeleton as influence_skeleton_validator
 from ...validator import root as root_validator
-from ...rigutils import control_rig
+from ...rigutils import rig_skeleton
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def main(inf_root):
+    influence_skeleton_validator.validate(inf_root)
     root_validator.validate(inf_root)
-    rig_root = control_rig.get_or_create_rig_joint(inf_root, inf_root=inf_root)
+    rig_root = rig_skeleton.get_or_create_rig_joint(inf_root, inf_root=inf_root)
     rig_root = cm.O(rig_root.rename(":rig_root"))
 
     ctrls_root = mue_ctrl.create_controls_root()
