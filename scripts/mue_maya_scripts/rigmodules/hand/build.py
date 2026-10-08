@@ -19,10 +19,10 @@ from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
 
 
 
-def main(fingers_root, inf_parent):
+def main(fingers_root_inf, inf_parent):
     target_parent = control_rig.get_or_create_rig_joint(inf_parent)
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
-    sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(fingers_root[0], target_parent)
+    sdk_driver_ctrl = mue_hand_ctrls.create_sdk_driver_control(fingers_root_inf[0], target_parent)
     sdk_driver_ctrl.t.lock()
     sdk_driver_ctrl.r.lock()
     sdk_driver_ctrl.s.lock()
@@ -65,20 +65,23 @@ def main(fingers_root, inf_parent):
     cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
     sdk_driver_ctrl.editSDK.connectTo(setup_grp.visibility)
     
-    finger_joints_ls = []    # 全ての index , middle, ring... のジョイントを格納する。
+    finger_chains_ls = []    # 全ての index , middle, ring... のジョイントを格納する。
     finger_ctrls_ls = []
     shape_name = "cuboid_tall"
-    for finger_root in fingers_root:
+    for finger_root_inf in fingers_root_inf:
         descendents = cmds.listRelatives(
-            finger_root, allDescendents=True, type="joint")[::-1]
-        finger_joints_ = [finger_root.name()] + descendents
-        finger_joints_ = control_rig.get_or_create_rig_chain(finger_joints_)
-        finger_joints = [cm.nt.Joint(target) for target in finger_joints_]
-        finger_joints_ls.append(finger_joints)
-        targets_sdk = mue_target.duplicate_target_chain(finger_root.name())
-        cmds.parent(targets_sdk[0], setup_grp)
+            finger_root_inf,
+            allDescendents=True,
+            type="joint"
+        )[::-1]
+        finger_chain_inf_ = [finger_root_inf.name()] + descendents
+        finger_chain_rig_ = control_rig.prepare_rig_joints(finger_chain_inf_)
+        finger_chain_rig = [cm.nt.Joint(target) for target in finger_chain_rig_]
+        finger_chains_ls.append(finger_chain_rig)
+        finger_chain_sdk = mue_target.duplicate_target_chain(finger_root_inf.name())
+        cmds.parent(finger_chain_sdk[0], setup_grp)
 
-        ctrls = mue_hand_ctrls.create(finger_joints, target_parent)
+        ctrls = mue_hand_ctrls.create(finger_chain_rig, target_parent)
         finger_ctrls_ls.append(ctrls)
         rev = cm.O(cmds.createNode("reverse"))
         sdk_driver_ctrl.editSDK.connectTo(rev.inputX)
@@ -88,36 +91,36 @@ def main(fingers_root, inf_parent):
         mue_hand_ctrls.apply_curves(ctrls, shape_name)
 
         # SDK
-        ctrls_sdk = mue_hand_ctrls.create_sdk(targets_sdk, setup_grp)
+        ctrls_sdk = mue_hand_ctrls.create_sdk(finger_chain_sdk, setup_grp)
         sdk_shapes = mue_hand_ctrls.apply_curves(ctrls_sdk, "octagon")
         for shape in sdk_shapes:
             control_shape.set_shapes_color(control_shape.OverrideColor.LIGHT_BLUE, shape)
 
         mue_fk_sdk_chain.build(
-            ctrls, ctrls_sdk, finger_joints, targets_sdk, target_parent, setup_grp)
+            ctrls, ctrls_sdk, finger_chain_rig, finger_chain_sdk, target_parent, setup_grp)
         driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
         for ctrl_sdk in ctrls_sdk:
             sdk.initialize_sdk(sdk_driver_ctrl.fist, ctrl_sdk, driver_type, r=True)
             sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, driver_type, r=True)
             sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
     
-    if mue_naming.is_left(fingers_root[0].name()):
+    if mue_naming.is_left(fingers_root_inf[0].name()):
         module_name = "left_hand"
-    elif mue_naming.is_right(fingers_root[0].name()):
+    elif mue_naming.is_right(fingers_root_inf[0].name()):
         module_name = "right_hand"
 
-    for finger_ctrls, finger_joints in zip(finger_ctrls_ls, finger_joints_ls):
+    for finger_ctrls, finger_chain_rig in zip(finger_ctrls_ls, finger_chains_ls):
         settings = FingerSettings()
         parent_module_target = hierarchy.find_parent_with_attr(
-            finger_joints[0].name(), "rigModule")
+            finger_chain_rig[0].name(), "rigModule")
         parent_control = settings.get_parent_control(cm.O(parent_module_target))
         
-        module_target = finger_joints[-1]
+        module_target = finger_chain_rig[-1]
         end_ctrl = finger_ctrls[-1]
         settings.build_data(
             rig_module="hand",
             module_name=module_name,
-            root_target=finger_joints[0],
+            root_target=finger_chain_rig[0],
             module_target=module_target,
             controls=[ctrl.name() for ctrl in finger_ctrls],
             end_control=finger_ctrls[-1].name(),

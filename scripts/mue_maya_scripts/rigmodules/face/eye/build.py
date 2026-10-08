@@ -14,11 +14,13 @@ from ....rigutils import naming as mue_naming
 
 
 # TODO: (feat) eyeball の制御が手つかず
-def main(target_eyeball, targets, target_parent, frames=None, driver_attrs=None):
+def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
     # TODO: (fix): main_ctrl 見づらい。
-    
+    target_eyeball = control_rig.prepare_rig_joint(inf_eyeball)
+    targets = control_rig.prepare_rig_joints(infs)
+    target_parent = control_rig.get_or_create_rig_joint(parent_inf)
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_eye"
     elif mue_naming.is_right(targets[0].name()):

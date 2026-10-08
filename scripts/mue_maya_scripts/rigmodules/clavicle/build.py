@@ -12,8 +12,8 @@ from ...riggimmicks import aim as mue_aim
 
 
 def main(inf_root, inf_end, inf_parent):
-    target_root = control_rig.get_or_create_rig_joint(inf_root)
-    target_end = control_rig.get_or_create_rig_joint(inf_end)
+    target_root = control_rig.prepare_rig_joint(inf_root)
+    target_end = control_rig.prepare_rig_joint(inf_end)
     
     target_parent = control_rig.get_or_create_rig_joint(inf_parent)
     

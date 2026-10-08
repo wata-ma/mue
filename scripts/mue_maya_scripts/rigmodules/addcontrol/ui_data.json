@@ -1,7 +1,7 @@
 {
     "module_name": "lowerbody",
-    "target": "C_lowerbody",
-    "parent_target": "C_local",
+    "target": "C_neck",
+    "parent_target": "C_spine_03",
     "curve_name": 8,
     "curve_size": [
         20.0,

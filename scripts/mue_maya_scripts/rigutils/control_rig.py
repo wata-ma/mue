@@ -42,7 +42,7 @@ def prepare_rig_joint(inf_joint, suffix="_rig"):
     return rig_joint
 
 
-def prepare_rig_chain(inf_joints, suffix="_rig"):
+def prepare_rig_joints(inf_joints, suffix="_rig"):
     rig_joints = get_or_create_rig_chain(
         inf_joints,
         suffix=suffix,

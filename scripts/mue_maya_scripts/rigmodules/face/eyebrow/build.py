@@ -79,10 +79,12 @@ class Settings:
         return data
 
 
-def main(targets, parent_target, frames=None, driver_attrs=None):
+def main(infs, parent_inf, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
     # TODO: (fix): main_ctrl 見づらい。
+    targets = control_rig.prepare_rig_joints(infs)
+    parent_target = control_rig.get_or_create_rig_joint(parent_inf)
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_eyebrow"
     elif mue_naming.is_right(targets[0].name()):

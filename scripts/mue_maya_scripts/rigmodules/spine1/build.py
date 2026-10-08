@@ -20,7 +20,7 @@ import mue_maya_scripts.riggimmicks.target as mue_target
 
 def main(infs, inf_parent):
 
-    targets = control_rig.get_or_create_rig_chain(infs)
+    targets = control_rig.prepare_rig_joints(infs)
     target_parent = control_rig.get_or_create_rig_joint(inf_parent)
 
     if mue_naming.is_left(targets[0].name()):

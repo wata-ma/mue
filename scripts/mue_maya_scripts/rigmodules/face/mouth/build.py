@@ -21,13 +21,13 @@ TODO:(refac) build rig とconstrain srt が別々になっている
 
 
 def main(
-    up_target_top,
-    up_targets_left,
-    bottom_target_top,
-    bottom_targets_left,
-    target_jaw,
+    up_inf_top,
+    up_infs_left,
+    bottom_inf_top,
+    bottom_infs_left,
+    inf_jaw,
     target_jaw_tip,
-    target_parent):
+    inf_parent):
     """
     End control is a jaw control.
     TODO:(refac) 下の図は環境によって見え方が変わる
@@ -40,19 +40,17 @@ def main(
                                ↑
                            target_top
     """
+    up_infs_right = [cm.O(mue_naming.swap_side(inf.name())) for inf in up_infs_left]
+    bottom_infs_right = [cm.O(mue_naming.swap_side(inf.name())) for inf in bottom_infs_left]
+    target_up_top = control_rig.prepare_rig_joint(up_inf_top)
+    targets_up_l = control_rig.prepare_rig_joints(up_infs_left)
+    target_bottom_top = control_rig.prepare_rig_joint(bottom_inf_top)
+    targets_bottom_l = control_rig.prepare_rig_joints(bottom_infs_left)
+    targets_up_r = control_rig.prepare_rig_joints(up_infs_right)
+    targets_bottom_r = control_rig.prepare_rig_joints(bottom_infs_right)
+    target_jaw = control_rig.prepare_rig_joint(inf_jaw)
+    target_parent = control_rig.get_or_create_rig_joint(inf_parent)
 
-
-
-    target_up_top = up_target_top
-    targets_up_l = up_targets_left
-    targets_up_r = [
-        cm.O(mue_naming.swap_side(target_l.name())) for target_l in targets_up_l]
-    
-    target_bottom_top = bottom_target_top
-    targets_bottom_l = bottom_targets_left
-    targets_bottom_r = [
-        cm.O(mue_naming.swap_side(target_l.name())) for target_l in targets_bottom_l]
-     
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
