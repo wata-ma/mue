@@ -31,6 +31,28 @@ def get_or_create_rig_chain(inf_joints, suffix="_rig"):
     return [get_or_create_rig_joint(inf_jnt, suffix) for inf_jnt in inf_joints]
 
 
+def prepare_rig_joint(inf_joint, suffix="_rig"):
+    rig_joint = get_or_create_rig_joint(
+        inf_joint,
+        suffix=suffix,
+    )
+
+    sync_rig_skeleton([rig_joint])
+
+    return rig_joint
+
+
+def prepare_rig_chain(inf_joints, suffix="_rig"):
+    rig_joints = get_or_create_rig_chain(
+        inf_joints,
+        suffix=suffix,
+    )
+
+    sync_rig_skeleton(rig_joints)
+
+    return rig_joints
+
+
 def get_or_create_rig_joint(
     inf_joint,
     suffix="_rig",
