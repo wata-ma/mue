@@ -1,20 +1,21 @@
 
     
 from dataclasses import dataclass, fields
-from typing import Union
-
 
 import maya.cmds as cmds
+
 import cymel.main as cm
 
+from ...validator import root as root_validator
 from ...rigutils import control_rig
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def main(inf_root):
+    root_validator.validate(inf_root)
     rig_root = control_rig.get_or_create_rig_joint(inf_root, inf_root=inf_root)
-    
+
     ctrls_root = mue_ctrl.create_controls_root()
     ctrl_root = ctrls_root[0]
     ctrl_global = ctrls_root[1]
