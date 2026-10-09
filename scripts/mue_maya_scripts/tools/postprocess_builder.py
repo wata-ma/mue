@@ -4,10 +4,10 @@ except ImportError:
     from PySide2 import QtWidgets
 
 from ..gui import maya_window
-from . import bend_joint, twist_joints
-from .auxnode import aux_joints_pos_builder
-from .auxnode import aux_joints_one_axis_builder
-from .auxnode import aux_joints_three_axis_builder
+from ..postprocess import bend_joint, twist_joints
+from ..postprocess.auxnode import aux_joints_pos_builder
+from ..postprocess.auxnode import aux_joints_one_axis_builder
+from ..postprocess.auxnode import aux_joints_three_axis_builder
 
 
 class MainWindow(QtWidgets.QMainWindow):

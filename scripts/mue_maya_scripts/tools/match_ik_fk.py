@@ -1,8 +1,8 @@
 import cymel.main as cm
 
-from .arm import match as arm_match
-from .legfoot import match as legfoot_match
-from .legrevfoot import match as legrevfoot_match
+from ..rigmodules.arm import match as arm_match
+from ..rigmodules.legfoot import match as legfoot_match
+from ..rigmodules.legrevfoot import match as legrevfoot_match
 
 
 MATCH_MODULES = {
@@ -12,7 +12,7 @@ MATCH_MODULES = {
 }
 
 
-def ik_fk():
+def main():
     selected = cm.selection
     if not selected:
         raise ValueError("Select a rig control.")

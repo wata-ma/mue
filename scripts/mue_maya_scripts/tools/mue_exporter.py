@@ -4,10 +4,11 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from . import qt, maya_window
-from . import widget as gui_widget
+from ..gui import qt, maya_window
+from ..gui import widget as gui_widget
 from ..rigmodules import export_control_rig as export_control_rig
 from ..postprocess import export as export_postprocess
+
 
 class ControlRigExporterWidget(qt.QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):

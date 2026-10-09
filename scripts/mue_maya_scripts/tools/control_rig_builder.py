@@ -5,17 +5,17 @@ except ImportError:
 
 from ..gui import maya_window
 
-from .root import widget as widget_root
-from .addcontrol import widget as widget_addctrl
-from .spine1 import widget as widget_spine1
-from .clavicle import widget as widget_clavicle
-from .arm import widget as widget_arm
-from .hand import widget as widget_hand
-from .legfoot import widget as widget_legfoot
-from .legrevfoot import widget as widget_legrevfoot
-from .face.mouth import widget as widget_mouth
-from .face.eye import widget as widget_eye
-from .face.eyebrow import widget as widget_eyebrow
+from ..rigmodules.root import widget as widget_root
+from ..rigmodules.addcontrol import widget as widget_addctrl
+from ..rigmodules.spine1 import widget as widget_spine1
+from ..rigmodules.clavicle import widget as widget_clavicle
+from ..rigmodules.arm import widget as widget_arm
+from ..rigmodules.hand import widget as widget_hand
+from ..rigmodules.legfoot import widget as widget_legfoot
+from ..rigmodules.legrevfoot import widget as widget_legrevfoot
+from ..rigmodules.face.mouth import widget as widget_mouth
+from ..rigmodules.face.eye import widget as widget_eye
+from ..rigmodules.face.eyebrow import widget as widget_eyebrow
 
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):

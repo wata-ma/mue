@@ -60,21 +60,6 @@ def is_mue_control(node):
         for tag in TAGS
     )
 
-def reset_all_controls():
-    all_nodes = cmds.ls(type="transform")
-    all_controls = [node for node in all_nodes if is_mue_control(node)]
-
-    # Auto Keyによる意図しないキー作成を防ぐ
-    auto_key_state = cmds.autoKeyframe(query=True, state=True)
-    try:
-        if auto_key_state:
-            cmds.autoKeyframe(state=False)
-
-        for node in all_controls:
-            reset_attributes_to_default(node)
-    finally:
-        cmds.autoKeyframe(state=auto_key_state)
-
 
 class Control(cm.nt.Transform):
     @staticmethod

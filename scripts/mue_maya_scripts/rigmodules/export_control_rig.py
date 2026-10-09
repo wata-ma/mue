@@ -14,8 +14,6 @@ from .hand import build as build_hand
 from .legfoot import build as build_legFoot
 from .legrevfoot import build as build_legRevFoot
 from .face.mouth import build as build_mouth
-from .face.eye import build as build_eye
-from .face.eyebrow import build as build_eyebrow
 from .. import control_shape
 
 

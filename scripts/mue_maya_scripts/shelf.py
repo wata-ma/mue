@@ -36,7 +36,7 @@ def create():
         image1=str(ICONS_DIR / "mue_exporter.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.gui.mue_exporter as mue_exporter
+import mue_maya_scripts.tools.mue_exporter as mue_exporter
 mue_exporter.show()
 """
     )
@@ -57,7 +57,7 @@ mue_exporter.show()
         image1=str(ICONS_DIR / "control_rig_builder.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.rigmodules.control_rig_builder as control_rig_builder
+import mue_maya_scripts.tools.control_rig_builder as control_rig_builder
 control_rig_builder.show()
 """
     )
@@ -78,7 +78,7 @@ control_rig_builder.show()
         image1=str(ICONS_DIR / "postprocess_builder.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.postprocess.builder as postprocess_builder
+import mue_maya_scripts.tools.postprocess_builder as postprocess_builder
 postprocess_builder.show()
 """
     )
@@ -99,7 +99,7 @@ postprocess_builder.show()
         image1=str(ICONS_DIR / "postprocess_editor.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.postprocess.editor as postprocess_editor
+import mue_maya_scripts.tools.postprocess_editor as postprocess_editor
 postprocess_editor.show()
 """
     )
@@ -120,8 +120,8 @@ postprocess_editor.show()
         image1=str(ICONS_DIR / "reset_all_controls.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.control as control
-control.reset_all_controls()
+import mue_maya_scripts.tools.reset_all_controls as reset_all_controls
+reset_all_controls.main()
 """
     )
 
@@ -141,8 +141,8 @@ control.reset_all_controls()
         image1="pythonFamily.png",
         sourceType="python",
         command="""
-import mue_maya_scripts.rigmodules.match as match
-match.ik_fk()
+import mue_maya_scripts.tools.match_ik_fk as match_ik_fk
+match_ik_fk.main()
 """
     )
 
