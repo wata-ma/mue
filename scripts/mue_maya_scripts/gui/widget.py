@@ -20,6 +20,30 @@ class UndoCallback:
             cmds.undoInfo(closeChunk=True)
 
 
+class EnumRadioButtons(qt.QtWidgets.QWidget):
+    def __init__(self, enum_cls, default, parent=None):
+        super().__init__(parent)
+
+        self.enum_cls = enum_cls
+        self.button_group = qt.QtWidgets.QButtonGroup(self)
+
+        layout = qt.QtWidgets.QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        for member in enum_cls:
+            button = qt.QtWidgets.QRadioButton(member.name)
+            self.button_group.addButton(button, member.value)
+            layout.addWidget(button)
+
+            if member == default:
+                button.setChecked(True)
+
+    def value(self):
+        return self.enum_cls(
+            self.button_group.checkedId()
+        )
+
+
 def build_module_base_layout(
     widget,
     module_layout,

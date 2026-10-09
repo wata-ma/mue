@@ -44,39 +44,18 @@ class LegRevFootWidget(QtWidgets.QWidget):
         self.target_root_parent_line_edit.setReadOnly(True)
         module_layout.addRow("Leg Parent Joint", self.target_root_parent_line_edit)
         
-        # Primary Axis Button
-        self.button_group_primary_axis = QtWidgets.QButtonGroup(self)
-        layout_radio = QtWidgets.QHBoxLayout()
-        self._buttons = {}
-        for enum_member in build_leg_rev_foot.PrimaryAxis:
-            btn = QtWidgets.QRadioButton(enum_member.name)
-            self.button_group_primary_axis.addButton(
-                btn,
-                enum_member.value
-            )
-            self._buttons[enum_member] = btn
-            layout_radio.addWidget(btn)
-        self._buttons[
-            build_leg_rev_foot.PrimaryAxis.POSITIVE_X
-        ].setChecked(True)
-        module_layout.addRow("Primary Axis", layout_radio)
+        self.primary_axis = gui_widget.EnumRadioButtons(
+            build_leg_rev_foot.PrimaryAxis,
+            build_leg_rev_foot.PrimaryAxis.POSITIVE_X,
+        )
+        module_layout.addRow("Primary Axis", self.primary_axis)
 
-        # Secondary Axis Button
-        self.button_group_secondary_axis = QtWidgets.QButtonGroup(self)
-        layout_radio = QtWidgets.QHBoxLayout()
-        self._buttons = {}
-        for enum_member in build_leg_rev_foot.SecondaryAxis:
-            btn = QtWidgets.QRadioButton(enum_member.name)
-            self.button_group_secondary_axis.addButton(
-                btn,
-                enum_member.value
-            )
-            self._buttons[enum_member] = btn
-            layout_radio.addWidget(btn)
-        self._buttons[
-            build_leg_rev_foot.SecondaryAxis.POSITIVE_Y
-        ].setChecked(True)
-        module_layout.addRow("Secondary Axis", layout_radio)
+        self.secondary_axis = gui_widget.EnumRadioButtons(
+            build_leg_rev_foot.SecondaryAxis,
+            build_leg_rev_foot.SecondaryAxis.POSITIVE_Y,
+        )
+        module_layout.addRow("Secondary Axis", self.secondary_axis)
+
         gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
@@ -101,8 +80,8 @@ class LegRevFootWidget(QtWidgets.QWidget):
 
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end), cm.nt.Transform(text_ball))
-        primary_axis = build_leg_rev_foot.PrimaryAxis(self.button_group_primary_axis.checkedId())
-        secondary_axis = build_leg_rev_foot.SecondaryAxis(self.button_group_secondary_axis.checkedId())
+        primary_axis = self.primary_axis.value()
+        secondary_axis = self.secondary_axis.value()
         build_leg_rev_foot.main(
             targets,
             cm.nt.Joint(text_toe), cm.nt.Joint(text_heel),

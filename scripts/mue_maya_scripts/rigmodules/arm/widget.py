@@ -31,38 +31,17 @@ class ArmWidget(QtWidgets.QWidget):
         layout.addRow("Upper Arm Parent Joint", self.target_root_parent_line_edit)
 
         # Primary Axis Button
-        self.button_group_primary_axis = QtWidgets.QButtonGroup(self)
-        layout_radio = QtWidgets.QHBoxLayout()
-        self._buttons = {}
-        for enum_member in build_arm.PrimaryAxis:
-            btn = QtWidgets.QRadioButton(enum_member.name)
-            self.button_group_primary_axis.addButton(
-                btn,
-                enum_member.value
-            )
-            self._buttons[enum_member] = btn
-            layout_radio.addWidget(btn)
-        self._buttons[
-            build_arm.PrimaryAxis.POSITIVE_X
-        ].setChecked(True)
-        layout.addRow("Primary Axis", layout_radio)
+        self.primary_axis = gui_widget.EnumRadioButtons(
+            build_arm.PrimaryAxis,
+            build_arm.PrimaryAxis.POSITIVE_X,
+        )
+        layout.addRow("Primary Axis", self.primary_axis)
 
-        # Secondary Axis Button
-        self.button_group_secondary_axis = QtWidgets.QButtonGroup(self)
-        layout_radio = QtWidgets.QHBoxLayout()
-        self._buttons = {}
-        for enum_member in build_arm.SecondaryAxis:
-            btn = QtWidgets.QRadioButton(enum_member.name)
-            self.button_group_secondary_axis.addButton(
-                btn,
-                enum_member.value
-            )
-            self._buttons[enum_member] = btn
-            layout_radio.addWidget(btn)
-        self._buttons[
-            build_arm.SecondaryAxis.POSITIVE_Y
-        ].setChecked(True)
-        layout.addRow("Secondary Axis", layout_radio)
+        self.secondary_axis = gui_widget.EnumRadioButtons(
+            build_arm.SecondaryAxis,
+            build_arm.SecondaryAxis.POSITIVE_Y,
+        )
+        layout.addRow("Secondary Axis", self.secondary_axis)
 
         
         gui_widget.build_module_base_layout(self, layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
@@ -81,8 +60,8 @@ class ArmWidget(QtWidgets.QWidget):
         text_end = self.target_end_line_edit.text()
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end))
-        primary_axis = build_arm.PrimaryAxis(self.button_group_primary_axis.checkedId())
-        secondary_axis = build_arm.SecondaryAxis(self.button_group_secondary_axis.checkedId())
+        primary_axis = self.primary_axis.value()
+        secondary_axis = self.secondary_axis.value()
         build_arm.main(targets, cm.nt.Transform(text_root_parent), primary_axis, secondary_axis)
 
 
