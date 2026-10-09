@@ -56,7 +56,7 @@ def build_module_base_layout(
 
     base_layout.addLayout(module_layout)
     base_layout.addStretch()
-    module_widget = ModuleButtonWidget(
+    module_widget = _ModuleButtonWidget(
         on_set_clicked,
         on_build_clicked,
         on_swap_side_clicked,
@@ -67,9 +67,9 @@ def build_module_base_layout(
     widget.setLayout(base_layout)
 
 
-class ModuleButtonWidget(qt.QtWidgets.QWidget):
+class _ModuleButtonWidget(qt.QtWidgets.QWidget):
     def __init__(self, on_set_clicked, on_build_clicked, on_swap_side_clicked=None, set_button_name="Set", *args, **kwargs):
-        super(ModuleButtonWidget, self).__init__(*args, **kwargs)
+        super(_ModuleButtonWidget, self).__init__(*args, **kwargs)
 
         main_layout = qt.QtWidgets.QGridLayout()
         self.setLayout(main_layout)
@@ -111,31 +111,3 @@ def swap_side_lineedits(lineedits):
         lineedit.setText(
             mue_naming.swap_side(text)
         )
-
-
-def create_module_buttons(
-    on_set_clicked,
-    on_build_clicked,
-    on_swap_side_clicked=None
-):
-    set_button = qt.QtWidgets.QPushButton("Set")
-    build_button = qt.QtWidgets.QPushButton("Build")
-    swap_side_button = qt.QtWidgets.QPushButton("L ↔ R")
-
-    for btn in (set_button, build_button, swap_side_button):
-        btn.setSizePolicy(
-            qt.QtWidgets.QSizePolicy.Expanding,
-            qt.QtWidgets.QSizePolicy.Fixed
-)
-
-    button_layout = qt.QtWidgets.QHBoxLayout()
-    set_button.clicked.connect(UndoCallback(on_set_clicked))
-    button_layout.addWidget(set_button)
-    build_button.clicked.connect(UndoCallback(on_build_clicked))
-    button_layout.addWidget(build_button)
-    if on_swap_side_clicked:
-        swap_side_button.clicked.connect(UndoCallback(on_swap_side_clicked))
-        button_layout.addWidget(swap_side_button)
-
-
-    return button_layout

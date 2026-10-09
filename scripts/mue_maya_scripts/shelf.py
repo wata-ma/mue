@@ -36,7 +36,7 @@ def create():
         image1=str(ICONS_DIR / "mue_exporter.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.mue_exporter as mue_exporter
+import mue_maya_scripts.gui.mue_exporter as mue_exporter
 mue_exporter.show()
 """
     )
