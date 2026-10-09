@@ -11,8 +11,7 @@ import maya.api.OpenMaya as om2
 import cymel.main as cm
 
 from ..rigutils import rotation
-from ..rigmodules import ui
-
+from ..gui import widget as gui_widget
 
 def build(src, twist_joints):
     dr = rotation.decompose(src)
@@ -140,7 +139,7 @@ class BuilderWidget(QtWidgets.QWidget):
         self.reverse_order_box = QtWidgets.QCheckBox()
         form_layout.addRow("Reverse Order",self.reverse_order_box)    
 
-        ui.build_module_base_layout(
+        gui_widget.build_module_base_layout(
             self,
             form_layout,
             self.on_set_clicked,

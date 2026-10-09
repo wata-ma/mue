@@ -4,19 +4,16 @@ except ImportError:
   from PySide2 import QtWidgets
 from pathlib import Path
 
-
+from .gui import maya_window
 
 
 import cymel.main as cm
 
-from .rigmodules import ui
 from .rigmodules import export_control_rig as export_control_rig
 from .postprocess import export as export_postprocess
 
 
-import importlib
-importlib.reload(export_control_rig)
-importlib.reload(export_postprocess)
+
 # Main Window
 
 
@@ -33,7 +30,7 @@ except ImportError:
     from PySide2 import QtWidgets
 
 import cymel.main as cm
-
+from .gui import widget as gui_widget
 
 class ControlRigExporterWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -48,7 +45,7 @@ class ControlRigExporterWidget(QtWidgets.QWidget):
         self.suffix_box.setFixedWidth(50)
 
         self.export_btn = QtWidgets.QPushButton("Export")
-        self.export_btn.clicked.connect(ui.Callback(self.on_export_btn_clicked))
+        self.export_btn.clicked.connect(gui_widget.UndoCallback(self.on_export_btn_clicked))
 
         # Root
         root_widget = QtWidgets.QWidget()
@@ -103,7 +100,7 @@ class PostprocessExporterWidget(QtWidgets.QWidget):
         self.suffix_box.setFixedWidth(50)
 
         self.export_btn = QtWidgets.QPushButton("Export")
-        self.export_btn.clicked.connect(ui.Callback(self.on_export_btn_clicked))
+        self.export_btn.clicked.connect(gui_widget.UndoCallback(self.on_export_btn_clicked))
 
         # Root
         root_widget = QtWidgets.QWidget()
@@ -159,5 +156,5 @@ class MainWindow(QtWidgets.QMainWindow):
 
 
 def show():
-    main_window = MainWindow(parent=ui.get_maya_main_window())
+    main_window = MainWindow(parent=maya_window.get())
     main_window.show()

@@ -7,8 +7,7 @@ except ImportError:
 import cymel.main as cm
 
 from . import build as build_eye
-from ... import ui
-
+from ....gui import widget as gui_widget
 
 class EyeWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -29,7 +28,7 @@ class EyeWidget(QtWidgets.QWidget):
 
 
 
-        ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+        gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
     def on_set_clicked(self):
@@ -59,7 +58,7 @@ class EyeWidget(QtWidgets.QWidget):
            )
 
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
+        gui_widget.swap_side_lineedits(
             (
                 self.target_main_line_edit,
                 self.targets_eyelid_line_edit,

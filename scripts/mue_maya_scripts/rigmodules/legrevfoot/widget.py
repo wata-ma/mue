@@ -8,8 +8,7 @@ import cymel.main as cm
 
 from ...constants import XYZ
 from . import build as build_leg_rev_foot
-from .. import ui
-
+from ...gui import widget as gui_widget
 
 class LegRevFootWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -78,7 +77,7 @@ class LegRevFootWidget(QtWidgets.QWidget):
             build_leg_rev_foot.SecondaryAxis.POSITIVE_Y
         ].setChecked(True)
         module_layout.addRow("Secondary Axis", layout_radio)
-        ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+        gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
     def on_set_clicked(self):
@@ -102,7 +101,7 @@ class LegRevFootWidget(QtWidgets.QWidget):
 
         text_root_parent = self.target_root_parent_line_edit.text()
         targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end), cm.nt.Transform(text_ball))
-        primary_axis = build_leg_rev_foot.SecondaryAxis(self.button_group_primary_axis.checkedId())
+        primary_axis = build_leg_rev_foot.PrimaryAxis(self.button_group_primary_axis.checkedId())
         secondary_axis = build_leg_rev_foot.SecondaryAxis(self.button_group_secondary_axis.checkedId())
         build_leg_rev_foot.main(
             targets,
@@ -114,7 +113,7 @@ class LegRevFootWidget(QtWidgets.QWidget):
 
 
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
+        gui_widget.swap_side_lineedits(
             (
                 self.target_root_line_edit,
                 self.target_mid_line_edit,

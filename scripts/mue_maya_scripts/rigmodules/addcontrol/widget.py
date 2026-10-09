@@ -11,9 +11,8 @@ except ImportError:
 import cymel.main as cm
 
 from . import build as add_ctrl_build
-from .. import ui
 from ... import control_shape
-
+from ...gui import widget as gui_widget
 class AddControlWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
         super(AddControlWidget, self).__init__(*args, **kwargs)
@@ -60,7 +59,7 @@ class AddControlWidget(QtWidgets.QWidget):
            self.curve_size_presets_box.addItem(curve_size.name.lower(), curve_size)
         self.curve_size_presets_box.currentIndexChanged.connect(lambda _: self.on_curve_size_presets_changed())
         
-        ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+        gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
         try:
             self.initialize_value()
         except:
@@ -119,7 +118,7 @@ class AddControlWidget(QtWidgets.QWidget):
             self.curve_size_presets_box.currentIndex())
     
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
+        gui_widget.swap_side_lineedits(
             (
                 self.target_line_edit,
                 self.target_parent_line_edit

@@ -7,8 +7,7 @@ except ImportError:
 import cymel.main as cm
 
 from . import build as build_spine
-from .. import ui
-
+from ...gui import widget as gui_widget
 
 class SpineWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -35,7 +34,7 @@ class SpineWidget(QtWidgets.QWidget):
         self.seg1_jnt_nun_spinbox.setValue(2)
         module_layout.addRow("Num chain segment 1", self.seg1_jnt_nun_spinbox)
 
-        ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked)
+        gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked)
 
 
     def on_set_clicked(self):

@@ -5,7 +5,7 @@ except ImportError:
 
 from ..rigutils.sdk import editor as sdk_editor
 #from ..rigutils.sdk import editor_test as sdk_editor_test
-from ..rigmodules import ui
+from ..gui import maya_window
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -22,5 +22,5 @@ class MainWindow(QtWidgets.QMainWindow):
 
         
 def show():
-    main_window = MainWindow(parent=ui.get_maya_main_window())
+    main_window = MainWindow(parent=maya_window.get())
     main_window.show()

@@ -6,8 +6,7 @@ except ImportError:
 import cymel.main as cm
 
 from . import aux_joint_pos_driver
-from ...rigmodules import ui
-
+from ...gui import widget as gui_widget
 
 class Widget(QtWidgets.QWidget):
     def __init__(self, parent=None, *args, **kwargs):
@@ -75,7 +74,7 @@ class Widget(QtWidgets.QWidget):
 
         main_layout.addRow("Driven Attribute", layout_radio)
 
-        ui.build_module_base_layout(
+        gui_widget.build_module_base_layout(
             self,
             main_layout,
             self.on_set_clicked,
@@ -118,7 +117,7 @@ class Widget(QtWidgets.QWidget):
 
 
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
+        gui_widget.swap_side_lineedits(
             (
                 self.driver_node_line_edit,
                 self.target_parent_line_edit

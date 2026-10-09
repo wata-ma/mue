@@ -9,8 +9,7 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 from ...rigutils.sdk import main as sdk
-from ...rigmodules import ui
-
+from ...gui import widget as gui_widget
 class Widget(QtWidgets.QWidget):
     def __init__(self, parent=None, *args, **kwargs):
         super(Widget, self).__init__(parent, *args, **kwargs)
@@ -44,7 +43,7 @@ class Widget(QtWidgets.QWidget):
         
         form_layout.addRow("Driven Attribute", layout_radio)
 
-        ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+        gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
         
 
     def on_set_clicked(self):
@@ -70,7 +69,7 @@ class Widget(QtWidgets.QWidget):
 
     
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
+        gui_widget.swap_side_lineedits(
             (
                 self.driver_attr_line_edit,
                 self.sdk_control_line_edit

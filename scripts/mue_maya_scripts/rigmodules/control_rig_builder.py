@@ -3,7 +3,7 @@ try:
 except ImportError:
   from PySide2 import QtWidgets
 
-from . import ui
+from ..gui import maya_window
 
 from .root import widget as widget_root
 from .addcontrol import widget as widget_addctrl
@@ -79,5 +79,5 @@ class MainWindow(QtWidgets.QMainWindow):
 
 
 def show():
-    main_window = MainWindow(parent=ui.get_maya_main_window())
+    main_window = MainWindow(parent=maya_window.get())
     main_window.show()

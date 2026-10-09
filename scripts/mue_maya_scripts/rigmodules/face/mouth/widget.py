@@ -7,8 +7,7 @@ except ImportError:
 import cymel.main as cm
 
 from . import build as build_mouth
-from ... import ui
-
+from ....gui import widget as gui_widget
 
 class MouthWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -49,7 +48,7 @@ class MouthWidget(QtWidgets.QWidget):
 
 
 
-        ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked)
+        gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked)
 
 
     def on_set_up_targets_clicked(self):

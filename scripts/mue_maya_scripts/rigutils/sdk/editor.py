@@ -5,7 +5,7 @@ except ImportError:
 
 import maya.cmds as cmds
 import cymel.main as cm
-from mue_maya_scripts.rigmodules import ui
+
 from . import main as sdk
 
 

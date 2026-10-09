@@ -7,8 +7,7 @@ except ImportError:
 import cymel.main as cm
 
 from . import build as build_clavicle
-from .. import ui
-
+from ...gui import widget as gui_widget
 
 class ClavicleWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -28,7 +27,7 @@ class ClavicleWidget(QtWidgets.QWidget):
         self.targets_parent_line_edit.setReadOnly(True)
         layout.addRow("Clavicle parent joint", self.targets_parent_line_edit)
 
-        ui.build_module_base_layout(self, layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+        gui_widget.build_module_base_layout(self, layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
     def on_set_clicked(self):
@@ -52,7 +51,7 @@ class ClavicleWidget(QtWidgets.QWidget):
 
 
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
+        gui_widget.swap_side_lineedits(
             (
                 self.target_root_line_edit,
                 self.target_end_line_edit,

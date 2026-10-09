@@ -3,7 +3,7 @@ try:
 except ImportError:
     from PySide2 import QtWidgets
 
-from ...rigmodules import ui
+from ...gui import maya_window
 from . import aux_joints_pos_builder
 from . import aux_joints_one_axis_builder
 from . import aux_joints_three_axis_builder
@@ -96,6 +96,6 @@ def show():
 
 
     main_window = MainWindow(
-        parent=ui.get_maya_main_window()
+        parent=maya_window.get()
     )
     main_window.show()

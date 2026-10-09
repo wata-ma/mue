@@ -10,8 +10,7 @@ from maya import cmds
 import cymel.main as cm
 
 from ..rigutils import joint, rotation
-from ..rigmodules import ui
-
+from ..gui import widget as gui_widget
 
 def build(target, bend_joint_name, connect_to_t=True, connect_to_s=True):
     dr = rotation.decompose(target)
@@ -89,7 +88,7 @@ class BuilderWidget(QtWidgets.QWidget):
         self.connect_to_s = QtWidgets.QCheckBox()
         form_layout.addRow("Connect To Bend Joint Scale", self.connect_to_s)
 
-        ui.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
+        gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
 
     def on_set_clicked(self):
         sl = cmds.ls(selection=True)

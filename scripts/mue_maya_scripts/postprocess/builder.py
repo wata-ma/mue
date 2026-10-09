@@ -3,7 +3,7 @@ try:
 except ImportError:
     from PySide2 import QtWidgets
 
-from ..rigmodules import ui
+from ..gui import maya_window
 from . import bend_joint, twist_joints
 from .auxnode import aux_joints_pos_builder
 from .auxnode import aux_joints_one_axis_builder
@@ -29,7 +29,7 @@ class MainWindow(QtWidgets.QMainWindow):
         main_tabs.addTab(twist_joint_builder_widget, "Twist Joint Builder")
 
 def show():
-    main_window = MainWindow(parent=ui.get_maya_main_window())
+    main_window = MainWindow(parent=maya_window.get())
     main_window.show()
 
 # -----------------------------------------------------------------------------

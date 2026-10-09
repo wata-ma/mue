@@ -6,10 +6,10 @@ except ImportError:
 import maya.cmds as cmds
 
 import cymel.main as cm
-
+from ...gui import widget as gui_widget
 
 from . import aux_joint_one_axis_rot_driver
-from ...rigmodules import ui
+
 
 
 class Widget(QtWidgets.QWidget):
@@ -74,7 +74,7 @@ class Widget(QtWidgets.QWidget):
 
         main_layout.addRow("Driven Attribute", layout_radio)
 
-        ui.build_module_base_layout(self, main_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked, "Set Driver And Parent")
+        gui_widget.build_module_base_layout(self, main_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked, "Set Driver And Parent")
 
 
     def on_set_clicked(self):
@@ -109,7 +109,7 @@ class Widget(QtWidgets.QWidget):
 
 
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
+        gui_widget.swap_side_lineedits(
             (
                 self.driver_node_line_edit,
                 self.target_parent_line_edit

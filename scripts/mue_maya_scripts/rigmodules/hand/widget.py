@@ -7,8 +7,7 @@ except ImportError:
 import cymel.main as cm
 
 from . import build as build_hand
-from .. import ui
-
+from ...gui import widget as gui_widget
 
 # TODO: fingers とthumb を分ける。
 
@@ -26,7 +25,7 @@ class HandWidget(QtWidgets.QWidget):
         module_layout.addRow("Fingers thumb parent joint", self.targets_parent_line_edit)
 
         
-        ui.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+        gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
 
@@ -45,7 +44,7 @@ class HandWidget(QtWidgets.QWidget):
 
 
     def on_swap_side_clicked(self):
-        ui.swap_side_lineedits(
+        gui_widget.swap_side_lineedits(
             (
                 self.targets_line_edit,
                 self.targets_parent_line_edit
