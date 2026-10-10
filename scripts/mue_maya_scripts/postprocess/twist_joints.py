@@ -1,17 +1,12 @@
 from dataclasses import dataclass, fields
 
-try:
-  from PySide6 import QtWidgets
-except ImportError:
-  from PySide2 import QtWidgets
-
 import maya.cmds as cmds
 import maya.api.OpenMaya as om2
 
 import cymel.main as cm
 
 from ..rigutils import rotation
-from ..gui import widget as gui_widget
+
 
 def build(src, twist_joints):
     dr = rotation.decompose(src)
@@ -113,57 +108,3 @@ class Settings:
         data["twistJoints"] = twist_joints
         data["sourceJoint"] = first_twist_joint.plug(self.sourceJoint).get()
         return data
-
-
-class BuilderWidget(QtWidgets.QWidget):
-    def __init__(self, *args, **kwargs):
-        super(BuilderWidget, self).__init__(*args, **kwargs)
-
-        form_layout = QtWidgets.QFormLayout()
-        
-        self.src_target_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Source Joint", self.src_target_line_edit)
-
-        self.end_src_target_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Source End Joint", self.end_src_target_line_edit)
-
-        self.twist_joints_parent_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Twist Joints Parent", self.twist_joints_parent_line_edit)
-
-        self.num_twist_jnt_spinbox = QtWidgets.QSpinBox()
-        self.num_twist_jnt_spinbox.setMinimum(1)
-        self.num_twist_jnt_spinbox.setMaximum(100)
-        self.num_twist_jnt_spinbox.setValue(1)
-        form_layout.addRow("Num Twist Joints", self.num_twist_jnt_spinbox)
-
-        self.reverse_order_box = QtWidgets.QCheckBox()
-        form_layout.addRow("Reverse Order",self.reverse_order_box)    
-
-        gui_widget.build_module_base_layout(
-            self,
-            form_layout,
-            self.on_set_clicked,
-            self.on_build_clicked,
-            set_button_name="Set Joint And Parent")
-
-
-    def on_set_clicked(self):
-        sl = cmds.ls(selection=True)
-        self.src_target_line_edit.setText(sl[0])
-        self.end_src_target_line_edit.setText(sl[1])
-        self.twist_joints_parent_line_edit.setText(sl[2])
-
-    def on_build_clicked(self):
-        src_target = cm.nt.Joint(self.src_target_line_edit.text())
-        end_src_target = cm.nt.Joint(self.end_src_target_line_edit.text())
-        parent = cm.O(self.twist_joints_parent_line_edit.text())
-                
-        num_twist_jnt = self.num_twist_jnt_spinbox.value()
-        reverse_order = self.reverse_order_box.isChecked()
-        twist_joints = create(
-            src_target,
-            end_src_target,
-            num_twist_jnt,
-            parent,
-            reverse_order)
-        build(src_target, twist_joints)

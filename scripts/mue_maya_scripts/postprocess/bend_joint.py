@@ -1,16 +1,11 @@
 from dataclasses import dataclass, fields
 
-try:
-  from PySide6 import QtWidgets
-except ImportError:
-  from PySide2 import QtWidgets
-
 from maya import cmds
 
 import cymel.main as cm
 
 from ..rigutils import joint, rotation
-from ..gui import widget as gui_widget
+
 
 def build(target, bend_joint_name, connect_to_t=True, connect_to_s=True):
     dr = rotation.decompose(target)
@@ -37,8 +32,6 @@ def build(target, bend_joint_name, connect_to_t=True, connect_to_s=True):
         target.sx.connectTo(target_bend.sx)
         target.sy.connectTo(target_bend.sy)
         target.sz.connectTo(target_bend.sz)
-                
-                
     return target_bend
 
 
@@ -70,42 +63,3 @@ class Settings:
             data[long_name] = value
         data["bendJoint"] = bend_joint.name()
         return data
-
-
-class BuilderWidget(QtWidgets.QWidget):
-    def __init__(self, *args, **kwargs):
-        super(BuilderWidget, self).__init__(*args, **kwargs)
-
-        form_layout = QtWidgets.QFormLayout()
-        self.target_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Target Joint", self.target_line_edit)
-        self.bend_line_edit = QtWidgets.QLineEdit()
-        form_layout.addRow("Bend Joint Name", self.bend_line_edit)
-
-        self.connect_to_t = QtWidgets.QCheckBox()
-        form_layout.addRow("Connect To Bend Joint Pos", self.connect_to_t)
-
-        self.connect_to_s = QtWidgets.QCheckBox()
-        form_layout.addRow("Connect To Bend Joint Scale", self.connect_to_s)
-
-        gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
-
-    def on_set_clicked(self):
-        sl = cmds.ls(selection=True)
-        if len(sl) == 1:
-            target_name = sl[0]
-            self.target_line_edit.setText(target_name)
-            self.bend_line_edit.setText(target_name + "_bend")
-            return
-        target_name, bend_target_name = sl
-        self.target_line_edit.setText(target_name)
-        self.bend_line_edit.setText(bend_target_name)
-                
-    def on_build_clicked(self):
-        text_target = self.target_line_edit.text()
-        target = cm.nt.Joint(text_target)
-        build(
-            target,
-            self.bend_line_edit.text(),
-            self.connect_to_t.isChecked(),
-            self.connect_to_s.isChecked())
