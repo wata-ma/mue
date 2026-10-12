@@ -8,7 +8,6 @@ import cymel.main as cm
 from ..constants import XYZ
 from .import dagNode
 from .import joint
-from .import nurbsCurves
 from .import translation
 from .import rotation
 
@@ -88,22 +87,6 @@ def duplicate(transform: str, name: str):
     return cm.O(duplicated)
 
 
-def create_transform_curve_text(nodeName, text="Hello Maya!!"):
-    list = cmds.textCurves(f='Times-Roman', t=text, name=nodeName)
-    textTransform = list[0]
-    cmds.delete(list[1])
-    cmds.makeIdentity(textTransform, apply=True)
-    renamedTextTransform = cmds.rename(textTransform, textTransform.replace("Shape", ""))
-    tmp = dagNode.listChildren(renamedTextTransform)
-    TextTransformChildren = dagNode.listChildren(tmp)
-    combine_transform_curves(TextTransformChildren, renamedTextTransform)
-    
-    renamedTextTransformShapes = nurbsCurves.get_nurbs_curves(renamedTextTransform)
-    nurbsCurves.rename(renamedTextTransformShapes)
-    for child in cmds.listRelatives(renamedTextTransform, children=True, type="transform"):
-        cmds.delete(child)
-    return renamedTextTransform
-
 
 """
 def combine_transform_curves(transformCurves, combinedNodeName):
@@ -116,19 +99,6 @@ def combine_transform_curves(transformCurves, combinedNodeName):
             pass
     cmds.rename(transformCurves[0], combinedNodeName)
 """    
-
-# 下のコードを実行したファイルをレファレンス化すると、レファレンス先でバグる
-def combine_transform_curves(transformCurves, result_node_name):
-    cmds.createNode("transform", name=result_node_name)
-    for transform_curve in transformCurves:
-        shapes = nurbsCurves.get_nurbs_curves(transform_curve)
-        cmds.parent(shapes, result_node_name, s=True, r=True)
-        cmds.delete(transform_curve)
-#
-# レファレンス先で combinedNodeNameがレファレンス化されない
-# shapesは全てレファレンス化される
-# shapes = nurbsCurves.get_nurbs_curves(transform_curve) の shape[0]がcombinedNodeNameの子になる
-# それ以外の shapeは fosterParentの子になる
 
 
 
@@ -179,15 +149,7 @@ def freeze_transform(transform: str, translate=True, rotate=True, scale=True):
         cmds.parent(child, transform)
 
 
-def transform_has_nurbs_curve(transform):
-    transformChildren = nurbsCurves.get_nurbs_curves(transform)
-    if not transformChildren:
-        return False
-    for transformChild in transformChildren:
-        if cmds.nodeType(transformChild) == "nurbsCurve":
-            return True
-        else:
-            continue
+
 
 
 def list_transform_children(transform: str):

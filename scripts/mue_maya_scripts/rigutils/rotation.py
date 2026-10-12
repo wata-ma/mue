@@ -5,10 +5,9 @@ from maya import cmds
 
 import node
 import transform
-import attribute
+
 import mue_maya_scripts.rigutils.attribute as attribute
 
-import itertools
 import maya.cmds as cmds
 from maya.api import OpenMaya as om
 
@@ -21,65 +20,6 @@ def _get_world_axes(node):
     z = om.MVector(m[8], m[9], m[10]).normal()
 
     return [x, y, z]
-
-
-def match_rotation_nearest_axes(src: str, dst: str):
-    src_axes = _get_world_axes(src)
-    dst_axes = _get_world_axes(dst)
-
-    best_score = -float("inf")
-    best_axes = None
-
-    # srcのXYZをどの順番でdst XYZへ対応させるか
-    for perm in itertools.permutations(range(3)):
-
-        # 各軸を正方向/逆方向どちらにするか
-        for signs in itertools.product((-1, 1), repeat=3):
-
-            axes = [
-                src_axes[perm[i]] * signs[i]
-                for i in range(3)
-            ]
-
-            # 右手座標系でなければ除外
-            if (axes[0] ^ axes[1]) * axes[2] < 0.999:
-                continue
-
-            # dstの現在のワールド軸とどれくらい近いか
-            score = sum(
-                dst_axes[i] * axes[i]
-                for i in range(3)
-            )
-
-            if score > best_score:
-                best_score = score
-                best_axes = axes
-
-    x, y, z = best_axes
-
-    # 回転行列
-    matrix = om.MMatrix([
-        x.x, x.y, x.z, 0.0,
-        y.x, y.y, y.z, 0.0,
-        z.x, z.y, z.z, 0.0,
-        0.0, 0.0, 0.0, 1.0,
-    ])
-
-    rot = om.MTransformationMatrix(matrix).rotation()
-
-    # dstのrotateOrderを考慮
-    rotate_order = cmds.getAttr(dst + ".rotateOrder")
-    rot.reorderIt(rotate_order)
-
-    cmds.xform(
-        dst,
-        ws=True,
-        rotation=[
-            om.MAngle(rot.x).asDegrees(),
-            om.MAngle(rot.y).asDegrees(),
-            om.MAngle(rot.z).asDegrees(),
-        ]
-    )
 
 
 def decompose(src):
@@ -160,6 +100,7 @@ def setup_twist_distribution(rotateAttr, destTransforms):
         pairBlend.rotInterpolation.set(1)
         i += 1
 
+
 def halve_rotation(srcRotAttrs, dstNode):
     srcNode = srcRotAttrs[0].split(".")[0]
     transform.duplicate(srcNode, name=dstNode)
@@ -181,7 +122,6 @@ def halve_rotationY(target, dstNode):
     cmds.connectAttr(target + ".rotateY", nodeToHalveOneAxis_ + ".inRotateY" + "1")
     cmds.connectAttr(nodeToHalveOneAxis_ + ".outRotateY", dstNode + ".rotateY")
 
-from ..constants import Tolerance
 
 def is_identity(target):
     rotation = cmds.getAttr(target + ".rotate")[0]

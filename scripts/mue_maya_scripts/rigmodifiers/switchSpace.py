@@ -4,6 +4,7 @@ from .. rigutils import attribute
 from .. rigutils import matrix
 
 def switch_R_space(target_ctrl: str, default_space: str, space_ctrls, zero_node: str, default_value=0, keyable=True):
+    # TODO コントローラにネームスペースがあると、enum_name がバグる。
     target_parent = cmds.listRelatives(target_ctrl, parent=True)[0]
     
     attr_name = "spaceSwitchRotate"

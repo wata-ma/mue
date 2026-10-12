@@ -1,6 +1,4 @@
-import json
 from typing import Literal
-from pathlib import Path
 
 from maya import cmds
 
