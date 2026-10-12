@@ -7,7 +7,7 @@ import cymel.main as cm
 
 
 from . import controls as mue_spine1_ctrls
-
+from . import settings as spine_settings
 from .. import utils as rig_module_utils
 from ... import control as mue_ctrl
 from ...rigutils import joint_chain, hierarchy, rig_skeleton
@@ -22,7 +22,7 @@ from ...riggimmicks import target as mue_target
 def main(infs, inf_parent):
 
     targets = rig_skeleton.prepare_rig_joints(infs)
-    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
+    parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_spine"
@@ -37,7 +37,7 @@ def main(infs, inf_parent):
     end_ik_jnt = ik_joint_chain[-1]
     setup_grp_name = module_name + "_setup_grp"
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-    rig_root = hierarchy.find_top_parent(target_parent)
+    rig_root = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, rig_root)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
 
@@ -47,13 +47,13 @@ def main(infs, inf_parent):
     # Create controller
     # ------------------------------------------------------------------
     fk_ctrl_chain = mue_ctrl.create_controller_chain(
-        targets, "_fk_ctrl", target_parent)
+        targets, "_fk_ctrl", parent_target)
     
     fk_ctrl_shape_name = "cuboid_flat"
     mue_spine1_ctrls.apply_curves_to_fk(
         fk_ctrl_chain, curve_name=fk_ctrl_shape_name)
 
-    root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(targets[0], targets[-1], target_parent)
+    root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(targets[0], targets[-1], parent_target)
     mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl)
     mue_spine1_ctrls.lock_and_hide_unused_attributes(root_ik_ctrl, end_ik_ctrl)
     # ------------------------------------------------------------------
@@ -75,7 +75,7 @@ def main(infs, inf_parent):
     # Setup fk
     # ------------------------------------------------------------------
     # root
-    attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(target_parent)
+    attr_out_scale_mat_target_parent_ = attr_out_scale_mat_target_parent(parent_target)
     constrain_R(fk_ctrl_chain[0], targets[0], attr_out_scale_mat_target_parent_)
     constraint.constrain_T(fk_ctrl_chain[0], targets[0])
     
@@ -128,90 +128,26 @@ def main(infs, inf_parent):
     dm.outputTranslateY.connectTo(root_fk_ctrl.dst.translateY)
     dm.outputTranslateZ.connectTo(root_fk_ctrl.dst.translateZ)
     
-    settings = SpineSettings()
+    settings = spine_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
     module_target = targets[-1]
     end_ctrl = fk_ctrl_chain[-1]
-    settings.build_data(
+    settings.set_data(
         module_target,
-        "spine",
-        module_name,
-        [ctrl.name() for ctrl in fk_ctrl_chain],
-        parent_control,
-        [jnt.name() for jnt in targets],
-        target_parent.name(),
-        end_ctrl.name(),
-        fk_ctrl_shape_name
+        rig_module="spine",
+        module_name=module_name,
+        fk_controls=[ctrl.name() for ctrl in fk_ctrl_chain],
+        parent_control=parent_control,
+        target=[jnt.name() for jnt in targets],
+        parent_target=parent_target.name(),
+        end_control=end_ctrl.name(),
+        fk_control_shape_name=fk_ctrl_shape_name
     )
     child_targets = hierarchy.find_children_with_attr(module_target.name(), "rigModule")
     if not child_targets:
         return
     rig_module_utils.update_child_rig_parent_controls(child_targets, end_ctrl.name())
-
-@dataclass
-class SpineSettings:
-
-    # メンバ変数にリグデータを持たせるのは、
-    # インスタンス化するたびに引数を入れなきゃいけない。
-    # build rig, export 2回も同じ入力作業をしなきゃならない。
-    # build_data で値をアトリビュートにセットしたら、
-    # その後はいつでもインスタンス化して get_data できる。
-
-    rig_module: str = "rigModule"
-    module_name: str = "moduleName"
-    fk_controls: str = "fkControl"
-    parent_control: str = "parentControl"
-    target: str = "target"
-    parent_target: str = "parentTarget"
-    end_control: str = "endControl"
-    fk_control_shape_name: str = "fkControlShapeName"
-        
-
-    def build_data(
-        self,
-        target,
-        
-        rig_module,
-        module_name,
-        fk_controls: list,
-        parent_control,
-        controlled_target: list,
-        parent_target,
-        end_control,
-        fk_control_shape_name):
-        
-        fk_controls =  ",".join(fk_controls)
-        controlled_target = ",".join(controlled_target)
-        
-        arg_values = list(locals().values())[2:]
-        for field, arg_value in zip(fields(self), arg_values):
-            long_name = getattr(self, field.name)
-            target.addAttr(long_name, type="string")
-            target.plug(long_name).set(arg_value)
-
-
-    def get_fk_control_shape_name(self, target):
-        return target.plug(self.fk_control_shape_name).get()
-    
-    
-    def get_parent_control(self, parent_target):
-        return parent_target.plug(self.end_control).get()
-
-    
-    def get_fk_control(self, target) -> str:
-        return target.plug(self.fk_controls).get()
-    
-    
-    def get_data(self, target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
 
 
 def constrain_root_S(ctrl_fk, root_target_ik, root_target):

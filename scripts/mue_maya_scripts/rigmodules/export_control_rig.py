@@ -7,7 +7,7 @@ import cymel.main as cm
 
 from .root import data as root_data
 from .addcontrol import data as addCtrl_data
-from .spine1 import build as build_spine
+from .spine1 import data as spine_data
 from .clavicle import build as build_clavicle
 from .arm import build as build_arm
 from .hand import build as build_hand
@@ -34,35 +34,6 @@ def remove_rig_joint_suffix(data, suffix="_mue"):
         ]
     if isinstance(data, str):
         return data.replace(suffix, "")
-    return data
-
-
-def create_spine_rig_data(
-    settings,
-    target,
-    scene_axis_is_y: bool
-):
-    shape_name = settings.get_fk_control_shape_name(target)
-    controls = settings.get_fk_control(target).split(",")                
-    control_shape_list = [
-        cmds.listRelatives(fk_ctrl, children=True, shapes=True)[0]
-        for fk_ctrl in controls]
-    control_shape_size = [
-        control_shape.get_scale(cm.O(control_shape_), shape_name)
-        for control_shape_ in control_shape_list]
-    control_shape_offset = [
-        control_shape.get_offset(cm.O(control_shape_))
-        for control_shape_ in control_shape_list]
-    if scene_axis_is_y:
-        if "_y" in shape_name:
-            shape_name = shape_name.replace("_y", "_z")
-        elif "_z" in shape_name:
-            shape_name = shape_name.replace("_z", "_y")
-    data = settings.get_data(target)
-    data[settings.fk_control_shape_name] = shape_name
-    data["fk_control_shape_offset"] = control_shape_offset
-    data["fk_control_shape_size"] = control_shape_size
-    data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
     return data
 
 
@@ -117,33 +88,12 @@ def main(
         except:
             continue
 
-
         if rig_module == "addControl":
             data = addCtrl_data.create(target, scene_axis_is_y)
             modules.append(data)
 
         elif rig_module == "spine":
-            settings = build_spine.SpineSettings()
-            shape_name = settings.get_fk_control_shape_name(target)
-            controls = settings.get_fk_control(target).split(",")
-            control_shape_list = [
-                cmds.listRelatives(fk_ctrl, children=True, shapes=True)[0]
-                for fk_ctrl in controls]
-            control_shape_size = [
-                control_shape.get_scale(cm.O(control_shape_), shape_name)
-                for control_shape_ in control_shape_list]
-            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_))
-                for control_shape_ in control_shape_list]
-            if scene_axis_is_y:
-                if "_y" in shape_name:
-                    shape_name = shape_name.replace("_y", "_z")
-                elif "_z" in shape_name:
-                    shape_name = shape_name.replace("_z", "_y")
-            data = settings.get_data(target)
-            data[settings.fk_control_shape_name] = shape_name
-            data["fk_control_shape_offset"] = control_shape_offset
-            data["fk_control_shape_size"] = control_shape_size
-            data["fk_control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
+            data = spine_data.create(target, scene_axis_is_y)
             modules.append(data)
 
         elif rig_module == "clavicle":
