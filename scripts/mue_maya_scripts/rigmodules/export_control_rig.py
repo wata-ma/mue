@@ -5,7 +5,7 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from .root import settings as root_settings
+from .root import data as root_data
 from .addcontrol import build as build_addCtrl
 from .spine1 import build as build_spine
 from .clavicle import build as build_clavicle
@@ -34,38 +34,6 @@ def remove_rig_joint_suffix(data, suffix="_mue"):
         ]
     if isinstance(data, str):
         return data.replace(suffix, "")
-    return data
-
-
-def create_root_rig_data(
-    settings: root_settings.Settings,
-    root_rig,
-    scene_axis_is_y: bool,
-):
-
-    controls = settings.get_controls(root_rig).split(",")
-    control_shape_list = [
-        cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
-    shape_name = settings.get_control_shape_name(root_rig)
-    control_shape_size = [
-        control_shape.get_scale(cm.O(control_shape_), shape_name)
-        for control_shape_ in control_shape_list]
-    control_shape_offset = [
-        control_shape.get_offset(cm.O(control_shape_))
-        for control_shape_ in control_shape_list]
-
-    if scene_axis_is_y:
-        if "_y" in shape_name:
-            shape_name = shape_name.replace("_y", "_z")
-        elif "_z" in shape_name:
-            shape_name = shape_name.replace("_z", "_y")
-        control_shape_offset = [[offset[0], offset[1]*-1, offset[2]] for offset in control_shape_offset]
-    data = settings.get_data(root_rig)
-    data[settings.control_shape_name] = shape_name
-    data["target"] = root_rig.plug("influenceJoint").get()    # root のターゲットは root_rig で固定。
-    data["control_shape_offset"] = control_shape_offset
-    data["control_shape_size"] = control_shape_size
-    data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
     return data
 
 
@@ -163,9 +131,8 @@ def main(
     clear_export_file(settings_path)
     scene_axis_is_y = cmds.upAxis(q=True, axis=True) == "y"
     modules = []
-    settings = root_settings.Settings()
     root_rig = cm.O(root_rig)
-    data = create_root_rig_data(settings, root_rig, scene_axis_is_y)
+    data = root_data.create(root_rig, scene_axis_is_y)
     modules.append(data)
     for target in cmds.ls(root_rig, dag=True, type="joint"):
         target = cm.O(target)

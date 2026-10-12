@@ -1,5 +1,3 @@
-from dataclasses import dataclass, fields
-
 import maya.cmds as cmds
 
 import cymel.main as cm
