@@ -7,6 +7,7 @@ from typing import Union
 import maya.cmds as cmds
 
 import cymel.main as cm
+from . import settings as add_ctrl_settings
 from .. import utils as rig_module_utils
 
 from ... import control as mue_ctrl
@@ -42,17 +43,17 @@ def main(
     elif mue_naming.is_right(target.name()):
         module_name = "right_" + module_name    
 
-    settings = AddControlSettings()
+    settings = add_ctrl_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(
         target.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
-    settings.build_data(
-        target=target,
+    settings.set_data(
+        module_target=target,
         rig_module="addControl",
         module_name=module_name,
         control = ctrl_.name(),
         parent_control=parent_control,
-        controlled_target = target.name(),
+        target = target.name(),
         parent_target=parent_target,
         end_control=ctrl_.name(),
         control_shape_name=shape_name.value)

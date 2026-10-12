@@ -6,7 +6,7 @@ import maya.cmds as cmds
 import cymel.main as cm
 
 from .root import data as root_data
-from .addcontrol import build as build_addCtrl
+from .addcontrol import data as addCtrl_data
 from .spine1 import build as build_spine
 from .clavicle import build as build_clavicle
 from .arm import build as build_arm
@@ -96,30 +96,6 @@ def create_face_rig_data(
     data["control_shape_rgb"] = [control_shape.get_rgb(control_shape_) for control_shape_ in control_shape_list]
     return data
 
-
-def create_add_control_rig_data(
-    settings: build_addCtrl.AddControlSettings, target, scene_axis_is_y: bool):
-    control = settings.get_control(target)
-    control_shape_ = cmds.listRelatives(control, children=True, shapes=True)[0]
-    shape_name = settings.get_control_shape_name(target)    
-    control_shape_size = control_shape.get_scale(cm.O(control_shape_), shape_name)
-    control_shape_offset = control_shape.get_offset(cm.O(control_shape_))
-    if scene_axis_is_y:
-        if "_y" in shape_name:
-            shape_name = shape_name.replace("_y", "_z")
-        elif "_z" in shape_name:
-            shape_name = shape_name.replace("_z", "_y")
-        x = control_shape_offset[0]
-        y = control_shape_offset[1]*-1
-        z = control_shape_offset[2]
-        control_shape_offset = [x, y, z]
-    data = settings.get_data(target)
-    data[settings.control_shape_name] = shape_name
-    data["control_shape_offset"] = control_shape_offset
-    data["control_shape_size"] = control_shape_size
-    data["control_shape_rgb"] = control_shape.get_rgb(control_shape_)
-    return data
-
     
 def main(
     root_rig,
@@ -143,8 +119,7 @@ def main(
 
 
         if rig_module == "addControl":
-            settings = build_addCtrl.AddControlSettings()
-            data = create_add_control_rig_data(settings, target, scene_axis_is_y)
+            data = addCtrl_data.create(target, scene_axis_is_y)
             modules.append(data)
 
         elif rig_module == "spine":
