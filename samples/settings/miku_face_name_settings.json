@@ -1,0 +1,10 @@
+{
+    "settings_path": "D:\\mue-maya-scripts\\samples\\settings\\miku_face_name_settings.json",
+    "side": {
+        "token_style": "surrounded",
+        "token": {
+            "left": "l",
+            "right": "r"
+        }
+    }
+}

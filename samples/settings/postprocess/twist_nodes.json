@@ -1,0 +1,10 @@
+{
+    "twistNodes": [
+        {
+            "twistJoints": [
+                "arm_twist_l"
+            ],
+            "sourceJoint": "arm_l"
+        }
+    ]
+}
