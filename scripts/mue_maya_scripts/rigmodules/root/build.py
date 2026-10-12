@@ -1,16 +1,15 @@
-
-    
 from dataclasses import dataclass, fields
 
 import maya.cmds as cmds
 
 import cymel.main as cm
 
+from . import settings as root_settings
+from ... import control as mue_ctrl
+from ... import control_shape as ctrl_shape
 from ...validator import influence_skeleton as influence_skeleton_validator
 from ...validator import root as root_validator
 from ...rigutils import rig_skeleton
-import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as ctrl_shape
 
 
 def main(inf_root):
@@ -70,64 +69,12 @@ def main(inf_root):
             cmds.parent(rig_root, "control_rig")    
     if not rig_root_parent:
         cmds.parent(rig_root, "control_rig")
-    settings = RootSettings()
-    settings.build_data(
-        target=rig_root,
+    settings = root_settings.Settings()
+    settings.set_data(
+        module_target=rig_root,
         rig_module="root",
         module_name="root",
-        controls = [ctrl_root.name(), ctrl_global.name(), ctrl_local.name()],
-        controlled_target = rig_root.name(),
+        control = [ctrl_root.name(), ctrl_global.name(), ctrl_local.name()],
+        target = rig_root.name(),
         end_control=ctrl_local.name(),
         control_shape_name=shape)
-
-
-
-
-@dataclass
-class RootSettings:
-
-    # メンバ変数にリグデータを持たせるのは、
-    # インスタンス化するたびに引数を入れなきゃいけない。
-    # build rig, export 2回も同じ入力作業をしなきゃならない。
-    # build_data で値をアトリビュートにセットしたら、
-    # その後はいつでもインスタンス化して get_data できる。
-
-    rig_module: str = "rigModule"
-    module_name: str = "moduleName"
-    control: str = "control"
-    target: str = "target"
-    end_control: str = "endControl"
-    control_shape_name: str = "controlShapeName"
-
-    def build_data(
-        self,
-        target,
-        rig_module,
-        module_name,
-        controls,
-        controlled_target: str,
-        end_control,
-        control_shape_name):
-        controls =  ",".join(controls)
-        arg_values = list(locals().values())[2:]
-        for field, arg_value in zip(fields(self), arg_values):
-            long_name = getattr(self, field.name)
-            target.addAttr(long_name, type="string")
-            target.plug(long_name).set(arg_value)
-
-    def get_controls(self, target) -> str:
-        return target.plug(self.control).get()
-
-    def get_control_shape_name(self, target) -> str:
-        return target.plug(self.control_shape_name).get()
-
-    def get_data(self, target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
-    

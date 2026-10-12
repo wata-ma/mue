@@ -5,7 +5,7 @@ import maya.cmds as cmds
 
 import cymel.main as cm
 
-from .root import build as build_root
+from .root import settings as root_settings
 from .addcontrol import build as build_addCtrl
 from .spine1 import build as build_spine
 from .clavicle import build as build_clavicle
@@ -38,9 +38,10 @@ def remove_rig_joint_suffix(data, suffix="_mue"):
 
 
 def create_root_rig_data(
-    settings: build_root.RootSettings,
+    settings: root_settings.Settings,
     root_rig,
-    scene_axis_is_y: bool):
+    scene_axis_is_y: bool,
+):
 
     controls = settings.get_controls(root_rig).split(",")
     control_shape_list = [
@@ -61,6 +62,7 @@ def create_root_rig_data(
         control_shape_offset = [[offset[0], offset[1]*-1, offset[2]] for offset in control_shape_offset]
     data = settings.get_data(root_rig)
     data[settings.control_shape_name] = shape_name
+    data["target"] = root_rig.plug("influenceJoint").get()    # root のターゲットは root_rig で固定。
     data["control_shape_offset"] = control_shape_offset
     data["control_shape_size"] = control_shape_size
     data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
@@ -161,7 +163,7 @@ def main(
     clear_export_file(settings_path)
     scene_axis_is_y = cmds.upAxis(q=True, axis=True) == "y"
     modules = []
-    settings = build_root.RootSettings()
+    settings = root_settings.Settings()
     root_rig = cm.O(root_rig)
     data = create_root_rig_data(settings, root_rig, scene_axis_is_y)
     modules.append(data)
