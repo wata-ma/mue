@@ -6,7 +6,7 @@ import cymel.main as cm
 
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
-from ..rigmodules import export_control_rig as export_control_rig
+from ..rigmodules import export as export_rigmodules
 from ..postprocess import export as export_postprocess
 
 
@@ -52,7 +52,7 @@ class ControlRigExporterWidget(qt.QtWidgets.QWidget):
             )[0]
             
         file_path = Path(file_path_)
-        export_control_rig.main(
+        export_rigmodules.main(
             cm.O(rig_root),
             rig_joint_suffix=self.suffix_box.text(),
             settings_path=file_path)

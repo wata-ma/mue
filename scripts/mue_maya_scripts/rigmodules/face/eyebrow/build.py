@@ -1,83 +1,17 @@
-from dataclasses import dataclass, fields
-
 from maya import cmds
 
 import cymel.main as cm
+
+from .. import settings as face_settings
 from ... import utils as rig_module_utils
-
-from .... import control as mue_ctrl
-from .... import control_shape as control_shape
-
-from ....rigutils import hierarchy, rig_skeleton
-from ....rigutils import naming as mue_naming
+from .... import control
+from .... import control_shape
+from ....rigutils import naming,hierarchy, rig_skeleton
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 
 
 # TODO: (feat) eyeball の制御が手つかず
-@dataclass
-class Settings:
-
-    # メンバ変数にリグデータを持たせるのは、
-    # インスタンス化するたびに引数を入れなきゃいけない。
-    # build rig, export 2回も同じ入力作業をしなきゃならない。
-    # build_data で値をアトリビュートにセットしたら、
-    # その後はいつでもインスタンス化して get_data できる。
-
-    rig_module: str = "rigModule"
-    module_name: str = "moduleName"
-    controls: str = "control"
-    parent_control: str = "parentControl"
-    target: str = "target"
-    parent_target: str = "parentTarget"
-    end_control: str = "endControl"
-    control_shape_name: str = "controlShapeName"
-        
-
-    def build_data(
-        self,
-        target,
-        
-        rig_module,
-        module_name,
-        controls: list,
-        parent_control,
-        targets: list,
-        parent_target,
-        end_control,
-        control_shape_name):
-        
-        controls =  ",".join(controls)
-        targets = ",".join(targets)
-        
-        arg_values = list(locals().values())[2:]
-        for field, arg_value in zip(fields(self), arg_values):
-            long_name = getattr(self, field.name)
-            target.addAttr(long_name, type="string")
-            target.plug(long_name).set(arg_value)
-
-
-    def get_control_shape_name(self, target):
-        return target.plug(self.control_shape_name).get()
-    
-    
-    def get_parent_control(self, parent_target):
-        return parent_target.plug(self.end_control).get()
-
-    
-    def get_control(self, target) -> str:
-        return target.plug(self.controls).get()
-    
-    
-    def get_data(self, target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
 
 
 def main(infs, parent_inf, frames=None, driver_attrs=None):
@@ -86,9 +20,9 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
     # TODO: (fix): main_ctrl 見づらい。
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(parent_inf)
-    if mue_naming.is_left(targets[0].name()):
+    if naming.is_left(targets[0].name()):
         module_name = "left_eyebrow"
-    elif mue_naming.is_right(targets[0].name()):
+    elif naming.is_right(targets[0].name()):
         module_name = "right_eyebrow"
     else:
         module_name = "eyebrow"
@@ -109,7 +43,7 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
     main_target_pos = (vec_target_end_in + vec_target_end_out) * 0.5
     main_target = cm.O(cmds.createNode("transform", name=targets[0].name() + "_main"))
     main_target.t.set(main_target_pos)
-    main_ctrl = mue_ctrl.Control.createNode(main_target, "_ctrl", parent_target)
+    main_ctrl = control.Control.createNode(main_target, "_ctrl", parent_target)
     cmds.delete(main_target)
 
     main_ctrl.addAttr(
@@ -158,11 +92,11 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
     ctrls = []
     ctrl_shape = "octagon_z"
     for target in targets:
-        ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
+        ctrl_ = control.Control.createNode(target, "_ctrl", main_ctrl)
         ctrls.append(ctrl_.name())
         control_shape.apply_to_control(ctrl_, ctrl_shape, scale=shape_size, world_axis=True)
         
-        sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
+        sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
         control_shape.apply_to_control(sdk_ctrl, ctrl_shape, scale=shape_size, world_axis=True)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
@@ -191,19 +125,19 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
     # -------------------------------------------------------------------------
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
-    settings = Settings()
+    settings = face_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
-    settings.build_data(
+    settings.set_data(
         targets[0],
-        "eyebrow",
-        module_name,
-        ctrls,
-        parent_control,
-        [target.name() for target in targets],
-        parent_target,
-        main_ctrl,
-        ctrl_shape
+        rig_module="eyebrow",
+        module_name=module_name,
+        controls=ctrls,
+        parent_control=parent_control,
+        target=[target.name() for target in targets],
+        parent_target=parent_target,
+        end_control=main_ctrl,
+        control_shape_name=ctrl_shape
     )
 
     child_targets = hierarchy.find_children_with_attr(

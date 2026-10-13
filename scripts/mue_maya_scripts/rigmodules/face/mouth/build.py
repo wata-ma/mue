@@ -6,11 +6,11 @@ import maya.api.OpenMaya as om
 
 import cymel.main as cm
 
+from .. import settings as face_settings
 from ... import utils as rig_module_utils
 from .... import control
 from .... import control_shape
-from ....rigutils import transform, hierarchy, rig_skeleton
-from ....rigutils import naming as mue_naming
+from ....rigutils import transform, hierarchy, rig_skeleton, naming
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 
@@ -41,8 +41,8 @@ def main(
                                ↑
                            target_top
     """
-    up_infs_right = [cm.O(mue_naming.swap_side(inf.name())) for inf in up_infs_left]
-    bottom_infs_right = [cm.O(mue_naming.swap_side(inf.name())) for inf in bottom_infs_left]
+    up_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in up_infs_left]
+    bottom_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in bottom_infs_left]
     target_up_top = rig_skeleton.prepare_rig_joint(up_inf_top)
     targets_up_l = rig_skeleton.prepare_rig_joints(up_infs_left)
     target_bottom_top = rig_skeleton.prepare_rig_joint(bottom_inf_top)
@@ -50,10 +50,10 @@ def main(
     targets_up_r = rig_skeleton.prepare_rig_joints(up_infs_right)
     targets_bottom_r = rig_skeleton.prepare_rig_joints(bottom_infs_right)
     target_jaw = rig_skeleton.prepare_rig_joint(inf_jaw)
-    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
+    parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
-    rig_root = hierarchy.find_top_parent(target_parent)
+    rig_root = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, rig_root)
     ############################################################
     ### create controls        
@@ -69,7 +69,7 @@ def main(
     target_master = cm.O(cmds.createNode("transform", name="mouth_master"))
     target_master.t.set(pos_master)
 
-    ctrl_master = control.Control.createNode(target_master, "_ctrl", target_parent)
+    ctrl_master = control.Control.createNode(target_master, "_ctrl", parent_target)
     cmds.delete(target_master)
 
     yz = (pos_left - pos_right).length()
@@ -436,19 +436,19 @@ def main(
     # -------------------------------------------------------------------------
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
-    settings = Settings()
+    settings = face_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(target_jaw.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
-    settings.build_data(
+    settings.set_data(
         target_jaw,
-        "mouth",
-        "mouth",
-        all_tweak_jaw_ctrls,
-        parent_control,
-        [target.name() for target in targets_all],
-        target_parent,
-        ctrl_jaw,
-        tweak_ctrl_shape
+        rig_module="mouth",
+        module_name="mouth",
+        controls=all_tweak_jaw_ctrls,
+        parent_control=parent_control,
+        target=[target.name() for target in targets_all],
+        parent_target=parent_target,
+        end_control=ctrl_jaw,
+        control_shape_name=tweak_ctrl_shape
     )
     
     child_targets = hierarchy.find_children_with_attr(

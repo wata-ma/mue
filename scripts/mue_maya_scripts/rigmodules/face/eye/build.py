@@ -3,14 +3,14 @@ from dataclasses import dataclass, fields
 from maya import cmds
 
 import cymel.main as cm
+
+from .. import settings as face_settings
 from ... import utils as rig_module_utils
-from .... import control as mue_ctrl
+from .... import control
 from .... import control_shape as control_shape
 from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
-from ....rigutils import hierarchy, rig_skeleton
-from ....rigutils import transform as transform
-from ....rigutils import naming as mue_naming
+from ....rigutils import  transform, hierarchy, rig_skeleton, naming
 
 
 # TODO: (feat) eyeball の制御が手つかず
@@ -21,9 +21,9 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     target_eyeball = rig_skeleton.prepare_rig_joint(inf_eyeball)
     targets = rig_skeleton.prepare_rig_joints(infs)
     target_parent = rig_skeleton.get_or_create_rig_joint(parent_inf)
-    if mue_naming.is_left(targets[0].name()):
+    if naming.is_left(targets[0].name()):
         module_name = "left_eye"
-    elif mue_naming.is_right(targets[0].name()):
+    elif naming.is_right(targets[0].name()):
         module_name = "right_eye"
     else:
         module_name = "eye"
@@ -32,7 +32,7 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     rig_root = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, rig_root)
     # main control
-    main_ctrl = mue_ctrl.Control.createNode(target_eyeball, "_ctrl", target_parent)
+    main_ctrl = control.Control.createNode(target_eyeball, "_ctrl", target_parent)
     radius = transform.get_distance(target_eyeball, targets[0])
     control_shape.apply_to_control(
         main_ctrl, "square_z", scale=(radius * 1.5, radius * 1.5, 1), offset=(0, 0, 1), world_axis=True)
@@ -55,12 +55,12 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     all_tweak_ctrls.append(main_ctrl.name())
     tweak_ctrl_shape = "octagon_z"
     for target in targets:
-        ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", main_ctrl)
+        ctrl_ = control.Control.createNode(target, "_ctrl", main_ctrl)
         control_shape.apply_to_control(
             ctrl_, tweak_ctrl_shape, scale=shape_size, world_axis=True)
         all_tweak_ctrls.append(ctrl_.name())
 
-        sdk_ctrl = mue_ctrl.Control.createNode(target, "_sdk_ctrl", setup_grp)
+        sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
         control_shape.apply_to_control(
             sdk_ctrl, tweak_ctrl_shape, scale=shape_size, world_axis=True)
         if frames:
@@ -89,22 +89,22 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     # -------------------------------------------------------------------------
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
-    settings = Settings()
+    settings = face_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(
         target_eyeball.name(),
         "rigModule"
     )
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
-    settings.build_data(
+    settings.set_data(
         target_eyeball,
-        "eye",
-        module_name,
-        all_tweak_ctrls,
-        parent_control,
-        [target.name() for target in [target_eyeball] + targets],
-        target_parent,
-        main_ctrl,
-        tweak_ctrl_shape
+        rig_module="eye",
+        module_name=module_name,
+        controls=all_tweak_ctrls,
+        parent_control=parent_control,
+        target=[target.name() for target in [target_eyeball] + targets],
+        parent_target=target_parent,
+        end_control=main_ctrl,
+        control_shape_name=tweak_ctrl_shape
     )
 
     child_targets = hierarchy.find_children_with_attr(
