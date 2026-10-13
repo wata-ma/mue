@@ -147,7 +147,7 @@ def duplicate_target_chain(target_root, suffix="_sdk"):
 def _create_setup_grp(name, target_parent):
     setup_grp = cm.nt.Transform(cmds.createNode("transform", name=name))
     cmds.matchTransform(setup_grp, target_parent)
-    rig_root = hierarchy.find_top_parent(target_parent)
-    cmds.parent(setup_grp, rig_root)
+    root_rig = hierarchy.find_top_parent(target_parent)
+    cmds.parent(setup_grp, root_rig)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     return setup_grp

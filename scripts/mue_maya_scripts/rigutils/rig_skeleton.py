@@ -6,13 +6,13 @@ from . import transform
 
 
 INFLUENCE_JOINT_ATTR = "influenceJoint"
-RIG_ROOT_NAME = "rig_root"
+root_rig_NAME = "root_rig"
 
 
-def connect_rig_to_influences(rig_root):
-    _validate_rig_root(rig_root)
+def connect_rig_to_influences(root_rig):
+    _validate_root_rig(root_rig)
 
-    rig_nodes = _get_mapped_rig_nodes(rig_root)
+    rig_nodes = _get_mapped_rig_nodes(root_rig)
 
     errors = []
     connections = []
@@ -71,10 +71,10 @@ def connect_rig_to_influences(rig_root):
         cmds.undoInfo(closeChunk=True)
 
 
-def disconnect_rig_from_influences(rig_root):
-    _validate_rig_root(rig_root)
+def disconnect_rig_from_influences(root_rig):
+    _validate_root_rig(root_rig)
 
-    rig_nodes = _get_mapped_rig_nodes(rig_root)
+    rig_nodes = _get_mapped_rig_nodes(root_rig)
 
     connections = []
 
@@ -120,7 +120,7 @@ def connect_selected_rig_to_influences():
     )
 
     if len(selection) != 1:
-        raise ValueError("Select rig_root.")
+        raise ValueError("Select root_rig.")
 
     connect_rig_to_influences(
         selection[0]
@@ -134,47 +134,47 @@ def disconnect_selected_rig_from_influences():
     )
 
     if len(selection) != 1:
-        raise ValueError("Select rig_root.")
+        raise ValueError("Select root_rig.")
 
     disconnect_rig_from_influences(
         selection[0]
     )
 
 
-def _validate_rig_root(rig_root):
-    rig_root = str(rig_root)
+def _validate_root_rig(root_rig):
+    root_rig = str(root_rig)
 
-    if not cmds.objExists(rig_root):
-        raise ValueError("Select rig_root.")
+    if not cmds.objExists(root_rig):
+        raise ValueError("Select root_rig.")
 
-    short_name = rig_root.rsplit("|", 1)[-1]
+    short_name = root_rig.rsplit("|", 1)[-1]
     short_name = short_name.rsplit(":", 1)[-1]
 
-    if short_name != RIG_ROOT_NAME:
-        raise ValueError("Select rig_root.")
+    if short_name != root_rig_NAME:
+        raise ValueError("Select root_rig.")
 
     if not cmds.attributeQuery(
         "rigModule",
-        node=rig_root,
+        node=root_rig,
         exists=True,
     ):
-        raise ValueError("Select rig_root.")
+        raise ValueError("Select root_rig.")
 
     if cmds.getAttr(
-        rig_root + ".rigModule"
+        root_rig + ".rigModule"
     ) != "root":
-        raise ValueError("Select rig_root.")
+        raise ValueError("Select root_rig.")
 
 
-def _get_mapped_rig_nodes(rig_root):
+def _get_mapped_rig_nodes(root_rig):
     rig_nodes = cmds.listRelatives(
-        rig_root,
+        root_rig,
         allDescendents=True,
         fullPath=True,
     ) or []
 
     rig_nodes.append(
-        cmds.ls(rig_root, long=True)[0]
+        cmds.ls(root_rig, long=True)[0]
     )
 
     result = []

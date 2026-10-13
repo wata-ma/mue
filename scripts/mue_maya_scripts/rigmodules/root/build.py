@@ -13,8 +13,8 @@ from ...rigutils import rig_skeleton
 def main(inf_root):
     influence_skeleton_validator.validate(inf_root)
     root_validator.validate(inf_root)
-    rig_root = rig_skeleton.get_or_create_rig_joint(inf_root, inf_root=inf_root)
-    rig_root = cm.O(rig_root.rename(":rig_root"))
+    root_rig = rig_skeleton.get_or_create_rig_joint(inf_root, inf_root=inf_root)
+    root_rig = cm.O(root_rig.rename(":root_rig"))
 
     ctrls_root = mue_ctrl.create_controls_root()
     ctrl_root = ctrls_root[0]
@@ -33,19 +33,19 @@ def main(inf_root):
         ctrl_local, shape, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), world_axis=False)
     
     mm = cm.O(cmds.createNode("multMatrix"))
-    root_rot_mat = (cm.M(rig_root.worldMatrix.get()).asE()).asM()
+    root_rot_mat = (cm.M(root_rig.worldMatrix.get()).asE()).asM()
     mm.matrixIn[0].set(root_rot_mat)
     ctrl_local.worldMatrix.connectTo(mm.matrixIn[1])
     
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.matrixSum.connectTo(dm.inputMatrix)
-    dm.otx.connectTo(rig_root.tx)
-    dm.oty.connectTo(rig_root.ty)
-    dm.otz.connectTo(rig_root.tz)
+    dm.otx.connectTo(root_rig.tx)
+    dm.oty.connectTo(root_rig.ty)
+    dm.otz.connectTo(root_rig.tz)
 
-    dm.orx.connectTo(rig_root.rx)
-    dm.ory.connectTo(rig_root.ry)
-    dm.orz.connectTo(rig_root.rz)
+    dm.orx.connectTo(root_rig.rx)
+    dm.ory.connectTo(root_rig.ry)
+    dm.orz.connectTo(root_rig.rz)
 
     # scale
     md = cm.O(cmds.createNode("multiplyDivide"))
@@ -56,23 +56,23 @@ def main(inf_root):
     md.output.connectTo(md1.input1)
     ctrl_local.s.connectTo(md1.input2)
 
-    md1.ox.connectTo(rig_root.sx)
-    md1.oy.connectTo(rig_root.sy)
-    md1.oz.connectTo(rig_root.sz)
+    md1.ox.connectTo(root_rig.sx)
+    md1.oy.connectTo(root_rig.sy)
+    md1.oz.connectTo(root_rig.sz)
     cmds.createNode("transform", name="control_rig")
     cmds.parent(ctrl_root, "control_rig")
-    rig_root_parent = cmds.listRelatives(rig_root, parent=True) or []
+    rig_root_parent = cmds.listRelatives(root_rig, parent=True) or []
     if rig_root_parent:
         if not rig_root_parent[0] == "control_rig":
-            cmds.parent(rig_root, "control_rig")    
+            cmds.parent(root_rig, "control_rig")    
     if not rig_root_parent:
-        cmds.parent(rig_root, "control_rig")
+        cmds.parent(root_rig, "control_rig")
     settings = root_settings.Settings()
     settings.set_data(
-        module_target=rig_root,
+        module_target=root_rig,
         rig_module="root",
         module_name="root",
         control = [ctrl_root.name(), ctrl_global.name(), ctrl_local.name()],
-        target = rig_root.name(),
+        target = root_rig.name(),
         end_control=ctrl_local.name(),
         control_shape_name=shape)

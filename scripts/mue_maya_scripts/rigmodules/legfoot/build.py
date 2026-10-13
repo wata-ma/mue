@@ -40,8 +40,8 @@ def main(
     #--------------------------------------------------------------------------
     setup_grp = cm.O(cmds.createNode("transform", name=module_name + "_setup_grp"))
     cmds.matchTransform(setup_grp, parent_target)
-    rig_root = hierarchy.find_top_parent(parent_target)
-    cmds.parent(setup_grp, rig_root)
+    root_rig = hierarchy.find_top_parent(parent_target)
+    cmds.parent(setup_grp, root_rig)
     #--------------------------------------------------------------------------
     # Identity node
     #--------------------------------------------------------------------------

@@ -43,7 +43,7 @@ class ControlRigExporterWidget(qt.QtWidgets.QWidget):
         main_layout.addWidget(self.export_btn)
 
     def on_export_btn_clicked(self):
-        rig_root = self.root_rig_box.text()
+        root_rig = self.root_rig_box.text()
         file_path_ = qt.QtWidgets.QFileDialog.getSaveFileName(
             self,
             "Export Control Rig",
@@ -53,7 +53,7 @@ class ControlRigExporterWidget(qt.QtWidgets.QWidget):
             
         file_path = Path(file_path_)
         export_rigmodules.main(
-            cm.O(rig_root),
+            cm.O(root_rig),
             rig_joint_suffix=self.suffix_box.text(),
             settings_path=file_path)
 
@@ -99,7 +99,7 @@ class PostprocessExporterWidget(qt.QtWidgets.QWidget):
 
 
     def on_export_btn_clicked(self):
-        rig_root = self.root_inf_box.text()
+        root_rig = self.root_inf_box.text()
         file_path_ = qt.QtWidgets.QFileDialog.getSaveFileName(
             self,
             "Export Postprocess",
@@ -108,7 +108,7 @@ class PostprocessExporterWidget(qt.QtWidgets.QWidget):
             )[0]
             
         file_path = Path(file_path_)
-        export_postprocess.main(cm.O(rig_root), settings_path = file_path)
+        export_postprocess.main(cm.O(root_rig), settings_path = file_path)
 
 
     def on_set_root_inf_btn_clicked(self):

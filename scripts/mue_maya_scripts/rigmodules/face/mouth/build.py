@@ -53,8 +53,8 @@ def main(
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
-    rig_root = hierarchy.find_top_parent(parent_target)
-    cmds.parent(setup_grp, rig_root)
+    root_rig = hierarchy.find_top_parent(parent_target)
+    cmds.parent(setup_grp, root_rig)
     ############################################################
     ### create controls        
     ############################################################

@@ -29,8 +29,8 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
         module_name = "eye"
     setup_grp_name = f"{module_name}_setup_grp"  
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-    rig_root = hierarchy.find_top_parent(target_parent)
-    cmds.parent(setup_grp, rig_root)
+    root_rig = hierarchy.find_top_parent(target_parent)
+    cmds.parent(setup_grp, root_rig)
     # main control
     main_ctrl = control.Control.createNode(target_eyeball, "_ctrl", target_parent)
     radius = transform.get_distance(target_eyeball, targets[0])

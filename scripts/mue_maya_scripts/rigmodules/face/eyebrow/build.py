@@ -29,8 +29,8 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
     setup_grp_name = f"{module_name}_setup_grp"
             
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-    rig_root = hierarchy.find_top_parent(parent_target)
-    cmds.parent(setup_grp, rig_root)
+    root_rig = hierarchy.find_top_parent(parent_target)
+    cmds.parent(setup_grp, root_rig)
 
     # main control
     target_end_in = targets[0]
