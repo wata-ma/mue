@@ -12,7 +12,7 @@ from ...riggimmicks import aim as mue_aim
 
 def main(inf_root, inf_end, inf_parent):
     target_root = rig_skeleton.prepare_rig_joint(inf_root)
-    target_end = rig_skeleton.prepare_rig_joint(inf_end)
+    target_end = rig_skeleton.get_or_create_rig_joint(inf_end)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     
     if mue_naming.is_left(target_root.name()):

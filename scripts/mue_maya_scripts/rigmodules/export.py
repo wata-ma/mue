@@ -23,9 +23,7 @@ def main(
     ):
     settings_path_parent = settings_path.parent
     settings_path_parent.mkdir(parents=True, exist_ok=True)
-    # clear
-    with open(settings_path, "w", encoding="utf-8") as f:
-            json.dump({"modules": []}, f, indent=4)
+
     scene_axis_is_y = cmds.upAxis(q=True, axis=True) == "y"
     modules = []
     root_rig = cm.O(root_rig)

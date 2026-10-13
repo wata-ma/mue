@@ -1,7 +1,7 @@
 {
-    "module_name": "spine",
-    "target": "spine03",
-    "parent_target": "spine02",
+    "module_name": "waist",
+    "target": "C_waist",
+    "parent_target": "C_local",
     "curve_name": 8,
     "curve_size": [
         20.0,

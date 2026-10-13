@@ -1,7 +1,6 @@
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 
 from .. import settings as rig_module_settings
-
 
 
 @dataclass
@@ -35,14 +34,3 @@ class Settings(rig_module_settings.RigModuleSettings):
 
     def get_parent_control(self, parent_target):
         return parent_target.plug("endControl").get()
-
-
-    def get_data(self, end_target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = end_target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
