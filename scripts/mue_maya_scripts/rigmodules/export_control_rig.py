@@ -8,7 +8,7 @@ import cymel.main as cm
 from .root import data as root_data
 from .addcontrol import data as addCtrl_data
 from .spine1 import data as spine_data
-from .clavicle import build as build_clavicle
+from .clavicle import data as clavicle_data
 from .arm import build as build_arm
 from .hand import build as build_hand
 from .legfoot import build as build_legFoot
@@ -97,23 +97,7 @@ def main(
             modules.append(data)
 
         elif rig_module == "clavicle":
-            settings = build_clavicle.ClavicleSettings()
-            shape_names = settings.get_control_shape_names(target)
-            controls = settings.get_controls(target)
-            control_shape_list = [
-                cmds.listRelatives(ctrl, children=True, shapes=True)[0] for ctrl in controls]
-            control_shape_size = [
-                control_shape.get_scale(cm.O(control_shape_), shape_name) for control_shape_, shape_name in zip(control_shape_list, shape_names)]
-            control_shape_offset = [control_shape.get_offset(cm.O(control_shape_)) for control_shape_ in control_shape_list]
-            if scene_axis_is_y:
-                shape_names = [
-                    shape_name.replace("_y", "_z") for shape_name in shape_names]
-            data = settings.get_data(target)
-            data["controlShapeName"] = shape_names[0]
-            data["endControlShapeName"] = shape_names[1]
-            data["control_shape_offset"] = control_shape_offset
-            data["control_shape_size"] = control_shape_size
-            data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])
+            data = clavicle_data.create(target, scene_axis_is_y)
             modules.append(data)
 
         elif rig_module == "arm":
