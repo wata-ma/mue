@@ -4,7 +4,6 @@
 #include <maya/MDataHandle.h>
 #include <maya/MFnUnitAttribute.h>
 #include <maya/MFnNumericAttribute.h>
-#include <maya/MAngle.h>
 
 #include "choiceTransform.h"
 
@@ -51,8 +50,6 @@ void* ChoiceTransform::creator()
 
 MStatus ChoiceTransform::initialize()
 {
-	MStatus status;
-
 	//input
 	MFnNumericAttribute nAttr;
 	MFnUnitAttribute uAttr;
@@ -101,34 +98,12 @@ MStatus ChoiceTransform::initialize()
 
 	addAttribute(selector);
 	addAttribute(inTranslate);
-	addAttribute(inTranslateX);
-	addAttribute(inTranslateY);
-	addAttribute(inTranslateZ);
-
 	addAttribute(inRotate);
-	addAttribute(inRotateX);
-	addAttribute(inRotateY);
-	addAttribute(inRotateZ);
-
 	addAttribute(inScale);
-	addAttribute(inScaleX);
-	addAttribute(inScaleY);
-	addAttribute(inScaleZ);
 
 	addAttribute(outTranslate);
-	addAttribute(outTranslateX);
-	addAttribute(outTranslateY);
-	addAttribute(outTranslateZ);
-
 	addAttribute(outRotate);
-	addAttribute(outRotateX);
-	addAttribute(outRotateY);
-	addAttribute(outRotateZ);
-
 	addAttribute(outScale);
-	addAttribute(outScaleX);
-	addAttribute(outScaleY);
-	addAttribute(outScaleZ);
 
 	//selectorの消したらスイッチしなくなる
 	attributeAffects(selector, outTranslate);
@@ -211,11 +186,11 @@ MStatus ChoiceTransform::initialize()
 
 MStatus ChoiceTransform::compute(const MPlug& plug, MDataBlock& data)
 {
-	if (plug == outTranslateX && plug == outTranslateY && plug == outTranslateZ && plug == outTranslate &&
-		plug == outRotateX && plug == outRotateY && plug == outRotateZ && plug == outRotate &&
-		plug == outScaleX && plug == outScaleY && plug == outScaleZ && plug == outScale)
+	if (plug != outTranslate && plug.parent() != outTranslate &&
+		plug != outRotate && plug.parent() != outRotate &&
+		plug != outScale && plug.parent() != outScale)
 	{
-		return MStatus::kUnknownParameter;
+		return MS::kUnknownParameter;
 	}
 
 	int index = data.inputValue(selector).asInt();
