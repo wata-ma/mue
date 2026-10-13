@@ -4,6 +4,8 @@ from maya import cmds
 
 import cymel.main as cm
 
+
+from . import settings as arm_settings
 from . import controls as mue_arm_ctrls
 from .. import utils as rig_module_utils
 from ...constants import PrimaryAxis, SecondaryAxis
@@ -25,7 +27,7 @@ def main(
 ):
     arm_validator.validate(infs)
     targets = rig_skeleton.prepare_rig_joints(infs)
-    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
+    parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
     if mue_naming.is_left(targets[0].name()):
         module_name = "left_arm"
     elif mue_naming.is_right(targets[0].name()):
@@ -37,8 +39,8 @@ def main(
     #--------------------------------------------------------------------------
     setup_grp_name = module_name + "_setup_grp"
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-    cmds.matchTransform(setup_grp, target_parent)
-    rig_root = hierarchy.find_top_parent(target_parent)
+    cmds.matchTransform(setup_grp, parent_target)
+    rig_root = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, rig_root)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
 
@@ -55,14 +57,14 @@ def main(
     # ----------------------------------------------------------------
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], setup_grp)
-    ctrls_fk = mue_arm_ctrls.create_fk(*targets, target_parent)
+    ctrls_fk = mue_arm_ctrls.create_fk(*targets, parent_target)
     control_shape_name = "octagon"
     mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
     mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     # Root
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(target_parent)
-    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], target_parent)
+    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(parent_target)
+    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
     mue_fk_chain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
     # Mid
     attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[0])
@@ -80,7 +82,7 @@ def main(
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
-    ctrls_ik = mue_arm_ctrls.create_ik(*targets, target_parent, primary_axis, secondary_axis, module_name)
+    ctrls_ik = mue_arm_ctrls.create_ik(*targets, parent_target, primary_axis, secondary_axis, module_name)
 
     ctrl_ik_root = ctrls_ik[0]
     ctrl_ik_root.addAttr(longName="moduleTarget", type="string", keyable=True)
@@ -103,7 +105,8 @@ def main(
     # -------------------------------------------------------------------------
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
-    settings = ArmSettings()
+
+    settings = arm_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
     module_target = targets[-1]
@@ -111,21 +114,21 @@ def main(
     ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end = ctrls_ik[0].name(), ctrls_ik[1].name(), ctrls_ik[3].name()
     ctrl_ik_eff = ctrls_ik[2].name()
     ctrl_ik_pv = ctrls_ik[-1].name()
-    settings.build_data(
-        module_target,
-        "arm",
-        module_name,
-        [ctrl.name() for ctrl in ctrls_fk],
-        [ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end],
-        ctrl_ik_pv,
-        ctrl_ik_eff,
-        parent_control,
-        [jnt.name() for jnt in targets],
-        target_parent.name(),
-        end_ctrl.name(),
-        control_shape_name,
-        primary_axis,
-        secondary_axis
+    settings.set_data(
+        module_target=module_target,
+        rig_module="arm",
+        module_name=module_name,
+        fk_controls=[ctrl.name() for ctrl in ctrls_fk],
+        ik_controls=[ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end],
+        pv_control=ctrl_ik_pv,
+        eff_control=ctrl_ik_eff,
+        parent_control=parent_control,
+        target=[jnt.name() for jnt in targets],
+        parent_target=parent_target.name(),
+        end_control=end_ctrl.name(),
+        fk_control_shape_name=control_shape_name,
+        primary_axis=primary_axis,
+        secondary_axis=secondary_axis
     )
     # 
     child_targets = hierarchy.find_children_with_attr(module_target.name(), "rigModule")
@@ -134,83 +137,6 @@ def main(
     rig_module_utils.update_child_rig_parent_controls(child_targets, end_ctrl.name())
 
 
-@dataclass
-class ArmSettings:
-
-    # メンバ変数にリグデータを持たせるのは、
-    # インスタンス化するたびに引数を入れなきゃいけない。
-    # build rig, export 2回も同じ入力作業をしなきゃならない。
-    # build_data で値をアトリビュートにセットしたら、
-    # その後はいつでもインスタンス化して get_data できる。
-
-    rig_module: str = "rigModule"
-    module_name: str = "moduleName"
-    fk_controls: str = "fkControl"
-    ik_controls: str = "ikControl"
-    pv_control: str = "pvControl"
-    eff_control: str = "effControl"
-    parent_control: str = "parentControl"
-    target: str = "target"
-    parent_target: str = "parentTarget"
-    end_control: str = "endControl"
-    fk_control_shape_name: str = "fkControlShapeName"
-    primary_axis: str = "primaryAxis"
-    secondary_axis: str = "secondaryAxis"
-        
-
-    def build_data(
-        self,
-        end_target,
-        
-        rig_module,
-        module_name,
-        fk_controls: list,
-        ik_controls: list,
-        pv_control,
-        eff_control,
-        parent_control,
-        controlled_target: list,
-        parent_target,
-        end_control,
-        fk_control_shape_name,
-        primary_axis: PrimaryAxis,
-        secondary_axis: SecondaryAxis):
-        
-        fk_controls =  ",".join(fk_controls)
-        ik_controls =  ",".join(ik_controls)
-        controlled_target = ",".join(controlled_target)
-        primary_axis = primary_axis.value
-        secondary_axis = secondary_axis.value
-    
-        arg_values = list(locals().values())[2:]
-        for field, arg_value in zip(fields(self), arg_values):
-            long_name = getattr(self, field.name)
-            end_target.addAttr(long_name, type="string")
-            end_target.plug(long_name).set(arg_value)
-
-
-    def get_fk_control_shape_name(self, target) -> str:
-        return target.plug(self.fk_control_shape_name).get()
-
-
-    def get_fk_controls(self, target) -> str:
-        return target.plug(self.fk_controls).get()
-
-
-    def get_parent_control(self, parent_target) -> str:
-        return parent_target.plug(self.end_control).get()
-
-
-    def get_data(self, target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
-    
 
 def _duplicate_joint_chain(joint_chain, suffix):
     rig_joint_chain = []
