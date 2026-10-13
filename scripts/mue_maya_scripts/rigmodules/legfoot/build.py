@@ -9,11 +9,14 @@ from ... import control
 from ...validator import leg_foot as leg_foot_validator
 from ...constants import PrimaryAxis, SecondaryAxis
 from ...rigutils import naming, joint_chain, hierarchy, rig_skeleton
-from ...riggimmicks import fkChain as mue_fk_chain
-from ...riggimmicks import constraint as mue_constraint
-from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
-from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
-from ...riggimmicks import constraint as mue_constraint
+from ...riggimmicks \
+    import (
+        switchIkFkTwoBone,
+        switchStretchyLockIkTwoBone,
+        constraint,
+        fkChain,
+        pick_walk
+    ) 
 
 
 def main(
@@ -57,24 +60,25 @@ def main(
     cmds.parent(targets_fk[0], setup_grp)
 
     ctrls_fk = legfoot_controls.create_fk(*targets[:-1], parent_target)
+    pick_walk.set_pick_walk_chain(ctrls_fk)
     fk_control_shape_name = "octagon"
     legfoot_controls.apply_curves_to_fk(*ctrls_fk, control_shape_name=fk_control_shape_name)
     legfoot_controls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     legfoot_controls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     # Root
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(parent_target)
-    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
-    mue_fk_chain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(parent_target)
+    constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
+    fkChain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
     # Mid
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[0])
-    mue_constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
-    mue_fk_chain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[0])
+    constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
+    fkChain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
     # End
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[1])
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[1])
     ctrls_fk[2].sx.connectTo(targets_fk[2].sx)
     ctrls_fk[2].sy.connectTo(targets_fk[2].sy)
     ctrls_fk[2].sz.connectTo(targets_fk[2].sz)
-    mue_fk_chain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
+    fkChain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
 
     # ----------------------------------------------------------------
     # Setup ik
@@ -84,7 +88,8 @@ def main(
 
     # Create ik controls.
     ctrls_ik = legfoot_controls.create_ik(*targets[:-1], parent_target, primary_axis, secondary_axis, module_name)
-
+    pick_walk.set_pick_walk([ctrls_ik[2], ctrls_ik[-1]], ctrls_ik[1], True)
+    pick_walk.set_pick_walk_chain(ctrls_ik[:-1])
 
     ctrls_ik_all = ctrls_ik
     ctrl_ik_root = ctrls_ik_all[0]
@@ -127,15 +132,15 @@ def main(
     ctrl_ball = legfoot_controls.create_ball(target_ball, targets[-2])
     legfoot_controls.apply_curves_to_ball(ctrl_ball, ctrls_ik[-2])
 
-    mue_constraint.constrain_S(ctrl_ball, target_ball, targets[-2])
-    scale_mat_plug = mue_constraint.attr_out_scale_mat_target_parent(targets[-2])
-    mue_constraint.constrain_R(ctrl_ball, target_ball, scale_mat_plug)
-    mue_constraint.constrain_T(ctrl_ball, target_ball)
+    constraint.constrain_S(ctrl_ball, target_ball, targets[-2])
+    scale_mat_plug = constraint.attr_out_scale_mat_target_parent(targets[-2])
+    constraint.constrain_R(ctrl_ball, target_ball, scale_mat_plug)
+    constraint.constrain_T(ctrl_ball, target_ball)
     
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
-    mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
+    switchIkFkTwoBone.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = legfoot_settings.Settings()
@@ -183,7 +188,7 @@ def _duplicate_joint_chain(joint_chain, suffix):
 
 
 def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
-    mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
+    fkChain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
     
 def constrain_S_fk_ball(ctrl_ball, target_ik_ball, target_ik_parent):
@@ -205,17 +210,18 @@ def constrain_S_fk_ball(ctrl_ball, target_ik_ball, target_ik_parent):
     md.outputZ.connectTo(target_ik_ball.sz)
 
 def setup_ik(
-        root_ik_jnt,
-        mid_ik_jnt,
-        end_ik_jnt,
-        ctrl_root_ik: control.Control,
-        ctrl_mid_ik: control.Control,
-        ctrl_ik_eff: control.Control,
-        ctrl_ik_end: control.Control,
-        ctrl_ik_pv: control.Control,
-        identity_node: control.Control,
-        primary_axis: PrimaryAxis,
-        secondary_axis: SecondaryAxis):
+    root_ik_jnt,
+    mid_ik_jnt,
+    end_ik_jnt,
+    ctrl_root_ik: control.Control,
+    ctrl_mid_ik: control.Control,
+    ctrl_ik_eff: control.Control,
+    ctrl_ik_end: control.Control,
+    ctrl_ik_pv: control.Control,
+    identity_node: control.Control,
+    primary_axis: PrimaryAxis,
+    secondary_axis: SecondaryAxis
+):
 
     constrain_target_ik_T_root(ctrl_root_ik, root_ik_jnt)
     dm_root = ctrl_root_ik.decompose_matrix_sum()
@@ -241,7 +247,7 @@ def setup_ik(
     ctrl_ik_end.sy.connectTo(end_ik_jnt.sy)
     ctrl_ik_end.sz.connectTo(end_ik_jnt.sz)
 
-    mue_switch_stretchy_lock.build(
+    switchStretchyLockIkTwoBone.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
         ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node)
     
@@ -339,7 +345,6 @@ def constrain_target_ik_T_root(ctrl_root_ik, target_root_ik):
     dm_t.otx.connectTo(target_root_ik.tx)
     dm_t.oty.connectTo(target_root_ik.ty)
     dm_t.otz.connectTo(target_root_ik.tz)
-    cmds.addAttr(dm_t, ln='MUE_Module_Arm', at='message', hidden=True)
 
 
 def constrain_target_ik_R_end(ctrl_end_ik, ctrl_eff_ik, target_limb_ik):

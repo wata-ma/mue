@@ -13,11 +13,13 @@ from ...constants import PrimaryAxis, SecondaryAxis
 from ...rigutils import hierarchy, joint_chain, rig_skeleton
 from ...rigutils import naming as mue_naming
 from ...validator import arm as arm_validator
-from ...riggimmicks import fkChain as mue_fk_chain
-from ...riggimmicks import constraint as mue_constraint
-from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
-from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
-
+from ...riggimmicks \
+    import (fkChain,
+            constraint,
+            switchStretchyLockIkTwoBone,
+            switchIkFkTwoBone,
+            pick_walk
+        )
 
 def main(
     infs,
@@ -58,24 +60,25 @@ def main(
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], setup_grp)
     ctrls_fk = mue_arm_ctrls.create_fk(*targets, parent_target)
+    pick_walk.set_pick_walk_chain(ctrls_fk)
     control_shape_name = "octagon"
     mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
     mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     # Root
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(parent_target)
-    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
-    mue_fk_chain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(parent_target)
+    constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
+    fkChain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
     # Mid
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[0])
-    mue_constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
-    mue_fk_chain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[0])
+    constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
+    fkChain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
     # End
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[1])
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[1])
     ctrls_fk[2].sx.connectTo(targets_fk[2].sx)
     ctrls_fk[2].sy.connectTo(targets_fk[2].sy)
     ctrls_fk[2].sz.connectTo(targets_fk[2].sz)
-    mue_fk_chain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
+    fkChain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
 
     # ----------------------------------------------------------------
     # Setup ik
@@ -83,7 +86,8 @@ def main(
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
     ctrls_ik = mue_arm_ctrls.create_ik(*targets, parent_target, primary_axis, secondary_axis, module_name)
-
+    pick_walk.set_pick_walk([ctrls_ik[2], ctrls_ik[-1]], ctrls_ik[1], True)
+    pick_walk.set_pick_walk_chain(ctrls_ik[:-1])
     ctrl_ik_root = ctrls_ik[0]
     ctrl_ik_root.addAttr(longName="moduleTarget", type="string", keyable=True)
     for ctrl in ctrls_ik[1:]:
@@ -98,7 +102,7 @@ def main(
     mue_arm_ctrls.lock_unused_attr_pole_vector(ctrls_ik[4])
     setup_ik(*targets_ik, *ctrls_ik, identity_node, primary_axis, secondary_axis)
 
-    mue_switch_ik_fk.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
+    switchIkFkTwoBone.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
     # -------------------------------------------------------------------------
     # Finalize
@@ -153,7 +157,7 @@ def _duplicate_joint_chain(joint_chain, suffix):
 
 
 def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
-    mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
+    fkChain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
 
 def setup_ik(
@@ -194,7 +198,7 @@ def setup_ik(
     ctrl_ik_end.sy.connectTo(end_ik_jnt.sy)
     ctrl_ik_end.sz.connectTo(end_ik_jnt.sz)
 
-    mue_switch_stretchy_lock.build(
+    switchStretchyLockIkTwoBone.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
         ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node)
 

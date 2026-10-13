@@ -10,11 +10,7 @@ from ...validator import leg_foot as leg_foot_validator
 from ...rigutils import naming, joint_chain, hierarchy, matrix, rig_skeleton
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
-
-from ...riggimmicks import fkChain as mue_fk_chain
-from ...riggimmicks import constraint as mue_constraint
-from ...riggimmicks import switchStretchyLockIkTwoBone as mue_switch_stretchy_lock
-from ...riggimmicks import switchIkFkTwoBone as mue_switch_ik_fk
+from ...riggimmicks import constraint, fkChain, switchStretchyLockIkTwoBone, switchIkFkTwoBone, pick_walk
 
 
 def main(
@@ -60,28 +56,29 @@ def main(
     cmds.parent(targets_fk[0], setup_grp)
 
     ctrls_fk = legrevfoot_controls.create_fk(*targets[0:4], target_toe, target_parent, ball_rotate_axis)
+    pick_walk.set_pick_walk_chain(ctrls_fk)
     fk_control_shape_name = "octagon"
     legrevfoot_controls.apply_curves_to_fk(*ctrls_fk, control_shape_name=fk_control_shape_name)
     legrevfoot_controls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
     legrevfoot_controls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     # Root
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(target_parent)
-    mue_constraint.constrain_S(ctrls_fk[0], targets_fk[0], target_parent)
-    mue_fk_chain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(target_parent)
+    constraint.constrain_S(ctrls_fk[0], targets_fk[0], target_parent)
+    fkChain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
     # Mid
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[0])
-    mue_constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
-    mue_fk_chain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[0])
+    constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
+    fkChain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
     # End
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[1])
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[1])
     ctrls_fk[2].sx.connectTo(targets_fk[2].sx)
     ctrls_fk[2].sy.connectTo(targets_fk[2].sy)
     ctrls_fk[2].sz.connectTo(targets_fk[2].sz)
-    mue_fk_chain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
+    fkChain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
     # Ball
-    attr_out_cm = mue_fk_chain.attr_out_scale_mat_target_parent(targets_fk[2])
-    mue_constraint.constrain_S(ctrls_fk[3], targets_fk[3], targets_fk[2])
-    mue_fk_chain.constrain_R(ctrls_fk[3], targets_fk[3], attr_out_cm, maintain_offset=True)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[2])
+    constraint.constrain_S(ctrls_fk[3], targets_fk[3], targets_fk[2])
+    fkChain.constrain_R(ctrls_fk[3], targets_fk[3], attr_out_cm, maintain_offset=True)
     # ----------------------------------------------------------------
     # Setup ik
     # ----------------------------------------------------------------
@@ -97,6 +94,8 @@ def main(
         ctrls_ik[3])
     ctrl_sdk_driver =  legrevfoot_controls.create_sdk_driver_control(target_toe,  ctrls_ik[3])
     ctrl_ik_ball = legrevfoot_controls.create_ik_ball(targets[-1])
+    pick_walk.set_pick_walk([ctrls_ik[2], ctrls_ik[-1]], ctrls_ik[1], True)
+    pick_walk.set_pick_walk_chain(ctrls_ik[:-1] + [ctrl_ik_ball, ctrl_sdk_driver])
 
     ctrls_ik_all = ctrls_ik + [ctrl_ik_ball, ctrl_sdk_driver]
     ctrl_ik_root = ctrls_ik_all[0]
@@ -152,7 +151,7 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
-    mue_switch_ik_fk.build(ctrls_ik + [ctrl_ik_ball], ctrls_fk, targets_ik, targets_fk, targets)
+    switchIkFkTwoBone.build(ctrls_ik + [ctrl_ik_ball], ctrls_fk, targets_ik, targets_fk, targets)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = legrevfoot_settings.Settings()
@@ -204,7 +203,7 @@ def _duplicate_joint_chain(joint_chain, suffix):
 
 
 def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
-    mue_fk_chain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
+    fkChain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
     
 def constrain_S_fk_ball(ctrl_ball, target_ik_ball, target_ik_parent):
@@ -259,10 +258,10 @@ def setup_ik(
         eff, ctrl_sdk_toe, ctrl_sdk_heel, ctrl_ik_end, ctrl_ik_eff,
         primary_axis,
         secondary_axis)
-    mue_constraint.constrain_S(ctrl_ik_ball, target_ball, end_ik_jnt)
+    constraint.constrain_S(ctrl_ik_ball, target_ball, end_ik_jnt)
     #constrain_S_ik_ball(ctrl_ik_ball, target_ball, end_ik_jnt)
 
-    mue_constraint.constrain_T(ctrl_root_ik, root_ik_jnt)
+    constraint.constrain_T(ctrl_root_ik, root_ik_jnt)
     #constrain_T_ik_root(ctrl_root_ik, root_ik_jnt)
 
     # constrain_S_ik_leg
@@ -283,7 +282,7 @@ def setup_ik(
     ctrl_ik_end.sy.connectTo(end_ik_jnt.sy)
     ctrl_ik_end.sz.connectTo(end_ik_jnt.sz)
 
-    mue_switch_stretchy_lock.build(
+    switchStretchyLockIkTwoBone.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
         ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node, eff)
 

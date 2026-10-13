@@ -8,6 +8,7 @@ from ... import control_shape as ctrl_shape
 from ...validator import influence_skeleton as influence_skeleton_validator
 from ...validator import root as root_validator
 from ...rigutils import rig_skeleton
+from ...riggimmicks import pick_walk
 
 
 def main(inf_root):
@@ -17,6 +18,7 @@ def main(inf_root):
     root_rig = cm.O(root_rig.rename(":root_rig"))
 
     ctrls_root = mue_ctrl.create_controls_root()
+    pick_walk.set_pick_walk_chain(ctrls_root)
     ctrl_root = ctrls_root[0]
     ctrl_global = ctrls_root[1]
     ctrl_local = ctrls_root[2]

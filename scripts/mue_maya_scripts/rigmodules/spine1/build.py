@@ -1,10 +1,6 @@
-from dataclasses import dataclass, fields
-
-
-
 from maya import cmds
-import cymel.main as cm
 
+import cymel.main as cm
 
 from . import controls as mue_spine1_ctrls
 from . import settings as spine_settings
@@ -12,9 +8,7 @@ from .. import utils as rig_module_utils
 from ... import control as mue_ctrl
 from ...rigutils import joint_chain, hierarchy, rig_skeleton
 from ...rigutils import naming as mue_naming
-
-from ...riggimmicks import constraint
-from ...riggimmicks import stretchSplineIk as stretch_spline_ik
+from ...riggimmicks import constraint, stretchSplineIk, pick_walk
 from ...riggimmicks import target as mue_target
 
 
@@ -48,12 +42,12 @@ def main(infs, inf_parent):
     # ------------------------------------------------------------------
     fk_ctrl_chain = mue_ctrl.create_controller_chain(
         targets, "_fk_ctrl", parent_target)
-    
     fk_ctrl_shape_name = "cuboid_flat"
     mue_spine1_ctrls.apply_curves_to_fk(
         fk_ctrl_chain, curve_name=fk_ctrl_shape_name)
 
     root_ik_ctrl, end_ik_ctrl = mue_spine1_ctrls.create_ik(targets[0], targets[-1], parent_target)
+    pick_walk.set_pick_walk_chain([root_ik_ctrl] + fk_ctrl_chain + [end_ik_ctrl])
     mue_spine1_ctrls.apply_curves_to_ik(root_ik_ctrl, end_ik_ctrl)
     mue_spine1_ctrls.lock_and_hide_unused_attributes(root_ik_ctrl, end_ik_ctrl)
     # ------------------------------------------------------------------
@@ -62,7 +56,7 @@ def main(infs, inf_parent):
     root_inf_curve = root_ik_jnt.name().replace("_ik", "_crvInf")
     end_inf_curve = end_ik_jnt.name().replace("_ik", "_crvInf")
 
-    stretch_spline_ik.build(ik_joint_chain, root_ik_ctrl, end_ik_ctrl, setup_grp, root_inf_curve, end_inf_curve)
+    stretchSplineIk.build(ik_joint_chain, root_ik_ctrl, end_ik_ctrl, setup_grp, root_inf_curve, end_inf_curve)
     
     # ik jnt rot to fk ctrl input rot
     for ik, ctrl_fk in zip(ik_joint_chain, fk_ctrl_chain):

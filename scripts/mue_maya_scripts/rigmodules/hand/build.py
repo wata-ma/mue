@@ -10,8 +10,7 @@ from ...rigutils import hierarchy, rig_skeleton, naming, transform
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 from ...riggimmicks import target as mue_target
-from ...riggimmicks import fkSDKChain as mue_fk_sdk_chain
-
+from ...riggimmicks import fkSDKChain, pick_walk
 
 
 def main(fingers_root_inf, inf_parent):
@@ -61,7 +60,7 @@ def main(fingers_root_inf, inf_parent):
     sdk_driver_ctrl.editSDK.connectTo(setup_grp.visibility)
     
     finger_chains_ls = []    # 全ての index , middle, ring... のジョイントを格納する。
-    finger_ctrls_ls = []
+    finger_controls_ls = []
     shape_name = "cuboid_tall"
     for finger_root_inf in fingers_root_inf:
         descendents = cmds.listRelatives(
@@ -76,50 +75,54 @@ def main(fingers_root_inf, inf_parent):
         finger_chain_sdk = mue_target.duplicate_target_chain(finger_root_inf.name())
         cmds.parent(finger_chain_sdk[0], setup_grp)
 
-        ctrls = hand_controls.create(finger_chain_rig, target_parent)
-        finger_ctrls_ls.append(ctrls)
+        controls = hand_controls.create(finger_chain_rig, target_parent)
+        pick_walk.set_pick_walk_chain(controls)
+        finger_controls_ls.append(controls)
         rev = cm.O(cmds.createNode("reverse"))
         sdk_driver_ctrl.editSDK.connectTo(rev.inputX)
 
-        for ctrl_ in ctrls:
+        for ctrl_ in controls:
             rev.outputX.connectTo(ctrl_.visibility)
-        hand_controls.apply_curves(ctrls, shape_name)
+        hand_controls.apply_curves(controls, shape_name)
 
         # SDK
-        ctrls_sdk = hand_controls.create_sdk(finger_chain_sdk, setup_grp)
-        sdk_shapes = hand_controls.apply_curves(ctrls_sdk, "octagon")
+        controls_sdk = hand_controls.create_sdk(finger_chain_sdk, setup_grp)
+        sdk_shapes = hand_controls.apply_curves(controls_sdk, "octagon")
         for shape in sdk_shapes:
             control_shape.set_shapes_color(control_shape.OverrideColor.LIGHT_BLUE, shape)
 
-        mue_fk_sdk_chain.build(
-            ctrls, ctrls_sdk, finger_chain_rig, finger_chain_sdk, target_parent, setup_grp)
+        fkSDKChain.build(
+            controls, controls_sdk, finger_chain_rig, finger_chain_sdk, target_parent, setup_grp)
         driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-        for ctrl_sdk in ctrls_sdk:
+        for ctrl_sdk in controls_sdk:
             sdk.initialize_sdk(sdk_driver_ctrl.fist, ctrl_sdk, driver_type, r=True)
             sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, driver_type, r=True)
             sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
     
+    finger_controls_root_ls = [ctrl[0] for ctrl in finger_controls_ls]
+    print(finger_controls_root_ls)
+    pick_walk.set_pick_walk(finger_controls_root_ls)
     if naming.is_left(fingers_root_inf[0].name()):
         module_name = "left_hand"
     elif naming.is_right(fingers_root_inf[0].name()):
         module_name = "right_hand"
 
-    for finger_ctrls, finger_chain_rig in zip(finger_ctrls_ls, finger_chains_ls):
+    for finger_controls, finger_chain_rig in zip(finger_controls_ls, finger_chains_ls):
         settings = hand_settings.Settings()
         parent_module_target = hierarchy.find_parent_with_attr(
             finger_chain_rig[0].name(), "rigModule")
         parent_control = settings.get_parent_control(cm.O(parent_module_target))
         
         module_target = finger_chain_rig[-1]
-        end_ctrl = finger_ctrls[-1]
+        end_ctrl = finger_controls[-1]
         settings.set_data(
             module_target=module_target,
             rig_module="hand",
             module_name=module_name,
             target=finger_chain_rig[0],
             end_target=module_target,
-            controls=[ctrl.name() for ctrl in finger_ctrls],
-            end_control=finger_ctrls[-1].name(),
+            controls=[ctrl.name() for ctrl in finger_controls],
+            end_control=finger_controls[-1].name(),
             parent_control=parent_control,
             parent_target=target_parent.name(),
             control_shape_name=shape_name
