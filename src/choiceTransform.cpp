@@ -51,64 +51,55 @@ void* ChoiceTransform::creator()
 
 MStatus ChoiceTransform::initialize()
 {
+	MStatus status;
+
 	//input
-	MFnNumericAttribute selectorAttr;
-	selector = selectorAttr.create("selector", "sel", MFnNumericData::kInt, 0);
+	MFnNumericAttribute nAttr;
+	MFnUnitAttribute uAttr;
 
-	MFnNumericAttribute inTranslateAttr;
-	inTranslateX = inTranslateAttr.create("translateX", "tx", MFnNumericData::kDouble, 0.0);
-	inTranslateY = inTranslateAttr.create("translateY", "ty", MFnNumericData::kDouble, 0.0);
-	inTranslateZ = inTranslateAttr.create("translateZ", "tz", MFnNumericData::kDouble, 0.0);
-	MFnNumericAttribute inTranslateParentAttr;
-	inTranslate = inTranslateParentAttr.create("translate", "t", inTranslateX, inTranslateY, inTranslateZ);
-	inTranslateParentAttr.setArray(true);
+	selector = nAttr.create("selector", "sel", MFnNumericData::kInt, 0);
+	inTranslateX = nAttr.create("translateX", "tx", MFnNumericData::kDouble, 0.0);
+	inTranslateY = nAttr.create("translateY", "ty", MFnNumericData::kDouble, 0.0);
+	inTranslateZ = nAttr.create("translateZ", "tz", MFnNumericData::kDouble, 0.0);
+	inTranslate = nAttr.create("translate", "t", inTranslateX, inTranslateY, inTranslateZ);
+	nAttr.setArray(true);
 
-	MFnUnitAttribute inRotateAttr;
-	inRotateX = inRotateAttr.create("rotateX", "rx", MFnUnitAttribute::kAngle, 0.0);
-	inRotateY = inRotateAttr.create("rotateY", "ry", MFnUnitAttribute::kAngle, 0.0);
-	inRotateZ = inRotateAttr.create("rotateZ", "rz", MFnUnitAttribute::kAngle, 0.0);
-	MFnNumericAttribute inRotateParentAttr;
-	inRotate = inRotateParentAttr.create("rotate", "r", inRotateX, inRotateY, inRotateZ);
-	inRotateParentAttr.setArray(true);
+	inRotateX = uAttr.create("rotateX", "rx", MFnUnitAttribute::kAngle, 0.0);
+	inRotateY = uAttr.create("rotateY", "ry", MFnUnitAttribute::kAngle, 0.0);
+	inRotateZ = uAttr.create("rotateZ", "rz", MFnUnitAttribute::kAngle, 0.0);
+	inRotate = nAttr.create("rotate", "r", inRotateX, inRotateY, inRotateZ);
+	nAttr.setArray(true);
 
-	MFnNumericAttribute inScaleAttr;
-	inScaleX = inScaleAttr.create("scaleX", "sx", MFnNumericData::kDouble, 1.0);
-	inScaleY = inScaleAttr.create("scaleY", "sy", MFnNumericData::kDouble, 1.0);
-	inScaleZ = inScaleAttr.create("scaleZ", "sz", MFnNumericData::kDouble, 1.0);
-	MFnNumericAttribute inScaleParentAttr;
-	inScale = inScaleParentAttr.create("scale", "s", inScaleX, inScaleY, inScaleZ);
-	inScaleParentAttr.setArray(true);
+	inScaleX = nAttr.create("scaleX", "sx", MFnNumericData::kDouble, 1.0);
+	inScaleY = nAttr.create("scaleY", "sy", MFnNumericData::kDouble, 1.0);
+	inScaleZ = nAttr.create("scaleZ", "sz", MFnNumericData::kDouble, 1.0);
+	inScale = nAttr.create("scale", "s", inScaleX, inScaleY, inScaleZ);
+	nAttr.setArray(true);
 
 	//output
-	MFnNumericAttribute outTranslateAttr;
-	outTranslateX = outTranslateAttr.create("outTranslateX", "otx", MFnNumericData::kDouble, 0.0);
-	outTranslateY = outTranslateAttr.create("outTranslateY", "oty", MFnNumericData::kDouble, 0.0);
-	outTranslateZ = outTranslateAttr.create("outTranslateZ", "otz", MFnNumericData::kDouble, 0.0);
-	MFnNumericAttribute outTranslateParentAttr;
-	outTranslate = outTranslateParentAttr.create("outTranslate", "ot", outTranslateX, outTranslateY, outTranslateZ);
-	outTranslateParentAttr.setWritable(false);
-	outTranslateParentAttr.setStorable(false);
+	outTranslateX = nAttr.create("outTranslateX", "otx", MFnNumericData::kDouble, 0.0);
+	outTranslateY = nAttr.create("outTranslateY", "oty", MFnNumericData::kDouble, 0.0);
+	outTranslateZ = nAttr.create("outTranslateZ", "otz", MFnNumericData::kDouble, 0.0);
+	outTranslate = nAttr.create("outTranslate", "ot", outTranslateX, outTranslateY, outTranslateZ);
+	nAttr.setWritable(false);
+	nAttr.setStorable(false);
 
-	MFnUnitAttribute outRotateAttr;
-	outRotateX = outRotateAttr.create("outRotateX", "orx", MFnUnitAttribute::kAngle, 0.0);
-	outRotateY = outRotateAttr.create("outRotateY", "ory", MFnUnitAttribute::kAngle, 0.0);
-	outRotateZ = outRotateAttr.create("outRotateZ", "orz", MFnUnitAttribute::kAngle, 0.0);
-	MFnNumericAttribute outRotateParentAttr;
-	outRotate = outRotateParentAttr.create("outRotate", "or", outRotateX, outRotateY, outRotateZ);
-	outRotateParentAttr.setWritable(false);
-	outRotateParentAttr.setStorable(false);
+	outRotateX = uAttr.create("outRotateX", "orx", MFnUnitAttribute::kAngle, 0.0);
+	outRotateY = uAttr.create("outRotateY", "ory", MFnUnitAttribute::kAngle, 0.0);
+	outRotateZ = uAttr.create("outRotateZ", "orz", MFnUnitAttribute::kAngle, 0.0);
+	outRotate = nAttr.create("outRotate", "or", outRotateX, outRotateY, outRotateZ);
+	nAttr.setWritable(false);
+	nAttr.setStorable(false);
 
-	MFnNumericAttribute outScaleAttr;
-	outScaleX = outScaleAttr.create("outScaleX", "osx", MFnNumericData::kDouble, 1.0);
-	outScaleY = outScaleAttr.create("outScaleY", "osy", MFnNumericData::kDouble, 1.0);
-	outScaleZ = outScaleAttr.create("outScaleZ", "osz", MFnNumericData::kDouble, 1.0);
-	MFnNumericAttribute outScaleParentAttr;
-	outScale = outScaleParentAttr.create("outScale", "os", outScaleX, outScaleY, outScaleZ);
-	outScaleParentAttr.setWritable(false);
-	outScaleParentAttr.setStorable(false);
+	outScaleX = nAttr.create("outScaleX", "osx", MFnNumericData::kDouble, 1.0);
+	outScaleY = nAttr.create("outScaleY", "osy", MFnNumericData::kDouble, 1.0);
+	outScaleZ = nAttr.create("outScaleZ", "osz", MFnNumericData::kDouble, 1.0);
+
+	outScale = nAttr.create("outScale", "os", outScaleX, outScaleY, outScaleZ);
+	nAttr.setWritable(false);
+	nAttr.setStorable(false);
 
 	addAttribute(selector);
-
 	addAttribute(inTranslate);
 	addAttribute(inTranslateX);
 	addAttribute(inTranslateY);
@@ -226,60 +217,40 @@ MStatus ChoiceTransform::compute(const MPlug& plug, MDataBlock& data)
 	{
 		return MStatus::kUnknownParameter;
 	}
+
 	int index = data.inputValue(selector).asInt();
 
 	MArrayDataHandle inTranslateArrayHandle = data.inputArrayValue(inTranslate);
-	double translateX;
-	double translateY;
-	double translateZ;
+	double translateX = 0.0;
+	double translateY = 0.0;
+	double translateZ = 0.0;
 
-	if (inTranslateArrayHandle.elementCount() == 0)
+	if (inTranslateArrayHandle.jumpToElement(index) == MS::kSuccess)
 	{
-		translateX = 0.0;
-		translateY = 0.0;
-		translateZ = 0.0;
-	}
-	else
-	{
-		inTranslateArrayHandle.jumpToElement(index);
 		translateX = inTranslateArrayHandle.inputValue().child(inTranslateX).asDouble();
 		translateY = inTranslateArrayHandle.inputValue().child(inTranslateY).asDouble();
 		translateZ = inTranslateArrayHandle.inputValue().child(inTranslateZ).asDouble();
 	}
 
 	MArrayDataHandle inRotateArrayHandle = data.inputArrayValue(inRotate);
-	double rotateX;
-	double rotateY;
-	double rotateZ;
+	double rotateX = 0.0;
+	double rotateY = 0.0;
+	double rotateZ = 0.0;
 
-	if (inRotateArrayHandle.elementCount() == 0)
+	if (inRotateArrayHandle.jumpToElement(index) == MS::kSuccess)
 	{
-		rotateX = 0.0;
-		rotateY = 0.0;
-		rotateZ = 0.0;
-	}
-	else
-	{
-		inRotateArrayHandle.jumpToElement(index);
 		rotateX = inRotateArrayHandle.inputValue().child(inRotateX).asDouble();
 		rotateY = inRotateArrayHandle.inputValue().child(inRotateY).asDouble();
 		rotateZ = inRotateArrayHandle.inputValue().child(inRotateZ).asDouble();
 	}
 
 	MArrayDataHandle inScaleArrayHandle = data.inputArrayValue(inScale);
-	double scaleX;
-	double scaleY;
-	double scaleZ;
+	double scaleX = 1.0;
+	double scaleY = 1.0;
+	double scaleZ = 1.0;
 
-	if (inScaleArrayHandle.elementCount() == 0)
+	if (inScaleArrayHandle.jumpToElement(index) == MS::kSuccess)
 	{
-		scaleX = 1.0;
-		scaleY = 1.0;
-		scaleZ = 1.0;
-	}
-	else
-	{
-		inScaleArrayHandle.jumpToElement(index);
 		scaleX = inScaleArrayHandle.inputValue().child(inScaleX).asDouble();
 		scaleY = inScaleArrayHandle.inputValue().child(inScaleY).asDouble();
 		scaleZ = inScaleArrayHandle.inputValue().child(inScaleZ).asDouble();

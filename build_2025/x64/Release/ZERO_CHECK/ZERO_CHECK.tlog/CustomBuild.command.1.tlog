@@ -1,0 +1,10 @@
+^D:\MUE-MAYA-PLUGINS\BUILD_2025\CMAKEFILES\8460B542DEBDB19FED583B6159839B34\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SD:/mue-maya-plugins -BD:/mue-maya-plugins/build_2025 --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/mue-maya-plugins/build_2025/mue_maya_plugins.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
