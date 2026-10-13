@@ -1,11 +1,8 @@
 from dataclasses import dataclass, fields
 
-from maya import cmds
-
-
-import cymel.main as cm
-
 from .. import settings as rig_module_settings
+
+
 @dataclass
 class Settings(rig_module_settings.RigModuleSettings):
 
