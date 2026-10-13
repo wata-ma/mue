@@ -9,6 +9,45 @@ INFLUENCE_JOINT_ATTR = "influenceJoint"
 root_rig_NAME = "root_rig"
 
 
+def toggle_selected_rig_influence_connections():
+    selection = cmds.ls(
+        selection=True,
+        long=True,
+    )
+
+    if len(selection) != 1:
+        raise ValueError("Select root_rig.")
+
+    root_rig = selection[0]
+
+    if _has_rig_to_influence_connection(root_rig):
+        disconnect_rig_from_influences(root_rig)
+    else:
+        connect_rig_to_influences(root_rig)
+
+
+def _has_rig_to_influence_connection(root_rig):
+    _validate_root_rig(root_rig)
+
+    rig_nodes = _get_mapped_rig_nodes(root_rig)
+
+    for rig_node in rig_nodes:
+        inf_node = _get_inf_target(cm.O(rig_node)).name()
+
+        if not cmds.objExists(inf_node):
+            continue
+
+        for attr in ("translate", "rotate", "scale"):
+            for axis in ("X", "Y", "Z"):
+                source = f"{rig_node}.{attr}{axis}"
+                destination = f"{inf_node}.{attr}{axis}"
+
+                if cmds.isConnected(source, destination):
+                    return True
+
+    return False
+
+
 def connect_rig_to_influences(root_rig):
     _validate_root_rig(root_rig)
 

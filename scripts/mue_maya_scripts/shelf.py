@@ -146,4 +146,25 @@ match_ik_fk.main()
 """
     )
 
+    # -------------------------------------------------------------------------
+    # Rig -> Inf / Rig // Inf
+    # -------------------------------------------------------------------------
+    match_btn_name = "MUE_ToggleConnections"
+
+    if cmds.shelfButton(match_btn_name, exists=True):
+        cmds.deleteUI(match_btn_name)
+
+    cmds.shelfButton(
+        match_btn_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Toggle Rig Inf Connections",
+        image1="pythonFamily.png",
+        sourceType="python",
+        command="""
+import mue_maya_scripts.tools.toggle_rig_influence_connections as toggle_connections
+toggle_connections.main()
+"""
+    )
+
     cmds.saveAllShelves(shelf_top)
