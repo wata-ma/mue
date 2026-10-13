@@ -92,7 +92,7 @@ def fk_to_ik(ctrl_fk):
     ctrl_ik_mid.sy.set(fk_ctrl_ls[1].sy.get())
     ctrl_ik_mid.sz.set(fk_ctrl_ls[1].sz.get())
     
-    ctrl_ik_hand.s.set(target_end.s.get())
+    ctrl_ik_hand.s.set(fk_ctrl_ls[2].s.get())
 
 
 def ik_to_fk(ctrl_ik):
