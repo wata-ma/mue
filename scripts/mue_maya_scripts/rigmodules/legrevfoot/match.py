@@ -209,9 +209,22 @@ def ik_to_fk(ctrl_ik):
     # -------------------------------------------------------------------------
     # Set Ball Attr
     # -------------------------------------------------------------------------
+    ctrl_sdk_ball = cm.O(target_ball.plug("ballSdkControl").get())
+    sdk_node = sdk.get_sdk_nodes(
+        ctrl_sdk_ball,
+        driven_attr_r=True,
+    )[0]
+
+    sdk_rot = cmds.getAttr(
+        sdk_node + ".outRotate"
+    )[0]
+
     for i, xyz in enumerate("xyz"):
         try:
-            ctrl_ball.plug("r" + xyz).set(rot[3][i])
+            cmds.setAttr(
+                (ctrl_ball).plug("r" + xyz).name(),
+                -sdk_rot[i],
+            )
         except:
             pass
     ctrl_ball.sx.set(scale[3].x / scale[2].x)
