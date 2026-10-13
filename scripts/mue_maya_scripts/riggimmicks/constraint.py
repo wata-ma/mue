@@ -48,17 +48,7 @@ def attr_out_scale_mat_target_parent(target_parent):
 def constrain_S(ctrl, target, target_parent):
     md = cm.O(cmds.createNode("multiplyDivide"))
     ctrl.s.connectTo(md.input1)
-
-    mm = cm.O(cmds.createNode("multMatrix"))
-    target_jo_mat = cm.E(target.jointOrient.get()).asM()
-    mm.matrixIn[0].set(target_jo_mat)
-    target_parent_scale_mat = cm.O(cmds.createNode("composeMatrix"))
-    target_parent.s.connectTo(target_parent_scale_mat.inputScale)
-    target_parent_scale_mat.outputMatrix.connectTo(mm.matrixIn[1])
-    dm = cm.O(cmds.createNode("decomposeMatrix"))
-    mm.matrixSum.connectTo(dm.inputMatrix)
-    dm.outputScale.connectTo(md.input2)
-
+    target_parent.s.connectTo(md.input2)
     md.outputX.connectTo(target.sx)
     md.outputY.connectTo(target.sy)
     md.outputZ.connectTo(target.sz)

@@ -9,14 +9,13 @@ from ... import control
 from ...validator import leg_foot as leg_foot_validator
 from ...constants import PrimaryAxis, SecondaryAxis
 from ...rigutils import naming, joint_chain, hierarchy, rig_skeleton
-from ...riggimmicks \
-    import (
+from ...riggimmicks import (
         switchIkFkTwoBone,
         switchStretchyLockIkTwoBone,
         constraint,
         fkChain,
         pick_walk
-    ) 
+    )
 
 
 def main(
@@ -132,7 +131,7 @@ def main(
     ctrl_ball = legfoot_controls.create_ball(target_ball, targets[-2])
     legfoot_controls.apply_curves_to_ball(ctrl_ball, ctrls_ik[-2])
 
-    constraint.constrain_S(ctrl_ball, target_ball, targets[-2])
+    constrain_S_ball(ctrl_ball, target_ball, targets[-2])
     scale_mat_plug = constraint.attr_out_scale_mat_target_parent(targets[-2])
     constraint.constrain_R(ctrl_ball, target_ball, scale_mat_plug)
     constraint.constrain_T(ctrl_ball, target_ball)
@@ -191,23 +190,24 @@ def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
     fkChain.build(ctrls_fk, fk_jnt_ls, ctrl_parent)
 
     
-def constrain_S_fk_ball(ctrl_ball, target_ik_ball, target_ik_parent):
+def constrain_S_ball(ctrl, target, target_parent):
     md = cm.O(cmds.createNode("multiplyDivide"))
-    ctrl_ball.s.connectTo(md.input1)
+    ctrl.s.connectTo(md.input1)
 
     mm = cm.O(cmds.createNode("multMatrix"))
-    target_jo_mat = cm.E(target_ik_ball.jointOrient.get()).asM()
+    target_jo_mat = cm.E(target.jointOrient.get()).asM()
     mm.matrixIn[0].set(target_jo_mat)
     target_parent_scale_mat = cm.O(cmds.createNode("composeMatrix"))
-    target_ik_parent.s.connectTo(target_parent_scale_mat.inputScale)
+    target_parent.s.connectTo(target_parent_scale_mat.inputScale)
     target_parent_scale_mat.outputMatrix.connectTo(mm.matrixIn[1])
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.matrixSum.connectTo(dm.inputMatrix)
     dm.outputScale.connectTo(md.input2)
 
-    md.outputX.connectTo(target_ik_ball.sx)
-    md.outputY.connectTo(target_ik_ball.sy)
-    md.outputZ.connectTo(target_ik_ball.sz)
+    md.outputX.connectTo(target.sx)
+    md.outputY.connectTo(target.sy)
+    md.outputZ.connectTo(target.sz)
+
 
 def setup_ik(
     root_ik_jnt,

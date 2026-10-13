@@ -96,12 +96,13 @@ def fk_to_ik(ctrl_fk):
 
 
 def ik_to_fk(ctrl_ik):
-    target_end = cm.O(ctrl_ik.plug("moduleTarget").get())
-    targets = [cm.O(target) for target in target_end.target.get().split(",")]
+    module_target = cm.O(ctrl_ik.plug("moduleTarget").get())
+    targets = [cm.O(target) for target in module_target.target.get().split(",")]
     target_root = targets[0]
     target_mid = targets[1]
+    target_end = targets[2]
 
-    fk_ctrl_str = target_end.plug("fkControl").get()
+    fk_ctrl_str = module_target.plug("fkControl").get()
     fk_ctrls = fk_ctrl_str.split(",")
     fk_ctrls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrls]
     ctrl_fk_root = fk_ctrls[0]

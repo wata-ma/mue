@@ -258,11 +258,8 @@ def setup_ik(
         eff, ctrl_sdk_toe, ctrl_sdk_heel, ctrl_ik_end, ctrl_ik_eff,
         primary_axis,
         secondary_axis)
-    constraint.constrain_S(ctrl_ik_ball, target_ball, end_ik_jnt)
-    #constrain_S_ik_ball(ctrl_ik_ball, target_ball, end_ik_jnt)
-
+    constrain_S_ik_leg_ball(ctrl_ik_ball, target_ball, end_ik_jnt)
     constraint.constrain_T(ctrl_root_ik, root_ik_jnt)
-    #constrain_T_ik_root(ctrl_root_ik, root_ik_jnt)
 
     # constrain_S_ik_leg
     ctrl_root_ik.sy.connectTo(root_ik_jnt.sy)
@@ -285,6 +282,24 @@ def setup_ik(
     switchStretchyLockIkTwoBone.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
         ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node, eff)
+
+def constrain_S_ik_leg_ball(ctrl, target, target_parent):
+    md = cm.O(cmds.createNode("multiplyDivide"))
+    ctrl.s.connectTo(md.input1)
+
+    mm = cm.O(cmds.createNode("multMatrix"))
+    target_jo_mat = cm.E(target.jointOrient.get()).asM()
+    mm.matrixIn[0].set(target_jo_mat)
+    target_parent_scale_mat = cm.O(cmds.createNode("composeMatrix"))
+    target_parent.s.connectTo(target_parent_scale_mat.inputScale)
+    target_parent_scale_mat.outputMatrix.connectTo(mm.matrixIn[1])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+    dm.outputScale.connectTo(md.input2)
+
+    md.outputX.connectTo(target.sx)
+    md.outputY.connectTo(target.sy)
+    md.outputZ.connectTo(target.sz)
 
 
 def constrain_R_ik_leg_ball(
