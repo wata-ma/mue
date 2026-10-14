@@ -1,0 +1,2 @@
+cmake -DMAYA_VERSION=2023 -B build_2023
+cmake --build build_2023 --config Release
