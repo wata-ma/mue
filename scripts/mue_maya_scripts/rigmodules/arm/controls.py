@@ -178,11 +178,24 @@ def limit_transform_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
 
 def lock_unused_attr_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
     ctrl_fk_mid.t.lock()
+    ctrl_fk_mid.tx.setKeyable(False)
+    ctrl_fk_mid.ty.setKeyable(False)
+    ctrl_fk_mid.tz.setKeyable(False)
     ctrl_fk_mid.rx.lock()
-    if secondary_axis == SecondaryAxis.POSITIVE_Y or secondary_axis == SecondaryAxis.NEGATIVE_Y:
+    ctrl_fk_mid.rx.setKeyable(False)
+    if secondary_axis in (
+        SecondaryAxis.POSITIVE_Y,
+        SecondaryAxis.NEGATIVE_Y,
+    ):
         ctrl_fk_mid.rz.lock()
-    if secondary_axis == SecondaryAxis.POSITIVE_Z or secondary_axis == SecondaryAxis.NEGATIVE_Z:
+        ctrl_fk_mid.rz.setKeyable(False)
+
+    elif secondary_axis in (
+        SecondaryAxis.POSITIVE_Z,
+        SecondaryAxis.NEGATIVE_Z,
+    ):
         ctrl_fk_mid.ry.lock()
+        ctrl_fk_mid.ry.setKeyable(False)
 
 
 def lock_unused_attr_root_ik(ctrl_ik_root):

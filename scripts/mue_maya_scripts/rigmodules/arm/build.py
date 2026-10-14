@@ -69,6 +69,7 @@ def main(
     attr_out_cm = fkChain.attr_out_scale_mat_target_parent(parent_target)
     constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
     fkChain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
+    constraint.constrain_T(ctrls_fk[0], targets_fk[0])
     # Mid
     attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[0])
     constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
