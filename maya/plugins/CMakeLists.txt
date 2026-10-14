@@ -45,4 +45,6 @@ target_link_libraries(mue_maya_plugins
 
 set_target_properties(mue_maya_plugins PROPERTIES
     SUFFIX ".mll"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE
+        "${CMAKE_CURRENT_SOURCE_DIR}/plug-ins/${MAYA_VERSION}"
 )
