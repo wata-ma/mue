@@ -1,121 +1,105 @@
-from maya import cmds
+import maya.cmds as cmds
 
-from .. rigutils import node
+import cymel.main as cm
+
+from .. import control
 from .. rigutils import attribute
 from .. rigutils import matrix
 
 
-def switch_R_space(target_ctrl: str, default_space: str, space_ctrls, default_value=0, keyable=True):
-    # TODO コントローラにネームスペースがあると、enum_name がバグる。
-    target_parent = cmds.listRelatives(target_ctrl, parent=True)[0]
-    
-    attr_name = "spaceSwitchRotate"
-    enum_name = ":".join([default_space] + space_ctrls)
-    cmds.addAttr(target_ctrl, attributeType="enum", enumName=enum_name, longName=attr_name, keyable=keyable, defaultValue=default_value)
-    
-    choice = "choice_" + target_ctrl + "_r_localized_spaces"
-    node.create("mue_choiceTransform", choice)
-    cmds.connectAttr(target_ctrl + f".{attr_name}", choice + ".selector")
+ATTR_NAME_ROT = "spaceSwitchRotate"
+ATTR_NAME_POS = "spaceSwitchTranslate"
 
-    cm = cmds.createNode("composeMatrix")
+def build_space_switch_rotation_scale(
+    control: control.Control,
+    space_controls: list,
+    default_index=0,
+    keyable=True
+):
+
+    control_dst = control.dst.name()
+
+    _add_space_switch_attr(
+        control,
+        space_controls,
+        ATTR_NAME_ROT,
+        keyable,
+        default_index
+    )
+    choice = cm.O(cmds.createNode("mue_choiceTransform"))
+    control.plug(ATTR_NAME_ROT).connectTo(choice.selector) 
+
+    cm_ = cmds.createNode("composeMatrix")
     im = cmds.createNode("inverseMatrix")
     
-    cmds.setAttr(cm + ".inputRotate", *cmds.getAttr(target_parent + ".jointOrient")[0])
-    cmds.connectAttr(cm + ".outputMatrix", im + ".inputMatrix")
+    cmds.setAttr(cm_ + ".inputRotate", *cmds.getAttr(control_dst + ".jointOrient")[0])
+    cmds.connectAttr(cm_ + ".outputMatrix", im + ".inputMatrix")
     
-    for index, space_ctrl in enumerate(space_ctrls, start=1):
-        mm = "localize_" + target_ctrl + "_r_in_" + space_ctrl
-        cmds.createNode("multMatrix", name=mm)
-        offset_mat = matrix.offset_matrix(target_parent, space_ctrl)
-        cmds.setAttr(mm + ".matrixIn[0]", offset_mat, type="matrix")
-        cmds.connectAttr(space_ctrl + ".worldMatrix", mm + ".matrixIn[1]")
-        cmds.connectAttr(target_parent + ".parentInverseMatrix", mm + ".matrixIn[2]")
+    for index, space_ctrl in enumerate(space_controls, start=1):
+        mm = _create_local_space_matrix(control_dst, space_ctrl.name())    
+        dm = cmds.createNode("decomposeMatrix")
+        cmds.connectAttr(mm+ ".matrixSum", dm + ".inputMatrix")
+        cmds.connectAttr(dm + ".outputRotate", choice.name() + f".rotate[{index}]")
+        cmds.connectAttr(dm + ".outputScale", choice.name() + f".scale[{index}]")
+        cmds.connectAttr(im + ".outputMatrix", mm + ".matrixIn[3]")
+    attribute.connect_attr_xyz(choice.name() + ".outRotate", control_dst + ".rotate")
+    attribute.connect_attr_xyz(choice.name() + ".outScale", control_dst + ".scale")
+
+
+def build_space_switch_translation(
+    control: control.Control,
+    space_controls,
+    default_index=0
+):
+    control_dst = control.dst.name()
+    _add_space_switch_attr(
+        control,
+        space_controls,
+        ATTR_NAME_POS,
+        True,
+        default_index
+    )
+
+    choice = cmds.createNode("mue_choiceTransform")
+    cmds.connectAttr(control.name() + f".{ATTR_NAME_POS}", choice + ".selector")
+    for index, space_ctrl in enumerate(space_controls, start=1):
+        # create_local_space_matrix()
+        mm = _create_local_space_matrix(control_dst, space_ctrl.name())
+    
         dm = cmds.createNode("decomposeMatrix")
         cmds.connectAttr(mm + ".matrixSum", dm + ".inputMatrix")
-        cmds.connectAttr(dm + ".outputRotate", choice + f".rotate[{index}]")
-        cmds.connectAttr(im + ".outputMatrix", mm + ".matrixIn[3]")
-    attribute.connect_attr_xyz(choice + ".outRotate", target_parent + ".rotate")
-    attribute.connect_attr_xyz(choice + ".outScale", target_parent + ".scale")
-    
-def switch_T_space(target_ctrl, default_space, space_ctrls, default_value=0):
-    target_parent = cmds.listRelatives(target_ctrl, parent=True)[0]
-    attr_name = "spaceSwitchTranslate"
-    enum_name = ":".join([default_space] + space_ctrls)
-    cmds.addAttr(target_ctrl, attributeType="enum", enumName=enum_name, longName=attr_name, keyable=True, defaultValue=default_value)
-    choice = "choice_" + target_ctrl + "_t_localized_spaces"
-    node.create("mue_choiceTransform", choice)
-    cmds.connectAttr(target_ctrl + f".{attr_name}", choice + ".selector")
-    cmds.setAttr(choice + ".translate[0].translateX", cmds.getAttr(target_parent + ".translateX"))
-    cmds.setAttr(choice + ".translate[0].translateY", cmds.getAttr(target_parent + ".translateY"))
-    cmds.setAttr(choice + ".translate[0].translateZ", cmds.getAttr(target_parent + ".translateZ"))  
-    for index, space_ctrl in enumerate(space_ctrls, start=1):
-        cons_node = "localize_" + target_ctrl + "_t_in_" + space_ctrl
-        cmds.createNode("multMatrix", name=cons_node)
-        offset_mat = matrix.offset_matrix(target_parent, space_ctrl)
-        cmds.setAttr(cons_node + ".matrixIn[0]", offset_mat, type="matrix")
-        cmds.connectAttr(space_ctrl + ".worldMatrix", cons_node + ".matrixIn[1]")
-        cmds.connectAttr(target_parent + ".parentInverseMatrix", cons_node + ".matrixIn[2]")
-        dm = cmds.createNode("decomposeMatrix")
-        cmds.connectAttr(cons_node + ".matrixSum", dm + ".inputMatrix")
         cmds.connectAttr(dm + ".outputTranslate", choice + f".translate[{index}]")
-    attribute.connect_attr_xyz(choice + ".outTranslate", target_parent + ".translate")  
-    
-def switch_space(target_ctrl, default_space, space_ctrls, zero_node, default_value: int):
-    target_parent = cmds.listRelatives(target_ctrl, parent=True)[0]
+    attribute.connect_attr_xyz(choice + ".outTranslate", control_dst + ".translate")
 
-    attr_name = "spaceSwitch"
-    enum_name = ":".join([default_space] + space_ctrls)
-    cmds.addAttr(target_ctrl, attributeType="enum", enumName=enum_name, longName=attr_name, keyable=True, defaultValue=default_value)
-    
-    choice_R = "choice_" + target_ctrl + "_R_localized_spaces"
-    node.create("mue_choiceTransform", choice_R)
-    cmds.connectAttr(target_ctrl + f".{attr_name}", choice_R + ".selector")
-    
-    choice_T = "choice_" + target_ctrl + "_T_localized_spaces"
-    node.create("mue_choiceTransform", choice_T)
-    cmds.connectAttr(target_ctrl + f".{attr_name}", choice_T + ".selector")
-    
-    cmds.setAttr(choice_R + ".scale[0].scaleX", 1)
-    cmds.setAttr(choice_R + ".scale[0].scaleY", 1)
-    cmds.setAttr(choice_R + ".scale[0].scaleZ", 1)
-    cmds.connectAttr(zero_node + ".rotate", choice_R + ".rotate[0]")
 
-    cmds.setAttr(choice_T + ".translate[0].translateX", cmds.getAttr(target_parent + ".translateX"))
-    cmds.setAttr(choice_T + ".translate[0].translateY", cmds.getAttr(target_parent + ".translateY"))
-    cmds.setAttr(choice_T + ".translate[0].translateZ", cmds.getAttr(target_parent + ".translateZ"))
+def _add_space_switch_attr(
+    control,
+    space_controls,
+    attr_name,
+    keyable,
+    default_index
+):
+    enum_name = ":".join(["defaultSpace"] + [_get_space_label(ctrl) for ctrl in space_controls])
+    control.addAttr(
+        type="enum",
+        enumName=enum_name,
+        longName=attr_name,
+        keyable=keyable,
+        defaultValue=default_index
+    )
 
-    cm = cmds.createNode("composeMatrix")
-    im = cmds.createNode("inverseMatrix")
-    
-    cmds.setAttr(cm + ".inputRotate", *cmds.getAttr(target_parent + ".jointOrient")[0])
-    cmds.connectAttr(cm + ".outputMatrix", im + ".inputMatrix")
-    
-    for index, space_ctrl in enumerate(space_ctrls, start=1):
-        mm = "localize_R_" + target_ctrl + "_in_" + space_ctrl
-        cmds.createNode("multMatrix", name=mm)
 
-        offset_mat = matrix.offset_matrix(target_parent, space_ctrl)
-        cmds.setAttr(mm + ".matrixIn[0]", offset_mat, type="matrix")
-        cmds.connectAttr(space_ctrl + ".worldMatrix", mm + ".matrixIn[1]")
-        cmds.connectAttr(target_parent + ".parentInverseMatrix", mm + ".matrixIn[2]")
-        dm = cmds.createNode("decomposeMatrix")
-        cmds.connectAttr(mm + ".matrixSum", dm + ".inputMatrix")
-        
-        cmds.connectAttr(dm + ".outputRotate", choice_R + f".rotate[{index}]")
-        cmds.connectAttr(im + ".outputMatrix", mm + ".matrixIn[3]")
-        
-    for index, space_ctrl in enumerate(space_ctrls, start=1):
-            mm = "localize_T_" + target_ctrl + "_in_" + space_ctrl
-            cmds.createNode("multMatrix", name=mm)
+def _get_space_label(ctrl: control.Control) -> str:
+    return ctrl.name().split(":")[-1]
 
-            offset_mat = matrix.offset_matrix(target_parent, space_ctrl)
-            cmds.setAttr(mm + ".matrixIn[0]", offset_mat, type="matrix")
-            cmds.connectAttr(space_ctrl + ".worldMatrix", mm + ".matrixIn[1]")
-            cmds.connectAttr(target_parent + ".parentInverseMatrix", mm + ".matrixIn[2]")
-            dm = cmds.createNode("decomposeMatrix")
-            cmds.connectAttr(mm + ".matrixSum", dm + ".inputMatrix")
-            
-            cmds.connectAttr(dm + ".outputTranslate", choice_T + f".translate[{index}]")
-            
-    attribute.connect_attr_xyz(choice_R + ".outRotate", target_parent + ".rotate")
-    attribute.connect_attr_xyz(choice_T + ".outTranslate", target_parent + ".translate")
+
+def _create_local_space_matrix(
+    control_dst: str,
+    space_ctrl: str
+) ->str:
+    mm = cmds.createNode("multMatrix")
+    offset_mat = matrix.offset_matrix(control_dst, space_ctrl)
+    cmds.setAttr(mm + ".matrixIn[0]", offset_mat, type="matrix")
+    cmds.connectAttr(space_ctrl + ".worldMatrix", mm + ".matrixIn[1]")
+    cmds.connectAttr(control_dst + ".parentInverseMatrix", mm + ".matrixIn[2]")
+    return mm

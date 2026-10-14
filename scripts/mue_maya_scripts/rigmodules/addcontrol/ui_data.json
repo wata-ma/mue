@@ -1,12 +1,12 @@
 {
-    "module_name": "waist",
-    "target": "C_waist",
-    "parent_target": "C_local",
+    "module_name": "head",
+    "target": "rp_claudia_rigged_002_noCtrlRig_native:head",
+    "parent_target": "rp_claudia_rigged_002_noCtrlRig_native:neck",
     "curve_name": 8,
     "curve_size": [
         20.0,
         20.0,
         20.0
     ],
-    "curve_size_presets": 1
+    "curve_size_presets": 3
 }

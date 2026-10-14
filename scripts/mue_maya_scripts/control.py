@@ -132,6 +132,7 @@ class Control(cm.nt.Transform):
     
     @property
     def dst(self):
+        """return cm.O"""
         return cm.O(cmds.listRelatives(self, parent=True)[0])
     
     @property
