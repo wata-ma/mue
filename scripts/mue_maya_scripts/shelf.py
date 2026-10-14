@@ -167,4 +167,25 @@ toggle_connections.main()
 """
     )
 
+    # -------------------------------------------------------------------------
+    # Space Switch Builder
+    # -------------------------------------------------------------------------
+    match_btn_name = "MUE_SpaceSwitchBuilder"
+
+    if cmds.shelfButton(match_btn_name, exists=True):
+        cmds.deleteUI(match_btn_name)
+
+    cmds.shelfButton(
+        match_btn_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open Space Switch Builder UI",
+        image1="pythonFamily.png",
+        sourceType="python",
+        command="""
+import mue_maya_scripts.tools.space_switch_builder as space_switch_builder
+space_switch_builder.show()
+"""
+    )
+
     cmds.saveAllShelves(shelf_top)
