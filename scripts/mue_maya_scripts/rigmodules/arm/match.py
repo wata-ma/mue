@@ -97,60 +97,82 @@ def fk_to_ik(ctrl_fk):
 
 def ik_to_fk(ctrl_ik):
     module_target = cm.O(ctrl_ik.plug("moduleTarget").get())
-    targets = [cm.O(target) for target in module_target.target.get().split(",")]
+
+    targets = [
+        cm.O(target)
+        for target in module_target.target.get().split(",")
+    ]
     target_root = targets[0]
     target_mid = targets[1]
     target_end = targets[2]
 
-    fk_ctrl_str = module_target.plug("fkControl").get()
-    fk_ctrls = fk_ctrl_str.split(",")
-    fk_ctrls = [cm.O(fk_ctrl) for fk_ctrl in fk_ctrls]
+    fk_ctrls = [
+        cm.O(fk_ctrl)
+        for fk_ctrl in module_target.plug("fkControl").get().split(",")
+    ]
     ctrl_fk_root = fk_ctrls[0]
-    if ctrl_fk_root.plug("fk").get():
-        raise ValueError
     ctrl_fk_mid = fk_ctrls[1]
     ctrl_fk_hand = fk_ctrls[2]
-    pos = []
-    rot = []
-    scale = []
-    for ctrl_fk, target in zip(
-        [ctrl_fk_root, ctrl_fk_mid, ctrl_fk_hand],
-        [target_root, target_mid, target_end]):
 
-        target_mat = target.worldMatrix.get() * ctrl_fk.parentInverseMatrix.get()
+    if ctrl_fk_root.plug("fk").get():
+        raise ValueError
 
-        pos.append(target_mat.asT())
-        rot.append(target_mat.asE())
-        scale.append(cm.Vector(target.s.get()))
+    # IK姿勢を変更前に保存
+    target_world_mats = [
+        cm.Matrix(target.worldMatrix.get())
+        for target in targets
+    ]
+
+    scale = [
+        cm.Vector(target.s.get())
+        for target in targets
+    ]
+
     # -------------------------------------------------------------------------
     # Set Root Attr
     # -------------------------------------------------------------------------
-    ctrl_fk_root.t.set(pos[0])
-    ctrl_fk_root.r.set(rot[0])
+    root_world_mat = target_world_mats[0]
+
+    ctrl_fk_root.setT(root_world_mat.asT(), ws=True)
+    ctrl_fk_root.setQ(root_world_mat.asQ(), ws=True)
     ctrl_fk_root.s.set(scale[0])
 
     # -------------------------------------------------------------------------
     # Set Mid Attr
     # -------------------------------------------------------------------------
+
+    # Root を合わせた「後」の parentInverseMatrix を使う
+    mid_local_mat = (
+        target_world_mats[1]
+        * ctrl_fk_mid.parentInverseMatrix.get()
+    )
+
+    mid_rot = mid_local_mat.asQ().asE(ctrl_fk_mid.ro.get())
+
     for i, xyz in enumerate("xyz"):
-        try:
-            res = rot[1][i]
-            if res > math.pi:
-                res -= 2*math.pi
-            ctrl_fk_mid.plug("r" + xyz).set(res)
-        except:
-            pass
+        plug = ctrl_fk_mid.plug("r" + xyz)
+
+        if plug.isLocked():
+            continue
+
+        res = mid_rot[i]
+
+        if res > math.pi:
+            res -= 2 * math.pi
+
+        plug.set(res)
+
     ctrl_fk_mid.sx.set(scale[1].x / scale[0].x)
     ctrl_fk_mid.sy.set(scale[1].y / scale[0].y)
     ctrl_fk_mid.sz.set(scale[1].z / scale[0].z)
 
     # -------------------------------------------------------------------------
     # Set End Attr
-    # -------------------------------------------------------------------------    
+    # -------------------------------------------------------------------------
+    ctrl_fk_hand.setQ(target_world_mats[2].asQ(), ws=True)
 
-    ctrl_fk_hand.r.set(rot[2])
-        
     ctrl_fk_hand.sx.set(target_end.sx.get())
     ctrl_fk_hand.sy.set(target_end.sy.get())
     ctrl_fk_hand.sz.set(target_end.sz.get())
+
     ctrl_fk_root.fk.set(1)
