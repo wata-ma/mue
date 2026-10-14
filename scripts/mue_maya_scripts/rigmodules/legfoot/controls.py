@@ -216,7 +216,6 @@ def lock_unused_attr_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
     ctrl_fk_mid.rx.lock()
     if secondary_axis == SecondaryAxis.POSITIVE_Y or secondary_axis == SecondaryAxis.NEGATIVE_Y:
         ctrl_fk_mid.rz.lock()
-        return
     if secondary_axis == SecondaryAxis.POSITIVE_Z or secondary_axis == SecondaryAxis.NEGATIVE_Z:
         ctrl_fk_mid.ry.lock()
 

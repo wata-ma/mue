@@ -122,7 +122,7 @@ class SpaceControlsWidget(qt.QtWidgets.QWidget):
 
         self._update_default_spaces()
 
-    def is_enabled(self):
+    def is_enabled(self) -> bool:
         return self.enabled_check_box.isChecked()
 
     def nodes(self):
