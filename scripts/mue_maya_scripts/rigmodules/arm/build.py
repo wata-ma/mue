@@ -161,18 +161,19 @@ def setup_fk(fk_jnt_ls, ctrls_fk, ctrl_parent):
 
 
 def setup_ik(
-        root_ik_jnt,
-        mid_ik_jnt,
-        end_ik_jnt,
-        
-        ctrl_root_ik,
-        ctrl_mid_ik,
-        ctrl_ik_eff,
-        ctrl_ik_end,
-        ctrl_ik_pv,
-        identity_node,
-        primary_axis: PrimaryAxis,
-        secondary_axis: SecondaryAxis):
+    root_ik_jnt,
+    mid_ik_jnt,
+    end_ik_jnt,
+    
+    ctrl_root_ik,
+    ctrl_mid_ik,
+    ctrl_ik_eff,
+    ctrl_ik_end,
+    ctrl_ik_pv,
+    identity_node,
+    primary_axis: PrimaryAxis,
+    secondary_axis: SecondaryAxis
+):
 
     constrain_target_ik_T_root(ctrl_root_ik, root_ik_jnt)
     dm_root = ctrl_root_ik.decompose_matrix_sum()
@@ -180,7 +181,7 @@ def setup_ik(
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
 
     constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt, primary_axis, secondary_axis)    # plugin がロードされていなければエラー
-    constrain_target_ik_R_end(ctrl_ik_end, ctrl_ik_eff, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
+    constrain_target_ik_SR_end(ctrl_ik_end, ctrl_ik_eff, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
     # constrain_S_ik_leg
     ctrl_root_ik.sy.connectTo(root_ik_jnt.sy)
     ctrl_root_ik.sz.connectTo(root_ik_jnt.sz)
@@ -194,13 +195,16 @@ def setup_ik(
     md_mid.outputY.connectTo(mid_ik_jnt.sy)
     md_mid.outputZ.connectTo(mid_ik_jnt.sz)
 
-    ctrl_ik_end.sx.connectTo(end_ik_jnt.sx)
-    ctrl_ik_end.sy.connectTo(end_ik_jnt.sy)
-    ctrl_ik_end.sz.connectTo(end_ik_jnt.sz)
-
     switchStretchyLockIkTwoBone.build(
-        root_ik_jnt, mid_ik_jnt, end_ik_jnt,
-        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node)
+        root_ik_jnt,
+        mid_ik_jnt,
+        end_ik_jnt,
+        ctrl_root_ik,
+        ctrl_mid_ik,
+        ctrl_ik_eff,
+        ctrl_ik_pv,
+        identity_node
+    )
 
 
 # setup ik
@@ -297,27 +301,27 @@ def constrain_target_ik_T_root(ctrl_root_ik, target_root_ik):
     cmds.addAttr(dm_t, ln='MUE_Module_Arm', at='message', hidden=True)
 
 
-def constrain_target_ik_R_end(ctrl_end_ik, ctrl_eff_ik, target_limb_ik):
-    # TODO: まだend_ik_ctrl の構成決まっていない。
-    mm = cm.O(cmds.createNode("multMatrix", name=ctrl_end_ik.name() + "_constrainR_mm"))
+def constrain_target_ik_SR_end(ctrl_end_ik, ctrl_eff_ik, target_limb_ik):
+    mm = cm.O(cmds.createNode("multMatrix"))
     ctrl_end_ik.matrixSum.connectTo(mm.matrixIn[0])
-    ctrl_eff_ik.matrixSum.connectTo(mm.matrixIn[1])
-    target_limb_ik[0].inverseMatrix.connectTo(mm.matrixIn[2])
-    target_limb_ik[1].inverseMatrix.connectTo(mm.matrixIn[3])
+
     target_end_ik = target_limb_ik[2]
     
     cm_ = cm.O(cmds.createNode("composeMatrix"))
     target_limb_ik[1].s.connectTo(cm_.inputScale)
-    cm_.outputMatrix.connectTo(mm.matrixIn[4])
+    cm_.outputMatrix.connectTo(mm.matrixIn[1])
     
     target_jo_inv = cm.E(target_end_ik.jointOrient.get()).asM().inverse()
-    mm.matrixIn[5].set(target_jo_inv)
-    dm = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_end_ik.name() + "_constrainR_dm"))
+    mm.matrixIn[2].set(target_jo_inv)
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.matrixSum.connectTo(dm.inputMatrix)
     dm.orx.connectTo(target_end_ik.rx)
     dm.ory.connectTo(target_end_ik.ry)
     dm.orz.connectTo(target_end_ik.rz)
-
+    dm.osx.connectTo(target_end_ik.sx)
+    dm.osy.connectTo(target_end_ik.sy)
+    dm.osz.connectTo(target_end_ik.sz)
+        
 
 # sub
 def _duplicate_transform(transform: str, name: str):

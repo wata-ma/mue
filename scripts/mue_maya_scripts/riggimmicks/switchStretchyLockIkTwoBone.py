@@ -131,7 +131,7 @@ def _choice_stretch_or_not(
     """
     choice_stretch_or_not_name = cm.O(cmds.createNode("mue_choiceTransform"))
     attr_stretch_or_not.connectTo(choice_stretch_or_not_name.selector)
-    identity_node.sx.connectTo(choice_stretch_or_not_name.scale[0].scaleX)
+    #identity_node.sx.connectTo(choice_stretch_or_not_name.scale[0].scaleX)
     can_stretch.outColorR.connectTo(choice_stretch_or_not_name.scale[1].scaleX)
     return choice_stretch_or_not_name
     

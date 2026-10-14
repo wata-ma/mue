@@ -114,7 +114,7 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # foot control
     #--------------------------------------------------------------------------------------------
-    ctrl_ik_end = mue_ctrl.Control.createNode(target_end, "_ik_ctrl", ctrl_ik_eff)
+    ctrl_ik_end = mue_ctrl.Control.createNode(target_end, "_ik_ctrl", target_mid)
  
     #--------------------------------------------------------------------------------------------
     # pole vector control
