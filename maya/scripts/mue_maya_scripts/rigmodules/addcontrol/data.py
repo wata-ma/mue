@@ -1,7 +1,7 @@
 
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 from . import settings as add_ctrl_settings
 
 

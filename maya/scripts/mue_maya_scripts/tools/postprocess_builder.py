@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
@@ -186,7 +186,7 @@ class _PositionWidget(qt.QtWidgets.QWidget):
 
 
     def on_set_clicked(self):
-        driver, parent = cm.selection
+        driver, parent = cm.selection()
         self.driver_node_line_edit.setText(driver.name())
         self.parent_line_edit.setText(parent.name())
 
@@ -308,7 +308,7 @@ class _ThreeAxisWidget(qt.QtWidgets.QWidget):
 
 
     def on_set_clicked(self):
-        driver, parent = cm.selection
+        driver, parent = cm.selection()
         self.driver_node_line_edit.setText(driver.name())
         self.parent_line_edit.setText(parent.name())
 
@@ -411,7 +411,7 @@ class _OneAxisWidget(qt.QtWidgets.QWidget):
 
 
     def on_set_clicked(self):
-        driver, parent = cm.selection
+        driver, parent = cm.selection()
         self.driver_node_line_edit.setText(driver.name())
         self.parent_line_edit.setText(parent.name())
 

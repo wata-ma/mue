@@ -3,7 +3,7 @@ from pathlib import Path
 
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from .root import data as root_data
 from .addcontrol import data as addCtrl_data

@@ -1,12 +1,12 @@
 {
-    "module_name": "head",
-    "target": "rp_claudia_rigged_002_noCtrlRig_native:head",
-    "parent_target": "rp_claudia_rigged_002_noCtrlRig_native:neck",
+    "module_name": "neck",
+    "target": "rp_claudia_rigged_002_noCtrlRig_native:neck",
+    "parent_target": "rp_claudia_rigged_002_noCtrlRig_native:spine_03",
     "curve_name": 8,
     "curve_size": [
-        20.0,
-        20.0,
-        20.0
+        15.0,
+        15.0,
+        15.0
     ],
-    "curve_size_presets": 3
+    "curve_size_presets": 2
 }

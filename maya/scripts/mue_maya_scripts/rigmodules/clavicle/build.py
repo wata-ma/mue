@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from . import settings as clavicle_settings
 from . import controls as clavicle_controls

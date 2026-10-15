@@ -6,7 +6,7 @@ from . import rotation
 from . import skinCluster
 
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 
 from ..validator import transform as transform_validator

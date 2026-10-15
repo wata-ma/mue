@@ -1,6 +1,6 @@
 def test_build():
     import maya.cmds as cmds
-    import cymel.main as cm
+    from mue_maya_scripts.dependencies import cymel as cm
 
     import mue_maya_scripts.riggimmicks.control as mue_ctrl
     import mue_maya_scripts.riggimmicks.fkChain as mue_fk_chain

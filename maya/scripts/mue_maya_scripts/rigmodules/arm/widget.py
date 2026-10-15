@@ -3,7 +3,7 @@ try:
   from PySide6 import QtWidgets
 except ImportError:
   from PySide2 import QtWidgets
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from . import build as build_arm
 from ...gui import widget as gui_widget

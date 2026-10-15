@@ -5,6 +5,7 @@ from mue_maya_scripts._vendor.cymel import core as _core
 
 O = _core.O
 Matrix = _core.Matrix
+M = Matrix
 E = _core.E
 Plug = _core.Plug
 Vector = _core.Vector

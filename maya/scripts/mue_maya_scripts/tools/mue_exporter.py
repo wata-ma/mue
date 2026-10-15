@@ -2,7 +2,7 @@ from pathlib import Path
 
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget

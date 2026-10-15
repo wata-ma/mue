@@ -2,7 +2,7 @@ import maya.cmds as cmds
 import mue_maya_scripts.control as mue_ctrl
 from ..rigutils import matrix
 from .import target as mue_target
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 
 def constrain_T(ctrl: mue_ctrl.Control, target, maintain_offset=False):

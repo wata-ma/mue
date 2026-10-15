@@ -1,6 +1,6 @@
 def test_main():
     from maya import cmds
-    import cymel.main as cm
+    from mue_maya_scripts.dependencies import cymel as cm
     import mue_maya_scripts.riggimmicks.control as mue_ctrl
     import mue_maya_scripts.rigmodules.arm as mue_arm
 
@@ -9,7 +9,7 @@ def test_main():
     importlib.reload(mue_arm)
     
     # nodes in scene ###########################
-    target_limb = cm.selection
+    target_limb = cm.selection()
     target_root = target_limb[0]
     target_mid = target_limb[1]
     target_end = target_limb[2]

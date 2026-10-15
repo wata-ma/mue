@@ -2,7 +2,7 @@ from dataclasses import dataclass, fields
 
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from ..rigutils import rotation
 from ..rigutils.sdk import settings as sdk_settings

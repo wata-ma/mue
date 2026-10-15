@@ -3,7 +3,7 @@ import re
 
 from maya import cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 
 def mirror_joint(left_jnt_ls: list, negAxis_, search="L_", replace="R_"):

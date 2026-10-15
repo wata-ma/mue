@@ -1,5 +1,5 @@
 def test_build_hand():
-    import cymel.main as cm
+    from mue_maya_scripts.dependencies import cymel as cm
     
     import mue_maya_scripts.riggimmicks.target as mue_target
     import mue_maya_scripts.rigmodules.body.hand as mue_hand
@@ -23,7 +23,7 @@ def test_build_hand():
 def test_build_hand_():
     from maya import cmds
 
-    import cymel.main as cm
+    from mue_maya_scripts.dependencies import cymel as cm
 
     import mue_maya_scripts.rigutils.transform as mue_transform
     import mue_maya_scripts.riggimmicks.control as mue_ctrl

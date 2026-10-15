@@ -1,7 +1,7 @@
 import math
 
 from maya import cmds
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 import mue_maya_scripts.control as mue_ctrl
 from mue_maya_scripts.rigutils import rotation

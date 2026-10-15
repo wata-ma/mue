@@ -1,6 +1,6 @@
 from maya import cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from . import controls as mue_spine1_ctrls
 from . import settings as spine_settings

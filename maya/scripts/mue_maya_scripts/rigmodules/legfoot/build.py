@@ -1,6 +1,6 @@
 from maya import cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from . import controls as legfoot_controls
 from . import settings as legfoot_settings

@@ -3,7 +3,7 @@ from __future__ import annotations
 from maya import cmds
 from maya.api import OpenMaya as om2
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from ..constants import XYZ
 from .import dagNode

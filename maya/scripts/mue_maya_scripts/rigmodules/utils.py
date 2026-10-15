@@ -1,4 +1,4 @@
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 
 def lock_and_hide_setup_SRT_attrs(setup_grp):

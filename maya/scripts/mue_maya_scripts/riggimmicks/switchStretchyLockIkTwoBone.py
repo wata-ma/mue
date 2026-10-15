@@ -1,6 +1,6 @@
 from maya import cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 
 def distance_ik(ctrl_root, ctrl_pv):

@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from . import aux_joint
 from .. import helper_node

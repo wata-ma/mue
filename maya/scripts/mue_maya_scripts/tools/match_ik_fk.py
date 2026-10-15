@@ -1,4 +1,4 @@
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from ..rigmodules.arm import match as arm_match
 from ..rigmodules.legfoot import match as legfoot_match
@@ -13,7 +13,7 @@ MATCH_MODULES = {
 
 
 def main():
-    selected = cm.selection
+    selected = cm.selection()
     if not selected:
         raise ValueError("Select a rig control.")
 

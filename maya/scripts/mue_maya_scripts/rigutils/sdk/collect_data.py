@@ -2,7 +2,7 @@ from typing import Literal
 
 from maya import cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from . import settings as sdk_settings
 from . import main as sdk_main

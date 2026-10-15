@@ -212,7 +212,7 @@ class Singleton(type):
     既に存在していればそれが返されるだけである。
     生成時の引数内容の違いも考慮されずに流用される点には注意が必要。
 
-    >>> import cymel.main as cm
+    >>> from mue_maya_scripts.dependencies import cymel as cm
     >>> class Foo(cm.with_metaclass(cm.Singleton, object)):
     ...     def __init__(self, v):
     ...         self._v = v
@@ -435,7 +435,7 @@ def incrementName(name):
     u"""
     名前の末尾の数字をインクリメントする。
 
-    >>> import cymel.main as cm
+    >>> from mue_maya_scripts.dependencies import cymel as cm
     >>> cm.incrementName('hoge')
     'hoge1'
     >>> cm.incrementName('hoge1')
@@ -459,7 +459,7 @@ def convIntToBaseN(i, chars='0123456789abcdef'):
         デフォルトは小文字の16進数。
     :rtype: `str`
 
-    >>> import cymel.main as cm
+    >>> from mue_maya_scripts.dependencies import cymel as cm
     >>> convIntToBaseN(255)
     'ff'
     >>> convIntToBaseN(4096)

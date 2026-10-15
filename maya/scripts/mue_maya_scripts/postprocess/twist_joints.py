@@ -3,7 +3,7 @@ from dataclasses import dataclass, fields
 import maya.cmds as cmds
 import maya.api.OpenMaya as om2
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from ..rigutils import rotation
 

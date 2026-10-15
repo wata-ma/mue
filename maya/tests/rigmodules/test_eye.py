@@ -1,6 +1,6 @@
 
 def test_build():
-    import cymel.main as cm
+    from mue_maya_scripts.dependencies import cymel as cm
 
     import mue_maya_scripts.rigmodules.face.eye as mue_eye
 
@@ -9,7 +9,7 @@ def test_build():
 
 
     #def build(main_target, targets, frames, ctrl_parent, setup_grp, driver_attrs=None):
-    sl = cm.selection
+    sl = cm.selection()
     main_target = sl[0]
     targets = sl[1:]
     ctrl_parent = cm.O("root_ctrl")

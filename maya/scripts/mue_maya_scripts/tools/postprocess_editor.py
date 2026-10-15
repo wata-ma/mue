@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from ..gui import maya_window, qt
 from ..rigutils.sdk import main as sdk

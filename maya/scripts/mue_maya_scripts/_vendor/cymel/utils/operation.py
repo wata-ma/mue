@@ -55,7 +55,7 @@ def docmd(do, undo, redo=None):
         省略すると do が使用される。
 
     >>> import maya.cmds as cmds
-    >>> import cymel.main as cm
+    >>> from mue_maya_scripts.dependencies import cymel as cm
     >>> v = cmds.jointDisplayScale(q=True)
     >>> cm.docmd(lambda: cmds.jointDisplayScale(v*10), lambda: cmds.jointDisplayScale(v))
     >>> cmds.undo()
@@ -84,7 +84,7 @@ class WaitCursor(object):
     インスタンス `waitCursor` が生成済み。
 
     >>> import time
-    >>> import cymel.main as cm
+    >>> from mue_maya_scripts.dependencies import cymel as cm
     >>> with cm.waitCursor:
     ...     time.sleep(1)
     ...
@@ -116,7 +116,7 @@ class UndoChunk(object):
     インスタンス `undoChunk` が生成済み。
 
     >>> import maya.cmds as cmds
-    >>> import cymel.main as cm
+    >>> from mue_maya_scripts.dependencies import cymel as cm
     >>> cmds.file(f=True, new=True)
     u'untitled'
     >>> cm.Transform()
@@ -180,7 +180,7 @@ class NonUndoable(object):
     インスタンス `nonUndoable` が生成済み。
 
     >>> import maya.cmds as cmds
-    >>> import cymel.main as cm
+    >>> from mue_maya_scripts.dependencies import cymel as cm
     >>> cmds.file(f=True, new=True)
     u'untitled'
     >>> with cm.undoChunk:
@@ -234,7 +234,7 @@ class PreserveSelection(object):
     元の選択状態を復元できるコンテキスト。
 
     >>> import maya.cmds as cmds
-    >>> import cymel.main as cm
+    >>> from mue_maya_scripts.dependencies import cymel as cm
     >>> cm.Transform()
     Transform('transform1')
     >>> cm.Transform()

@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 from ...rigutils import naming as mue_naming
 from ...rigutils import transform as mue_transform

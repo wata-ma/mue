@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from maya import cmds
 
-import cymel.main as cm
+from mue_maya_scripts.dependencies import cymel as cm
 
 
 # riggimmicks, rigmodules と同階層に置いているのは、
