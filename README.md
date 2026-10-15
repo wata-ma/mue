@@ -1,63 +1,25 @@
 # MUE
 
-MUEは、Mayaで作成したリグとアニメーションをUnreal Engineへ持ち込み、Control Rigを使ってエンジン上でも調整できるワークフローを目指したリギングツールです。
+MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現し、アニメーションをエンジン上でも調整できるようにするオープンソースのリギングツールです。
 
-## Design Principles
+既存のスケルトンを直接の入力として、Arm、Leg、Hand、FaceなどのRig Moduleを必要な場所へ追加してリグを構築します。
 
-**MayaからUEへ、編集可能な状態をつなぐ**
+## Features
 
-Mayaで作成したリグの構造をデータとして書き出し、Unreal Engineへ移したあともアニメーションを編集できることを重視します。
+- Mayaで構築したRigをUnreal EngineのControl Rigとして再現
+- 既存スケルトンを基にRigを構築
+- Arm、Leg、Hand、Faceなどを必要な単位で追加
+- IK / FK Match、Space Switchなどのアニメーション向け機能
+- Rig構築前にスケルトンの互換性を検証
 
-**必要な機能を、小さく組み合わせる**
+既存スケルトンにはいくつかの要件があります。
 
-MUEは万能なAuto Rigを目指しません。
-
-Arm、Leg、Hand、FaceなどのRig Moduleを、必要な場所へ追加してリグを構築します。
-
-**既存のデータをなるべく壊さない**
-
-Influence SkeletonとRig Skeletonの役割を分離し、元のスケルトンや既存の接続をできるだけ維持します。
-
-また、問題のある入力をそのまま処理せず、必要に応じてビルド前に検証します。
-
-**ユーザー環境への変更を最小限にする**
-
-MUE本体はMayaの `scripts` や `plug-ins` ディレクトリへコピーせず、Maya Moduleから参照します。
-
-`Maya.env`、ユーザー自身の `userSetup.py`、Windowsの環境変数を直接変更せず、依存ライブラリも可能な限りMUE内部に同梱します。
+詳しくは [Skeleton Requirements](docs/skeleton_requirements.md) を参照してください。
 
 ## Supported Versions
 
-現在、MUEのC++プラグインは以下のMayaバージョン向けにビルドされています。
-
--Windows
-
-- Maya 2023
-- Maya 2025
-- Maya 2027
-
-## Repository Structure
-
-```text
-mue/
-├─ maya/
-│  ├─ plugins/
-│  │  └─ plug-ins/
-│  └─ scripts/
-│     ├─ userSetup.py
-│     └─ mue_maya_scripts/
-│        ├─ dependencies/
-│        └─ _vendor/
-│           └─ cymel/
-├─ unreal/
-├─ setup_mod_file.bat
-├─ THIRD_PARTY.md
-└─ THIRD_PARTY_LICENSES/
-```
-
-`mue_maya_scripts/_vendor` には、MUE内部で使用するサードパーティライブラリを配置しています。
-
-MUEのコードからは `_vendor` を直接使用せず、`mue_maya_scripts.dependencies` を経由して参照します。
+- OS: Windows (win64)
+- Maya: 2023 / 2025 / 2027
 
 ## Installation
 
@@ -132,64 +94,27 @@ shelf.create()
 
 ## Updating
 
-MUEを同じディレクトリに配置したまま更新する場合、通常は `mue.mod` を作り直す必要はありません。
+MUEを同じディレクトリで更新する場合、通常は `setup_mod_file.bat` を再実行する必要はありません。
 
-Gitを使用している場合は、MUEディレクトリで更新できます。
-
-```bash
-git pull
-```
-
-ZIP版を使用している場合は、古いMUEディレクトリの内容を新しいバージョンへ置き換えてください。
-
-MUEが使用する `cymel` もMUE本体に含まれているため、MUEの更新と一緒に更新されます。
-
-以下の場合は `setup_mod_file.bat` を再実行してください。
-
-- MUEの配置場所を変更した場合
-- 新しいMayaバージョン用プラグインを追加した場合
+MUEの配置場所を変更した場合は、再度実行してください。
 
 ## Uninstallation
 
-MUEの登録を解除するには、以下のファイルを削除してください。
+以下のファイルを削除してください。
 
 ```text
 Documents\maya\modules\mue.mod
 ```
 
-その後、MUE本体のディレクトリを削除できます。
+Mayaから `MUE` Shelfを削除してください。
 
-MUE Shelfを作成している場合は、必要に応じてMayaから `MUE` Shelfも削除してください。
-
-MUEを別の場所へ移動した場合や完全にアンインストールした場合、以前の
+Mayaの Preferences > Security > Plugins から、MUE内部の以下のパスを削除してください。
 
 ```text
 mue_maya_scripts/_vendor/cymel/plugins
 ```
 
-へのパスがMayaのTrusted Plugin Locationsに残る場合があります。
-
-不要であれば、MayaのSecurity設定から削除してください。
-
-## Development
-
-MUEでは `cymel` を直接importせず、MUEのdependency wrapperを使用します。
-
-```python
-from mue_maya_scripts.dependencies import cymel as cm
-```
-
-サードパーティライブラリは
-
-```text
-mue_maya_scripts/_vendor
-```
-
-以下に配置します。
-
-`dev.reload_package("mue_maya_scripts")` では、サードパーティライブラリ内部の状態を壊さないため `_vendor` 以下をreload対象から除外しています。
-
-`cymel` のバージョンを更新した場合は、`THIRD_PARTY.md` に記載しているrevisionも更新してください。
+最後に、MUE本体のディレクトリを削除してください。
 
 ## Third-party Software
 
@@ -202,6 +127,6 @@ THIRD_PARTY_LICENSES/
 
 ## License
 
-MUE本体のライセンスについては `LICENSE` を参照してください。
+MUE is licensed under the MIT License.
 
-サードパーティソフトウェアには、それぞれのライセンスが適用されます。
+See `LICENSE` for details.
