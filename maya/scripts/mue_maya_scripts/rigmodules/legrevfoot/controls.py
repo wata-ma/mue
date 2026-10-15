@@ -7,8 +7,8 @@ from maya.api import OpenMaya as om
 from mue_maya_scripts.dependencies import cymel as cm
 
 
-from mue_maya_scripts.constants import SecondaryAxis, XYZ
-from mue_maya_scripts.rigutils import joint_chain, rotation
+from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis, XYZ
+from mue_maya_scripts.rigutils import joint_chain
 import mue_maya_scripts.rigutils.transform as mue_transform
 import mue_maya_scripts.control as mue_ctrl
 import mue_maya_scripts.control_shape as ctrl_shape
@@ -347,29 +347,55 @@ def apply_curves_to_ik_ball(ctrl_ik_ball, ctrl_ik_toe):
     scale_value = dist_up * scale_multiplier
     ctrl_shape.apply_to_control(ctrl_ik_ball, "square", (scale_value, scale_value, scale_value))
 
-def limit_transform_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
-    jo = cmds.getAttr(ctrl_fk_mid.offset.name() + ".jointOrientY")
-    if secondary_axis == SecondaryAxis.POSITIVE_Y:
-        min = -jo - 180
-        max = -jo
-        cmds.transformLimits(ctrl_fk_mid, rotationY = [min, max], enableRotationY = [True, True])
-        return
-    if secondary_axis == SecondaryAxis.NEGATIVE_Y:
-        max = 180 - jo
-        min = -jo
-        cmds.transformLimits(ctrl_fk_mid, rotationY = [min, max], enableRotationY = [True, True])
-        return
+def limit_transform_mid_fk(
+    ctrl_fk_mid,
+    primary_axis: PrimaryAxis,
+    secondary_axis: SecondaryAxis,
+):
+    if secondary_axis in (
+        SecondaryAxis.POSITIVE_Y,
+        SecondaryAxis.NEGATIVE_Y,
+    ):
+        rotate_axis = "Z"
+        jo = cmds.getAttr(
+            ctrl_fk_mid.offset.name() + ".jointOrientZ"
+        )
 
-    jo = cmds.getAttr(ctrl_fk_mid.offset.name() + ".jointOrientZ")
-    if secondary_axis == SecondaryAxis.POSITIVE_Z:
-        min = -jo - 180
-        max = -jo
-        cmds.transformLimits(ctrl_fk_mid, rotationZ = [min, max], enableRotationZ = [True, True])
-        return
-    if secondary_axis == SecondaryAxis.NEGATIVE_Z:
-        max = 180 - jo
-        min = -jo
-        cmds.transformLimits(ctrl_fk_mid, rotationZ = [min, max], enableRotationZ = [True, True])
+        if secondary_axis == SecondaryAxis.POSITIVE_Y:
+            bend_positive = False
+        else:
+            bend_positive = True
+
+    else:
+        rotate_axis = "Y"
+        jo = cmds.getAttr(
+            ctrl_fk_mid.offset.name() + ".jointOrientY"
+        )
+
+        if secondary_axis == SecondaryAxis.POSITIVE_Z:
+            bend_positive = True
+        else:
+            bend_positive = False
+
+    # primary=-X なら bend axis が反転する
+    if primary_axis == PrimaryAxis.NEGATIVE_X:
+        bend_positive = not bend_positive
+
+    if bend_positive:
+        min_value = -jo
+        max_value = 180 - jo
+    else:
+        min_value = -180 - jo
+        max_value = -jo
+
+    cmds.transformLimits(
+        ctrl_fk_mid,
+        **{
+            f"rotation{rotate_axis}": [min_value, max_value],
+            f"enableRotation{rotate_axis}": [True, True],
+        },
+    )
+
 
 
 def lock_unused_attr_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
@@ -383,15 +409,15 @@ def lock_unused_attr_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
         SecondaryAxis.POSITIVE_Y,
         SecondaryAxis.NEGATIVE_Y,
     ):
-        ctrl_fk_mid.rz.lock()
-        ctrl_fk_mid.rz.setKeyable(False)
+        ctrl_fk_mid.ry.lock()
+        ctrl_fk_mid.ry.setKeyable(False)
 
     elif secondary_axis in (
         SecondaryAxis.POSITIVE_Z,
         SecondaryAxis.NEGATIVE_Z,
     ):
-        ctrl_fk_mid.ry.lock()
-        ctrl_fk_mid.ry.setKeyable(False)
+        ctrl_fk_mid.rz.lock()
+        ctrl_fk_mid.rz.setKeyable(False)
 
 
 def lock_unused_attr_root_ik(ctrl_ik_root):

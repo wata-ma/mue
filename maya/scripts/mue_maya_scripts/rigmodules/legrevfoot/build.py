@@ -59,7 +59,7 @@ def main(
     pick_walk.set_pick_walk_chain(ctrls_fk)
     fk_control_shape_name = "octagon"
     legrevfoot_controls.apply_curves_to_fk(*ctrls_fk, control_shape_name=fk_control_shape_name)
-    legrevfoot_controls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
+    legrevfoot_controls.limit_transform_mid_fk(ctrls_fk[1], primary_axis, secondary_axis)
     legrevfoot_controls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     # Root
     attr_out_cm = fkChain.attr_out_scale_mat_target_parent(target_parent)
