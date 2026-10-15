@@ -21,27 +21,6 @@ def create():
         )
 
     # -------------------------------------------------------------------------
-    # mue exporter
-    # -------------------------------------------------------------------------
-    exporter_button_name = "MUE_Exporter"
-
-    if cmds.shelfButton(exporter_button_name, exists=True):
-        cmds.deleteUI(exporter_button_name)
-
-    cmds.shelfButton(
-        exporter_button_name,
-        parent=SHELF_NAME,
-        label="MUE",
-        annotation="Open MUE Exporter UI",
-        image1=str(ICONS_DIR / "mue_exporter.png"),
-        sourceType="python",
-        command="""
-import mue_maya_scripts.tools.mue_exporter as mue_exporter
-mue_exporter.show()
-"""
-    )
-    
-    # -------------------------------------------------------------------------
     # mue control rig builder
     # -------------------------------------------------------------------------
     cr_builder_button_name = "MUE_ControlRigBuilder"
@@ -59,6 +38,27 @@ mue_exporter.show()
         command="""
 import mue_maya_scripts.tools.control_rig_builder as control_rig_builder
 control_rig_builder.show()
+"""
+    )
+
+    # -------------------------------------------------------------------------
+    # Space Switch Builder
+    # -------------------------------------------------------------------------
+    match_btn_name = "MUE_SpaceSwitchBuilder"
+
+    if cmds.shelfButton(match_btn_name, exists=True):
+        cmds.deleteUI(match_btn_name)
+
+    cmds.shelfButton(
+        match_btn_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open Space Switch Builder UI",
+        image1=str(ICONS_DIR / "space_switch_builder.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.tools.space_switch_builder as space_switch_builder
+space_switch_builder.show()
 """
     )
 
@@ -84,7 +84,7 @@ postprocess_builder.show()
     )
 
     # -------------------------------------------------------------------------
-    # mue postprocess builder
+    # mue postprocess editor
     # -------------------------------------------------------------------------
     pp_editor_button_name = "MUE_PostprocessEditor"
 
@@ -103,6 +103,7 @@ import mue_maya_scripts.tools.postprocess_editor as postprocess_editor
 postprocess_editor.show()
 """
     )
+
 
     # -------------------------------------------------------------------------
     # Reset all controls
@@ -138,7 +139,7 @@ reset_all_controls.main()
         parent=SHELF_NAME,
         label="MUE",
         annotation="Match Ik Fk",
-        image1="pythonFamily.png",
+        image1=str(ICONS_DIR / "match_ik_fk.png"),
         sourceType="python",
         command="""
 import mue_maya_scripts.tools.match_ik_fk as match_ik_fk
@@ -147,9 +148,9 @@ match_ik_fk.main()
     )
 
     # -------------------------------------------------------------------------
-    # Rig -> Inf / Rig // Inf
+    # Rig -> Inf
     # -------------------------------------------------------------------------
-    match_btn_name = "MUE_ToggleConnections"
+    match_btn_name = "MUE_ConnectRigToInf"
 
     if cmds.shelfButton(match_btn_name, exists=True):
         cmds.deleteUI(match_btn_name)
@@ -158,19 +159,19 @@ match_ik_fk.main()
         match_btn_name,
         parent=SHELF_NAME,
         label="MUE",
-        annotation="Toggle Rig Inf Connections",
-        image1="pythonFamily.png",
+        annotation="Connect Rig To Inf",
+        image1=str(ICONS_DIR / "connect_rig_to_inf.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.tools.toggle_rig_influence_connections as toggle_connections
-toggle_connections.main()
+import mue_maya_scripts.tools.connect_rig_to_inf as connect_rig_to_inf
+connect_rig_to_inf.main()
 """
     )
 
     # -------------------------------------------------------------------------
-    # Space Switch Builder
+    # Rig // Inf
     # -------------------------------------------------------------------------
-    match_btn_name = "MUE_SpaceSwitchBuilder"
+    match_btn_name = "MUE_DisconnectRigFromInf"
 
     if cmds.shelfButton(match_btn_name, exists=True):
         cmds.deleteUI(match_btn_name)
@@ -179,12 +180,33 @@ toggle_connections.main()
         match_btn_name,
         parent=SHELF_NAME,
         label="MUE",
-        annotation="Open Space Switch Builder UI",
-        image1="pythonFamily.png",
+        annotation="Disconnect Rig From Inf",
+        image1=str(ICONS_DIR / "disconnect_rig_from_inf.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.tools.space_switch_builder as space_switch_builder
-space_switch_builder.show()
+import mue_maya_scripts.tools.disconnect_rig_from_inf as disconnect_rig_from_inf
+disconnect_rig_from_inf.main()
+"""
+    )
+
+    # -------------------------------------------------------------------------
+    # mue exporter
+    # -------------------------------------------------------------------------
+    exporter_button_name = "MUE_Exporter"
+
+    if cmds.shelfButton(exporter_button_name, exists=True):
+        cmds.deleteUI(exporter_button_name)
+
+    cmds.shelfButton(
+        exporter_button_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open MUE Exporter UI",
+        image1=str(ICONS_DIR / "mue_exporter.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.tools.mue_exporter as mue_exporter
+mue_exporter.show()
 """
     )
 
