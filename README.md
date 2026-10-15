@@ -1,22 +1,63 @@
-MUE bundles cymel internally. Its userSetup.py is included to register the bundled cymel plug-in directory as atrusted Maya plug-in location.
-
 # MUE
 
-概要
+MUEは、Mayaで作成したリグとアニメーションをUnreal Engineへ持ち込み、Control Rigを使ってエンジン上でも調整できるワークフローを目指したリギングツールです。
 
-## Features
+## Design Principles
+
+**MayaからUEへ、編集可能な状態をつなぐ**
+
+Mayaで作成したリグの構造をデータとして書き出し、Unreal Engineへ移したあともアニメーションを編集できることを重視します。
+
+**必要な機能を、小さく組み合わせる**
+
+MUEは万能なAuto Rigを目指しません。
+
+Arm、Leg、Hand、FaceなどのRig Moduleを、必要な場所へ追加してリグを構築します。
+
+**既存のデータをなるべく壊さない**
+
+Influence SkeletonとRig Skeletonの役割を分離し、元のスケルトンや既存の接続をできるだけ維持します。
+
+また、問題のある入力をそのまま処理せず、必要に応じてビルド前に検証します。
+
+**ユーザー環境への変更を最小限にする**
+
+MUE本体はMayaの `scripts` や `plug-ins` ディレクトリへコピーせず、Maya Moduleから参照します。
+
+`Maya.env`、ユーザー自身の `userSetup.py`、Windowsの環境変数を直接変更せず、依存ライブラリも可能な限りMUE内部に同梱します。
+
+## Supported Versions
+
+現在、MUEのC++プラグインは以下のMayaバージョン向けにビルドされています。
+
+-Windows
+
+- Maya 2023
+- Maya 2025
+- Maya 2027
 
 ## Repository Structure
 
-## Requirements
+```text
+mue/
+├─ maya/
+│  ├─ plugins/
+│  │  └─ plug-ins/
+│  └─ scripts/
+│     ├─ userSetup.py
+│     └─ mue_maya_scripts/
+│        ├─ dependencies/
+│        └─ _vendor/
+│           └─ cymel/
+├─ unreal/
+├─ setup_mod_file.bat
+├─ THIRD_PARTY.md
+└─ THIRD_PARTY_LICENSES/
+```
 
-現在、以下の環境をサポートしています。
+`mue_maya_scripts/_vendor` には、MUE内部で使用するサードパーティライブラリを配置しています。
 
-- Windows
-- Autodesk Maya 2023
-- cymel
-
-MUEでは一部の処理で `cymel` を使用します。
+MUEのコードからは `_vendor` を直接使用せず、`mue_maya_scripts.dependencies` を経由して参照します。
 
 ## Installation
 
@@ -29,8 +70,6 @@ MUEを任意のディレクトリに配置してください。
 ```text
 D:\tools\mue
 ```
-
-MUEはMayaの `scripts` や `plug-ins` ディレクトリへコピーする必要はありません。
 
 可能であれば、MUEを配置するパスにはスペースを含めないことを推奨します。
 
@@ -54,12 +93,17 @@ Documents\maya\modules\mue.mod
 
 MUE本体のファイルは移動・コピーされません。
 
-また、このセットアップでは以下を変更しません。
+MUEには、同梱している `cymel` のMayaプラグインを使用するための `userSetup.py` が含まれています。
 
-- `Maya.env`
-- `userSetup.py`
-- Windowsの環境変数
-- Maya Shelf
+Maya起動時に、このスクリプトからMUE内部の
+
+```text
+maya/scripts/mue_maya_scripts/_vendor/cymel/plugins
+```
+
+をMayaのTrusted Plugin Locationへ登録します。
+
+これは、同梱されている `cymel` のプラグインをMayaがロードできるようにするための処理です。
 
 セットアップ後、Mayaを再起動してください。
 
@@ -77,7 +121,7 @@ mue_maya_plugins.mll
 
 ### 4. MUE Shelfを作成する
 
-Mayaの Script Editor を Python モードにして、以下を一度実行してください。
+Mayaの Script Editor をPythonモードにして、以下を一度実行してください。
 
 ```python
 import mue_maya_scripts.shelf as shelf
@@ -96,7 +140,9 @@ Gitを使用している場合は、MUEディレクトリで更新できます�
 git pull
 ```
 
-ZIP版を使用している場合は、同じMUEディレクトリの内容を新しいバージョンへ置き換えてください。
+ZIP版を使用している場合は、古いMUEディレクトリの内容を新しいバージョンへ置き換えてください。
+
+MUEが使用する `cymel` もMUE本体に含まれているため、MUEの更新と一緒に更新されます。
 
 以下の場合は `setup_mod_file.bat` を再実行してください。
 
@@ -115,14 +161,47 @@ Documents\maya\modules\mue.mod
 
 MUE Shelfを作成している場合は、必要に応じてMayaから `MUE` Shelfも削除してください。
 
-## Maya Tools
-  - Scripts
-  - C++ Plugins
+MUEを別の場所へ移動した場合や完全にアンインストールした場合、以前の
+
+```text
+mue_maya_scripts/_vendor/cymel/plugins
+```
+
+へのパスがMayaのTrusted Plugin Locationsに残る場合があります。
+
+不要であれば、MayaのSecurity設定から削除してください。
 
 ## Development
-  - C++ plugin build → maya/plugins/README.md
 
-## References
-  - docs/references.md
+MUEでは `cymel` を直接importせず、MUEのdependency wrapperを使用します。
+
+```python
+from mue_maya_scripts.dependencies import cymel as cm
+```
+
+サードパーティライブラリは
+
+```text
+mue_maya_scripts/_vendor
+```
+
+以下に配置します。
+
+`dev.reload_package("mue_maya_scripts")` では、サードパーティライブラリ内部の状態を壊さないため `_vendor` 以下をreload対象から除外しています。
+
+`cymel` のバージョンを更新した場合は、`THIRD_PARTY.md` に記載しているrevisionも更新してください。
+
+## Third-party Software
+
+MUEに含まれるサードパーティソフトウェアについては、以下を参照してください。
+
+```text
+THIRD_PARTY.md
+THIRD_PARTY_LICENSES/
+```
 
 ## License
+
+MUE本体のライセンスについては `LICENSE` を参照してください。
+
+サードパーティソフトウェアには、それぞれのライセンスが適用されます。
