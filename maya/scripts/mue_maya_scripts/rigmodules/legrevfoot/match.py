@@ -3,7 +3,7 @@ import math
 from maya import cmds
 import maya.api.OpenMaya as om
 
-from ..._vendor import cymel as cm
+from ...dependencies import cymel as cm
 
 from ... import utils
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
@@ -87,7 +87,9 @@ def fk_to_ik(ctrl_fk):
         fk_ctrls[-1],
     )
 
-    ctrl_sdk_driver.plug("ballRoll").set(ball_roll)
+    ctrl_sdk_driver.plug("ballRoll").set(
+        ball_roll
+    )
 
     # -------------------------------------------------------------------------
     # Prepare IK
@@ -95,6 +97,7 @@ def fk_to_ik(ctrl_fk):
     ctrl_ik_pv.plug("lock").set(False)
     ctrl_ik_eff.plug("stretch").set(True)
 
+    # stretch = 1 の状態をbaselineとして使う
     ctrl_ik_root.plug("stretchUp").set(1.0)
     ctrl_ik_mid.plug("stretchLow").set(1.0)
 
@@ -124,9 +127,14 @@ def fk_to_ik(ctrl_fk):
     )
 
     # -------------------------------------------------------------------------
-    # Initial end position
+    # Initial End Transform
+    #
+    # stretchUp / stretchLow = 1 の状態で、
+    # ballRoll を含めた foot rotation / effector position を確定する。
+    #
+    # この状態の root / mid scale を stretch のbaselineとして使う。
     # -------------------------------------------------------------------------
-    _match_effector_position(
+    _match_end_transform(
         ctrl_ik_eff,
         ctrl_ik_foot,
         target_end,
@@ -134,9 +142,9 @@ def fk_to_ik(ctrl_fk):
     )
 
     # -------------------------------------------------------------------------
-    # Scale
+    # Stretch / Scale
     # -------------------------------------------------------------------------
-    _match_scale(
+    _match_stretch_and_scale(
         target_root,
         target_mid,
         root_fk_scale,
@@ -154,11 +162,100 @@ def fk_to_ik(ctrl_fk):
         end_fk_scale,
     )
 
+    # -------------------------------------------------------------------------
+    # Final End Transform
+    #
+    # stretchUp / stretchLow を変更するとchainの長さが変わるので、
+    # 最後にもう一度 position / rotation を収束させる。
+    # -------------------------------------------------------------------------
     _match_end_transform(
         ctrl_ik_eff,
         ctrl_ik_foot,
         target_end,
         end_fk_world,
+    )
+
+
+def _match_stretch_and_scale(
+    target_root,
+    target_mid,
+    root_fk_scale,
+    mid_fk_scale,
+    end_fk_scale,
+    fk_ctrls,
+    ctrl_ik_root,
+    ctrl_ik_mid,
+    ctrl_ik_foot,
+):
+    # -------------------------------------------------------------------------
+    # Auto Stretch baseline
+    # -------------------------------------------------------------------------
+    # この時点では
+    #
+    #   stretchUp  = 1
+    #   stretchLow = 1
+    #
+    # かつ ballRoll / foot rotation / effector position が
+    # FK姿勢へmatch済み。
+    #
+    # その状態でIK solverが生成しているscaleXを取得する。
+    root_ik_scale = cm.Vector(
+        target_root.s.get()
+    )
+
+    mid_ik_scale = cm.Vector(
+        target_mid.s.get()
+    )
+
+    # -------------------------------------------------------------------------
+    # Stretch
+    # -------------------------------------------------------------------------
+    stretch_up = (
+        root_fk_scale.x
+        / root_ik_scale.x
+    )
+
+    stretch_low = (
+        mid_fk_scale.x
+        / mid_ik_scale.x
+    )
+
+    ctrl_ik_root.plug(
+        "stretchUp"
+    ).set(
+        stretch_up
+    )
+
+    ctrl_ik_mid.plug(
+        "stretchLow"
+    ).set(
+        stretch_low
+    )
+
+    # -------------------------------------------------------------------------
+    # Root / Mid Scale YZ
+    # -------------------------------------------------------------------------
+    ctrl_ik_root.sy.set(
+        fk_ctrls[0].sy.get()
+    )
+    ctrl_ik_root.sz.set(
+        fk_ctrls[0].sz.get()
+    )
+
+    ctrl_ik_mid.sy.set(
+        fk_ctrls[1].sy.get()
+    )
+    ctrl_ik_mid.sz.set(
+        fk_ctrls[1].sz.get()
+    )
+
+    # -------------------------------------------------------------------------
+    # Foot Scale
+    # -------------------------------------------------------------------------
+    ctrl_ik_foot.plug(
+        "uniformScale"
+    ).set(
+        end_fk_scale.x
     )
 
 
@@ -484,46 +581,76 @@ def _set_ball_rotation(
             value
         )
 
-
 def _extend_key_range(
     sdk_node,
     ball_fk_ctrl,
     axis: XYZ,
 ):
-    ball_fk_rotation = cmds.getAttr(
-        ball_fk_ctrl.r
-    )[0]
+    # FK control: degrees
+    ball_fk_rotation = list(
+        cmds.getAttr(ball_fk_ctrl.r)[0]
+    )
 
+    indices = cmds.getAttr(
+        sdk_node.name() + ".keys",
+        multiIndices=True,
+    ) or []
 
-    key_values = sdk_node.plug("keys").get()
+    key_t_values = []
+    sdk_key_rotations = []
 
-    key_t_values = [
-        key_value[0]
-        for key_value in key_values
+    for index in indices:
+        key_t = cmds.getAttr(
+            f"{sdk_node}.keys[{index}].keyT"
+        )
+
+        # cmds.getAttr なので degrees
+        key_rotation = list(
+            cmds.getAttr(
+                f"{sdk_node}.keys[{index}].keyRotate"
+            )[0]
+        )
+
+        key_t_values.append(key_t)
+        sdk_key_rotations.append(key_rotation)
+
+    # SDK rotation は FK ball rotation と符号が逆。
+    # FK側の値に変換してから範囲を拡張する。
+    fk_key_rotations = [
+        [-value for value in rotation]
+        for rotation in sdk_key_rotations
     ]
 
-    key_rot_values = [
-        key_value[1:-1]
-        for key_value in key_values
-    ]
-
-    replaced_rot_values = (
+    replaced_fk_rotations = (
         utils.replace_out_of_range_value(
             ball_fk_rotation,
-            key_rot_values,
+            fk_key_rotations,
             axis.value,
         )
     )
 
-    for i, (t, rotation) in enumerate(
-        zip(
-            key_t_values,
-            replaced_rot_values[::-1],
-        )
+    # FK側 → SDK側へ戻す
+    for index, key_t, fk_rotation in zip(
+        indices,
+        key_t_values,
+        replaced_fk_rotations,
     ):
+        sdk_rotation = [
+            -value
+            for value in fk_rotation
+        ]
+
         sdk.set_key_value(
             sdk_node,
-            i,
-            t,
-            [-r for r in rotation],
+            index,
+            key_t,
+            sdk_rotation,
         )
+
+
+def _normalize_degrees(value):
+    return (
+        (value + 180.0)
+        % 360.0
+        - 180.0
+    )

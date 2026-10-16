@@ -1,5 +1,5 @@
 #include <vector>
-
+#include <cmath>
 #include <maya/MGlobal.h>
 #include <maya/MTypeId.h>
 #include <maya/MDataBlock.h>
@@ -210,13 +210,21 @@ MStatus SDKRotate::compute(
     // keys
     //------------------------------------------------------
 
-    MArrayDataHandle keysHandle = data.inputArrayValue(keys);
-    const unsigned int numKeys = keysHandle.elementCount();
-    if (numKeys < 2) { return MS::kFailure; }
+    MArrayDataHandle keysHandle =
+        data.inputArrayValue(keys);
+
+    const unsigned int numKeys =
+        keysHandle.elementCount();
+
+    if (numKeys < 2)
+    {
+        return MS::kFailure;
+    }
 
     struct Key
     {
         double t;
+        MEulerRotation euler;
         MQuaternion q;
     };
 
@@ -227,82 +235,175 @@ MStatus SDKRotate::compute(
     {
         keysHandle.jumpToArrayElement(i);
 
-        MDataHandle keyHandle = keysHandle.inputValue();
+        MDataHandle keyHandle =
+            keysHandle.inputValue();
 
-        const double keyT_ = keyHandle.child(keyT).asDouble();
-        const double rx = keyHandle.child(keyRotate).child(keyRotateX).asAngle().asRadians();
-        const double ry = keyHandle.child(keyRotate).child(keyRotateY).asAngle().asRadians();
-        const double rz = keyHandle.child(keyRotate).child(keyRotateZ).asAngle().asRadians();
+        const double keyT_ =
+            keyHandle.child(keyT).asDouble();
 
-        MEulerRotation euler(rx, ry, rz);
+        const double rx =
+            keyHandle
+                .child(keyRotate)
+                .child(keyRotateX)
+                .asAngle()
+                .asRadians();
+
+        const double ry =
+            keyHandle
+                .child(keyRotate)
+                .child(keyRotateY)
+                .asAngle()
+                .asRadians();
+
+        const double rz =
+            keyHandle
+                .child(keyRotate)
+                .child(keyRotateZ)
+                .asAngle()
+                .asRadians();
+
+        MEulerRotation euler(
+            rx,
+            ry,
+            rz
+        );
+
         keyData.push_back(
         {
             keyT_,
+            euler,
             euler.asQuaternion()
         });
     }
+
     //------------------------------------------------------
-    // clamp
+    // Output
+    //------------------------------------------------------
+
+    auto setOutput =
+        [&](const MEulerRotation& result)
+    {
+        MDataHandle outHandleX =
+            data.outputValue(outRotateX);
+
+        outHandleX.setMAngle(
+            MAngle(
+                result.x,
+                MAngle::kRadians
+            )
+        );
+
+        MDataHandle outHandleY =
+            data.outputValue(outRotateY);
+
+        outHandleY.setMAngle(
+            MAngle(
+                result.y,
+                MAngle::kRadians
+            )
+        );
+
+        MDataHandle outHandleZ =
+            data.outputValue(outRotateZ);
+
+        outHandleZ.setMAngle(
+            MAngle(
+                result.z,
+                MAngle::kRadians
+            )
+        );
+
+        if (plug == outRotate)
+        {
+            MDataHandle outHandle =
+                data.outputValue(outRotate);
+
+            outHandle
+                .child(outRotateX)
+                .setMAngle(
+                    MAngle(
+                        result.x,
+                        MAngle::kRadians
+                    )
+                );
+
+            outHandle
+                .child(outRotateY)
+                .setMAngle(
+                    MAngle(
+                        result.y,
+                        MAngle::kRadians
+                    )
+                );
+
+            outHandle
+                .child(outRotateZ)
+                .setMAngle(
+                    MAngle(
+                        result.z,
+                        MAngle::kRadians
+                    )
+                );
+
+            outHandle.setClean();
+        }
+
+        data.setClean(plug);
+    };
+
+    //------------------------------------------------------
+    // Clamp
     //------------------------------------------------------
 
     if (t <= keyData.front().t)
     {
-        MEulerRotation result = keyData.front().q.asEulerRotation();
+        setOutput(
+            keyData.front().euler
+        );
 
-        MDataHandle outHandleX = data.outputValue(outRotateX);
-        outHandleX.setMAngle(MAngle(result.x, MAngle::kRadians));
-
-        MDataHandle outHandleY = data.outputValue(outRotateY);
-        outHandleY.setMAngle(MAngle(result.y, MAngle::kRadians));
-        
-        MDataHandle outHandleZ = data.outputValue(outRotateZ);
-        outHandleZ.setMAngle(MAngle(result.z, MAngle::kRadians));
-        data.setClean(plug);        
-        if (plug == outRotate){
-            MDataHandle outHandle = data.outputValue(outRotate);
-            outHandle.child(outRotateX).setMAngle(MAngle(result.x, MAngle::kRadians));
-            outHandle.child(outRotateY).setMAngle(MAngle(result.y, MAngle::kRadians));
-            outHandle.child(outRotateZ).setMAngle(MAngle(result.z, MAngle::kRadians));
-            outHandle.setClean();
-        }
         return MS::kSuccess;
-
     }
 
     if (t >= keyData.back().t)
     {
-        MEulerRotation result = keyData.back().q.asEulerRotation();
-
-        MDataHandle outHandleX = data.outputValue(outRotateX);
-        outHandleX.setMAngle(MAngle(result.x, MAngle::kRadians));
-
-        MDataHandle outHandleY = data.outputValue(outRotateY);
-        outHandleY.setMAngle(MAngle(result.y, MAngle::kRadians));
-        
-        MDataHandle outHandleZ = data.outputValue(outRotateZ);
-        outHandleZ.setMAngle(MAngle(result.z, MAngle::kRadians));
-        data.setClean(plug);
-
-        if (plug == outRotate){
-            MDataHandle outHandle = data.outputValue(outRotate);
-            outHandle.child(outRotateX).setMAngle(MAngle(result.x, MAngle::kRadians));
-            outHandle.child(outRotateY).setMAngle(MAngle(result.y, MAngle::kRadians));
-            outHandle.child(outRotateZ).setMAngle(MAngle(result.z, MAngle::kRadians));
-            outHandle.setClean();
-        }
-        
+        setOutput(
+            keyData.back().euler
+        );
 
         return MS::kSuccess;
     }
 
     //------------------------------------------------------
-    // search interval
+    // Exact key
+    //------------------------------------------------------
+
+    constexpr double KEY_T_EPSILON = 1e-10;
+
+    for (const Key& key : keyData)
+    {
+        if (
+            std::abs(t - key.t)
+            <= KEY_T_EPSILON)
+        {
+            setOutput(
+                key.euler
+            );
+
+            return MS::kSuccess;
+        }
+    }
+
+    //------------------------------------------------------
+    // Search interval
     //------------------------------------------------------
 
     unsigned int lowerIndex = 0;
     unsigned int upperIndex = 1;
 
-    for (unsigned int i = 0; i < numKeys - 1; ++i)
+    for (
+        unsigned int i = 0;
+        i < numKeys - 1;
+        ++i)
     {
         if (
             t >= keyData[i].t &&
@@ -314,8 +415,11 @@ MStatus SDKRotate::compute(
         }
     }
 
-    const Key& k0 = keyData[lowerIndex];
-    const Key& k1 = keyData[upperIndex];
+    const Key& k0 =
+        keyData[lowerIndex];
+
+    const Key& k1 =
+        keyData[upperIndex];
 
     //------------------------------------------------------
     // local t
@@ -326,7 +430,7 @@ MStatus SDKRotate::compute(
         (k1.t - k0.t);
 
     //------------------------------------------------------
-    // quaternion nlerp
+    // Quaternion SLERP
     //------------------------------------------------------
 
     MQuaternion q0 = k0.q;
@@ -338,43 +442,33 @@ MStatus SDKRotate::compute(
         q0.z * q1.z +
         q0.w * q1.w;
 
+    // shortest path
     if (dot < 0.0)
     {
         q1 = -q1;
     }
 
+    MQuaternion resultQ =
+        slerp(
+            q0,
+            q1,
+            localT
+        );
 
-    MQuaternion resultQ = slerp(q0, q1, localT);
-    
-        resultQ.normalizeIt();
+    resultQ.normalizeIt();
 
     //------------------------------------------------------
-    // quaternion -> euler
+    // Quaternion -> Euler
     //------------------------------------------------------
 
     MEulerRotation resultEuler =
         resultQ.asEulerRotation();
 
     //------------------------------------------------------
-    // output
+    // Output
     //------------------------------------------------------
 
-    MDataHandle outHandleX = data.outputValue(outRotateX);
-    outHandleX.setMAngle(MAngle(resultEuler.x, MAngle::kRadians));
+    setOutput(resultEuler);
 
-    MDataHandle outHandleY = data.outputValue(outRotateY);
-    outHandleY.setMAngle(MAngle(resultEuler.y, MAngle::kRadians));
-    
-    MDataHandle outHandleZ = data.outputValue(outRotateZ);
-    outHandleZ.setMAngle(MAngle(resultEuler.z, MAngle::kRadians));
-    
-    if (plug == outRotate){
-        MDataHandle outHandle = data.outputValue(outRotate);
-        outHandle.child(outRotateX).setMAngle(MAngle(resultEuler.x, MAngle::kRadians));
-        outHandle.child(outRotateY).setMAngle(MAngle(resultEuler.y, MAngle::kRadians));
-        outHandle.child(outRotateZ).setMAngle(MAngle(resultEuler.z, MAngle::kRadians));
-    }
-    
-    data.setClean(plug);
     return MS::kSuccess;
 }
