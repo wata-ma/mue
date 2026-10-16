@@ -1,25 +1,22 @@
-from dataclasses import dataclass, fields
-
 from maya import cmds
 
 from mue_maya_scripts.dependencies import cymel as cm
 
-
 from . import settings as arm_settings
-from . import controls as mue_arm_ctrls
+from . import controls as arm_controls
 from .. import utils as rig_module_utils
 from ...constants import PrimaryAxis, SecondaryAxis
 
 from ...rigutils import hierarchy, joint_chain, rig_skeleton
 from ...rigutils import naming as mue_naming
 from ...validator import arm as arm_validator
-from ...riggimmicks \
-    import (fkChain,
-            constraint,
-            switchStretchyLockIkTwoBone,
-            switchIkFkTwoBone,
-            pick_walk
-        )
+from ...riggimmicks import (
+        fkChain,
+        constraint,
+        switchStretchyLockIkTwoBone,
+        switchIkFkTwoBone,
+        pick_walk
+    )
 
 def main(
     infs,
@@ -59,12 +56,13 @@ def main(
     # ----------------------------------------------------------------
     targets_fk = _duplicate_joint_chain(targets, "_fk")
     cmds.parent(targets_fk[0], setup_grp)
-    ctrls_fk = mue_arm_ctrls.create_fk(*targets, parent_target)
+    ctrls_fk = arm_controls.create_fk(*targets, parent_target)
     pick_walk.set_pick_walk_chain(ctrls_fk)
     control_shape_name = "octagon"
-    mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
-    mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], primary_axis, secondary_axis)
-    mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
+    arm_controls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
+    arm_controls.limit_transform_mid_fk(ctrls_fk[1], primary_axis, secondary_axis)
+    arm_controls.lock_and_hide_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
+    arm_controls.lock_and_hide_unused_attr_end_fk(ctrls_fk[-1])
     # Root
     attr_out_cm = fkChain.attr_out_scale_mat_target_parent(parent_target)
     constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
@@ -86,7 +84,7 @@ def main(
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     cmds.parent(targets_ik[0], setup_grp)
-    ctrls_ik = mue_arm_ctrls.create_ik(*targets, parent_target, primary_axis, secondary_axis, module_name)
+    ctrls_ik = arm_controls.create_ik(*targets, parent_target, primary_axis, secondary_axis, module_name)
     pick_walk.set_pick_walk([ctrls_ik[2], ctrls_ik[-1]], ctrls_ik[1], True)
     pick_walk.set_pick_walk_chain(ctrls_ik[:-1])
     ctrl_ik_root = ctrls_ik[0]
@@ -95,12 +93,12 @@ def main(
         cmds.addAttr(ctrl, longName="moduleTarget", proxy=ctrl_ik_root.name() + ".moduleTarget")
     ctrl_ik_root.plug("moduleTarget").set(targets[-1])
 
-    mue_arm_ctrls.apply_curves_to_ik(*ctrls_ik)
-    mue_arm_ctrls.lock_unused_attr_root_ik(ctrls_ik[0])
-    mue_arm_ctrls.lock_unused_attr_mid_ik(ctrls_ik[1])
-    mue_arm_ctrls.lock_unused_attr_eff_ik(ctrls_ik[2])
-    mue_arm_ctrls.lock_unused_attr_end_ik(ctrls_ik[3])
-    mue_arm_ctrls.lock_unused_attr_pole_vector(ctrls_ik[4])
+    arm_controls.apply_curves_to_ik(*ctrls_ik)
+    arm_controls.lock_unused_attr_root_ik(ctrls_ik[0])
+    arm_controls.lock_unused_attr_mid_ik(ctrls_ik[1])
+    arm_controls.lock_unused_attr_eff_ik(ctrls_ik[2])
+    arm_controls.lock_unused_attr_end_ik(ctrls_ik[3])
+    arm_controls.lock_unused_attr_pole_vector(ctrls_ik[4])
     setup_ik(*targets_ik, *ctrls_ik, identity_node, primary_axis, secondary_axis)
 
     switchIkFkTwoBone.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)

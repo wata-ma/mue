@@ -201,7 +201,7 @@ def limit_transform_mid_fk(
     )
 
 
-def lock_unused_attr_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
+def lock_and_hide_unused_attr_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
     ctrl_fk_mid.t.lock()
     ctrl_fk_mid.tx.setKeyable(False)
     ctrl_fk_mid.ty.setKeyable(False)
@@ -221,6 +221,13 @@ def lock_unused_attr_mid_fk(ctrl_fk_mid, secondary_axis: SecondaryAxis):
     ):
         ctrl_fk_mid.rz.lock()
         ctrl_fk_mid.rz.setKeyable(False)
+
+
+def lock_and_hide_unused_attr_end_fk(ctrl_fk_end):
+    ctrl_fk_end.t.lock()
+    ctrl_fk_end.tx.setKeyable(False)
+    ctrl_fk_end.ty.setKeyable(False)
+    ctrl_fk_end.tz.setKeyable(False)
 
 
 def lock_unused_attr_root_ik(ctrl_ik_root):
