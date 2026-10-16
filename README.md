@@ -2,7 +2,7 @@
 
 MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現し、アニメーションをエンジン上でも調整できるようにするオープンソースのリギングツールです。
 
-既存のスケルトンを直接の入力として、Arm、Leg、Hand、FaceなどのRig Moduleを必要な場所へ追加してリグを構築します。
+既存のスケルトンを基に、Arm、Leg、Hand、FaceなどのRig Moduleを必要な場所へ追加してリグを構築します。
 
 ## Features
 
@@ -10,7 +10,6 @@ MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現�
 - 既存スケルトンを基にRigを構築
 - Arm、Leg、Hand、Faceなどを必要な単位で追加
 - IK / FK Match、Space Switchなどのアニメーション向け機能
-- Rig構築前にスケルトンの互換性を検証
 
 既存スケルトンにはいくつかの要件があります。
 
@@ -45,29 +44,15 @@ setup_mod_file.bat
 
 を実行してください。
 
-実行すると、以下のファイルが作成されます。
+実行すると、以下にMaya Moduleファイルが作成されます。
 
 ```text
 Documents\maya\modules\mue.mod
 ```
 
-このファイルから、MUEのPythonスクリプトとMayaプラグインが参照されます。
-
-MUE本体のファイルは移動・コピーされません。
-
-MUEには、同梱している `cymel` のMayaプラグインを使用するための `userSetup.py` が含まれています。
-
-Maya起動時に、このスクリプトからMUE内部の
-
-```text
-maya/scripts/mue_maya_scripts/_vendor/cymel/plugins
-```
-
-をMayaのTrusted Plugin Locationへ登録します。
-
-これは、同梱されている `cymel` のプラグインをMayaがロードできるようにするための処理です。
-
 セットアップ後、Mayaを再起動してください。
+
+Maya起動時、同梱している cymel のプラグインを使用するため、MUE内部のプラグインパスがMayaのTrusted Plugin Locationへ登録されます。
 
 ### 3. MUEプラグインをロードする
 
@@ -90,13 +75,13 @@ import mue_maya_scripts.shelf as shelf
 shelf.create()
 ```
 
-`MUE` Shelfが作成され、MUEの各ツールへアクセスできるようになります。
+MUE Shelfが作成され、`MUE`の各ツールへアクセスできるようになります。
 
 ## Updating
 
 MUEを同じディレクトリで更新する場合、通常は `setup_mod_file.bat` を再実行する必要はありません。
 
-MUEの配置場所を変更した場合は、再度実行してください。
+MUEの配置場所を変更した場合や、対応するMayaバージョンが増えた場合は、再度実行してください。
 
 ## Uninstallation
 
@@ -111,7 +96,7 @@ Mayaから `MUE` Shelfを削除してください。
 Mayaの Preferences > Security > Plugins から、MUE内部の以下のパスを削除してください。
 
 ```text
-mue_maya_scripts/_vendor/cymel/plugins
+<MUE>/maya/scripts/mue_maya_scripts/_vendor/cymel/plugins
 ```
 
 最後に、MUE本体のディレクトリを削除してください。
