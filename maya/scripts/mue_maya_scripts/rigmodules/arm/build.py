@@ -63,7 +63,7 @@ def main(
     pick_walk.set_pick_walk_chain(ctrls_fk)
     control_shape_name = "octagon"
     mue_arm_ctrls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
-    mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], secondary_axis)
+    mue_arm_ctrls.limit_transform_mid_fk(ctrls_fk[1], primary_axis, secondary_axis)
     mue_arm_ctrls.lock_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
     # Root
     attr_out_cm = fkChain.attr_out_scale_mat_target_parent(parent_target)

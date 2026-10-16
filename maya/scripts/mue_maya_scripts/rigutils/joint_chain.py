@@ -70,26 +70,20 @@ def calculate_pole_vector_position(
 
     # 完全に一直線の場合    
     if pole_direction.length() < Tolerance.POSITION:
-        primary = mue_transform.get_world_axis(mid, XYZ.X)
-
-        if primary_axis == PrimaryAxis.NEGATIVE_X:
-            primary *= -1.0
-
         if secondary_axis in (
             SecondaryAxis.POSITIVE_Y,
             SecondaryAxis.NEGATIVE_Y,
         ):
-            secondary = mue_transform.get_world_axis(mid, XYZ.Y)
+            pole_direction = mue_transform.get_world_axis(root, XYZ.Y)
         else:
-            secondary = mue_transform.get_world_axis(mid, XYZ.Z)
+            pole_direction = mue_transform.get_world_axis(root, XYZ.Z)
 
         if secondary_axis in (
             SecondaryAxis.NEGATIVE_Y,
             SecondaryAxis.NEGATIVE_Z,
         ):
-            secondary *= -1.0
+            pole_direction *= -1.0
 
-        pole_direction = secondary ^ primary
         pole_direction.normalize()
 
         return mid_pos + pole_direction * distance
