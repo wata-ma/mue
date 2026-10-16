@@ -3,14 +3,14 @@ from ..constants import XYZ, Tolerance
 from ..rigutils import transform
 
 
-def validate(targets, reverse_foot=False):
-    """_summary_
-    LegFoot, LegRevFoot 共通。
-    Args:
-        targets (_type_): root, mid, end, ball
-    """
-    
-    limb.validate(*targets[0:-1])
+def validate(targets, reverse_foot: bool):
+    errors = limb.validate(targets[0], targets[1], targets[2])
+
+    if errors:
+        raise ValueError(
+            "Leg validation failed:\n"
+            + "\n".join(errors)
+        )
     if reverse_foot:
         validate_reverse_foot_ball(targets[3])
 

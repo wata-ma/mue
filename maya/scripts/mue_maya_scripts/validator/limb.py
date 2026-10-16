@@ -38,13 +38,6 @@ def validate(root, mid, end):
                     f"Current: {value_text}"
                 )
 
-    mid_jox = mid.jointOrientX.get()
-    if not _is_zero(mid_jox):
-        errors.append(
-            f"{mid.name()}: JointOrientX must be 0. "
-            f"Current: {utils.format_values((math.degrees(mid_jox),))}"
-        )
-
     # ---------------------------------------------------------
     # scale
     # ---------------------------------------------------------
@@ -117,17 +110,17 @@ def validate(root, mid, end):
     # ---------------------------------------------------------
     # mid bend / twist
     # ---------------------------------------------------------
-    if not has_valid_mid_bend_axis(root, mid, end):
+    if has_mid_twist(mid):
         errors.append(
-            f"{mid}: Joint orientation contains an invalid twist. "
-            "The chain must bend around a single local Y or Z axis."
+            f"{mid}: Joint Orient X must be 0."
         )
 
-    if errors:
-        raise ValueError(
-            "Limb joint validation failed:\n"
-            + "\n".join(errors)
+    if not has_valid_mid_bend_axis(mid):
+        errors.append(
+            f"{mid}: Joint Orient must bend around a single Y or Z axis."
         )
+    
+    return errors
 
 
 def _is_zero(value, tolerance=Tolerance.POSITION):
@@ -138,69 +131,29 @@ def _is_one(value, tolerance=Tolerance.SCALE):
     return abs(value - 1.0) <= tolerance
 
 
-def has_valid_mid_bend_axis(root, mid, end):
-    """
-    mid が不適切に twist しておらず、
-    Y または Z の一軸で bend できる状態か判定する。
+def has_mid_twist(mid):
+    joint_orient_x = mid.jointOrientX.get()
 
-    root -> mid と mid -> end が作る平面の法線が、
-    mid のローカルY/Z軸のどちらかと一致すればOK。
-    """
-    root_pos = transform.get_world_pos(root)
-    mid_pos = transform.get_world_pos(mid)
-    end_pos = transform.get_world_pos(end)
-
-    root_to_mid = mid_pos - root_pos
-    mid_to_end = end_pos - mid_pos
-
-    if root_to_mid.length() <= Tolerance.POSITION:
-        return False
-
-    if mid_to_end.length() <= Tolerance.POSITION:
-        return False
-
-    root_to_mid.normalize()
-    mid_to_end.normalize()
-
-    plane_normal = root_to_mid ^ mid_to_end
-
-    # 完全に真っ直ぐな場合はbend平面を定義できない。
-    if plane_normal.length() <= Tolerance.POSITION:
-        return has_valid_straight_mid_orientation(root, mid)
-
-    plane_normal.normalize()
-
-    mid_y = transform.get_world_axis(mid, XYZ.Y)
-    mid_z = transform.get_world_axis(mid, XYZ.Z)
-
-    y_dot = abs(mid_y * plane_normal)
-    z_dot = abs(mid_z * plane_normal)
-
-    return (
-        y_dot >= 1.0 - Tolerance.AXIS_DOT
-        or z_dot >= 1.0 - Tolerance.AXIS_DOT
+    return not math.isclose(
+        joint_orient_x,
+        0.0,
+        abs_tol=Tolerance.ROTATION,
     )
 
 
-def has_valid_straight_mid_orientation(root, mid):
-    """
-    root-mid-end が完全に真っ直ぐな場合は
-    ベンド平面から twist を判定できない。
+def has_valid_mid_bend_axis(mid):
+    joint_orient_y = mid.jointOrientY.get()
+    joint_orient_z = mid.jointOrientZ.get()
 
-    そのため root と mid の secondary axis が
-    0 / 90 / 180 / 270 度相当で揃っているかを見る。
-    """
-    root_y = transform.get_world_axis(root, XYZ.Y)
-    root_z = transform.get_world_axis(root, XYZ.Z)
-
-    mid_y = transform.get_world_axis(mid, XYZ.Y)
-    mid_z = transform.get_world_axis(mid, XYZ.Z)
-
-    dots = (
-        abs(mid_y * root_y),
-        abs(mid_y * root_z),
-        abs(mid_z * root_y),
-        abs(mid_z * root_z),
+    y_is_zero = math.isclose(
+        joint_orient_y,
+        0.0,
+        abs_tol=Tolerance.ROTATION,
+    )
+    z_is_zero = math.isclose(
+        joint_orient_z,
+        0.0,
+        abs_tol=Tolerance.ROTATION,
     )
 
-    return max(dots) >= 1.0 - Tolerance.AXIS_DOT
+    return y_is_zero or z_is_zero

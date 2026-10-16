@@ -1,11 +1,11 @@
 from . import limb
 
-def validate(targets):
-    """_summary_
 
-    Args:
-        targets (_type_): root, mid, end
-    """
-    
-    
-    return limb.validate(*targets)
+def validate(targets):
+    errors = limb.validate(*targets)
+
+    if errors:
+        raise ValueError(
+            "Arm validation failed:\n"
+            + "\n".join(errors)
+        )

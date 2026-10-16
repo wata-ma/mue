@@ -1,3 +1,5 @@
+from os import error
+
 from maya import cmds
 
 from mue_maya_scripts.dependencies import cymel as cm
