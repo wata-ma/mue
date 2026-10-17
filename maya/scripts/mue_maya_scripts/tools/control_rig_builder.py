@@ -14,7 +14,7 @@ from ..rigmodules.hand import widget as widget_hand
 from ..rigmodules.legfoot import widget as widget_legfoot
 from ..rigmodules.legrevfoot import widget as widget_legrevfoot
 from ..rigmodules.face.mouth import widget as widget_mouth
-from ..rigmodules.face.eye import widget as widget_eye
+from ..rigmodules.face.eyelid import widget as  widget_eyelid
 from ..rigmodules.face.eyebrow import widget as widget_eyebrow
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -69,7 +69,7 @@ class MainWindow(QtWidgets.QMainWindow):
         #############################################
         FACE_MODULES = [
             ("Mouth", widget_mouth.MouthWidget),
-            ("Eye", widget_eye.EyeWidget),
+            ("Eyelid",  widget_eyelid.Widget),
             ("Eyebrow", widget_eyebrow.EyebrowWidget)
         ]
 

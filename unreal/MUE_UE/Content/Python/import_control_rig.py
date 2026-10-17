@@ -4,19 +4,19 @@ import json
 import unreal
 
 import constants
-from rigmodules import root, add_control, spine, clavicle, arm, finger, leg_foot, mouth, eye, eyebrow
+from rigmodules import (
+    root,
+    add_control,
+    spine,
+    clavicle,
+    arm,
+    finger,
+    leg_foot,
+    mouth,
+    eyelid,
+    eyebrow
+)
 
-import importlib
-importlib.reload(root)
-importlib.reload(add_control)
-importlib.reload(spine)
-importlib.reload(clavicle)
-importlib.reload(arm)
-importlib.reload(finger)
-importlib.reload(leg_foot)
-importlib.reload(mouth)
-importlib.reload(eye)
-importlib.reload(eyebrow)
 
 """
 Rig module を飛び越えてのスケール伝播は技術的にできない。
@@ -275,7 +275,7 @@ def main(
                     controller)
 
             elif rig_module == "eye":
-                cons, forwards, backwards = eye.build(
+                cons, forwards, backwards = eyelid.build(
                     module_name,
                     target,
                     data["control"],

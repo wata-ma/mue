@@ -65,9 +65,9 @@ Skeleton RootがTransformの場合、この制限はありません。
 
 Primary AxisにはローカルX軸を使用してください。
 
-RootのローカルX軸はMidの方向、またはその真逆を向いている必要があります。
+Root Joint(肩)のローカルX軸はMid Joint(肘)の方向、またはその真逆を向いている必要があります。
 
-MidのローカルX軸もEndの方向、またはその真逆を向いている必要があります。
+Mid JointのローカルX軸もEnd Joint(手)の方向、またはその真逆を向いている必要があります。
 
 ### Mid Joint Orientation
 

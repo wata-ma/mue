@@ -1,32 +1,37 @@
-from dataclasses import dataclass, fields
+import maya.cmds as cmds
 
-from maya import cmds
-
-from mue_maya_scripts.dependencies import cymel as cm
+from ....dependencies import cymel as cm
 
 from .. import settings as face_settings
 from ... import utils as rig_module_utils
 from .... import control
-from .... import control_shape as control_shape
+from .... import control_shape
+from ....rigutils import  transform, hierarchy, rig_skeleton, naming
 from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
-from ....rigutils import  transform, hierarchy, rig_skeleton, naming
 
 
-# TODO: (feat) eyeball の制御が手つかず
-def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
+RIG_MODULE = "eyelid"
+
+def main(
+    infs,
+    parent_inf
+):
     # TODO: (fix) frames=(0) だとエラー
-    # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
+    # TODO: sdk control 色
     # TODO: (fix): main_ctrl 見づらい。
-    target_eyeball = rig_skeleton.prepare_rig_joint(inf_eyeball)
+    
+    target_eyeball = cm.O(cmds.createNode("joint"))
+    pos = get_center_position(infs)
+    target_eyeball.t.set(pos)
     targets = rig_skeleton.prepare_rig_joints(infs)
     target_parent = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if naming.is_left(targets[0].name()):
-        module_name = "left_eye"
+        module_name = "left_" + RIG_MODULE
     elif naming.is_right(targets[0].name()):
-        module_name = "right_eye"
+        module_name = "right_" + RIG_MODULE
     else:
-        module_name = "eye"
+        module_name = RIG_MODULE
     setup_grp_name = f"{module_name}_setup_grp"  
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     root_rig = hierarchy.find_top_parent(target_parent)
@@ -36,7 +41,7 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     radius = transform.get_distance(target_eyeball, targets[0])
     control_shape.apply_to_control(
         main_ctrl, "square_z", scale=(radius * 1.5, radius * 1.5, 1), offset=(0, 0, 1), world_axis=True)
-
+    cmds.delete(target_eyeball)
     main_ctrl.addAttr(
         longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     main_ctrl.addAttr(
@@ -63,8 +68,6 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
         sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
         control_shape.apply_to_control(
             sdk_ctrl, tweak_ctrl_shape, scale=shape_size, world_axis=True)
-        if frames:
-            retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
         ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, target_parent)
 
@@ -90,25 +93,26 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = face_settings.Settings()
+    module_target = targets[0]
     parent_module_target = hierarchy.find_parent_with_attr(
-        target_eyeball.name(),
+        module_target.name(),
         "rigModule"
     )
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.set_data(
-        target_eyeball,
-        rig_module="eye",
+        module_target,
+        rig_module=RIG_MODULE,
         module_name=module_name,
         controls=all_tweak_ctrls,
         parent_control=parent_control,
-        target=[target.name() for target in [target_eyeball] + targets],
+        target=[target.name() for target in targets],
         parent_target=target_parent,
         end_control=main_ctrl,
         control_shape_name=tweak_ctrl_shape
     )
 
     child_targets = hierarchy.find_children_with_attr(
-        target_eyeball.name(),
+        module_target.name(),
         "rigModule"
     )
     if not child_targets:
@@ -116,86 +120,27 @@ def main(inf_eyeball, infs, parent_inf, frames=None, driver_attrs=None):
     rig_module_utils.update_child_rig_parent_controls(child_targets, main_ctrl.name())
 
 
-@dataclass
-class Settings:
 
-    # メンバ変数にリグデータを持たせるのは、
-    # インスタンス化するたびに引数を入れなきゃいけない。
-    # build rig, export 2回も同じ入力作業をしなきゃならない。
-    # build_data で値をアトリビュートにセットしたら、
-    # その後はいつでもインスタンス化して get_data できる。
+def get_center_position(nodes):
+    positions = [
+        cm.O(node).getTranslation(ws=True)
+        for node in nodes
+    ]
 
-    rig_module: str = "rigModule"
-    module_name: str = "moduleName"
-    controls: str = "control"
-    parent_control: str = "parentControl"
-    target: str = "target"
-    parent_target: str = "parentTarget"
-    end_control: str = "endControl"
-    control_shape_name: str = "controlShapeName"
-        
+    min_x = min(pos.x for pos in positions)
+    max_x = max(pos.x for pos in positions)
 
-    def build_data(
-        self,
-        target,
-        
-        rig_module,
-        module_name,
-        controls: list,
-        parent_control,
-        targets: list,
-        parent_target,
-        end_control,
-        control_shape_name):
-        
-        controls =  ",".join(controls)
-        targets = ",".join(targets)
-        
-        arg_values = list(locals().values())[2:]
-        for field, arg_value in zip(fields(self), arg_values):
-            long_name = getattr(self, field.name)
-            target.addAttr(long_name, type="string")
-            target.plug(long_name).set(arg_value)
+    min_y = min(pos.y for pos in positions)
+    max_y = max(pos.y for pos in positions)
 
+    min_z = min(pos.z for pos in positions)
+    max_z = max(pos.z for pos in positions)
 
-    def get_control_shape_name(self, target):
-        return target.plug(self.control_shape_name).get()
-    
-    
-    def get_parent_control(self, parent_target):
-        return parent_target.plug(self.end_control).get()
-
-    
-    def get_control(self, target) -> str:
-        return target.plug(self.controls).get()
-    
-    
-    def get_data(self, target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
-
-
-def retarget_parent_constraint(inf, ctrl, frames):
-    
-    current_time = cmds.currentTime(query=True)
-    cmds.currentTime(0)
-    # ctrl が現在のフレームで値が入っていると、その値でkeyframeが打たれてしまう。
-    # しかし、ctrl じゃなくてinf の場合、makeIdentity 出来ない。
-    #cmds.makeIdentity(ctrl, apply=False)
-    cmds.setKeyframe(ctrl)
-
-    for frame in frames:
-        cmds.currentTime(frame)
-        cmds.matchTransform(ctrl, inf)
-        cmds.setKeyframe(ctrl)
-
-    cmds.currentTime(current_time)
+    return cm.Vector(
+        (min_x + max_x) * 0.5,
+        (min_y + max_y) * 0.5,
+        (min_z + max_z) * 0.5,
+    )
 
 
 def sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_dst):
@@ -243,7 +188,6 @@ def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
     cmds.connectAttr(dm_rot.outputRotateZ.name(), target.rotateZ.name(), force=True)
     
     # S
-    # TODO: multiply divide の名前
     # 3つのコントローラのlocal scale を掛けるだけ
     md = cm.O(cmds.createNode("multiplyDivide"))
     ctrl.scale.connectTo(md.input1)
@@ -256,34 +200,3 @@ def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
     md1.ox.connectTo(target.sx)
     md1.oy.connectTo(target.sy)
     md1.oz.connectTo(target.sz)
-
-
-def convert_anim_curve_to_sdk(sdk_ctrl, frames, driver_attr):
-    pass
-
-
-def delete_rig(ctrl_ls, sdk_ctrl_ls, target_ls, frames):
-    # TODO: リグ削除時にアニメーションが消えちゃうから、ctrl→target のリターゲットも必要。
-    #       pair blend が勝手に生成される。
-    #       rotation のみつながっている。
-    #       pair blend を削除したら、anim node が自動的にtarget に接続される。
-    #       target に、blend decompose matrix というアトリビュートが追加される。
-    for sdk, target in zip(sdk_ctrl_ls, target_ls):
-        retarget_parent_constraint(sdk, target, frames)
-        cmds.delete(sdk)
-    for ctrl in ctrl_ls:
-        cmds.delete(ctrl)
-        # delete pair blend node
-
-
-# TODO: build 後anim curve node が残る。
-
-
-def export_control_shapes():
-# TODO: build 後、shapes を調整→delete_rig()したら、せっかく調整したshapes を削除することになる。
-#       shapes を外部に保存する。
-    pass
-
-
-def import_control_shapes():
-    pass

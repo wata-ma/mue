@@ -64,7 +64,7 @@ def main(
             data = legRevFoot_data.create(target, scene_axis_is_y)
             modules.append(data)
 
-        elif rig_module == "mouth" or rig_module == "eye" or rig_module == "eyebrow":
+        elif rig_module == "mouth" or rig_module == "eyelid" or rig_module == "eyebrow":
             data = face_data.create(target, scene_axis_is_y)
             modules.append(data)
 
