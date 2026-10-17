@@ -1,9 +1,4 @@
-try:
-  from PySide6 import QtWidgets
-except ImportError:
-  from PySide2 import QtWidgets
-
-from ..gui import maya_window
+from ..gui import maya_window, qt
 
 from ..rigmodules.root import widget as widget_root
 from ..rigmodules.addcontrol import widget as widget_addctrl
@@ -14,29 +9,30 @@ from ..rigmodules.hand import widget as widget_hand
 from ..rigmodules.legfoot import widget as widget_legfoot
 from ..rigmodules.legrevfoot import widget as widget_legrevfoot
 from ..rigmodules.face.mouth import widget as widget_mouth
+from ..rigmodules.face.eyeball import widget as  widget_eyeball
 from ..rigmodules.face.eyelid import widget as  widget_eyelid
 from ..rigmodules.face.eyebrow import widget as widget_eyebrow
 
-class MainWindow(QtWidgets.QMainWindow):
+class MainWindow(qt.QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(MainWindow, self).__init__(parent, *args, **kwargs)
         self.setWindowTitle("MUE Rig Module Builder")
         self.resize(800, 100)
 
-        main_tabs = QtWidgets.QTabWidget()
+        main_tabs = qt.QtWidgets.QTabWidget()
         self.setCentralWidget(main_tabs)
         #############################################
         # Main tabs
         #############################################
         main_tabs.addTab(widget_root.RootWidget(), "Root")
 
-        util_tabs = QtWidgets.QTabWidget()
+        util_tabs = qt.QtWidgets.QTabWidget()
         main_tabs.addTab(util_tabs, "Utils")
 
-        body_tabs = QtWidgets.QTabWidget()
+        body_tabs = qt.QtWidgets.QTabWidget()
         main_tabs.addTab(body_tabs, "Body")
 
-        face_tabs = QtWidgets.QTabWidget()
+        face_tabs = qt.QtWidgets.QTabWidget()
         main_tabs.addTab(face_tabs, "Face")
                 
         #############################################
@@ -69,6 +65,7 @@ class MainWindow(QtWidgets.QMainWindow):
         #############################################
         FACE_MODULES = [
             ("Mouth", widget_mouth.MouthWidget),
+            ("Eyeball",  widget_eyeball.Widget),
             ("Eyelid",  widget_eyelid.Widget),
             ("Eyebrow", widget_eyebrow.EyebrowWidget)
         ]
