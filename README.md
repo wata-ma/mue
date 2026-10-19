@@ -54,15 +54,13 @@ Documents\maya\modules\mue.mod
 
 Maya起動時、同梱している cymel のプラグインを使用するため、MUE内部のプラグインパスがMayaのTrusted Plugin Locationへ登録されます。
 
-### 3. MUEプラグインをロードする
+### 3. Mayaプラグインをロードする
 
-Mayaの Plug-in Manager を開き、
+Mayaの Plug-in Manager を開き、以下のプラグインをロードしてください。
 
-```text
-mue_maya_plugins.mll
-```
-
-をロードしてください。
+- `mue_maya_plugins.mll`
+- `mayaMathNodes.mll`
+- `rotationDriver.py`
 
 必要に応じて `Auto load` を有効にしてください。
 
