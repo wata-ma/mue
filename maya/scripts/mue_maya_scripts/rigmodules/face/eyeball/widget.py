@@ -5,7 +5,7 @@ from ....dependencies import cymel as cm
 
 from . import build as build_eyeball
 from ....gui import widget as gui_widget
-
+from ....constants import XYZ
 
 class Widget(qt.QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -17,6 +17,15 @@ class Widget(qt.QtWidgets.QWidget):
 
         self.inf_eyeball_parent_line_edit = qt.QtWidgets.QLineEdit()
         layout.addRow("Parent Influence", self.inf_eyeball_parent_line_edit)
+
+        self.primary_axis = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.X,
+        )
+        layout.addRow("Primary Axis", self.primary_axis)
+
+        self.negative_direction_checkbox = qt.QtWidgets.QCheckBox()
+        layout.addRow("Negative Direction", self.negative_direction_checkbox)
 
         gui_widget.build_module_base_layout(
             self,
@@ -38,9 +47,13 @@ class Widget(qt.QtWidgets.QWidget):
         inf_root = cm.nt.Joint(text_target_root)
         
         text_target_parent = self.inf_eyeball_parent_line_edit.text()
-        inf_parent = cm.nt.Joint(text_target_parent)
+        inf_parent = cm.O(text_target_parent)
         
-        build_eyeball.main(inf_root, inf_parent)
+        build_eyeball.main(
+            inf_root, inf_parent,
+            self.primary_axis.value(),
+            self.negative_direction_checkbox.isChecked()
+        )
 
 
     def on_swap_side_clicked(self):

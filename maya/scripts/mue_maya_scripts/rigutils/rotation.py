@@ -11,6 +11,8 @@ import mue_maya_scripts.rigutils.attribute as attribute
 import maya.cmds as cmds
 from maya.api import OpenMaya as om
 
+from ..constants import XYZ
+
 
 def _get_world_axes(node):
     m = om.MMatrix(cmds.xform(node, q=True, ws=True, matrix=True))
@@ -181,15 +183,68 @@ def compose_twist_name(transform):
     return "COMPOSE_TWIST_" + transform
 
 
-def decompose_rotation_to_bend(srcAttr):
-
+def _decompose_rotation_to_bend_x(src_attr):
     dr = cm.O(cmds.createNode("decomposeRotate"))
     cr = cm.O(cmds.createNode("composeRotate"))
-    srcAttr.connectTo(dr.rotate)
+
+    src_attr.connectTo(dr.rotate)
     dr.outBendV.connectTo(cr.bendV)
     dr.outBendH.connectTo(cr.bendH)
+
     return cr.outRotate
-    
+
+
+def decompose_rotation_to_bend(src_attr, primary_axis=XYZ.X):
+    if primary_axis == XYZ.X:
+        return _decompose_rotation_to_bend_x(src_attr)
+
+    # decomposeRotate は X を roll 軸として扱うため、
+    # primary axis を一度 X として扱える座標系へ変換する。
+    src_matrix = cm.O(cmds.createNode("composeMatrix"))
+    src_attr.connectTo(src_matrix.inputRotate)
+
+    basis_matrix = cm.O(cmds.createNode("composeMatrix"))
+
+    if primary_axis == XYZ.Y:
+        # Y -> X
+        basis_matrix.inputRotateZ.set(math.radians(90))
+    elif primary_axis == XYZ.Z:
+        # Z -> X
+        basis_matrix.inputRotateY.set(-math.radians(90))
+    else:
+        raise ValueError(f"Unsupported primary axis: {primary_axis}")
+
+    basis_inverse = cm.O(cmds.createNode("inverseMatrix"))
+    basis_matrix.outputMatrix.connectTo(basis_inverse.inputMatrix)
+
+    # primary axis を X として表した回転へ変換
+    to_x_matrix = cm.O(cmds.createNode("multMatrix"))
+    basis_matrix.outputMatrix.connectTo(to_x_matrix.matrixIn[0])
+    src_matrix.outputMatrix.connectTo(to_x_matrix.matrixIn[1])
+    basis_inverse.outputMatrix.connectTo(to_x_matrix.matrixIn[2])
+
+    to_x_decompose = cm.O(cmds.createNode("decomposeMatrix"))
+    to_x_matrix.matrixSum.connectTo(to_x_decompose.inputMatrix)
+
+    # X-primary として twist を除去
+    bend_x = _decompose_rotation_to_bend_x(
+        to_x_decompose.outputRotate
+    )
+
+    bend_x_matrix = cm.O(cmds.createNode("composeMatrix"))
+    bend_x.connectTo(bend_x_matrix.inputRotate)
+
+    # 元の primary axis の座標系へ戻す
+    from_x_matrix = cm.O(cmds.createNode("multMatrix"))
+    basis_inverse.outputMatrix.connectTo(from_x_matrix.matrixIn[0])
+    bend_x_matrix.outputMatrix.connectTo(from_x_matrix.matrixIn[1])
+    basis_matrix.outputMatrix.connectTo(from_x_matrix.matrixIn[2])
+
+    result = cm.O(cmds.createNode("decomposeMatrix"))
+    from_x_matrix.matrixSum.connectTo(result.inputMatrix)
+
+    return result.outputRotate
+
 
 def decompose_rotation_to_half_bend(
     transform: str,
