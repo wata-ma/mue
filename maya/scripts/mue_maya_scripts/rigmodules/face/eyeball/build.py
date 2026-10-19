@@ -44,7 +44,9 @@ def main(
         ctrl_root,
         ctrl_end,
         root_shape_name,
-        end_shape_name
+        end_shape_name,
+        primary_axis,
+        primary_axis_is_negative
     )
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     aim.build(ctrl_root, ctrl_end, target_root, target_parent, ctrl_end.twist)
