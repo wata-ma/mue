@@ -1,6 +1,17 @@
+import maya.cmds as cmds
+
+from ....dependencies import cymel as cm
+
+from .... import control
+from .... import control_shape
+from ....constants import XYZ
+from ....rigutils import transform
+
+
 from maya import cmds
 
 from ....dependencies import cymel as cm
+from ....constants import XYZ
 
 from .... import control as control
 from .... import control_shape
@@ -9,16 +20,36 @@ from ....rigutils import transform
 
 def create(
     eyeball_target,
-    target_parent
+    target_parent,
+    primary_axis: XYZ,
+    primary_axis_is_negative=False
 ):
-    ctrl_root = control.Control.createNode(eyeball_target, "_ctrl", target_parent)
+    ctrl_root = control.Control.createNode(
+        eyeball_target,
+        "_ctrl",
+        target_parent
+    )
+
     target_end = cm.O(cmds.createNode("joint"))
-    end_vec = cm.Vector(0, 0, 20)
+
+    direction = -1 if primary_axis_is_negative else 1
+    end_vec = (
+        transform.get_world_axis(eyeball_target, primary_axis) * 20 * direction
+    )
+
     root_vec = ctrl_root.worldMatrix.get().asT()
     end_pos = root_vec + end_vec
+
     target_end.t.set(end_pos)
-    ctrl_end = control.Control.createNode(target_end, "_end_ctrl", target_parent)
+
+    ctrl_end = control.Control.createNode(
+        target_end,
+        "_end_ctrl",
+        target_parent
+    )
+
     cmds.delete(target_end)
+
     return ctrl_root, ctrl_end
 
 

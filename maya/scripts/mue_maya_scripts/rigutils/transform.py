@@ -16,12 +16,6 @@ def get_world_pos(node):
     return cm.Matrix(node.worldMatrix.get()).asT()
 
 def get_world_axis(node, axis: XYZ):
-    """
-    axis:
-        0 = X
-        1 = Y
-        2 = Z
-    """
     matrix = cm.M(
         cmds.xform(node, query=True, worldSpace=True, matrix=True)
     )
