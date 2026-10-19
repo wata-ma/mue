@@ -23,6 +23,7 @@ for /d %%D in ("%PLUGINS_DIR%\*") do (
     >> "%MODULE_FILE%" echo + MAYAVERSION:!MAYA_VERSION! PLATFORM:win64 MUE 1.0 %MUE_ROOT%
     >> "%MODULE_FILE%" echo scripts: maya\scripts
     >> "%MODULE_FILE%" echo plug-ins: maya\plugins\plug-ins\!MAYA_VERSION!
+    >> "%MODULE_FILE%" echo MAYA_PLUG_IN_PATH +:= maya\plugins
 )
 
 echo.

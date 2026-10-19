@@ -27,7 +27,8 @@ def create(
     ctrl_root = control.Control.createNode(
         eyeball_target,
         "_ctrl",
-        target_parent
+        target_parent,
+        rotated_by_target=True
     )
 
     target_end = cm.O(cmds.createNode("joint"))
