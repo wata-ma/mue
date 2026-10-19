@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[codz]
+*$py.class
+
+# Python environments
+.env
+.envrc
+.venv/
+venv/
+env/
+
+# Python tools / tests
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# CMake build
+/build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+
+# C/C++ build artifacts
+*.obj
+*.o
+*.ilk
+*.pdb
+*.lib
+*.exp
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+
+# Visual Studio Code
+.vscode/
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+*.swp
+tempCodeRunnerFile.py
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini

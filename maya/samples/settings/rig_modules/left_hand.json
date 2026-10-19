@@ -1,0 +1,39 @@
+{
+    "modules": [
+        {
+            "module_name": "left_hand",
+            "target": "middle01_l",
+            "end_target": "middle04_l",
+            "parent_target": "hand_l",
+            "control_shape_name": "octagon"
+        },
+        {
+            "module_name": "left_hand",
+            "target": "pinky01_l",
+            "end_target": "pinky04_l",
+            "parent_target": "hand_l",
+            "control_shape_name": "octagon"
+        },
+        {
+            "module_name": "left_hand",
+            "target": "ring01_l",
+            "end_target": "ring04_l",
+            "parent_target": "hand_l",
+            "control_shape_name": "octagon"
+        },
+        {
+            "module_name": "left_hand",
+            "target": "index01_l",
+            "end_target": "index04_l",
+            "parent_target": "hand_l",
+            "control_shape_name": "octagon"
+        },
+        {
+            "module_name": "left_hand",
+            "target": "thumb01_l",
+            "end_target": "thumb03_l",
+            "parent_target": "hand_l",
+            "control_shape_name": "octagon"
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "helperNodes": [
+        {
+            "helperNode": "joint3_half_bend",
+            "driverType": "threeAxisRot",
+            "driverNode": "joint3",
+            "twist": true
+        },
+        {
+            "helperNode": "aaa",
+            "driverType": "threeAxisRot",
+            "driverNode": "joint3",
+            "twist": false
+        },
+        {
+            "helperNode": "bbb",
+            "driverType": "",
+            "driverNode": "",
+            "twist": false
+        }
+    ]
+}

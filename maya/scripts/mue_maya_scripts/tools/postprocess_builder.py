@@ -1,0 +1,548 @@
+import maya.cmds as cmds
+
+from mue_maya_scripts.dependencies import cymel as cm
+
+from ..gui import qt, maya_window
+from ..gui import widget as gui_widget
+from ..postprocess import bend_joint, twist_joints
+from ..postprocess.auxnode import aux_joint_one_axis_rot_driver, aux_joint_three_axis_rot_driver, aux_joint_pos_driver
+
+
+def show():
+    main_window = _MainWindow(parent=maya_window.get())
+    main_window.show()
+
+
+class _MainWindow(qt.QtWidgets.QMainWindow):
+    def __init__(self, parent=None, *args, **kwargs):
+        super(_MainWindow, self).__init__(parent, *args, **kwargs)
+        self.setWindowTitle("MUE Postprocess Builder")
+        self.resize(800, 100)
+
+        main_tabs = qt.QtWidgets.QTabWidget()
+        self.setCentralWidget(main_tabs)
+
+        sdk_builder_widget = _SdkBuilderWidget()
+        main_tabs.addTab(sdk_builder_widget, "SDK Builder")
+
+        bend_joint_builder_widget = _BendJointBuilderWidget()
+        main_tabs.addTab(bend_joint_builder_widget, "Bend Joint Builder")
+
+        twist_joint_builder_widget = _TwistJointBuilderWidget()
+        main_tabs.addTab(twist_joint_builder_widget, "Twist Joint Builder")
+
+
+# -----------------------------------------------------------------------------
+# Set driven key builder
+# -----------------------------------------------------------------------------
+class _SdkBuilderWidget(qt.QtWidgets.QWidget):
+    def __init__(self, parent=None, *args, **kwargs):
+        super(_SdkBuilderWidget, self).__init__(parent, *args, **kwargs)
+
+        # --------------------------------------------------
+        # 切り替えるWidget
+        # --------------------------------------------------
+
+        self.widget_pos = _PositionWidget()
+        self.widget_one_axis = _OneAxisWidget()
+        self.widget_three_axis = _ThreeAxisWidget()
+
+        self.stacked_widget = qt.QtWidgets.QStackedWidget()
+        self.stacked_widget.addWidget(self.widget_one_axis)
+        self.stacked_widget.addWidget(self.widget_three_axis)
+        self.stacked_widget.addWidget(self.widget_pos)
+        # --------------------------------------------------
+        # 切り替えボタン
+        # --------------------------------------------------
+
+        self.one_axis_button = qt.QtWidgets.QPushButton("One Axis")
+        self.three_axis_button = qt.QtWidgets.QPushButton("Three Axis")
+        self.pos_button = qt.QtWidgets.QPushButton("Position")
+
+        self.one_axis_button.setCheckable(True)
+        self.three_axis_button.setCheckable(True)
+        self.pos_button.setCheckable(True)
+
+        self.button_group = qt.QtWidgets.QButtonGroup(self)
+        self.button_group.setExclusive(True)
+        self.button_group.addButton(self.one_axis_button)
+        self.button_group.addButton(self.three_axis_button)
+        self.button_group.addButton(self.pos_button)
+
+        self.one_axis_button.clicked.connect(
+            lambda: self.stacked_widget.setCurrentWidget(
+                self.widget_one_axis
+            )
+        )
+
+        self.three_axis_button.clicked.connect(
+            lambda: self.stacked_widget.setCurrentWidget(
+                self.widget_three_axis
+            )
+        )
+        self.pos_button.clicked.connect(
+            lambda: self.stacked_widget.setCurrentWidget(
+                self.widget_pos
+            )
+        )
+
+        # --------------------------------------------------
+        # ボタン
+        # --------------------------------------------------
+
+        button_layout = qt.QtWidgets.QVBoxLayout()
+        button_layout.addWidget(self.one_axis_button)
+        button_layout.addWidget(self.three_axis_button)
+        button_layout.addWidget(self.pos_button)
+        button_layout.addStretch()
+
+        # --------------------------------------------------
+        # Main Layout
+        # --------------------------------------------------
+
+        main_layout = qt.QtWidgets.QHBoxLayout(self)
+
+        main_layout.addLayout(button_layout)
+        main_layout.addWidget(self.stacked_widget, 1)
+
+        # 初期状態
+        self.one_axis_button.setChecked(True)
+        self.stacked_widget.setCurrentWidget(self.widget_one_axis)
+
+
+class _PositionWidget(qt.QtWidgets.QWidget):
+    def __init__(self, parent=None, *args, **kwargs):
+        super(_PositionWidget, self).__init__(parent, *args, **kwargs)
+        main_layout = qt.QtWidgets.QFormLayout()
+
+        self.driver_node_line_edit = qt.QtWidgets.QLineEdit()
+        main_layout.addRow("Driver Node", self.driver_node_line_edit)
+
+        #################################################################################################################
+        # Helper Node
+        #################################################################################################################
+        self.create_helper_node_box = qt.QtWidgets.QCheckBox()
+        main_layout.addRow("Create Helper Node",self.create_helper_node_box)       
+
+        
+        self.parent_line_edit = qt.QtWidgets.QLineEdit()
+        main_layout.addRow("Parent", self.parent_line_edit)
+
+        self.parent_line_edit.setEnabled(True)
+
+        #################################################################################################################
+        # Aux Joint
+        #################################################################################################################
+        self.aux_joint_name_line_edit = qt.QtWidgets.QLineEdit()
+        main_layout.addRow("Aux Joint Name", self.aux_joint_name_line_edit)
+
+        ################################################################################################################
+        # Driver Rotation Axis
+        ################################################################################################################
+        
+        self.btn_grp_pos_axis = qt.QtWidgets.QButtonGroup()
+        self.btn_x_axis = qt.QtWidgets.QRadioButton("X")
+        self.btn_y_axis = qt.QtWidgets.QRadioButton("Y")
+        self.btn_z_axis = qt.QtWidgets.QRadioButton("Z")
+        self.btn_grp_pos_axis.addButton(self.btn_x_axis, 0)
+        self.btn_grp_pos_axis.addButton(self.btn_y_axis, 1)
+        self.btn_grp_pos_axis.addButton(self.btn_z_axis, 2)
+
+        layout_radio = qt.QtWidgets.QHBoxLayout()
+        layout_radio.addWidget(self.btn_x_axis)
+        self.btn_x_axis.setChecked(True)
+        layout_radio.addWidget(self.btn_y_axis)
+        layout_radio.addWidget(self.btn_z_axis)
+        
+        main_layout.addRow("Driver Pos Axis", layout_radio)
+
+        #################################################################################################################
+        # Driven Attribute
+        #################################################################################################################
+        self.button_group_driven = qt.QtWidgets.QButtonGroup(self)
+
+        self.btn_t = qt.QtWidgets.QRadioButton("Translate")
+        self.button_group_driven.addButton(self.btn_t, 0)
+        self.btn_r = qt.QtWidgets.QRadioButton("Rotate")
+        self.button_group_driven.addButton(self.btn_r, 1)
+        self.btn_s = qt.QtWidgets.QRadioButton("Scale")
+        self.button_group_driven.addButton(self.btn_s, 2)
+
+        layout_radio = qt.QtWidgets.QHBoxLayout()
+        layout_radio.addWidget(self.btn_t)
+        self.btn_t.setChecked(True)
+        layout_radio.addWidget(self.btn_r)
+        layout_radio.addWidget(self.btn_s)
+
+        main_layout.addRow("Driven Attribute", layout_radio)
+
+        gui_widget.build_module_base_layout(
+            self,
+            main_layout,
+            self.on_set_clicked,
+            self.on_build_clicked,
+            self.on_swap_side_clicked,
+            "Set Driver And Parent")
+
+
+    def on_set_clicked(self):
+        driver, parent = cm.selection()
+        self.driver_node_line_edit.setText(driver.name())
+        self.parent_line_edit.setText(parent.name())
+
+
+    def on_build_clicked(self):
+
+        driver_node = cm.O(self.driver_node_line_edit.text())
+        driver_rx = self.btn_x_axis.isChecked()
+        driver_ry = self.btn_y_axis.isChecked()
+        driver_rz = self.btn_z_axis.isChecked()
+        aux_name = self.aux_joint_name_line_edit.text()
+        parent = cm.O(self.parent_line_edit.text())        
+        create_helper_node = self.create_helper_node_box.isChecked()
+        driven_s = self.btn_s.isChecked()
+        driven_r = self.btn_r.isChecked()
+        driven_t = self.btn_t.isChecked()       
+
+        aux_joint_pos_driver.build(
+            driver_node,
+            driver_rx,
+            driver_ry,
+            driver_rz,
+            aux_name,
+            parent,
+            create_helper_node,
+            driven_s,
+            driven_r,
+            driven_t
+        )
+
+
+    def on_swap_side_clicked(self):
+        gui_widget.swap_side_lineedits(
+            (
+                self.driver_node_line_edit,
+                self.target_parent_line_edit
+            )
+        )
+
+
+class _ThreeAxisWidget(qt.QtWidgets.QWidget):
+    def __init__(self, parent=None, *args, **kwargs):
+        super(_ThreeAxisWidget, self).__init__(parent, *args, **kwargs)
+        form_layout = qt.QtWidgets.QFormLayout()
+
+        self.driver_node_line_edit = qt.QtWidgets.QLineEdit()
+        form_layout.addRow("Driver Node", self.driver_node_line_edit)
+
+        #################################################################################################################
+        # helper
+        #################################################################################################################
+        self.create_helper_node_box = qt.QtWidgets.QCheckBox()
+        form_layout.addRow("Create Helper Node",self.create_helper_node_box)       
+
+        self.twist_box = qt.QtWidgets.QCheckBox()
+        form_layout.addRow("Twist",self.twist_box)
+
+        self.parent_line_edit = qt.QtWidgets.QLineEdit()
+        form_layout.addRow("Parent", self.parent_line_edit)
+        # Create Helper Node の状態に応じて切り替え
+        self.create_helper_node_box.toggled.connect(
+            self.twist_box.setEnabled
+        )
+        self.twist_box.setEnabled(False)
+        self.twist_box.setChecked(True)
+        self.parent_line_edit.setEnabled(True)
+
+        #################################################################################################################
+        # Aux Joint
+        #################################################################################################################
+        self.aux_joint_name_line_edit = qt.QtWidgets.QLineEdit()
+        form_layout.addRow("Aux Joint Name", self.aux_joint_name_line_edit)
+
+        #################################################################################################################
+        # Driver Rotation Axis
+        #################################################################################################################
+        self.button_group_rot_axis = qt.QtWidgets.QButtonGroup(self)
+
+        self.btn_y_axis = qt.QtWidgets.QRadioButton("Y")
+        self.button_group_rot_axis.addButton(self.btn_y_axis, 0)
+        self.btn_z_axis = qt.QtWidgets.QRadioButton("Z")
+        self.button_group_rot_axis.addButton(self.btn_z_axis, 1)
+
+        layout_radio = qt.QtWidgets.QHBoxLayout()
+        layout_radio.addWidget(self.btn_y_axis)
+        self.btn_y_axis.setChecked(True)
+        layout_radio.addWidget(self.btn_z_axis)
+
+        form_layout.addRow("Driver Rotation Axis", layout_radio)
+
+        #################################################################################################################
+        # Driven Attribute
+        #################################################################################################################
+        self.button_group_driven = qt.QtWidgets.QButtonGroup(self)
+
+        self.btn_t = qt.QtWidgets.QRadioButton("Translate")
+        self.button_group_driven.addButton(self.btn_t, 0)
+        self.btn_r = qt.QtWidgets.QRadioButton("Rotate")
+        self.button_group_driven.addButton(self.btn_r, 1)
+        self.btn_s = qt.QtWidgets.QRadioButton("Scale")
+        self.button_group_driven.addButton(self.btn_s, 2)
+
+        layout_radio = qt.QtWidgets.QHBoxLayout()
+        layout_radio.addWidget(self.btn_t)
+        self.btn_t.setChecked(True)
+        layout_radio.addWidget(self.btn_r)
+        layout_radio.addWidget(self.btn_s)
+        
+        form_layout.addRow("Driven Attribute", layout_radio)
+
+        gui_widget.build_module_base_layout(
+            self, form_layout,
+            self.on_set_clicked,
+            self.on_build_clicked,
+            self.on_swap_side_clicked,
+            set_button_name="Set Driver And Parent")
+
+
+
+
+    def on_set_clicked(self):
+        driver, parent = cm.selection()
+        self.driver_node_line_edit.setText(driver.name())
+        self.parent_line_edit.setText(parent.name())
+
+
+    def on_build_clicked(self):
+        # TODO: raise error if helper node already exists and create helper node box is checked.
+        driver_node = cm.O(self.driver_node_line_edit.text())
+        driver_ry = self.btn_y_axis.isChecked()
+        driver_rz = self.btn_z_axis.isChecked()
+        aux_name = self.aux_joint_name_line_edit.text()
+        parent = cm.O(self.parent_line_edit.text())        
+        create_helper_node = self.create_helper_node_box.isChecked()
+        twist = self.twist_box.isChecked()        
+        driven_s = self.btn_s.isChecked()
+        driven_r = self.btn_r.isChecked()
+        driven_t = self.btn_t.isChecked()            
+
+        aux_joint_three_axis_rot_driver.build(
+            driver_node=driver_node,
+            driver_ry=driver_ry,
+            driver_rz=driver_rz,
+            aux_name=aux_name,
+            parent=parent,
+            create_helper_node=create_helper_node,
+            twist=twist,
+            driven_s=driven_s,
+            driven_r=driven_r,
+            driven_t=driven_t
+        )
+
+
+    def on_swap_side_clicked(self):
+        gui_widget.swap_side_lineedits(
+            (
+                self.driver_node_line_edit,
+                self.target_parent_line_edit
+            )
+        )
+
+
+class _OneAxisWidget(qt.QtWidgets.QWidget):
+    def __init__(self, parent=None, *args, **kwargs):
+        super(_OneAxisWidget, self).__init__(parent, *args, **kwargs)
+        main_layout = qt.QtWidgets.QFormLayout()
+
+        self.driver_node_line_edit = qt.QtWidgets.QLineEdit()
+        main_layout.addRow("Driver Node", self.driver_node_line_edit)
+
+        #----------------------------------------------------------------------
+        # Helper Node
+        #----------------------------------------------------------------------
+        self.create_helper_node_box = qt.QtWidgets.QCheckBox()
+        main_layout.addRow("Create Helper Node",self.create_helper_node_box)       
+        self.parent_line_edit = qt.QtWidgets.QLineEdit()
+        main_layout.addRow("Parent", self.parent_line_edit)
+        self.parent_line_edit.setEnabled(True)
+        #----------------------------------------------------------------------
+        # Aux Joint
+        #----------------------------------------------------------------------
+        self.aux_joint_name_line_edit = qt.QtWidgets.QLineEdit()
+        main_layout.addRow("Aux Joint Name", self.aux_joint_name_line_edit)
+
+        #----------------------------------------------------------------------
+        # Driver Rotation Axis
+        #----------------------------------------------------------------------
+        self.button_group_rot_axis = qt.QtWidgets.QButtonGroup(self)
+        self.btn_y_axis = qt.QtWidgets.QRadioButton("Y")
+        self.button_group_rot_axis.addButton(self.btn_y_axis, 0)
+        self.btn_z_axis = qt.QtWidgets.QRadioButton("Z")
+        self.button_group_rot_axis.addButton(self.btn_z_axis, 1)
+        layout_radio = qt.QtWidgets.QHBoxLayout()
+        layout_radio.addWidget(self.btn_y_axis)
+        self.btn_y_axis.setChecked(True)
+        layout_radio.addWidget(self.btn_z_axis)
+        main_layout.addRow("Driver Rotation Axis", layout_radio)
+        #----------------------------------------------------------------------
+        # Driven Attribute
+        #----------------------------------------------------------------------
+        self.button_group_driven = qt.QtWidgets.QButtonGroup(self)
+        self.btn_t = qt.QtWidgets.QRadioButton("Translate")
+        self.button_group_driven.addButton(self.btn_t, 0)
+        self.btn_r = qt.QtWidgets.QRadioButton("Rotate")
+        self.button_group_driven.addButton(self.btn_r, 1)
+        self.btn_s = qt.QtWidgets.QRadioButton("Scale")
+        self.button_group_driven.addButton(self.btn_s, 2)
+
+        layout_radio = qt.QtWidgets.QHBoxLayout()
+        layout_radio.addWidget(self.btn_t)
+        self.btn_t.setChecked(True)
+        layout_radio.addWidget(self.btn_r)
+        layout_radio.addWidget(self.btn_s)
+        main_layout.addRow("Driven Attribute", layout_radio)
+        gui_widget.build_module_base_layout(
+            self,
+            main_layout,
+            self.on_set_clicked,
+            self.on_build_clicked,
+            self.on_swap_side_clicked,
+            "Set Driver And Parent")
+
+
+    def on_set_clicked(self):
+        driver, parent = cm.selection()
+        self.driver_node_line_edit.setText(driver.name())
+        self.parent_line_edit.setText(parent.name())
+
+
+    def on_build_clicked(self):
+        driver_node = cm.O(self.driver_node_line_edit.text())
+        driver_ry = self.btn_y_axis.isChecked()
+        driver_rz = self.btn_z_axis.isChecked()
+        aux_name = self.aux_joint_name_line_edit.text()
+        parent = cm.O(self.parent_line_edit.text())        
+        create_helper_node = self.create_helper_node_box.isChecked()
+        driven_s = self.btn_s.isChecked()
+        driven_r = self.btn_r.isChecked()
+        driven_t = self.btn_t.isChecked()       
+
+        aux_joint_one_axis_rot_driver.build(
+            driver_node,
+            driver_ry,
+            driver_rz,
+            aux_name,
+            parent,
+            create_helper_node,
+            driven_s,
+            driven_r,
+            driven_t
+        )
+
+
+    def on_swap_side_clicked(self):
+        gui_widget.swap_side_lineedits(
+            (
+                self.driver_node_line_edit,
+                self.target_parent_line_edit
+            )
+        )
+
+
+# -----------------------------------------------------------------------------
+# Bend joint builder
+# -----------------------------------------------------------------------------
+class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
+    def __init__(self, *args, **kwargs):
+        super(_BendJointBuilderWidget, self).__init__(*args, **kwargs)
+
+        form_layout = qt.QtWidgets.QFormLayout()
+        self.target_line_edit = qt.QtWidgets.QLineEdit()
+        form_layout.addRow("Target Joint", self.target_line_edit)
+        self.bend_line_edit = qt.QtWidgets.QLineEdit()
+        form_layout.addRow("Bend Joint Name", self.bend_line_edit)
+
+        self.connect_to_t = qt.QtWidgets.QCheckBox()
+        form_layout.addRow("Connect To Bend Joint Pos", self.connect_to_t)
+
+        self.connect_to_s = qt.QtWidgets.QCheckBox()
+        form_layout.addRow("Connect To Bend Joint Scale", self.connect_to_s)
+
+        gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
+
+    def on_set_clicked(self):
+        sl = cmds.ls(selection=True)
+        if len(sl) == 1:
+            target_name = sl[0]
+            self.target_line_edit.setText(target_name)
+            self.bend_line_edit.setText(target_name + "_bend")
+            return
+        target_name, bend_target_name = sl
+        self.target_line_edit.setText(target_name)
+        self.bend_line_edit.setText(bend_target_name)
+                
+    def on_build_clicked(self):
+        text_target = self.target_line_edit.text()
+        target = cm.nt.Joint(text_target)
+        bend_joint.build(
+            target,
+            self.bend_line_edit.text(),
+            self.connect_to_t.isChecked(),
+            self.connect_to_s.isChecked())
+
+
+# -----------------------------------------------------------------------------
+# Twist joint builder
+# -----------------------------------------------------------------------------
+class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
+    def __init__(self, *args, **kwargs):
+        super(_TwistJointBuilderWidget, self).__init__(*args, **kwargs)
+
+        form_layout = qt.QtWidgets.QFormLayout()
+        
+        self.src_target_line_edit = qt.QtWidgets.QLineEdit()
+        form_layout.addRow("Source Joint", self.src_target_line_edit)
+
+        self.end_src_target_line_edit = qt.QtWidgets.QLineEdit()
+        form_layout.addRow("Source End Joint", self.end_src_target_line_edit)
+
+        self.twist_joints_parent_line_edit = qt.QtWidgets.QLineEdit()
+        form_layout.addRow("Twist Joints Parent", self.twist_joints_parent_line_edit)
+
+        self.num_twist_jnt_spinbox = qt.QtWidgets.QSpinBox()
+        self.num_twist_jnt_spinbox.setMinimum(1)
+        self.num_twist_jnt_spinbox.setMaximum(100)
+        self.num_twist_jnt_spinbox.setValue(1)
+        form_layout.addRow("Num Twist Joints", self.num_twist_jnt_spinbox)
+
+        self.reverse_order_box = qt.QtWidgets.QCheckBox()
+        form_layout.addRow("Reverse Order",self.reverse_order_box)    
+
+        gui_widget.build_module_base_layout(
+            self,
+            form_layout,
+            self.on_set_clicked,
+            self.on_build_clicked,
+            set_button_name="Set Joint And Parent")
+
+
+    def on_set_clicked(self):
+        sl = cmds.ls(selection=True)
+        self.src_target_line_edit.setText(sl[0])
+        self.end_src_target_line_edit.setText(sl[1])
+        self.twist_joints_parent_line_edit.setText(sl[2])
+
+    def on_build_clicked(self):
+        src_target = cm.nt.Joint(self.src_target_line_edit.text())
+        end_src_target = cm.nt.Joint(self.end_src_target_line_edit.text())
+        parent = cm.O(self.twist_joints_parent_line_edit.text())
+                
+        num_twist_jnt = self.num_twist_jnt_spinbox.value()
+        reverse_order = self.reverse_order_box.isChecked()
+        twist_joints_ = twist_joints.create(
+            src_target,
+            end_src_target,
+            num_twist_jnt,
+            parent,
+            reverse_order)
+        twist_joints.build(src_target, twist_joints_)

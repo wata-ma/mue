@@ -1,0 +1,77 @@
+from ....dependencies import cymel as cm
+
+from . import control as eyeball_control
+from .. import settings as eyeball_settings
+from ... import utils as rig_module_utils
+from ....constants import XYZ, PrimaryAxis
+from ....rigutils import hierarchy, rig_skeleton, naming
+from ....riggimmicks import aim, pick_walk
+
+
+RIG_MODULE = "eyeball"
+
+def main(
+    inf_eyeball,
+    inf_parent,
+    primary_axis: XYZ,
+    primary_axis_is_negative: bool
+):
+    target_root = rig_skeleton.prepare_rig_joint(inf_eyeball)
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
+    
+    if naming.is_left(target_root.name()):
+        module_name = "left_" + RIG_MODULE
+    elif naming.is_right(target_root.name()):
+        module_name = "right_" + RIG_MODULE
+    else:
+        module_name = RIG_MODULE
+    
+    ctrl_root, ctrl_end = eyeball_control.create(
+        target_root,
+        target_parent,
+        primary_axis,
+        primary_axis_is_negative)
+    pick_walk.set_pick_walk_chain([ctrl_root, ctrl_end])
+    if primary_axis == XYZ.X:
+        shape_axis_suffix = ""
+    if primary_axis == XYZ.Y:
+        shape_axis_suffix = "_y"
+    if primary_axis == XYZ.Z:
+        shape_axis_suffix = "_z"
+    root_shape_name = "square" + shape_axis_suffix
+    end_shape_name = "octagon_z"
+    eyeball_control.apply_curves(
+        ctrl_root,
+        ctrl_end,
+        root_shape_name,
+        end_shape_name,
+        primary_axis,
+        primary_axis_is_negative
+    )
+    ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
+    aim.build(ctrl_root, ctrl_end, target_root, target_parent, ctrl_end.twist)
+    ctrl_root.sx.connectTo(target_root.sx)
+    ctrl_root.sy.connectTo(target_root.sy)
+    ctrl_root.sz.connectTo(target_root.sz)
+
+    eyeball_control.lock_and_hide_unused_attributes(ctrl_root, ctrl_end)
+    settings = eyeball_settings.Settings()
+    parent_module_target = hierarchy.find_parent_with_attr(target_root.name(), "rigModule")
+    parent_control = settings.get_parent_control(cm.O(parent_module_target))
+    settings.set_data(
+        target_root,
+        rig_module=RIG_MODULE,
+        module_name=module_name,
+        controls=[ctrl_root, ctrl_end],
+        parent_control=parent_control,
+        target=target_root,
+        parent_target=target_parent,
+        end_control=ctrl_end,
+        control_shape_name=root_shape_name
+    )
+
+
+    child_targets = hierarchy.find_children_with_attr(target_root.name(), "rigModule")
+    if not child_targets:
+        return
+    rig_module_utils.update_child_rig_parent_controls(child_targets, ctrl_root.name())

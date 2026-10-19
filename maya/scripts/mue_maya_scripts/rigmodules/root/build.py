@@ -1,0 +1,80 @@
+import maya.cmds as cmds
+
+from mue_maya_scripts.dependencies import cymel as cm
+
+from . import settings as root_settings
+from ... import control as mue_ctrl
+from ... import control_shape as ctrl_shape
+from ...validator import influence_skeleton as influence_skeleton_validator
+from ...validator import root as root_validator
+from ...rigutils import rig_skeleton
+from ...riggimmicks import pick_walk
+
+
+def main(inf_root):
+    influence_skeleton_validator.validate(inf_root)
+    root_validator.validate(inf_root)
+    root_rig = rig_skeleton.get_or_create_rig_joint(inf_root, inf_root=inf_root)
+    root_rig = cm.O(root_rig.rename(":root_rig"))
+
+    ctrls_root = mue_ctrl.create_controls_root()
+    pick_walk.set_pick_walk_chain(ctrls_root)
+    ctrl_root = ctrls_root[0]
+    ctrl_global = ctrls_root[1]
+    ctrl_local = ctrls_root[2]
+    scene_axis_is_y = cmds.upAxis(q=True, axis=True) == "y"
+    if scene_axis_is_y:
+        shape = "octagon_y"
+    else:
+        shape = "octagon_z"
+    ctrl_shape.apply_to_control(
+        ctrl_root, shape, scale=(17, 17, 17), world_axis=False)
+    ctrl_shape.apply_to_control(
+        ctrl_global, shape, scale=(170, 170, 170), world_axis=False)
+    ctrl_shape.apply_to_control(
+        ctrl_local, shape, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), world_axis=False)
+    
+    mm = cm.O(cmds.createNode("multMatrix"))
+    root_rot_mat = (cm.M(root_rig.worldMatrix.get()).asE()).asM()
+    mm.matrixIn[0].set(root_rot_mat)
+    ctrl_local.worldMatrix.connectTo(mm.matrixIn[1])
+    
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+    dm.otx.connectTo(root_rig.tx)
+    dm.oty.connectTo(root_rig.ty)
+    dm.otz.connectTo(root_rig.tz)
+
+    dm.orx.connectTo(root_rig.rx)
+    dm.ory.connectTo(root_rig.ry)
+    dm.orz.connectTo(root_rig.rz)
+
+    # scale
+    md = cm.O(cmds.createNode("multiplyDivide"))
+    ctrl_root.s.connectTo(md.input1)
+
+    ctrl_global.s.connectTo(md.input2)
+    md1 = cm.O(cmds.createNode("multiplyDivide"))
+    md.output.connectTo(md1.input1)
+    ctrl_local.s.connectTo(md1.input2)
+
+    md1.ox.connectTo(root_rig.sx)
+    md1.oy.connectTo(root_rig.sy)
+    md1.oz.connectTo(root_rig.sz)
+    cmds.createNode("transform", name="control_rig")
+    cmds.parent(ctrl_root, "control_rig")
+    rig_root_parent = cmds.listRelatives(root_rig, parent=True) or []
+    if rig_root_parent:
+        if not rig_root_parent[0] == "control_rig":
+            cmds.parent(root_rig, "control_rig")    
+    if not rig_root_parent:
+        cmds.parent(root_rig, "control_rig")
+    settings = root_settings.Settings()
+    settings.set_data(
+        module_target=root_rig,
+        rig_module="root",
+        module_name="root",
+        control = [ctrl_root.name(), ctrl_global.name(), ctrl_local.name()],
+        target = root_rig.name(),
+        end_control=ctrl_local.name(),
+        control_shape_name=shape)
