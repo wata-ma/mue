@@ -1,0 +1,12 @@
+{
+    "module_name": "headneck",
+    "target": "neck",
+    "parent_target": "spine03",
+    "curve_name": 8,
+    "curve_size": [
+        15.0,
+        15.0,
+        15.0
+    ],
+    "curve_size_presets": 2
+}

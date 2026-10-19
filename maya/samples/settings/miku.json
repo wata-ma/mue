@@ -1,0 +1,18 @@
+{
+    "sdkNodes": [
+        {
+            "driverNode": "joint3",
+            "keyT": [],
+            "keyTranslation": [],
+            "axisOrient": [
+                0.0,
+                0.0,
+                90.0
+            ],
+            "driverAxis": "v",
+            "drivenNode": "aaa",
+            "drivenAttr": "t",
+            "driverType": "threeAxisRot"
+        }
+    ]
+}

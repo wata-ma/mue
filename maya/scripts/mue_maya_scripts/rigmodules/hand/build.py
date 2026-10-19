@@ -1,0 +1,156 @@
+from maya import cmds
+
+from mue_maya_scripts.dependencies import cymel as cm
+
+from . import controls as hand_controls
+from . import settings as hand_settings
+from .. import utils as rig_module_utils
+from ...import control_shape
+from ...rigutils import hierarchy, rig_skeleton, naming, transform
+from ...rigutils.sdk import main as sdk
+from ...rigutils.sdk import settings as sdk_settings
+from ...riggimmicks import target as mue_target
+from ...riggimmicks import fkSDKChain, pick_walk
+
+
+def main(fingers_root_inf, inf_parent):
+    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
+    setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
+    sdk_driver_ctrl = hand_controls.create_sdk_driver_control(fingers_root_inf[0], target_parent)
+    sdk_driver_ctrl.t.lock()
+    sdk_driver_ctrl.r.lock()
+    sdk_driver_ctrl.s.lock()
+
+    sdk_driver_ctrl.tx.setKeyable(False)
+    sdk_driver_ctrl.ty.setKeyable(False)
+    sdk_driver_ctrl.tz.setKeyable(False)
+
+    sdk_driver_ctrl.rx.setKeyable(False)
+    sdk_driver_ctrl.ry.setKeyable(False)
+    sdk_driver_ctrl.rz.setKeyable(False)
+
+    sdk_driver_ctrl.sx.setKeyable(False)
+    sdk_driver_ctrl.sy.setKeyable(False)
+    sdk_driver_ctrl.sz.setKeyable(False)
+
+    sdk_driver_ctrl.addAttr(
+        longName="fist",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
+    sdk_driver_ctrl.addAttr(
+        longName="spread",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
+    sdk_driver_ctrl.addAttr(
+        longName="open",
+        attributeType="double",
+        keyable=True,
+        defaultValue=0,
+        minValue=0,
+        maxValue=1)
+    sdk_driver_ctrl.addAttr(
+        longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
+    cmds.setAttr(sdk_driver_ctrl.editSDK.name(), e=True, channelBox=True)
+    sdk_driver_ctrl.editSDK.connectTo(setup_grp.visibility)
+    
+    finger_chains_ls = []    # 全ての index , middle, ring... のジョイントを格納する。
+    finger_controls_ls = []
+    shape_name = "cuboid_tall"
+    for finger_root_inf in fingers_root_inf:
+        descendents = cmds.listRelatives(
+            finger_root_inf,
+            allDescendents=True,
+            type="joint"
+        )[::-1]
+        finger_chain_inf_ = [finger_root_inf.name()] + descendents
+        finger_chain_rig_ = rig_skeleton.prepare_rig_joints(finger_chain_inf_)
+        finger_chain_rig = [cm.nt.Joint(target) for target in finger_chain_rig_]
+        finger_chains_ls.append(finger_chain_rig)
+        finger_chain_sdk = mue_target.duplicate_target_chain(finger_root_inf.name())
+        cmds.parent(finger_chain_sdk[0], setup_grp)
+
+        controls = hand_controls.create(finger_chain_rig, target_parent)
+        pick_walk.set_pick_walk_chain(controls)
+        finger_controls_ls.append(controls)
+        rev = cm.O(cmds.createNode("reverse"))
+        sdk_driver_ctrl.editSDK.connectTo(rev.inputX)
+
+        for ctrl_ in controls:
+            rev.outputX.connectTo(ctrl_.visibility)
+        hand_controls.apply_curves(controls, shape_name)
+
+        # SDK
+        controls_sdk = hand_controls.create_sdk(finger_chain_sdk, setup_grp)
+        sdk_shapes = hand_controls.apply_curves(controls_sdk, "octagon")
+        for shape in sdk_shapes:
+            control_shape.set_shapes_color(control_shape.OverrideColor.LIGHT_BLUE, shape)
+
+        fkSDKChain.build(
+            controls, controls_sdk, finger_chain_rig, finger_chain_sdk, target_parent, setup_grp)
+        driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
+        for ctrl_sdk in controls_sdk:
+            sdk.initialize_sdk(sdk_driver_ctrl.fist, ctrl_sdk, driver_type, r=True)
+            sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, driver_type, r=True)
+            sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
+    
+    finger_controls_root_ls = [ctrl[0] for ctrl in finger_controls_ls]
+    print(finger_controls_root_ls)
+    pick_walk.set_pick_walk(finger_controls_root_ls)
+    if naming.is_left(fingers_root_inf[0].name()):
+        module_name = "left_hand"
+    elif naming.is_right(fingers_root_inf[0].name()):
+        module_name = "right_hand"
+
+    for finger_controls, finger_chain_rig in zip(finger_controls_ls, finger_chains_ls):
+        settings = hand_settings.Settings()
+        parent_module_target = hierarchy.find_parent_with_attr(
+            finger_chain_rig[0].name(), "rigModule")
+        parent_control = settings.get_parent_control(cm.O(parent_module_target))
+        
+        module_target = finger_chain_rig[-1]
+        end_ctrl = finger_controls[-1]
+        settings.set_data(
+            module_target=module_target,
+            rig_module="hand",
+            module_name=module_name,
+            target=finger_chain_rig[0],
+            end_target=module_target,
+            controls=[ctrl.name() for ctrl in finger_controls],
+            end_control=finger_controls[-1].name(),
+            parent_control=parent_control,
+            parent_target=target_parent.name(),
+            control_shape_name=shape_name
+        )
+        child_targets = hierarchy.find_children_with_attr(
+            module_target.name(), "rigModule")
+        if not child_targets:
+            pass
+        rig_module_utils.update_child_rig_parent_controls(child_targets, end_ctrl.name())
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
+
+
+def duplicate_target_chain(target_root, suffix="_sdk"):
+    target_chain = [target_root] + cmds.listRelatives(target_root, ad=True, type="joint")[::-1]
+    targets_dup = []
+    for target in target_chain:
+        name = target + suffix
+        transform.duplicate(target, name)
+        targets_dup.append(name)
+    for i, target in enumerate(targets_dup[1:]):
+        cmds.parent(target, targets_dup[i])
+    return targets_dup
+
+
+def _create_setup_grp(name, target_parent):
+    setup_grp = cm.nt.Transform(cmds.createNode("transform", name=name))
+    cmds.matchTransform(setup_grp, target_parent)
+    root_rig = hierarchy.find_top_parent(target_parent)
+    cmds.parent(setup_grp, root_rig)
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
+    return setup_grp

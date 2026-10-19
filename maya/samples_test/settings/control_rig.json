@@ -1,0 +1,1236 @@
+{
+    "modules": [
+        {
+            "rigModule": "root",
+            "moduleName": "root",
+            "control": [
+                "root_ctrl",
+                "global_ctrl",
+                "local_ctrl"
+            ],
+            "target": "root",
+            "endControl": "local_ctrl",
+            "controlShapeName": "octagon_z",
+            "control_shape_offset": [
+                [
+                    0.0,
+                    -0.0,
+                    0.0
+                ],
+                [
+                    0.0,
+                    -0.0,
+                    0.0
+                ],
+                [
+                    0.0,
+                    -0.0,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    17.0,
+                    1,
+                    17.0
+                ],
+                [
+                    170.0,
+                    1,
+                    170.0
+                ],
+                [
+                    93.5,
+                    1,
+                    93.5
+                ]
+            ],
+            "control_shape_rgb": [
+                1.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "rigModule": "addControl",
+            "moduleName": "hips",
+            "control": "hips_ctrl",
+            "parentControl": "local_ctrl",
+            "target": "hips",
+            "parentTarget": "root",
+            "endControl": "hips_ctrl",
+            "controlShapeName": "square_z",
+            "control_shape_offset": [
+                0.0,
+                -0.0,
+                0.0
+            ],
+            "control_shape_size": [
+                20.0,
+                1,
+                20.0
+            ],
+            "control_shape_rgb": [
+                1.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "rigModule": "addControl",
+            "moduleName": "upperBody",
+            "control": "upperBody_ctrl",
+            "parentControl": "hips_ctrl",
+            "target": "upperBody",
+            "parentTarget": "hips",
+            "endControl": "upperBody_ctrl",
+            "controlShapeName": "square",
+            "control_shape_offset": [
+                0.0,
+                -0.0,
+                0.0
+            ],
+            "control_shape_size": [
+                1,
+                11.0,
+                11.0
+            ],
+            "control_shape_rgb": [
+                1.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "rigModule": "spine",
+            "moduleName": "spine",
+            "fkControl": [
+                "spine01_fk_ctrl",
+                "spine02_fk_ctrl",
+                "spine03_fk_ctrl"
+            ],
+            "parentControl": "upperBody_ctrl",
+            "target": [
+                "spine01",
+                "spine02",
+                "spine03"
+            ],
+            "parentTarget": "upperBody",
+            "endControl": "spine03_fk_ctrl",
+            "fkControlShapeName": "cuboid_flat",
+            "fk_control_shape_offset": [
+                [
+                    1.94303717362488,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.703698385605024,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.703698385605024,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "fk_control_shape_size": [
+                [
+                    3.8860743472497634,
+                    10.898962414955582,
+                    10.898962414955582
+                ],
+                [
+                    3.407396771210051,
+                    10.898962414955582,
+                    10.898962414955582
+                ],
+                [
+                    3.407396771210051,
+                    6.814793542420102,
+                    6.814793542420102
+                ]
+            ],
+            "fk_control_shape_rgb": [
+                1.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "rigModule": "addControl",
+            "moduleName": "neck",
+            "control": "neck_ctrl",
+            "parentControl": "spine03_fk_ctrl",
+            "target": "neck",
+            "parentTarget": "spine03",
+            "endControl": "neck_ctrl",
+            "controlShapeName": "square",
+            "control_shape_offset": [
+                5.0199999999999925,
+                -0.0,
+                4.440892098500626e-16
+            ],
+            "control_shape_size": [
+                1,
+                4.200000000000001,
+                4.200000000000001
+            ],
+            "control_shape_rgb": [
+                1.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "rigModule": "addControl",
+            "moduleName": "head",
+            "control": "head_ctrl",
+            "parentControl": "neck_ctrl",
+            "target": "head",
+            "parentTarget": "neck",
+            "endControl": "head_ctrl",
+            "controlShapeName": "square",
+            "control_shape_offset": [
+                26.549999999999994,
+                -0.0,
+                0.0
+            ],
+            "control_shape_size": [
+                1,
+                10.0,
+                10.0
+            ],
+            "control_shape_rgb": [
+                1.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "rigModule": "mouth",
+            "moduleName": "mouth",
+            "control": [
+                "jaw_ctrl",
+                "upLip_ctrl",
+                "lowLip_ctrl",
+                "upLip1_l_ctrl",
+                "upLip2_l_ctrl",
+                "upLip3_l_ctrl",
+                "lowLip1_l_ctrl",
+                "lowLip2_l_ctrl",
+                "lowLip3_l_ctrl",
+                "upLip1_r_ctrl",
+                "upLip2_r_ctrl",
+                "upLip3_r_ctrl",
+                "lowLip1_r_ctrl",
+                "lowLip2_r_ctrl",
+                "lowLip3_r_ctrl"
+            ],
+            "parentControl": "head_ctrl",
+            "target": [
+                "jaw",
+                "upLip",
+                "lowLip",
+                "upLip1_l",
+                "upLip2_l",
+                "upLip3_l",
+                "lowLip1_l",
+                "lowLip2_l",
+                "lowLip3_l",
+                "upLip1_r",
+                "upLip2_r",
+                "upLip3_r",
+                "lowLip1_r",
+                "lowLip2_r",
+                "lowLip3_r"
+            ],
+            "parentTarget": "head",
+            "endControl": "jaw_ctrl",
+            "controlShapeName": "octagon_y",
+            "control_shape_offset": [
+                [
+                    -7.635762795731793,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.5,
+                    0.5
+                ],
+                [
+                    -0.0,
+                    -0.5,
+                    0.5
+                ],
+                [
+                    -0.0,
+                    0.5,
+                    0.5
+                ],
+                [
+                    -0.0,
+                    0.5,
+                    0.5
+                ],
+                [
+                    -0.0,
+                    0.5,
+                    0.5
+                ],
+                [
+                    -0.0,
+                    -0.5,
+                    0.5
+                ],
+                [
+                    -0.0,
+                    -0.5,
+                    0.5
+                ],
+                [
+                    -0.0,
+                    -0.5,
+                    0.5
+                ],
+                [
+                    2.0613169660066433e-07,
+                    -0.5002974090574247,
+                    -0.5000029261779804
+                ],
+                [
+                    2.512656450015527e-06,
+                    -0.5000126609803891,
+                    -0.5000033157730104
+                ],
+                [
+                    -3.919086456694032e-06,
+                    -0.4997300262450898,
+                    -0.5000003561019937
+                ],
+                [
+                    1.9757819202936844e-07,
+                    0.5002867164610331,
+                    -0.5000042948532095
+                ],
+                [
+                    -1.8490433695284025e-06,
+                    0.49993316650386477,
+                    -0.49999511570929706
+                ],
+                [
+                    -4.620445967162823e-06,
+                    0.5004780616760053,
+                    -0.4999998960495043
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    1.0000000000000004,
+                    1.3393670845430048,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.24999999999999997,
+                    1
+                ],
+                [
+                    0.25,
+                    0.24999999999999997,
+                    1
+                ],
+                [
+                    0.25,
+                    0.24999999999999997,
+                    1
+                ]
+            ],
+            "control_shape_rgb": [
+                [
+                    1.0,
+                    1.0,
+                    0.0
+                ],
+                [
+                    1.0,
+                    1.0,
+                    0.0
+                ],
+                [
+                    1.0,
+                    1.0,
+                    0.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    1.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.0,
+                    0.0,
+                    0.0
+                ]
+            ]
+        },
+        {
+            "rigModule": "eyebrow",
+            "moduleName": "left_eyebrow",
+            "control": [
+                "eyebrow01_l_ctrl",
+                "eyebrow02_l_ctrl",
+                "eyebrow03_l_ctrl",
+                "eyebrow04_l_ctrl",
+                "eyebrow05_l_ctrl"
+            ],
+            "parentControl": "head_ctrl",
+            "target": [
+                "eyebrow01_l",
+                "eyebrow02_l",
+                "eyebrow03_l",
+                "eyebrow04_l",
+                "eyebrow05_l"
+            ],
+            "parentTarget": "head",
+            "endControl": "eyebrow01_l_main_ctrl",
+            "controlShapeName": "octagon_y",
+            "control_shape_offset": [
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ]
+            ],
+            "control_shape_rgb": [
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ]
+            ]
+        },
+        {
+            "rigModule": "eye",
+            "moduleName": "left_eye",
+            "control": [
+                "eyeBall_l_ctrl",
+                "upEyelid01_l_ctrl",
+                "upEyelid02_l_ctrl",
+                "upEyelid03_l_ctrl",
+                "upEyelid031_l_ctrl",
+                "lowEyelid02_l_ctrl",
+                "lowEyelid01_l_ctrl"
+            ],
+            "parentControl": "head_ctrl",
+            "target": [
+                "eyeBall_l",
+                "upEyelid01_l",
+                "upEyelid02_l",
+                "upEyelid03_l",
+                "upEyelid031_l",
+                "lowEyelid02_l",
+                "lowEyelid01_l"
+            ],
+            "parentTarget": "head",
+            "endControl": "eyeBall_l_ctrl",
+            "controlShapeName": "octagon_y",
+            "control_shape_offset": [
+                [
+                    -0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    -0.0,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    2.6576678852896025,
+                    2.6576678852896025,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ],
+                [
+                    0.25,
+                    0.25,
+                    1
+                ]
+            ],
+            "control_shape_rgb": [
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    1.0
+                ]
+            ]
+        },
+        {
+            "rigModule": "clavicle",
+            "moduleName": "left_clavicle",
+            "parentControl": "spine03_fk_ctrl",
+            "parentTarget": "spine03",
+            "target": "clavicle_l",
+            "control": [
+                "clavicle_l_ctrl",
+                "arm_l_end_ctrl"
+            ],
+            "controlShapeName": "cuboid_flat",
+            "endTarget": "arm_l",
+            "endControl": "clavicle_l_ctrl",
+            "endControlShapeName": "cuboid_tall",
+            "control_shape_offset": [
+                [
+                    2.559029067257952,
+                    0.0,
+                    0.0
+                ],
+                [
+                    2.398393937283273,
+                    -5.5067062021407764e-14,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    5.118058134515909,
+                    5.118058134515909,
+                    5.118058134515909
+                ],
+                [
+                    0.8769704212747151,
+                    8.636316776583634,
+                    8.269956326118809
+                ]
+            ],
+            "control_shape_rgb": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "rigModule": "arm",
+            "moduleName": "left_arm",
+            "fkControl": [
+                "arm_l_fk_ctrl",
+                "forearm_l_fk_ctrl",
+                "hand_l_fk_ctrl"
+            ],
+            "parentControl": "arm_l_end_ctrl",
+            "target": [
+                "arm_l",
+                "forearm_l",
+                "hand_l"
+            ],
+            "parentTarget": "clavicle_l",
+            "endControl": "hand_l_fk_ctrl",
+            "fkControlShapeName": "octagon",
+            "fk_control_shape_offset": [
+                [
+                    5.199999999999999,
+                    -6.927791673660977e-14,
+                    0.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "fk_control_shape_size": [
+                [
+                    1,
+                    9.119050435054175,
+                    9.119050435054175
+                ],
+                [
+                    1,
+                    9.135645533810258,
+                    9.135645533810258
+                ],
+                [
+                    1,
+                    9.135645533810258,
+                    9.135645533810258
+                ]
+            ],
+            "fk_control_shape_rgb": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "create_dummy_space": true,
+            "parent_target": "clavicle_l"
+        },
+        {
+            "rigModule": "hand",
+            "moduleName": "left_hand",
+            "target": "middle01_l",
+            "endTarget": "middle04_l",
+            "controls": [
+                "middle01_l_ctrl",
+                "middle02_l_ctrl",
+                "middle03_l_ctrl",
+                "middle04_l_ctrl"
+            ],
+            "endControl": "middle04_l_ctrl",
+            "parentControl": "hand_l_fk_ctrl",
+            "parentTarget": "hand_l",
+            "controlShapeName": "cuboid_tall",
+            "control_shape_offset": [
+                [
+                    1.6852760142246028,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.6825764039129192,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.7591816797999089,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.7591816797999089,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    1.6852760142246028,
+                    1.6852760142246028,
+                    1.6852760142246028
+                ],
+                [
+                    1.6825764039129192,
+                    1.6825764039129192,
+                    1.6825764039129192
+                ],
+                [
+                    0.7591816797999089,
+                    0.7591816797999089,
+                    0.7591816797999089
+                ],
+                [
+                    0.7591816797999089,
+                    0.7591816797999089,
+                    0.7591816797999089
+                ]
+            ],
+            "control_shape_rgb": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "rigModule": "hand",
+            "moduleName": "left_hand",
+            "target": "pinky01_l",
+            "endTarget": "pinky04_l",
+            "controls": [
+                "pinky01_l_ctrl",
+                "pinky02_l_ctrl",
+                "pinky03_l_ctrl",
+                "pinky04_l_ctrl"
+            ],
+            "endControl": "pinky04_l_ctrl",
+            "parentControl": "hand_l_fk_ctrl",
+            "parentTarget": "hand_l",
+            "controlShapeName": "cuboid_tall",
+            "control_shape_offset": [
+                [
+                    1.3419377566773258,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.3683029144703633,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.6377509782816051,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.6377509782816051,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    1.3419377566773258,
+                    1.3419377566773258,
+                    1.3419377566773258
+                ],
+                [
+                    1.3683029144703633,
+                    1.3683029144703633,
+                    1.3683029144703633
+                ],
+                [
+                    0.6377509782816051,
+                    0.6377509782816051,
+                    0.6377509782816051
+                ],
+                [
+                    0.6377509782816051,
+                    0.6377509782816051,
+                    0.6377509782816051
+                ]
+            ],
+            "control_shape_rgb": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "rigModule": "hand",
+            "moduleName": "left_hand",
+            "target": "ring01_l",
+            "endTarget": "ring04_l",
+            "controls": [
+                "ring01_l_ctrl",
+                "ring02_l_ctrl",
+                "ring03_l_ctrl",
+                "ring04_l_ctrl"
+            ],
+            "endControl": "ring04_l_ctrl",
+            "parentControl": "hand_l_fk_ctrl",
+            "parentTarget": "hand_l",
+            "controlShapeName": "cuboid_tall",
+            "control_shape_offset": [
+                [
+                    1.532297343591716,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.6823096949128038,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.770334056469417,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.770334056469417,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    1.532297343591716,
+                    1.532297343591716,
+                    1.532297343591716
+                ],
+                [
+                    1.6823096949128038,
+                    1.6823096949128038,
+                    1.6823096949128038
+                ],
+                [
+                    0.770334056469417,
+                    0.770334056469417,
+                    0.770334056469417
+                ],
+                [
+                    0.770334056469417,
+                    0.770334056469417,
+                    0.770334056469417
+                ]
+            ],
+            "control_shape_rgb": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "rigModule": "hand",
+            "moduleName": "left_hand",
+            "target": "index01_l",
+            "endTarget": "index04_l",
+            "controls": [
+                "index01_l_ctrl",
+                "index02_l_ctrl",
+                "index03_l_ctrl",
+                "index04_l_ctrl"
+            ],
+            "endControl": "index04_l_ctrl",
+            "parentControl": "hand_l_fk_ctrl",
+            "parentTarget": "hand_l",
+            "controlShapeName": "cuboid_tall",
+            "control_shape_offset": [
+                [
+                    1.8148234602048754,
+                    0.0,
+                    0.0
+                ],
+                [
+                    1.4132343252529596,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.7237787067419733,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.7237787067419733,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    1.8148234602048754,
+                    1.8148234602048754,
+                    1.8148234602048754
+                ],
+                [
+                    1.4132343252529596,
+                    1.4132343252529596,
+                    1.4132343252529596
+                ],
+                [
+                    0.7237787067419733,
+                    0.7237787067419733,
+                    0.7237787067419733
+                ],
+                [
+                    0.7237787067419733,
+                    0.7237787067419733,
+                    0.7237787067419733
+                ]
+            ],
+            "control_shape_rgb": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "rigModule": "hand",
+            "moduleName": "left_hand",
+            "target": "thumb01_l",
+            "endTarget": "thumb03_l",
+            "controls": [
+                "thumb01_l_ctrl",
+                "thumb02_l_ctrl",
+                "thumb03_l_ctrl"
+            ],
+            "endControl": "thumb03_l_ctrl",
+            "parentControl": "hand_l_fk_ctrl",
+            "parentTarget": "hand_l",
+            "controlShapeName": "cuboid_tall",
+            "control_shape_offset": [
+                [
+                    1.42375557284754,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.9170363693760216,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.9170363693760216,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "control_shape_size": [
+                [
+                    1.42375557284754,
+                    1.42375557284754,
+                    1.42375557284754
+                ],
+                [
+                    0.9170363693760216,
+                    0.9170363693760216,
+                    0.9170363693760216
+                ],
+                [
+                    0.9170363693760216,
+                    0.9170363693760216,
+                    0.9170363693760216
+                ]
+            ],
+            "control_shape_rgb": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "rigModule": "addControl",
+            "moduleName": "lowerBody",
+            "control": "lowerBody_ctrl",
+            "parentControl": "hips_ctrl",
+            "target": "lowerBody",
+            "parentTarget": "hips",
+            "endControl": "lowerBody_ctrl",
+            "controlShapeName": "square_z",
+            "control_shape_offset": [
+                0.0,
+                6.800000000000011,
+                0.0
+            ],
+            "control_shape_size": [
+                20.0,
+                1,
+                20.0
+            ],
+            "control_shape_rgb": [
+                1.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "rigModule": "legFoot",
+            "moduleName": "left_legFoot",
+            "fkControl": [
+                "upLeg_l_fk_ctrl",
+                "lowLeg_l_fk_ctrl",
+                "foot_l_fk_ctrl",
+                "ball_l_fk_ctrl"
+            ],
+            "parentControl": "lowerBody_ctrl",
+            "target": [
+                "upLeg_l",
+                "lowLeg_l",
+                "foot_l",
+                "ball_l"
+            ],
+            "parentTarget": "lowerBody",
+            "endControl": "ball_l_fk_ctrl",
+            "fkControlShapeName": "octagon",
+            "fk_control_shape_offset": [
+                [
+                    17.800000000000004,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    0.0
+                ]
+            ],
+            "fk_control_shape_size": [
+                [
+                    1,
+                    15.206769989111416,
+                    15.206769989111416
+                ],
+                [
+                    1,
+                    16.456194110428395,
+                    16.456194110428395
+                ],
+                [
+                    1,
+                    16.456194110428395,
+                    16.456194110428395
+                ],
+                [
+                    1,
+                    8.228097055214198,
+                    8.228097055214198
+                ]
+            ],
+            "fk_control_shape_rgb": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        }
+    ]
+}
