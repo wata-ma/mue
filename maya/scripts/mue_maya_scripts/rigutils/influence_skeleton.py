@@ -1,6 +1,6 @@
-from maya import cmds
+import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
 from ..validator import transform as transform_validator
 

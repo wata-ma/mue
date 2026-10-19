@@ -1,16 +1,11 @@
 import math
-from mue_maya_scripts.dependencies import cymel as cm
-from maya import cmds
-
-
-import node
-import transform
-
-import mue_maya_scripts.rigutils.attribute as attribute
 
 import maya.cmds as cmds
 from maya.api import OpenMaya as om
 
+from ..dependencies import cymel as cm
+
+from . import transform, attribute
 from ..constants import XYZ
 
 
@@ -107,7 +102,7 @@ def halve_rotation(srcRotAttrs, dstNode):
     srcNode = srcRotAttrs[0].split(".")[0]
     transform.duplicate(srcNode, name=dstNode)
     pb = srcNode + "_halveRotate_pb"
-    node.create("pairBlend", pb)
+    cmds.createNode("pairBlend", name=pb)
     cmds.setAttr(pb + ".rotInterpolation", 1)
     cmds.setAttr(pb + ".weight", 0.5)
     for srcRotAttr, xyz in zip(srcRotAttrs, ["X", "Y", "Z"]):
@@ -118,7 +113,7 @@ def halve_rotation(srcRotAttrs, dstNode):
 
 def halve_rotationY(target, dstNode):
     nodeToHalveOneAxis_ = target + "_halveRotateY_pb"
-    node.create("pairBlend", nodeToHalveOneAxis_)
+    cmds.createNode("pairBlend", name=nodeToHalveOneAxis_)
     cmds.setAttr(nodeToHalveOneAxis_ + ".rotInterpolation", 1)
     cmds.setAttr(nodeToHalveOneAxis_ + ".weight", 0.5)
     cmds.connectAttr(target + ".rotateY", nodeToHalveOneAxis_ + ".inRotateY" + "1")
@@ -142,7 +137,7 @@ def mirrored_rotation(target: str, opposite_target):
     Returns:
         list: mirrored rotation values
     """
-    mirrored_target_rot =  node.create("transform", target + "_set_r")
+    mirrored_target_rot =  cmds.createNode("transform", name=target + "_set_r")
     transform.matchTo(target, mirrored_target_rot)
     matrix = cmds.getAttr(mirrored_target_rot + ".worldMatrix")
     cmMatrix = cm.Matrix(matrix)
@@ -261,7 +256,7 @@ def decompose_rotation_to_half_bend(
         destTransform (str: nodeType=transform or joint, optional): 曲げ回転の半分の値を受け取るノード。Defaults to None.
     """
     nodeHalvingBend = "halve_" + transform + "_bend"
-    node.create("pairBlend", name=nodeHalvingBend)
+    cmds.createNode("pairBlend", name=nodeHalvingBend)
     
     cmds.setAttr(nodeHalvingBend + ".rotInterpolation", 1)  # quaternions
     cmds.setAttr(nodeHalvingBend + ".weight", 0.5)
@@ -271,7 +266,7 @@ def decompose_rotation_to_half_bend(
 
     
 
-    node.create("composeRotate", compose_half_bend_name)
+    cmds.createNode("composeRotate", name=compose_half_bend_name)
     cmds.connectAttr(nodeHalvingBend + ".outRotateX", compose_half_bend_name + ".bendH")
     cmds.connectAttr(nodeHalvingBend + ".outRotateY", compose_half_bend_name + ".bendV")
 

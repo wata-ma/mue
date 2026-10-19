@@ -1,9 +1,9 @@
 from __future__ import annotations
 import re
 
-from maya import cmds
+import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
 
 def mirror_joint(left_jnt_ls: list, negAxis_, search="L_", replace="R_"):

@@ -1,14 +1,8 @@
-from maya import cmds
-from maya.api import OpenMaya as om2
+import maya.cmds as cmds
 
+from ..dependencies import cymel as cm
 
 from . import rotation
-from . import skinCluster
-
-
-from mue_maya_scripts.dependencies import cymel as cm
-
-
 from ..validator import transform as transform_validator
 
 

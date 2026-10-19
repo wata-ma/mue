@@ -1,6 +1,4 @@
-from __future__ import annotations
-
-from maya import cmds
+import maya.cmds as cmds
 
 
 def connect_attr_xyz(srcAttr, dstAttr):

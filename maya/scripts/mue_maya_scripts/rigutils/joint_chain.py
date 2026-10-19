@@ -1,7 +1,7 @@
-from maya import cmds
+import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
-import mue_maya_scripts.rigutils.transform as mue_transform
+from . import transform as transform
+from ..dependencies import cymel as cm
 from ..constants import XYZ, PrimaryAxis, SecondaryAxis, Tolerance
 
 def duplicate(joint_chain, suffix):
@@ -10,7 +10,7 @@ def duplicate(joint_chain, suffix):
     for hook_joint in joint_chain:
         rig_joint = hook_joint.name() + suffix
 
-        mue_transform.duplicate(hook_joint, rig_joint)
+        transform.duplicate(hook_joint, rig_joint)
         rig_joint_chain.append(cm.O(rig_joint))
         
     rig_joint_chain_top = rig_joint_chain[0]
@@ -74,9 +74,9 @@ def calculate_pole_vector_position(
             SecondaryAxis.POSITIVE_Y,
             SecondaryAxis.NEGATIVE_Y,
         ):
-            pole_direction = mue_transform.get_world_axis(root, XYZ.Y)
+            pole_direction = transform.get_world_axis(root, XYZ.Y)
         else:
-            pole_direction = mue_transform.get_world_axis(root, XYZ.Z)
+            pole_direction = transform.get_world_axis(root, XYZ.Z)
 
         if secondary_axis in (
             SecondaryAxis.NEGATIVE_Y,

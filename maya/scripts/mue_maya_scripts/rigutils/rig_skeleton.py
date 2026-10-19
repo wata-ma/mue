@@ -1,13 +1,12 @@
-from maya import cmds
+import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
 from . import transform
 
 
 INFLUENCE_JOINT_ATTR = "influenceJoint"
 root_rig_NAME = "root_rig"
-
 
 def toggle_selected_rig_influence_connections():
     selection = cmds.ls(

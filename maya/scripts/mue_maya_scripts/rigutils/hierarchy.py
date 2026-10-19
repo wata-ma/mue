@@ -1,4 +1,4 @@
-from maya import cmds
+import maya.cmds as cmds
 
 
 def find_top_parent(node: str):

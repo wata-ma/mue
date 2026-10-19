@@ -3,14 +3,14 @@ from __future__ import annotations
 from maya import cmds
 from maya.api import OpenMaya as om2
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
-from ..constants import XYZ
-from .import dagNode
-from .import joint
-from .import translation
-from .import rotation
+from . import dagNode
+from . import joint
+from . import translation
+from . import rotation
 
+from .. constants import XYZ
 
 def get_world_pos(node):
     return cm.Matrix(node.worldMatrix.get()).asT()
