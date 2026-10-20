@@ -24,6 +24,7 @@ def main(
     """
     targets はroot, mid, end, ball
     """
+    rig_skeleton.validate_root_built(infs[0])
     leg_foot_validator.validate(infs, reverse_foot=True)
     targets = rig_skeleton.prepare_rig_joints(infs)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)

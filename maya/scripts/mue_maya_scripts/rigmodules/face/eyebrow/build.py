@@ -14,7 +14,7 @@ from ....riggimmicks import pick_walk
 def main(infs, parent_inf, frames=None, driver_attrs=None):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
-    # TODO: (fix): main_ctrl 見づらい。
+    rig_skeleton.validate_root_built(infs[0])
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if naming.is_left(targets[0].name()):

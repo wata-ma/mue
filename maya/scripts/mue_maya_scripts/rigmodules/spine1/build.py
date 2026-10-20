@@ -1,6 +1,6 @@
 from maya import cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
 
 from . import controls as mue_spine1_ctrls
 from . import settings as spine_settings
@@ -12,9 +12,8 @@ from ...riggimmicks import constraint, stretchSplineIk, pick_walk
 from ...riggimmicks import target as mue_target
 
 
-
 def main(infs, inf_parent):
-
+    rig_skeleton.validate_root_built(infs[0])
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 

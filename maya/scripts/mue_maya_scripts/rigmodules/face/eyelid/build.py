@@ -19,7 +19,7 @@ def main(
 ):
     # TODO: (fix) frames=(0) だとエラー
     # TODO: sdk control 色
-    # TODO: (fix): main_ctrl 見づらい。
+    rig_skeleton.validate_root_built(infs[0])
 
     targets = rig_skeleton.prepare_rig_joints(infs)
     target_parent = rig_skeleton.get_or_create_rig_joint(parent_inf)

@@ -14,6 +14,7 @@ from ...riggimmicks import fkSDKChain, pick_walk
 
 
 def main(fingers_root_inf, inf_parent):
+    rig_skeleton.validate_root_built(fingers_root_inf[0])
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
     sdk_driver_ctrl = hand_controls.create_sdk_driver_control(fingers_root_inf[0], target_parent)

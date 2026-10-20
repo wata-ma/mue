@@ -43,6 +43,7 @@ def main(
                                ↑
                            target_top
     """
+    rig_skeleton.validate_root_built(up_inf_top)
     up_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in up_infs_left]
     bottom_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in bottom_infs_left]
     target_up_top = rig_skeleton.prepare_rig_joint(up_inf_top)

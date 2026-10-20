@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
 
 from . import settings as clavicle_settings
 from . import controls as clavicle_controls
@@ -10,6 +10,7 @@ from ...riggimmicks import aim, pick_walk
 
 
 def main(inf_root, inf_end, inf_parent):
+    rig_skeleton.validate_root_built(inf_root)
     target_root = rig_skeleton.prepare_rig_joint(inf_root)
     target_end = rig_skeleton.get_or_create_rig_joint(inf_end)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)

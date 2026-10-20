@@ -6,7 +6,21 @@ from . import transform
 
 
 INFLUENCE_JOINT_ATTR = "influenceJoint"
-root_rig_NAME = "root_rig"
+
+
+def validate_root_built(inf_target):
+    current = cm.O(inf_target)
+
+    while current:
+        rig_joint = _get_rig_joint(current)
+
+        if rig_joint and _is_root_rig_joint(rig_joint):
+            return
+
+        current = _get_parent(current)
+
+    raise ValueError("Build Root module first.")
+
 
 def toggle_selected_rig_influence_connections():
     selection = cmds.ls(
@@ -188,7 +202,7 @@ def _validate_root_rig(root_rig):
     short_name = root_rig.rsplit("|", 1)[-1]
     short_name = short_name.rsplit(":", 1)[-1]
 
-    if short_name != root_rig_NAME:
+    if short_name != "root_rig":
         raise ValueError("Select root_rig.")
 
     if not cmds.attributeQuery(

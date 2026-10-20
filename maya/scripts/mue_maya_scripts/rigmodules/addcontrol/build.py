@@ -1,12 +1,7 @@
-
-    
-from dataclasses import dataclass, fields
-from typing import Union
-
-
 import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
+
 from . import settings as add_ctrl_settings
 from .. import utils as rig_module_utils
 
@@ -29,6 +24,8 @@ def main(
     shape_size=(1, 1, 1),
     shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE
 ):
+
+    rig_skeleton.validate_root_built(inf)
     target = rig_skeleton.prepare_rig_joint(inf)    
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
@@ -63,65 +60,8 @@ def main(
     if not child_targets:
         return
     rig_module_utils.update_child_rig_parent_controls(child_targets, ctrl_.name())
-        
-@dataclass
-class AddControlSettings:
 
-    # メンバ変数にリグデータを持たせるのは、
-    # インスタンス化するたびに引数を入れなきゃいけない。
-    # build rig, export 2回も同じ入力作業をしなきゃならない。
-    # build_data で値をアトリビュートにセットしたら、
-    # その後はいつでもインスタンス化して get_data できる。
 
-    rig_module: str = "rigModule"
-    module_name: str = "moduleName"
-    control: str = "control"
-    parent_control: str = "parentControl"
-    target: str = "target"
-    parent_target: str = "parentTarget"
-    end_control: str = "endControl"
-    control_shape_name: str = "controlShapeName"
-
-    def build_data(
-        self,
-        target,
-        rig_module,
-        module_name,
-        control,
-        parent_control,
-        controlled_target: Union[str, list],
-        parent_target,
-        end_control,
-        control_shape_name):
-
-        if isinstance(controlled_target, list):
-            controlled_target = ",".join(controlled_target)
-        arg_values = list(locals().values())[2:]
-        for field, arg_value in zip(fields(self), arg_values):
-            long_name = getattr(self, field.name)
-            target.addAttr(long_name, type="string")
-            target.plug(long_name).set(arg_value)
-
-    def get_control(self, target) -> str:
-        return target.plug(self.control).get()
-
-    def get_parent_control(self, parent_target):
-        return parent_target.plug(self.end_control).get()
-
-    def get_control_shape_name(self, target) -> str:
-        return target.plug(self.control_shape_name).get()
-
-    def get_data(self, target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
-    
-    
 def constrain_S(ctrl, target, parent_target):
     ctrl.sx.connectTo(target.sx)
     ctrl.sy.connectTo(target.sy)

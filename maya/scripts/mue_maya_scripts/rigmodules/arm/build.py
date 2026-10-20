@@ -20,12 +20,14 @@ from ...riggimmicks import (
         pick_walk
     )
 
+
 def main(
     infs,
     inf_parent,
     primary_axis,
     secondary_axis,
 ):
+    rig_skeleton.validate_root_built(infs[0])
     arm_validator.validate(infs)
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
