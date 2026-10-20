@@ -18,7 +18,8 @@ def build(
     twist,
     driven_s,
     driven_r,
-    driven_t):
+    driven_t
+):
 
     # TODO: raise error if helper node already exists and create helper node box is checked.
 

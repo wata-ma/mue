@@ -91,7 +91,8 @@ def _initialize_sdk_vector_driven(
     driven_node,
     driver_type: sdk_settings.DriverType,
     scale_driven=False,
-    translate_driven=False):
+    translate_driven=False
+):
 
     if scale_driven:
         sdk_suffix = "_sdk_scale_"
@@ -101,12 +102,6 @@ def _initialize_sdk_vector_driven(
         driven_attr = "t"
 
     sdk_name = driven_node.name() + sdk_suffix + driver_type.value + "_" + driver_attr.name().replace(".", "_")
-    if cmds.objExists(sdk_name):
-        raise ValueError(
-            f'SDK node "{sdk_name}" already exists.\n'
-            f'Driver attribute: {driver_attr}\n'
-            f'Only one SDK node can be created per driver attribute.'
-            )
     sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=sdk_name))
 
     settings = sdk_settings.Settings()
@@ -117,12 +112,8 @@ def _initialize_sdk_vector_driven(
         driven_node,
         driven_attr)
     if scale_driven:
-        sdk_node.keys[0].keyVector.set((1, 1, 1))
-        sdk_node.keys[0].keyT.set(0)
-        sdk_node.keys[0].keyExists.set(True)
-        sdk_node.keys[1].keyVector.set((1, 1, 1))
-        sdk_node.keys[1].keyT.set(1)
-        sdk_node.keys[1].keyExists.set(True)
+        set_key_value(sdk_node, 0, key_t=0, key_value=(1, 1, 1))
+        set_key_value(sdk_node, 0, key_t=1, key_value=(1, 1, 1))
 
     driver_attr.connectTo(sdk_node.inputT)
     _connect_to_aux(sdk_node, driven_node, driven_s=scale_driven, driven_t=translate_driven)
@@ -207,19 +198,21 @@ def initialize_bend_driver(src_node, ry=False, rz=False) -> cm.Plug:
 
 def initialize_bend_scale_driven(bend_driver_out_bend, aux_joint):
     mue_sdk_name = aux_joint.name() + "_sdk_scale"
-    mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
-    bend_driver_out_bend.connectTo(mue_sdk.inputT)
+    sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
+    set_key_value(sdk_node, 0, 0, (1, 1, 1))
+    set_key_value(sdk_node, 1, 0, (1, 1, 1))
+    bend_driver_out_bend.connectTo(sdk_node.inputT)
 
-    _connect_to_aux(mue_sdk, aux_joint, driven_s=True)
+    _connect_to_aux(sdk_node, aux_joint, driven_s=True)
     driven_attr = "s"
     settings = sdk_settings.Settings()
-    settings.add_attr(mue_sdk)
+    settings.add_attr(sdk_node)
     settings.set_attr(
-        mue_sdk,
+        sdk_node,
         sdk_settings.DriverType.THREE_AXIS_ROT,
         aux_joint,
         driven_attr)
-    return mue_sdk
+    return sdk_node
 
 
 def initialize_bend_pos_driven(bend_driver_out_bend, aux_joint):
