@@ -84,56 +84,70 @@ def apply_to_control(
     scale=(1.0, 1.0, 1.0),
     offset=(0, 0, 0),
     world_axis=False,
-    mirror_from_left=True) -> cm.nt.Shape:
-    """_summary_
+    mirror_from_left=True
+) -> cm.nt.Shape:
 
-    Args:
-        ctrl (cm.nt.Transform): _description_
-        curve_name (_type_): _description_
-        naming (_type_): _description_
-        scale (tuple, optional): _description_. Defaults to (1.0, 1.0, 1.0).
-        offset (tuple, optional): _description_. Defaults to (0, 0, 0).
-        world_axis (bool, optional): _description_. Defaults to False.
-        mirror_from_left (bool, optional): _description_. Defaults to True.
+    ctrl_name = ctrl.name()
+    shape = None
 
-    Returns:
-        cm.nt.Shape: _description_
-    """
-    json_path = get_curve_json_path(curve_name, world_axis)
-    curve_transform = import_from_json(json_path)
-    shape = cmds.listRelatives(curve_transform, children=True, shapes=True)[0]    
-    shape = cm.O(cmds.rename(shape, ctrl.name() + "Shape"))
-    cmds.setAttr(curve_transform + ".translate", *offset)
-    cmds.setAttr(curve_transform + ".scale", *scale)
-    cmds.makeIdentity(curve_transform, apply=True)
+    # Mirror from left
+    if mirror_from_left and mue_naming.is_right(ctrl_name):
+        left_ctrl_name = mue_naming.swap_side(ctrl_name)
 
+        if cmds.objExists(left_ctrl_name):
+            left_shapes = cmds.listRelatives(
+                left_ctrl_name,
+                shapes=True,
+                noIntermediate=True,
+                type="nurbsCurve"
+            ) or []
+
+            if left_shapes:
+                shape = duplicate_and_mirror_shape(
+                    left_ctrl_name, ctrl
+                )
+
+    # Apply shape from JSON
+    if shape is None:
+        json_path = get_curve_json_path(curve_name, world_axis)
+        curve_transform = import_from_json(json_path)
+
+        try:
+            shape_name = cmds.listRelatives(
+                curve_transform,
+                children=True,
+                shapes=True
+            )[0]
+
+            cmds.setAttr(curve_transform + ".translate", *offset)
+            cmds.setAttr(curve_transform + ".scale", *scale)
+            cmds.makeIdentity(curve_transform, apply=True)
+
+            shape_name = cmds.parent(
+                shape_name,
+                ctrl_name,
+                shape=True,
+                relative=True
+            )[0]
+
+            shape = cm.O(
+                cmds.rename(shape_name, ctrl_name + "Shape")
+            )
+        finally:
+            cmds.delete(curve_transform)
+
+    # Set color
     tx = ctrl.getMatrix(ws=True).asT().x
     epsilon = 1e-4
-    ctrl_name = ctrl.name()
 
-    if mirror_from_left:
-        is_right = mue_naming.is_right(ctrl_name)
-        if is_right:
-            right_ctrl_name = ctrl.name()
-            left_ctrl_name = mue_naming.swap_side(right_ctrl_name)
-            if cmds.objExists(left_ctrl_name):
-                shape = duplicate_and_mirror_shape(left_ctrl_name, cm.O(right_ctrl_name))
-            else:
-                cmds.parent(shape, ctrl.name(), s=True, r=True)
-
-        else:
-            cmds.parent(shape, ctrl.name(), s=True, r=True)
-    else:
-        cmds.parent(shape, ctrl.name(), s=True, r=True)
-
-    cmds.delete(curve_transform)
     if tx > epsilon:
-        set_shapes_color(OverrideColor.BLUE, shape)    
-        return shape
+        color = OverrideColor.BLUE
     elif tx < -epsilon:
-        set_shapes_color(OverrideColor.RED, shape)
-        return shape
-    set_shapes_color(OverrideColor.YELLOW, shape)
+        color = OverrideColor.RED
+    else:
+        color = OverrideColor.YELLOW
+
+    set_shapes_color(color, shape)
     return shape
 
 
