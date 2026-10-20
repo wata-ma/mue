@@ -31,8 +31,6 @@ class _MainWidget(qt.QtWidgets.QWidget):
         super(_MainWidget, self).__init__(parent, *args, **kwargs)
         main_layout = qt.QtWidgets.QGridLayout(self)
 
-
-
         btn_layout = qt.QtWidgets.QHBoxLayout()
         btn_widget = qt.QtWidgets.QWidget()
         btn_widget.setLayout(btn_layout)
@@ -248,6 +246,7 @@ class KeyWidget(qt.QtWidgets.QFrame):
         layout.addRow(self.label_index)
 
         self.spin_t = qt.QtWidgets.QDoubleSpinBox()
+        self.spin_t.setSingleStep(0.1)
         self.spin_t.setRange(-180, 180)
 
 
@@ -258,10 +257,15 @@ class KeyWidget(qt.QtWidgets.QFrame):
 
         self.spin_x = qt.QtWidgets.QDoubleSpinBox()
         self.spin_x.setRange(-999, 999)
+        self.spin_x.setSingleStep(0.1)
+
         self.spin_y = qt.QtWidgets.QDoubleSpinBox()
         self.spin_y.setRange(-999, 999)
+        self.spin_y.setSingleStep(0.1)
+
         self.spin_z = qt.QtWidgets.QDoubleSpinBox()
         self.spin_z.setRange(-999, 999)
+        self.spin_z.setSingleStep(0.1)
 
         for spin in (self.spin_x, self.spin_y, self.spin_z):
             spin.setDecimals(3)
