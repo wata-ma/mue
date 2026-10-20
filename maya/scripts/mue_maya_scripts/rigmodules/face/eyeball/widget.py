@@ -22,7 +22,7 @@ class Widget(qt.QtWidgets.QWidget):
             XYZ,
             XYZ.X,
         )
-        layout.addRow("Primary Axis", self.primary_axis)
+        layout.addRow("Aim Axis", self.primary_axis)
 
         self.negative_direction_checkbox = qt.QtWidgets.QCheckBox()
         layout.addRow("Negative Direction", self.negative_direction_checkbox)

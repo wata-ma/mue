@@ -13,8 +13,8 @@ RIG_MODULE = "eyeball"
 def main(
     inf_eyeball,
     inf_parent,
-    primary_axis: XYZ,
-    primary_axis_is_negative: bool
+    aim_axis: XYZ,
+    aim_axis_is_negative: bool
 ):
     target_root = rig_skeleton.prepare_rig_joint(inf_eyeball)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
@@ -29,14 +29,14 @@ def main(
     ctrl_root, ctrl_end = eyeball_control.create(
         target_root,
         target_parent,
-        primary_axis,
-        primary_axis_is_negative)
+        aim_axis,
+        aim_axis_is_negative)
     pick_walk.set_pick_walk_chain([ctrl_root, ctrl_end])
-    if primary_axis == XYZ.X:
+    if aim_axis == XYZ.X:
         shape_axis_suffix = ""
-    if primary_axis == XYZ.Y:
+    if aim_axis == XYZ.Y:
         shape_axis_suffix = "_y"
-    if primary_axis == XYZ.Z:
+    if aim_axis == XYZ.Z:
         shape_axis_suffix = "_z"
     root_shape_name = "square" + shape_axis_suffix
     end_shape_name = "octagon_z"
@@ -45,8 +45,8 @@ def main(
         ctrl_end,
         root_shape_name,
         end_shape_name,
-        primary_axis,
-        primary_axis_is_negative
+        aim_axis,
+        aim_axis_is_negative
     )
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     aim.build(ctrl_root, ctrl_end, target_root, target_parent, ctrl_end.twist)
