@@ -10,16 +10,22 @@
 #include "blendWeightedRotate.h"
 #include "blendWeightedVector.h"
 #include "blendWeightedScale.h"
-MTypeId ChoiceTransform::id(0x80000);
-MTypeId IkTwoBone::id(0x80001);
-MTypeId BendDriver::id(0x80002);
-MTypeId SDKRotate::id(0x80003);
-MTypeId GreaterThan::id(0x80004);
-MTypeId If::id(0x80005);
-MTypeId SDKVector::id(0x80006);
-MTypeId BlendWeightedRotate::id(0x80007);
-MTypeId BlendWeightedVector::id(0x80008);
-MTypeId BlendWeightedScale::id(0x80009);
+
+
+// Start: 0x00143080
+// End	: 0x001430BF
+// Size	: 64
+
+MTypeId ChoiceTransform::id(0x00143080);
+MTypeId IkTwoBone::id(0x00143081);
+MTypeId BendDriver::id(0x00143082);
+MTypeId SDKRotate::id(0x00143083);
+MTypeId GreaterThan::id(0x00143084);
+MTypeId If::id(0x00143085);
+MTypeId SDKVector::id(0x00143086);
+MTypeId BlendWeightedRotate::id(0x00143087);
+MTypeId BlendWeightedVector::id(0x00143088);
+MTypeId BlendWeightedScale::id(0x00143089);
 
 MStatus initializePlugin(MObject obj)
 {
@@ -131,4 +137,3 @@ MStatus uninitializePlugin(MObject obj)
 
 	return MStatus::kSuccess;
 }
-
