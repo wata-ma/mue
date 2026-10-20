@@ -4,14 +4,11 @@ from mue_maya_scripts.dependencies import cymel as cm
 
 from .. import settings as face_settings
 from ... import utils as rig_module_utils
-from .... import control
-from .... import control_shape
+from .... import control, control_shape
 from ....rigutils import naming,hierarchy, rig_skeleton
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
-
-
-# TODO: (feat) eyeball の制御が手つかず
+from ....riggimmicks import pick_walk
 
 
 def main(infs, parent_inf, frames=None, driver_attrs=None):
@@ -86,18 +83,18 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
         "square_z",
         scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1),
         world_axis=True)
-    shape_size = (0.25, 0.25, 1)
+    shape_size = (0.25, 0.25, 0.25)
     rev = cm.O(cmds.createNode("reverse"))
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-    ctrls = []
-    ctrl_shape = "octagon_z"
+    controls = []
+    ctrl_shape = "cube"
     for target in targets:
         ctrl_ = control.Control.createNode(target, "_ctrl", main_ctrl)
-        ctrls.append(ctrl_.name())
-        control_shape.apply_to_control(ctrl_, ctrl_shape, scale=shape_size, world_axis=True)
+        controls.append(ctrl_.name())
+        control_shape.apply_to_control(ctrl_, ctrl_shape, scale=shape_size)
         
         sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
-        control_shape.apply_to_control(sdk_ctrl, ctrl_shape, scale=shape_size, world_axis=True)
+        control_shape.apply_to_control(sdk_ctrl, ctrl_shape, scale=shape_size)
         if frames:
             retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
@@ -120,6 +117,8 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
 
     main_ctrl.editSDK.connectTo(rev.inputX)
 
+    pick_walk.set_pick_walk(controls, main_ctrl)
+    pick_walk.set_pick_walk_chain(controls)
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
@@ -132,7 +131,7 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
         targets[0],
         rig_module="eyebrow",
         module_name=module_name,
-        controls=ctrls,
+        controls=controls,
         parent_control=parent_control,
         target=[target.name() for target in targets],
         parent_target=parent_target,
