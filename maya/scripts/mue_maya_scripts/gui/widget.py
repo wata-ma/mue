@@ -31,7 +31,9 @@ class EnumRadioButtons(qt.QtWidgets.QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
 
         for member in enum_cls:
-            button = qt.QtWidgets.QRadioButton(member.name)
+            label = member.name.replace("POSITIVE_", "+ ").replace("NEGATIVE_", "- ")
+
+            button = qt.QtWidgets.QRadioButton(label)
             self.button_group.addButton(button, member.value)
             layout.addWidget(button)
 

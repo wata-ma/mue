@@ -7,6 +7,7 @@ class Tolerance:
     ROTATION = 1e-2
     AXIS_DOT = 1e-2
 
+
 class XYZ(Enum):
     X = 0
     Y = 1
@@ -16,10 +17,7 @@ class XYZ(Enum):
 class PrimaryAxis(Enum):
     POSITIVE_X = 0
     NEGATIVE_X = 1
-    POSITIVE_Y = 2
-    NEGATIVE_Y = 3
-    POSITIVE_Z = 4
-    NEGATIVE_Z = 5
+
 
 class SecondaryAxis(Enum):
     POSITIVE_Y = 0
@@ -47,10 +45,3 @@ class OverrideColor(Enum):
     LIGHT_BLUE = 18
     DARK_YELLOW = 25
     YELLOW_GREEN = 26
-
-
-class RGB(Enum):
-
-    BLUE = (0, 0, 1)
-
-    RED = (1, 0, 0)

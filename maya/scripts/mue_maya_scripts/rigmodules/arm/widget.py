@@ -3,10 +3,13 @@ try:
   from PySide6 import QtWidgets
 except ImportError:
   from PySide2 import QtWidgets
-from mue_maya_scripts.dependencies import cymel as cm
+
+from ...dependencies import cymel as cm
 
 from . import build as build_arm
 from ...gui import widget as gui_widget
+from ...constants import PrimaryAxis, SecondaryAxis
+
 
 class ArmWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -32,14 +35,14 @@ class ArmWidget(QtWidgets.QWidget):
 
         # Primary Axis Button
         self.primary_axis = gui_widget.EnumRadioButtons(
-            build_arm.PrimaryAxis,
-            build_arm.PrimaryAxis.POSITIVE_X,
+            PrimaryAxis,
+            PrimaryAxis.POSITIVE_X,
         )
         layout.addRow("Primary Axis", self.primary_axis)
 
         self.secondary_axis = gui_widget.EnumRadioButtons(
-            build_arm.SecondaryAxis,
-            build_arm.SecondaryAxis.POSITIVE_Y,
+            SecondaryAxis,
+            SecondaryAxis.POSITIVE_Y,
         )
         layout.addRow("Secondary Axis", self.secondary_axis)
 

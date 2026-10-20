@@ -9,6 +9,8 @@ from mue_maya_scripts.dependencies import cymel as cm
 from ...constants import XYZ
 from . import build as build_leg_rev_foot
 from ...gui import widget as gui_widget
+from ...constants import PrimaryAxis, SecondaryAxis
+
 
 class LegRevFootWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
@@ -45,14 +47,14 @@ class LegRevFootWidget(QtWidgets.QWidget):
         module_layout.addRow("Leg Parent Joint", self.target_root_parent_line_edit)
         
         self.primary_axis = gui_widget.EnumRadioButtons(
-            build_leg_rev_foot.PrimaryAxis,
-            build_leg_rev_foot.PrimaryAxis.POSITIVE_X,
+            PrimaryAxis,
+            PrimaryAxis.POSITIVE_X,
         )
         module_layout.addRow("Primary Axis", self.primary_axis)
 
         self.secondary_axis = gui_widget.EnumRadioButtons(
-            build_leg_rev_foot.SecondaryAxis,
-            build_leg_rev_foot.SecondaryAxis.POSITIVE_Y,
+            SecondaryAxis,
+            SecondaryAxis.POSITIVE_Y,
         )
         module_layout.addRow("Secondary Axis", self.secondary_axis)
 
