@@ -98,92 +98,98 @@ def main(
     #######################
     ctrl_jaw = control.Control.createNode(target_jaw, "_ctrl", ctrl_master)
 
-    x = transform.get_distance(target_jaw, target_jaw_tip)
-    yz = (pos_left - pos_right).length()
-    ctrl_jaw_scale = (1, yz, yz)
-    ctrl_jaw_offset = (x, 0, 0)
+    ctrl_jaw_scale = (0.25, 0.25, 0.25)
+    ctrl_jaw_offset = (10, 0, 0)
     control_shape.apply_to_control(
-        ctrl_jaw, "cuboid_tall", scale=ctrl_jaw_scale, offset=ctrl_jaw_offset)
-    cmds.addAttr(ctrl_jaw, ln="fixLip", at="double", keyable=True)
+        ctrl_jaw, "cube", scale=ctrl_jaw_scale, offset=ctrl_jaw_offset)
+    ctrl_jaw.addAttr(ln="fixLip", type="bool", keyable=True, defaultValue=0)
    
     #######################
     # main corner l, r
     #######################
+    main_ctrl_shape_scale=(0.25, 0.25, 0.25)
     # corner はup, low 共通で使うから先に作る
     target_corner_l = cm.O(cmds.createNode("transform"))
     target_corner_l.t.set(pos_left)
     ctrl_main_corner_l = control.Control.createNode(target_corner_l, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_l)
-    control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", world_axis=True)
+    control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", scale=main_ctrl_shape_scale, world_axis=True)
 
     target_corner_r = cm.O(cmds.createNode("transform"))
     target_corner_r.t.set(pos_right)
     ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_main_ctrl", ctrl_master)
     cmds.delete(target_corner_r)
     control_shape.apply_to_control(
-        ctrl_main_corner_r, "arrow_x_pos", world_axis=True, mirror_from_left=False)
+        ctrl_main_corner_r, "arrow_x_pos", scale=main_ctrl_shape_scale, world_axis=True)
 
     #######################
     # main top up, low
     #######################
-
     ctrl_main_up_top = control.Control.createNode(target_up_top, "_main_ctrl", ctrl_master)
-    control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", world_axis=True)
+    control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", scale=main_ctrl_shape_scale, world_axis=True)
 
     ctrl_main_bottom_top = control.Control.createNode(target_bottom_top, "_main_ctrl", ctrl_master)
-    control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", world_axis=True)
+    control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", scale=main_ctrl_shape_scale, world_axis=True)
     #######################
     # tweak up, low, l, r
     #######################
 
-    ctrl_up_top = create_control_tweak_top(target_up_top, ctrl_master)
-    ctrl_bottom_top = create_control_tweak_top(target_bottom_top, ctrl_master)
-    ctrls_up_l = create_controls_tweak_side(targets_up_l, ctrl_master)
-    ctrls_bottom_l = create_controls_tweak_side(targets_bottom_l, ctrl_master)
-    ctrls_up_r = create_controls_tweak_side(targets_up_r, ctrl_master)
-    ctrls_bottom_r = create_controls_tweak_side(targets_bottom_r, ctrl_master)
-    tweak_ctrl_size = (0.25, 0.25, 0.25)
-    tweak_ctrl_shape = "octagon_z"
-    for ctrl in [ctrl_up_top] + ctrls_up_l + ctrls_up_r:
-        control_shape.apply_to_control(
-            ctrl, tweak_ctrl_shape, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
-    for ctrl in [ctrl_bottom_top] + ctrls_bottom_l + ctrls_bottom_r:
-        control_shape.apply_to_control(
-            ctrl, tweak_ctrl_shape, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5), world_axis=True)
-    #######################
-    # Set initial weight jaw
-    #######################
-    ctrl_bottom_top.wtJaw.set(1)
+    ctrl_up_top = create_control_tweak_top(
+        target_up_top,
+        ctrl_master,
+        wt_jaw_def_value=0
+    )
+    ctrl_bottom_top = create_control_tweak_top(
+        target_bottom_top,
+        ctrl_master,
+        wt_jaw_def_value=1
+    )
+
     # (len(targets_up)+2) 端の分の +2
     # range(1, len(ctrls_up_l)+1) 最初が 0 になるから +1
-    jaw_weights_up = [i/(len(targets_up_l)+2) for i in range(1, len(ctrls_up_l)+1)]
+    jaw_weights_up = [i/(len(targets_up_l)+2) for i in range(1, len(targets_up_l)+1)]
     jaw_weights_bottom = [1 - wt for wt in jaw_weights_up]
 
+    corner_weights_up = [i/(len(targets_up_l)+1) for i in range(1, len(targets_up_l)+1)]
+    corner_weights_bottom = [1 - wt for wt in corner_weights_up]
+    corner_weights_bottom.reverse()
 
-    for ctrl_l, ctrl_r, wt in zip(ctrls_up_l, ctrls_up_r, jaw_weights_up):
-        ctrl_l.wtJaw.set(wt)
-        ctrl_r.wtJaw.set(wt)
+    ctrls_up_l = create_controls_tweak_side(
+        targets_up_l,
+        ctrl_master,
+        wt_jaw_def_values=jaw_weights_up,
+        wt_corner_def_values=corner_weights_up
+    )
 
-    for ctrl_l, ctrl_r, wt in zip(ctrls_bottom_l, ctrls_bottom_r, jaw_weights_bottom):
-        ctrl_l.wtJaw.set(wt)
-        ctrl_r.wtJaw.set(wt)
+    ctrls_bottom_l = create_controls_tweak_side(
+        targets_bottom_l,
+        ctrl_master,
+        wt_jaw_def_values=jaw_weights_bottom,
+        wt_corner_def_values=corner_weights_bottom
+    )
 
+    ctrls_up_r = create_controls_tweak_side(
+        targets_up_r,
+        ctrl_master,
+        wt_jaw_def_values=jaw_weights_up,
+        wt_corner_def_values=corner_weights_up
+    )
 
-    #######################
-    # Set initial weight jaw
-    #######################
-    jaw_weights_up = [i/(len(targets_up_l)+1) for i in range(1, len(ctrls_up_l)+1)]
-    jaw_weights_bottom = [1 - wt for wt in jaw_weights_up]
-    jaw_weights_bottom.reverse()
+    ctrls_bottom_r = create_controls_tweak_side(
+        targets_bottom_r,
+        ctrl_master,
+        wt_jaw_def_values=jaw_weights_bottom,
+        wt_corner_def_values=corner_weights_bottom
+    )
 
-    for ctrl_l, ctrl_r, wt in zip(ctrls_up_l, ctrls_up_r, jaw_weights_up):
-        ctrl_l.wtCorner.set(wt)
-        ctrl_r.wtCorner.set(wt)
-
-    for ctrl_l, ctrl_r, wt in zip(ctrls_bottom_l, ctrls_bottom_r, jaw_weights_bottom):
-        ctrl_l.wtCorner.set(wt)
-        ctrl_r.wtCorner.set(wt)
-
+    tweak_ctrl_size = (0.1, 0.1, 0.1)
+    tweak_ctrl_shape = "cube"
+    for ctrl in [ctrl_up_top] + ctrls_up_l + ctrls_up_r:
+        control_shape.apply_to_control(
+            ctrl, tweak_ctrl_shape, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5))
+    for ctrl in [ctrl_bottom_top] + ctrls_bottom_l + ctrls_bottom_r:
+        control_shape.apply_to_control(
+            ctrl, tweak_ctrl_shape, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5))
     #######################
     # sdk        
     #######################
@@ -487,24 +493,29 @@ def create_control_master():
     pass
 
 
-def create_control_tweak_top(target_top, ctrl_parent):
+def create_control_tweak_top(target_top, ctrl_parent, wt_jaw_def_value):
     
     ctrl = control.Control.createNode(target_top, "_ctrl", ctrl_parent)
-    ctrl.addAttr(ln="wtJaw", at="double", keyable=True)
+    ctrl.addAttr(ln="wtJaw", type="double", keyable=True, defaultValue=wt_jaw_def_value)
     return ctrl
 
 
-def create_controls_tweak_side(targets_side, ctrl_parent):
+def create_controls_tweak_side(
+    targets_side,
+    ctrl_parent,
+    wt_jaw_def_values: list,
+    wt_corner_def_values: list
+):
     """
     targets_side は_l, _r どちらか。
     TODO: 分かりにくい。どっちも含んでいるかどちらかだけか変数名で判断できない。
     """
     ctrls = []
-    for target in targets_side:
+    for target, wt_jaw_def_value, wt_corner_def_value in zip(targets_side, wt_jaw_def_values, wt_corner_def_values):
         ctrl = control.Control.createNode(target, "_ctrl", ctrl_parent)
         ctrls.append(ctrl)
-        ctrl.addAttr(ln="wtCorner", at="double", keyable=True)
-        ctrl.addAttr(ln="wtJaw", at="double", keyable=True)
+        ctrl.addAttr(ln="wtJaw", type="double", keyable=True, defaultValue=wt_jaw_def_value)
+        ctrl.addAttr(ln="wtCorner", type="double", keyable=True, defaultValue=wt_corner_def_value)
     return ctrls
 
 
