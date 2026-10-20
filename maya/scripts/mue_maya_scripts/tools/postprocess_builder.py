@@ -222,7 +222,8 @@ class _PositionWidget(qt.QtWidgets.QWidget):
         gui_widget.swap_side_lineedits(
             (
                 self.driver_node_line_edit,
-                self.target_parent_line_edit
+                self.parent_line_edit,
+                self.aux_joint_name_line_edit
             )
         )
 
@@ -344,7 +345,8 @@ class _ThreeAxisWidget(qt.QtWidgets.QWidget):
         gui_widget.swap_side_lineedits(
             (
                 self.driver_node_line_edit,
-                self.target_parent_line_edit
+                self.parent_line_edit,
+                self.aux_joint_name_line_edit
             )
         )
 
@@ -444,7 +446,8 @@ class _OneAxisWidget(qt.QtWidgets.QWidget):
         gui_widget.swap_side_lineedits(
             (
                 self.driver_node_line_edit,
-                self.target_parent_line_edit
+                self.parent_line_edit,
+                self.aux_joint_name_line_edit
             )
         )
 
