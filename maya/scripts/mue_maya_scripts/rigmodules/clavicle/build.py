@@ -22,12 +22,12 @@ def main(inf_root, inf_end, inf_parent):
         module_name = "clavicle"
     
     ctrl_root, ctrl_end = clavicle_controls.create(target_root, target_end, target_parent)
+    cmds.matchTransform(ctrl_end.offset, target_root, rotation=True)
+    cmds.makeIdentity(ctrl_end.offset, apply=True)
     pick_walk.set_pick_walk_chain([ctrl_root, ctrl_end])
     root_shape_name = "ik_effector"
     end_shape_name = "cuboid_flat"
     clavicle_controls.apply_curves(ctrl_root, ctrl_end, root_shape_name, end_shape_name)
-    cmds.matchTransform(ctrl_end.offset, target_root, rotation=True)
-    cmds.makeIdentity(ctrl_end.offset, apply=True)
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     aim.build(ctrl_root, ctrl_end, target_root, target_parent, ctrl_end.twist)
     ctrl_root.sx.connectTo(target_root.sx)
