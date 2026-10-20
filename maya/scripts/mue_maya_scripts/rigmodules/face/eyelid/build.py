@@ -20,10 +20,7 @@ def main(
     # TODO: (fix) frames=(0) だとエラー
     # TODO: sdk control 色
     # TODO: (fix): main_ctrl 見づらい。
-    
-    target_eyeball = cm.O(cmds.createNode("joint"))
-    pos = get_center_position(infs)
-    target_eyeball.t.set(pos)
+
     targets = rig_skeleton.prepare_rig_joints(infs)
     target_parent = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if naming.is_left(targets[0].name()):
@@ -37,10 +34,14 @@ def main(
     root_rig = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, root_rig)
     # main control
+    target_eyeball = cm.O(cmds.createNode("joint", name=module_name + "_main"))
+    pos = get_center_position(infs)
+    target_eyeball.t.set(pos)
+    
     main_ctrl = control.Control.createNode(target_eyeball, "_ctrl", target_parent)
     radius = transform.get_distance(target_eyeball, targets[0])
     control_shape.apply_to_control(
-        main_ctrl, "square_z", scale=(radius * 1.5, radius * 1.5, 1), offset=(0, 0, 1), world_axis=True)
+        main_ctrl, "square_z", scale=(radius * 1.5, radius * 1.5, 1))
     cmds.delete(target_eyeball)
     main_ctrl.addAttr(
         longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
@@ -55,19 +56,19 @@ def main(
 
     # tweak controls
     rev = cm.O(cmds.createNode("reverse"))
-    shape_size = (0.25, 0.25, 1)
+    shape_size = (0.25, 0.25, 0.25)
     all_tweak_ctrls = []
     all_tweak_ctrls.append(main_ctrl.name())
-    tweak_ctrl_shape = "octagon_z"
+    tweak_ctrl_shape = "cube"
     for target in targets:
         ctrl_ = control.Control.createNode(target, "_ctrl", main_ctrl)
         control_shape.apply_to_control(
-            ctrl_, tweak_ctrl_shape, scale=shape_size, world_axis=True)
+            ctrl_, tweak_ctrl_shape, scale=shape_size)
         all_tweak_ctrls.append(ctrl_.name())
 
         sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
         control_shape.apply_to_control(
-            sdk_ctrl, tweak_ctrl_shape, scale=shape_size, world_axis=True)
+            sdk_ctrl, tweak_ctrl_shape, scale=shape_size)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
         ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, target_parent)
 
