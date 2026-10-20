@@ -2,7 +2,9 @@ import maya.cmds as cmds
 
 from mue_maya_scripts.dependencies import cymel as cm
 
+from ..rigutils.sdk import mirror
 from ..gui import maya_window, qt
+from ..gui import widget as gui_widget
 from ..rigutils.sdk import main as sdk
 
 
@@ -16,7 +18,7 @@ class _MainWindow(qt.QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(_MainWindow, self).__init__(parent, *args, **kwargs)
         self.setWindowTitle("MUE Postprocess Editor")
-        self.resize(800, 100)
+        self.resize(800, 800)
 
         main_tabs = qt.QtWidgets.QTabWidget()
         self.setCentralWidget(main_tabs)
@@ -44,6 +46,13 @@ class _MainWidget(qt.QtWidgets.QWidget):
                         
         self.key_btn = qt.QtWidgets.QPushButton("Key")
         btn_layout.addWidget(self.key_btn)
+
+        self.behavior_checkbox = qt.QtWidgets.QCheckBox("Behavior")
+        self.behavior_checkbox.setChecked(True)
+        btn_layout.addWidget(self.behavior_checkbox)
+
+        self.mirror_btn = qt.QtWidgets.QPushButton("Mirror SDK")
+        btn_layout.addWidget(self.mirror_btn)
         ###################################################################
         # driven
         ###################################################################
@@ -64,6 +73,15 @@ class _MainWidget(qt.QtWidgets.QWidget):
         driven_node_widget.setFixedWidth(300)
         # driven attribute layout
         driven_attr_widget = _DrivenAttributeWidget()
+
+        self.mirror_btn.clicked.connect(
+            gui_widget.UndoCallback(
+                lambda: mirror.mirror_driven_sdk(
+                driven_node_widget.driven_node(),
+                behavior=self.behavior_checkbox.isChecked()
+                )
+            )
+        )
         #----------------------------------------------------------------------
         # driver
         #----------------------------------------------------------------------
