@@ -100,7 +100,6 @@ def main(fingers_root_inf, inf_parent):
             sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
     
     finger_controls_root_ls = [ctrl[0] for ctrl in finger_controls_ls]
-    print(finger_controls_root_ls)
     pick_walk.set_pick_walk(finger_controls_root_ls)
     if naming.is_left(fingers_root_inf[0].name()):
         module_name = "left_hand"
