@@ -9,7 +9,7 @@ from .... import control_shape
 from ....rigutils import  transform, hierarchy, rig_skeleton, naming
 from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
-
+from ....riggimmicks import pick_walk
 
 RIG_MODULE = "eyelid"
 
@@ -57,14 +57,13 @@ def main(
     # tweak controls
     rev = cm.O(cmds.createNode("reverse"))
     shape_size = (0.25, 0.25, 0.25)
-    all_tweak_ctrls = []
-    all_tweak_ctrls.append(main_ctrl.name())
+    all_tweak_controls = []
     tweak_ctrl_shape = "cube"
     for target in targets:
         ctrl_ = control.Control.createNode(target, "_ctrl", main_ctrl)
         control_shape.apply_to_control(
             ctrl_, tweak_ctrl_shape, scale=shape_size)
-        all_tweak_ctrls.append(ctrl_.name())
+        all_tweak_controls.append(ctrl_.name())
 
         sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
         control_shape.apply_to_control(
@@ -85,7 +84,8 @@ def main(
         sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, s=True)
         sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, s=True)
         rev.outputX.connectTo(ctrl_.visibility)
-
+    pick_walk.set_pick_walk(all_tweak_controls, main_ctrl)
+    #pick_walk.set_pick_walk_chain(all_tweak_controls)
     main_ctrl.editSDK.connectTo(rev.inputX)
 
     # -------------------------------------------------------------------------
@@ -104,7 +104,7 @@ def main(
         module_target,
         rig_module=RIG_MODULE,
         module_name=module_name,
-        controls=all_tweak_ctrls,
+        controls=[main_ctrl.name()] + all_tweak_controls,
         parent_control=parent_control,
         target=[target.name() for target in targets],
         parent_target=target_parent,

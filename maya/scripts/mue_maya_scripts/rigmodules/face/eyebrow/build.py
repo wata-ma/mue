@@ -118,7 +118,6 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
     main_ctrl.editSDK.connectTo(rev.inputX)
 
     pick_walk.set_pick_walk(controls, main_ctrl)
-    pick_walk.set_pick_walk_chain(controls)
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
