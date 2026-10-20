@@ -29,8 +29,8 @@ def main(
     bottom_inf_top,
     bottom_infs_left,
     inf_jaw,
-    target_jaw_tip,
-    inf_parent):
+    inf_parent
+):
     """
     End control is a jaw control.
     TODO:(refac) 下の図は環境によって見え方が変わる

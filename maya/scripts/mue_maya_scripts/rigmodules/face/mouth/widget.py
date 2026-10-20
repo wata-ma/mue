@@ -39,14 +39,9 @@ class MouthWidget(QtWidgets.QWidget):
         self.target_jaw_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow("Jaw Joint", self.target_jaw_line_edit)
 
-        self.target_jaw_tip_line_edit = QtWidgets.QLineEdit()
-        module_layout.addRow("Jaw Tip Joint", self.target_jaw_tip_line_edit)
-
         # Parent Control
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow("Lip Parent Control", self.targets_parent_line_edit)
-
-
 
         gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked)
 
@@ -64,8 +59,7 @@ class MouthWidget(QtWidgets.QWidget):
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
         self.target_jaw_line_edit.setText(selection[0])
-        self.target_jaw_tip_line_edit.setText(selection[1])
-        self.targets_parent_line_edit.setText(selection[2])
+        self.targets_parent_line_edit.setText(selection[1])
 
 
     def on_build_clicked(self):
@@ -89,10 +83,6 @@ class MouthWidget(QtWidgets.QWidget):
         text_target_jaw = self.target_jaw_line_edit.text()
         target_jaw = cm.nt.Joint(text_target_jaw)
 
-        
-        text_target_jaw_tip = self.target_jaw_tip_line_edit.text()
-        target_jaw_tip = cm.O(text_target_jaw_tip)
-
         text_targets_parent = self.targets_parent_line_edit.text()
         targets_parent = cm.O(text_targets_parent)
         
@@ -102,6 +92,5 @@ class MouthWidget(QtWidgets.QWidget):
            target_bottom_top,
            targets_bottom_left,
            target_jaw,
-           target_jaw_tip,
            targets_parent
-           )
+        )
