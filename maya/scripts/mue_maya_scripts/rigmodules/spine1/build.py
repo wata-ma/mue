@@ -6,6 +6,7 @@ from . import controls as mue_spine1_ctrls
 from . import settings as spine_settings
 from .. import utils as rig_module_utils
 from ... import control as mue_ctrl
+from ...validator import influence_skeleton as inf_sk_validator
 from ...rigutils import joint_chain, hierarchy, rig_skeleton
 from ...rigutils import naming as mue_naming
 from ...riggimmicks import constraint, stretchSplineIk, pick_walk
@@ -13,7 +14,8 @@ from ...riggimmicks import target as mue_target
 
 
 def main(infs, inf_parent):
-    rig_skeleton.validate_root_built(infs[0])
+    inf_root = rig_skeleton.validate_root_built(infs[0])
+    inf_sk_validator.validate_ssc(infs, inf_root)
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
@@ -24,7 +26,6 @@ def main(infs, inf_parent):
     else:
         module_name = "spine"
 
-    
     ik_joint_chain = joint_chain.duplicate(targets, "_ik")
     root_ik_jnt = ik_joint_chain[0]
     end_ik_jnt = ik_joint_chain[-1]
@@ -62,8 +63,7 @@ def main(infs, inf_parent):
         ik.rotateX.connectTo(ctrl_fk.dst.rotateX)
         ik.rotateY.connectTo(ctrl_fk.dst.rotateY)
         ik.rotateZ.connectTo(ctrl_fk.dst.rotateZ)
-        
-    
+
     # ------------------------------------------------------------------
     # Setup fk
     # ------------------------------------------------------------------

@@ -6,6 +6,7 @@ from . import controls as legfoot_controls
 from . import settings as legfoot_settings
 from .. import utils as rig_module_utils
 from ... import control
+from ...validator import influence_skeleton as inf_sk_validator
 from ...validator import leg_foot as leg_foot_validator
 from ...constants import PrimaryAxis, SecondaryAxis
 from ...rigutils import naming, joint_chain, hierarchy, rig_skeleton
@@ -27,7 +28,8 @@ def main(
     """
     infs はroot, mid, end, ball
     """
-    rig_skeleton.validate_root_built(infs[0])
+    inf_root = rig_skeleton.validate_root_built(infs[0])
+    inf_sk_validator.validate_ssc(infs, inf_root)
     leg_foot_validator.validate(infs, reverse_foot=False)
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)

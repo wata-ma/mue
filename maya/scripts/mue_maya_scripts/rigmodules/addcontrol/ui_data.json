@@ -1,7 +1,7 @@
 {
-    "module_name": "lowerBody",
-    "target": "lowerBody",
-    "parent_target": "hips",
+    "module_name": "hips",
+    "target": "hips",
+    "parent_target": "root",
     "curve_name": 7,
     "curve_size": [
         20.0,

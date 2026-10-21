@@ -6,6 +6,7 @@ from .. import settings as face_settings
 from ... import utils as rig_module_utils
 from .... import control
 from .... import control_shape
+from ....validator import influence_skeleton as inf_sk_validator
 from ....rigutils import  transform, hierarchy, rig_skeleton, naming
 from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
@@ -17,10 +18,8 @@ def main(
     infs,
     parent_inf
 ):
-    # TODO: (fix) frames=(0) だとエラー
-    # TODO: sdk control 色
-    rig_skeleton.validate_root_built(infs[0])
-
+    inf_root = rig_skeleton.validate_root_built(infs[0])
+    inf_sk_validator.validate_ssc(infs, inf_root)
     targets = rig_skeleton.prepare_rig_joints(infs)
     target_parent = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if naming.is_left(targets[0].name()):

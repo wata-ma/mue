@@ -5,12 +5,14 @@ from ...dependencies import cymel as cm
 from . import settings as clavicle_settings
 from . import controls as clavicle_controls
 from .. import utils as rig_module_utils
+from ...validator import influence_skeleton as inf_sk_validator
 from ...rigutils import hierarchy, rig_skeleton, naming
 from ...riggimmicks import aim, pick_walk
 
 
 def main(inf_root, inf_end, inf_parent):
-    rig_skeleton.validate_root_built(inf_root)
+    inf_root_ = rig_skeleton.validate_root_built(inf_root)
+    inf_sk_validator.validate_ssc([inf_root], inf_root_)
     target_root = rig_skeleton.prepare_rig_joint(inf_root)
     target_end = rig_skeleton.get_or_create_rig_joint(inf_end)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)

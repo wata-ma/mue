@@ -15,7 +15,7 @@ def validate_root_built(inf_target):
         rig_joint = _get_rig_joint(current)
 
         if rig_joint and _is_root_rig_joint(rig_joint):
-            return
+            return current.name()
 
         current = _get_parent(current)
 

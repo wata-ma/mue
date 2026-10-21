@@ -6,6 +6,7 @@ from . import controls as hand_controls
 from . import settings as hand_settings
 from .. import utils as rig_module_utils
 from ...import control_shape
+from ...validator import influence_skeleton as inf_sk_validator
 from ...rigutils import hierarchy, rig_skeleton, naming, transform
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
@@ -14,7 +15,7 @@ from ...riggimmicks import fkSDKChain, pick_walk
 
 
 def main(fingers_root_inf, inf_parent):
-    rig_skeleton.validate_root_built(fingers_root_inf[0])
+    inf_root = rig_skeleton.validate_root_built(fingers_root_inf[0])
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
     sdk_driver_ctrl = hand_controls.create_sdk_driver_control(fingers_root_inf[0], target_parent)
@@ -70,6 +71,7 @@ def main(fingers_root_inf, inf_parent):
             type="joint"
         )[::-1]
         finger_chain_inf_ = [finger_root_inf.name()] + descendents
+        inf_sk_validator.validate_ssc(finger_chain_inf_, inf_root)
         finger_chain_rig_ = rig_skeleton.prepare_rig_joints(finger_chain_inf_)
         finger_chain_rig = [cm.nt.Joint(target) for target in finger_chain_rig_]
         finger_chains_ls.append(finger_chain_rig)

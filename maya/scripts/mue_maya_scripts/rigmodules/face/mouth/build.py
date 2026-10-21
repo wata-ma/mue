@@ -10,6 +10,7 @@ from .. import settings as face_settings
 from ... import utils as rig_module_utils
 from .... import control
 from .... import control_shape
+from ....validator import influence_skeleton as inf_sk_validator
 from ....rigutils import hierarchy, rig_skeleton, naming
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
@@ -27,9 +28,13 @@ def main(
     inf_jaw,
     inf_parent
 ):
-    rig_skeleton.validate_root_built(up_inf_top)
+    infs_root = rig_skeleton.validate_root_built(up_inf_top)
     up_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in up_infs_left]
     bottom_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in bottom_infs_left]
+    inf_sk_validator.validate_ssc(
+        [up_inf_top, bottom_inf_top, inf_jaw] + up_infs_left + bottom_infs_left + up_infs_right + bottom_infs_right,
+        infs_root
+    )
     target_up_top = rig_skeleton.prepare_rig_joint(up_inf_top)
     targets_up_l = rig_skeleton.prepare_rig_joints(up_infs_left)
     target_bottom_top = rig_skeleton.prepare_rig_joint(bottom_inf_top)

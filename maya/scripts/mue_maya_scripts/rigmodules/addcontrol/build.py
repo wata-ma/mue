@@ -9,7 +9,7 @@ from ... import control as mue_ctrl
 from ... import control_shape as ctrl_shape
 from ...rigutils import hierarchy, rig_skeleton
 from ...rigutils import naming as mue_naming
-
+from ...validator import influence_skeleton as inf_sk_validator
 
 def attr_out_scale_mat_target_parent(parent_target) -> cm.Plug:
     compose_scale_mat = cm.O(cmds.createNode("composeMatrix", name=parent_target.name() + "_composeScaleMatrix_cm"))
@@ -25,7 +25,8 @@ def main(
     shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE
 ):
 
-    rig_skeleton.validate_root_built(inf)
+    inf_root = rig_skeleton.validate_root_built(inf)
+    inf_sk_validator.validate_ssc([inf], inf_root)
     target = rig_skeleton.prepare_rig_joint(inf)    
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 

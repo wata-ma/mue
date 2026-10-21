@@ -5,8 +5,9 @@ from mue_maya_scripts.dependencies import cymel as cm
 from . import controls as legrevfoot_controls
 from . import settings as legrevfoot_settings
 from .. import utils as rig_module_utils
-from ...constants import XYZ, PrimaryAxis, SecondaryAxis
+from ...validator import influence_skeleton as inf_sk_validator
 from ...validator import leg_foot as leg_foot_validator
+from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...rigutils import naming, joint_chain, hierarchy, matrix, rig_skeleton
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
@@ -24,7 +25,8 @@ def main(
     """
     targets はroot, mid, end, ball
     """
-    rig_skeleton.validate_root_built(infs[0])
+    inf_root = rig_skeleton.validate_root_built(infs[0])
+    inf_sk_validator.validate_ssc(infs, inf_root)
     leg_foot_validator.validate(infs, reverse_foot=True)
     targets = rig_skeleton.prepare_rig_joints(infs)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)

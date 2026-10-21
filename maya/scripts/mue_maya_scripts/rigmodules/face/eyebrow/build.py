@@ -5,16 +5,16 @@ from mue_maya_scripts.dependencies import cymel as cm
 from .. import settings as face_settings
 from ... import utils as rig_module_utils
 from .... import control, control_shape
+from ....validator import influence_skeleton as inf_sk_validator
 from ....rigutils import naming,hierarchy, rig_skeleton
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 from ....riggimmicks import pick_walk
 
 
-def main(infs, parent_inf, frames=None, driver_attrs=None):
-    # TODO: (fix) frames=(0) だとエラー
-    # TODO: (feat) editSDK=True の時のvisibilityの切り替え。
-    rig_skeleton.validate_root_built(infs[0])
+def main(infs, parent_inf):
+    inf_root = rig_skeleton.validate_root_built(infs[0])
+    inf_sk_validator.validate_ssc(infs, inf_root)
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if naming.is_left(targets[0].name()):
@@ -95,8 +95,6 @@ def main(infs, parent_inf, frames=None, driver_attrs=None):
         
         sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
         control_shape.apply_to_control(sdk_ctrl, ctrl_shape, scale=shape_size)
-        if frames:
-            retarget_parent_constraint(target, sdk_ctrl, frames)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
         ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, parent_target)
         sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, driver_type, t=True)

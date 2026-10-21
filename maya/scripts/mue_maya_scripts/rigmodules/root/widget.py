@@ -16,7 +16,7 @@ class RootWidget(QtWidgets.QWidget):
         form_layout = QtWidgets.QFormLayout()
         self.target_root_line_edit = QtWidgets.QLineEdit()
         self.target_root_line_edit.setReadOnly(True)
-        form_layout.addRow("Root Transform", self.target_root_line_edit)
+        form_layout.addRow("Root Joint", self.target_root_line_edit)
 
         gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
 
@@ -26,5 +26,5 @@ class RootWidget(QtWidgets.QWidget):
 
     def on_build_clicked(self):
         text_root = self.target_root_line_edit.text()
-        target = cm.nt.Transform(text_root)
+        target = cm.nt.Joint(text_root)
         build_root.main(target)

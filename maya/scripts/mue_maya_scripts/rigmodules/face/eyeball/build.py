@@ -3,6 +3,7 @@ from ....dependencies import cymel as cm
 from . import control as eyeball_control
 from .. import settings as eyeball_settings
 from ... import utils as rig_module_utils
+from ....validator import influence_skeleton as inf_sk_validator
 from ....constants import XYZ
 from ....rigutils import hierarchy, rig_skeleton, naming
 from ....riggimmicks import aim, pick_walk
@@ -16,7 +17,8 @@ def main(
     aim_axis: XYZ,
     aim_axis_is_negative: bool
 ):
-    rig_skeleton.validate_root_built(inf_eyeball)
+    inf_root = rig_skeleton.validate_root_built(inf_eyeball)
+    inf_sk_validator.validate_ssc([inf_eyeball], inf_root)
     target_root = rig_skeleton.prepare_rig_joint(inf_eyeball)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     

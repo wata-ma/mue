@@ -6,9 +6,15 @@ MUEは、既存のインフルエンススケルトンを基にリグスケル�
 
 ## Common Requirements
 
-### インフルエンスのコネクション
+### インフルエンス
 
 インフルエンススケルトンのTranslate / Rotate / Scaleには、他ノードからの入力を接続しないでください。
+
+Control Rig Moduleを適用するジョイントは、`Segment Scale Compensate` をOnにしてください。
+
+ただし、Skeleton Rootの直下にあるJointはOffにしてください。
+
+Control Rig Moduleを適用しないJointには、上記の条件を除き、SSCの制限はありません。
 
 ### Joint Naming
 
@@ -55,9 +61,7 @@ Jointの向きは、`Rotate` ではなく `Joint Orient` で設定してくだ�
 
 ## Skeleton Root
 
-Skeleton RootがJointの場合は、その直下にあるJointの `Segment Scale Compensate` をOffにしてください。
-
-Skeleton RootがTransformの場合、この制限はありません。
+Skeleton Rootはジョイントである必要があります。
 
 ## Arm / LegFoot / LegRevFoot
 

@@ -12,6 +12,7 @@ from ...constants import PrimaryAxis, SecondaryAxis
 from ...rigutils import hierarchy, joint_chain, rig_skeleton
 from ...rigutils import naming as mue_naming
 from ...validator import arm as arm_validator
+from ...validator import influence_skeleton as inf_sk_validator
 from ...riggimmicks import (
         fkChain,
         constraint,
@@ -27,7 +28,8 @@ def main(
     primary_axis,
     secondary_axis,
 ):
-    rig_skeleton.validate_root_built(infs[0])
+    inf_root = rig_skeleton.validate_root_built(infs[0])
+    inf_sk_validator.validate_ssc(infs, inf_root)
     arm_validator.validate(infs)
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)

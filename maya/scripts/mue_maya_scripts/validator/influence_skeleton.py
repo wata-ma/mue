@@ -8,8 +8,6 @@ from .. import utils
 
 def validate(root_inf: str):
     inf_skeleton: list = cmds.ls(root_inf, dagObjects=True, type="joint")
-    if cmds.nodeType(root_inf) == "transform":
-        inf_skeleton.insert(0, root_inf)
     errors = []
     for inf in inf_skeleton:
         if not transform.is_identity_scale(inf):
@@ -27,5 +25,43 @@ def validate(root_inf: str):
     if errors:
         raise ValueError(
             "Influence Skeleton contains non-identity rotate or scale:\n"
+            + "\n".join(errors)
+        )
+
+
+def validate_ssc(infs, inf_root):
+    root = cmds.ls(str(inf_root), long=True)[0]
+
+    errors = []
+
+    for inf in infs:
+        joint = cmds.ls(str(inf), long=True)[0]
+
+        if cmds.nodeType(joint) != "joint":
+            continue
+
+        if joint == root:
+            continue
+
+        parent = cmds.listRelatives(
+            joint,
+            parent=True,
+            fullPath=True,
+        ) or []
+
+        expected = not (parent and parent[0] == root)
+        actual = bool(
+            cmds.getAttr(f"{joint}.segmentScaleCompensate")
+        )
+
+        if actual != expected:
+            errors.append(
+                f"{joint}: Segment Scale Compensate "
+                f"must be {'On' if expected else 'Off'}."
+            )
+
+    if errors:
+        raise ValueError(
+            "Invalid Segment Scale Compensate:\n"
             + "\n".join(errors)
         )
