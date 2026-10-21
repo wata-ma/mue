@@ -56,6 +56,7 @@ def main(
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
+    cmds.matchTransform(setup_grp, inf_parent)
     root_rig = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, root_rig)
     ############################################################
@@ -96,51 +97,73 @@ def main(
     
 
     ctrl_root_mat_scale_inv_ = ctrl_root_mat_scale_inv(ctrl_mouth_root)
-    #######################
+    #----------------------
     # jaw
-    #######################
+    #----------------------
     ctrl_jaw = control.Control.createNode(target_jaw, "_ctrl", ctrl_mouth_root)
 
     ctrl_jaw_scale = (0.25, 0.25, 0.25)
-    ctrl_jaw_offset = (10, 0, 0)
+    ctrl_jaw_offset = (0, -10, 10)
     control_shape.apply_to_control(
-        ctrl_jaw, "cube", scale=ctrl_jaw_scale, offset=ctrl_jaw_offset)
+        ctrl_jaw,
+        "cube",
+        scale=ctrl_jaw_scale,
+        offset=world_offset_to_local(ctrl_jaw, ctrl_jaw_offset))
     ctrl_jaw.addAttr(ln="fixLip", type="bool", keyable=True, defaultValue=0)
    
-    #######################
+    #----------------------
     # main corner l, r
-    #######################
+    #----------------------
     main_ctrl_shape_scale=(0.25, 0.25, 0.25)
     # corner はup, low 共通で使うから先に作る
     target_corner_l = cm.O(cmds.createNode("transform"))
     target_corner_l.t.set(pos_left)
     ctrl_main_corner_l = control.Control.createNode(target_corner_l, "_main_ctrl", ctrl_mouth_root)
     cmds.delete(target_corner_l)
-    control_shape.apply_to_control(ctrl_main_corner_l, "arrow_x_neg", scale=main_ctrl_shape_scale, world_axis=True)
+    control_shape.apply_to_control(
+        ctrl_main_corner_l,
+        "arrow_x_neg",
+        scale=main_ctrl_shape_scale,
+        offset=world_offset_to_local(ctrl_main_corner_l, (0.5, 0, 0.5)),
+        world_axis=True)
 
     target_corner_r = cm.O(cmds.createNode("transform"))
     target_corner_r.t.set(pos_right)
     ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_main_ctrl", ctrl_mouth_root)
     cmds.delete(target_corner_r)
     control_shape.apply_to_control(
-        ctrl_main_corner_r, "arrow_x_pos", scale=main_ctrl_shape_scale, world_axis=True)
+        ctrl_main_corner_r,
+        "arrow_x_pos",
+        offset=world_offset_to_local(ctrl_main_corner_r, (-0.5, 0, 0.5)),
+        scale=main_ctrl_shape_scale,
+        world_axis=True)
 
-    #######################
+    #----------------------
     # main top up, low
-    #######################
+    #----------------------
     ctrl_main_up_top = control.Control.createNode(target_up_top, "_main_ctrl", ctrl_mouth_root)
-    control_shape.apply_to_control(ctrl_main_up_top, "arrow_y_neg", scale=main_ctrl_shape_scale, world_axis=True)
+    control_shape.apply_to_control(
+        ctrl_main_up_top,
+        "arrow_y_neg",
+        offset=world_offset_to_local(ctrl_main_up_top, (0, 0.5, 0.5)),
+        scale=main_ctrl_shape_scale,
+        world_axis=True)
 
     ctrl_main_bottom_top = control.Control.createNode(target_bottom_top, "_main_ctrl", ctrl_mouth_root)
-    control_shape.apply_to_control(ctrl_main_bottom_top, "arrow_y_pos", scale=main_ctrl_shape_scale, world_axis=True)
+    control_shape.apply_to_control(
+        ctrl_main_bottom_top,
+        "arrow_y_pos",
+        offset=world_offset_to_local(ctrl_main_bottom_top, (0, -0.5, 0.5)),
+        scale=main_ctrl_shape_scale,
+        world_axis=True)
 
     pick_walk.set_pick_walk(
         nodes=[ctrl_jaw,ctrl_main_corner_l,ctrl_main_corner_r,ctrl_main_up_top,ctrl_main_bottom_top],
         parent=ctrl_mouth_root
     )
-    #######################
+    #----------------------
     # tweak up, low, l, r
-    #######################
+    #----------------------
 
     ctrl_up_top = create_control_tweak_top(
         target_up_top,
@@ -196,10 +219,18 @@ def main(
     tweak_ctrl_shape = "cube"
     for ctrl in [ctrl_up_top] + ctrls_up_l + ctrls_up_r:
         control_shape.apply_to_control(
-            ctrl, tweak_ctrl_shape, scale=tweak_ctrl_size, offset=(0, 0.5, 0.5))
+            ctrl,
+            tweak_ctrl_shape,
+            scale=tweak_ctrl_size,
+            offset=world_offset_to_local(ctrl, (0, 0.5, 0.5))
+        )
     for ctrl in [ctrl_bottom_top] + ctrls_bottom_l + ctrls_bottom_r:
         control_shape.apply_to_control(
-            ctrl, tweak_ctrl_shape, scale=tweak_ctrl_size, offset=(0, -0.5, 0.5))
+            ctrl,
+            tweak_ctrl_shape,
+            scale=tweak_ctrl_size,
+            offset=world_offset_to_local(ctrl, (0, -0.5, 0.5))
+        )
     #######################
     # sdk        
     #######################
@@ -473,6 +504,13 @@ def main(
         return
     rig_module_utils.update_child_rig_parent_controls(child_targets, ctrl_jaw.name())
 
+
+def world_offset_to_local(ctrl, offset):
+    matrix = om.MMatrix(ctrl.worldInverseMatrix.get())
+    vec = om.MVector(*offset) * matrix
+    return tuple(vec)
+
+
 def constrain_S(ctrl, target, target_parent):
     md = cm.O(cmds.createNode("multiplyDivide"))
     target_parent.scale.connectTo(md.input1)
@@ -481,11 +519,6 @@ def constrain_S(ctrl, target, target_parent):
     md.oy.connectTo(target.sy)
     md.oz.connectTo(target.sz)
     cmds.addAttr(md, ln='MUE_Gimmick_fkChain', at='message', hidden=True)
-
-
-# TODO: editSDK で可視性制御
-def visibility_edit_sdk():
-    pass
 
 
 def ctrl_root_mat_scale_inv(ctrl_root):
@@ -497,10 +530,6 @@ def ctrl_root_mat_scale_inv(ctrl_root):
     inv_scale_mat = cm.O(cmds.createNode("inverseMatrix", name=inv_scale_mat_name))
     compose_scale_mat.outputMatrix.connectTo(inv_scale_mat.inputMatrix)
     return inv_scale_mat
-
-
-def create_control_root():
-    pass
 
 
 def create_control_tweak_top(target_top, ctrl_parent, wt_jaw_def_value):
@@ -783,8 +812,6 @@ def constrain_target_R(ctrl, ctrl_root, target, parent_scale_mat_inv):
     cmds.addAttr(dm, ln='MUE_Module_Mouth', at='message', hidden=True)
 
 
-
-
 def constrain_targets_R(controls, ctrl_root, targets, parent_scale_mat_inv):
     for ctrl, target in zip(controls, targets):
         constrain_target_R(ctrl, ctrl_root, target, parent_scale_mat_inv)
@@ -813,96 +840,11 @@ def copy_weight_values_from_l_to_r(ctrls_tweak_l, naming):
         ctrl_r.wtJaw.set(ctrl_l.wtJaw.get())
         ctrl_r.wtCorner.set(ctrl_l.wtCorner.get())
 
+
 def set_weight_jaw_complement_value_to_bottom(ctrls_tweak_up):
     for ctrl_up in ctrls_tweak_up:
         ctrl_bottom = cm.O(ctrl_up.name().replace("_up", "_bottom"))
         ctrl_bottom.wtJaw.set(1 - ctrl_up.wtJaw.get())
-        
-def export_attr_weight_values():
-    # delete_rig 時に保存したい
-    pass
-
-
-def import_attr_weight_values():
-    pass
-
-
-def delete_rig(ctrl_root, ctrls_sdk_all):
-    for dm in cmds.ls(type=("decomposeMatrix", "multiplyDivide")):
-        try:
-            cmds.addAttr(dm + ".MUE_Module_Mouth", query=True)
-            cm.O(dm).delete()
-        except:
-            pass
-    for ctrl_sdk in ctrls_sdk_all:
-        ctrl_sdk.offset.delete()
-
-    ctrl_root.offset.delete()
-
-
-@dataclass
-class Settings:
-
-    # メンバ変数にリグデータを持たせるのは、
-    # インスタンス化するたびに引数を入れなきゃいけない。
-    # build rig, export 2回も同じ入力作業をしなきゃならない。
-    # build_data で値をアトリビュートにセットしたら、
-    # その後はいつでもインスタンス化して get_data できる。
-
-    rig_module: str = "rigModule"
-    module_name: str = "moduleName"
-    controls: str = "control"
-    parent_control: str = "parentControl"
-    target: str = "target"
-    parent_target: str = "parentTarget"
-    end_control: str = "endControl"
-    control_shape_name: str = "controlShapeName"
-        
-
-    def build_data(
-        self,
-        target,
-        
-        rig_module,
-        module_name,
-        controls: list,
-        parent_control,
-        targets: list,
-        parent_target,
-        end_control,
-        control_shape_name):
-        
-        controls =  ",".join(controls)
-        targets = ",".join(targets)
-        
-        arg_values = list(locals().values())[2:]
-        for field, arg_value in zip(fields(self), arg_values):
-            long_name = getattr(self, field.name)
-            target.addAttr(long_name, type="string")
-            target.plug(long_name).set(arg_value)
-
-
-    def get_control_shape_name(self, target):
-        return target.plug(self.control_shape_name).get()
-    
-    
-    def get_parent_control(self, parent_target):
-        return parent_target.plug(self.end_control).get()
-
-    
-    def get_control(self, target) -> str:
-        return target.plug(self.controls).get()
-    
-    
-    def get_data(self, target):
-        data = {}
-        for field in fields(self):
-            long_name = getattr(self, field.name)
-            value = target.plug(long_name).get()
-            if "," in value:
-                value = value.split(",")
-            data[long_name] = value
-        return data
 
 
 def calc_root_ctrl_pos(pos_main_l, pos_main_r):

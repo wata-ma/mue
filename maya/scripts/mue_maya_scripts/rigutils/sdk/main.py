@@ -113,7 +113,7 @@ def _initialize_sdk_vector_driven(
         driven_attr)
     if scale_driven:
         set_key_value(sdk_node, 0, key_t=0, key_value=(1, 1, 1))
-        set_key_value(sdk_node, 0, key_t=1, key_value=(1, 1, 1))
+        set_key_value(sdk_node, 1, key_t=1, key_value=(1, 1, 1))
 
     driver_attr.connectTo(sdk_node.inputT)
     _connect_to_aux(sdk_node, driven_node, driven_s=scale_driven, driven_t=translate_driven)
