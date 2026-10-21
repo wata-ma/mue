@@ -1,8 +1,0 @@
-{
-    "bendNodes": [
-        {
-            "sourceJoint": "arm_l",
-            "bendJoint": "arm_bend_l"
-        }
-    ]
-}
