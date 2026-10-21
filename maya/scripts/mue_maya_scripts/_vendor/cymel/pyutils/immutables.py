@@ -210,7 +210,7 @@ def immutable(type_or_obj, *args, **kwargs):
     :returns:
         ラッパーオブジェクト。
 
-    >>> from mue_maya_scripts.dependencies import cymel as cm
+    >>> import cymel.main as cm
     >>> d = cm.immutable(dict, woo=1, foo=2, boo=3)  # construct a immutable dict.
     >>> d = cm.immutable({'woo':1, 'foo':2, 'boo':3})  # same result via copying.
     >>> d['foo']
