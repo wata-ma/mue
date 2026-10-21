@@ -1,6 +1,6 @@
 # MUE
 
-MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現し、アニメーションをエンジン上でも調整できるようにするオープンソースのリギングツールです。
+MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現し、アニメーションをエンジン上でも調整できるようにするリギングツールです。
 
 既存のスケルトンを基に、Arm、Leg、Hand、FaceなどのRig Moduleを必要な場所へ追加してリグを構築します。
 
@@ -113,3 +113,14 @@ THIRD_PARTY_LICENSES/
 MUE is licensed under the MIT License.
 
 See `LICENSE` for details.
+
+## 参考資料
+
+mue_maya_pluginの実装にあたり、以下の資料を参考にしました。
+
+- **ベクトルの回転処理**
+  - [【Maya】前後左右の動きに分解してスカートのリグを作ってみる](https://3d.crdg.jp/tech/archives/231)
+  - 回転から前後左右方向を取得する方法、および回転を縦曲げ、横曲げに分解する方法を参考にしました。
+- **Bend角度の算出方法（ステレオ投影）**
+  - [ryusas/maya_rotationDriver](https://github.com/ryusas/maya_rotationDriver)
+  - 分解した曲げ回転 `bendV`、`bendH` の角度の算出方法を参考にしました。
