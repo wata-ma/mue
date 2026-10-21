@@ -72,20 +72,6 @@ def get_curve_json_path(curve_name, world_axis=False):
     return _get_curve_dir_path(world_axis) / (curve_name + ".json")
 
 
-def mirror_object_space(shape, axis = XYZ.X):
-    """指定したシェイプをオブジェクトスペースで反転する。"""
-    axis_index = axis.value
-    cvs = cmds.ls(f"{shape}.cv[*]", flatten=True) or []
-    for cv in cvs:
-        pos = cmds.xform(
-            cv, query=True, objectSpace=True, translation=True
-        )
-        pos[axis_index] *= -1
-        cmds.xform(
-            cv, objectSpace=True, translation=pos
-        )
-
-
 def mirror_opposite_side(shape):
     """指定したシェイプを反対側の既存シェイプへミラーする。"""
     opposite_shape_name = naming.swap_side(shape)
