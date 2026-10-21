@@ -43,12 +43,6 @@ class MainWindow(qt.QtWidgets.QMainWindow):
         self.target_label = qt.QtWidgets.QLabel("Target: -")
         opposite_layout.addWidget(self.target_label)
 
-        info = qt.QtWidgets.QLabel(
-            "Mirror across World X=0 and overwrite the existing target shape."
-        )
-        info.setWordWrap(True)
-        opposite_layout.addWidget(info)
-
         self.opposite_mirror_button = qt.QtWidgets.QPushButton(
             "Mirror to Opposite Side"
         )
