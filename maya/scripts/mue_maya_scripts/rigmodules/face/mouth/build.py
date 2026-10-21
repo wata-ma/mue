@@ -16,12 +16,8 @@ from ....rigutils.sdk import settings as sdk_settings
 from ....riggimmicks import pick_walk
 
 
-"""
-TODO:(refac) build rig とconstrain srt が別々になっている
-             build rig がcontrol のdst に対しての処理
-             constrain srt がtargetに対しての処理
-"""
-
+RIG_MODULE = "mouth"
+MODULE_NAME = "mouth"
 
 def main(
     up_inf_top,
@@ -31,18 +27,6 @@ def main(
     inf_jaw,
     inf_parent
 ):
-    """
-    End control is a jaw control.
-    TODO:(refac) 下の図は環境によって見え方が変わる
-
-                           target_top
-                               ↓
-    targets_up→             ○○○◎○○○
-    ctrl_corner→           □        □
-    targets_bottom→         ○○○◎○○○    
-                               ↑
-                           target_top
-    """
     rig_skeleton.validate_root_built(up_inf_top)
     up_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in up_infs_left]
     bottom_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in bottom_infs_left]
@@ -70,7 +54,7 @@ def main(
     pos_right = calc_main_side_ctrl_pos(targets_up_r[-1], targets_bottom_r[-1], side="Right")
     pos_root = calc_root_ctrl_pos(pos_left, pos_right)
 
-    target_root = cm.O(cmds.createNode("transform", name="mouth_root"))
+    target_root = cm.O(cmds.createNode("transform", name=RIG_MODULE + "_root"))
     target_root.t.set(pos_root)
 
     ctrl_mouth_root = control.Control.createNode(target_root, "_ctrl", parent_target)
@@ -116,9 +100,9 @@ def main(
     #----------------------
     main_ctrl_shape_scale=(0.25, 0.25, 0.25)
     # corner はup, low 共通で使うから先に作る
-    target_corner_l = cm.O(cmds.createNode("transform"))
+    target_corner_l = cm.O(cmds.createNode("transform", name=RIG_MODULE + "_l_main"))
     target_corner_l.t.set(pos_left)
-    ctrl_main_corner_l = control.Control.createNode(target_corner_l, "_main_ctrl", ctrl_mouth_root)
+    ctrl_main_corner_l = control.Control.createNode(target_corner_l, "_ctrl", ctrl_mouth_root)
     cmds.delete(target_corner_l)
     control_shape.apply_to_control(
         ctrl_main_corner_l,
@@ -127,9 +111,9 @@ def main(
         offset=world_offset_to_local(ctrl_main_corner_l, (0.5, 0, 0.5)),
         world_axis=True)
 
-    target_corner_r = cm.O(cmds.createNode("transform"))
+    target_corner_r = cm.O(cmds.createNode("transform", name=RIG_MODULE + "_r_main"))
     target_corner_r.t.set(pos_right)
-    ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_main_ctrl", ctrl_mouth_root)
+    ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_ctrl", ctrl_mouth_root)
     cmds.delete(target_corner_r)
     control_shape.apply_to_control(
         ctrl_main_corner_r,
@@ -488,8 +472,8 @@ def main(
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.set_data(
         target_jaw,
-        rig_module="mouth",
-        module_name="mouth",
+        rig_module=RIG_MODULE,
+        module_name=MODULE_NAME,
         controls=all_tweak_jaw_ctrls,
         parent_control=parent_control,
         target=[target.name() for target in targets_all],
