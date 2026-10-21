@@ -31,7 +31,7 @@ def create(
         rotated_by_target=True
     )
 
-    target_end = cm.O(cmds.createNode("joint"))
+    target_end = cm.O(cmds.createNode("joint", name=eyeball_target.name() + "_aim"))
 
     direction = -1 if primary_axis_is_negative else 1
     end_vec = (
@@ -45,7 +45,7 @@ def create(
 
     ctrl_end = control.Control.createNode(
         target_end,
-        "_end_ctrl",
+        "_ctrl",
         target_parent
     )
 
