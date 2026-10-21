@@ -17,7 +17,7 @@ def show():
 class _MainWindow(qt.QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(_MainWindow, self).__init__(parent, *args, **kwargs)
-        self.setWindowTitle("MUE Postprocess Editor")
+        self.setWindowTitle("MUE SDK Editor")
         self.resize(800, 800)
 
         main_tabs = qt.QtWidgets.QTabWidget()

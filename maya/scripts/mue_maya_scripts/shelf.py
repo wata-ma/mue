@@ -99,8 +99,8 @@ postprocess_builder.show()
         image1=str(ICONS_DIR / "postprocess_editor.png"),
         sourceType="python",
         command="""
-import mue_maya_scripts.tools.postprocess_editor as postprocess_editor
-postprocess_editor.show()
+import mue_maya_scripts.tools.sdk_editor as sdk_editor
+sdk_editor.show()
 """
     )
 
