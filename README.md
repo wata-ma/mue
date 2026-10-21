@@ -15,10 +15,12 @@ MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現�
 
 詳しくは [Skeleton Requirements](docs/skeleton_requirements.md) を参照してください。
 
-## Supported Versions
+## Requirements
 
 - OS: Windows (win64)
 - Maya: 2023 / 2025 / 2027
+
+MayaのY-Up環境を前提としています。
 
 ## Installation
 
