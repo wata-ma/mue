@@ -5,15 +5,16 @@ from collections import OrderedDict
 
 import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from .dependencies import cymel as cm
 
-from .import control
-
-from .rigutils import naming as mue_naming
-from .rigutils import transform as transform
+from . import control
+from .rigutils import naming, transform
+from .constants import XYZ
 
 class CurveNameBase(enum.Enum):
     pass
+
+
 class CurveName(CurveNameBase):
     CUBE = "cube"    
     CUBOID_FLAT = "cuboid_flat"
@@ -29,8 +30,6 @@ class CurveName(CurveNameBase):
 
 
     BRACKET_CROSS = "bracket_cross"
-
-
 
 
 class CurveNameWorldAxis(CurveNameBase):
@@ -73,6 +72,50 @@ def get_curve_json_path(curve_name, world_axis=False):
     return _get_curve_dir_path(world_axis) / (curve_name + ".json")
 
 
+def mirror_object_space(shape, axis = XYZ.X):
+    """指定したシェイプをオブジェクトスペースで反転する。"""
+    axis_index = axis.value
+    cvs = cmds.ls(f"{shape}.cv[*]", flatten=True) or []
+    for cv in cvs:
+        pos = cmds.xform(
+            cv, query=True, objectSpace=True, translation=True
+        )
+        pos[axis_index] *= -1
+        cmds.xform(
+            cv, objectSpace=True, translation=pos
+        )
+
+
+def mirror_opposite_side(shape):
+    """指定したシェイプを反対側の既存シェイプへミラーする。"""
+    opposite_shape_name = naming.swap_side(shape)
+    source_cvs = cmds.ls(
+        f"{shape}.cv[*]", flatten=True
+    ) or []
+    target_cvs = cmds.ls(
+        f"{opposite_shape_name}.cv[*]", flatten=True
+    ) or []
+
+    if (
+        len(source_cvs) != len(target_cvs)
+        or cmds.getAttr(shape + ".degree")
+        != cmds.getAttr(opposite_shape_name + ".degree")
+        or cmds.getAttr(shape + ".form")
+        != cmds.getAttr(opposite_shape_name + ".form")
+    ):
+        raise ValueError("Curve topology mismatch.")
+
+    for source_cv, target_cv in zip(source_cvs, target_cvs):
+        x, y, z = cmds.xform(
+            source_cv, query=True, worldSpace=True, translation=True
+        )
+
+        cmds.xform(
+            target_cv,
+            worldSpace=True,
+            translation=(-x, y, z),
+        )
+
 # ----------------------------------------------------------
 # 
 # ----------------------------------------------------------
@@ -91,8 +134,8 @@ def apply_to_control(
     shape = None
 
     # Mirror from left
-    if mirror_from_left and mue_naming.is_right(ctrl_name):
-        left_ctrl_name = mue_naming.swap_side(ctrl_name)
+    if mirror_from_left and naming.is_right(ctrl_name):
+        left_ctrl_name = naming.swap_side(ctrl_name)
 
         if cmds.objExists(left_ctrl_name):
             left_shapes = cmds.listRelatives(
@@ -151,17 +194,6 @@ def apply_to_control(
     return shape
 
 
-
-
-def mirror_shape(shape):
-    cvs = cmds.ls(shape.name() + ".cv[*]", fl=True)
-
-    for cv in cvs:
-        x, y, z = cmds.xform(cv, q=True, ws=True, t=True)
-        cmds.xform(cv, ws=True, t=(-x, y, z))
-        
-
-
 def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
     # わざわざ新たなノードを作るのは、transformLimits がセットされた状態で複製されると、
     # makeIdentity する際、シェイプが正しくミラーされない。
@@ -181,7 +213,7 @@ def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
     cmds.makeIdentity(ctrl_left_dup, apply=True)
     cmds.makeIdentity(ctrl_left_dup)
     ctrl_left_dup_shape.setParent(ctrl_right, r=True)
-    result_nurbs_curve = mue_naming.swap_side(ctrl_left_dup_shape.name()).replace("DUPShape", "")
+    result_nurbs_curve = naming.swap_side(ctrl_left_dup_shape.name()).replace("DUPShape", "")
     
     cmds.delete(ctrl_left_dup)
     
