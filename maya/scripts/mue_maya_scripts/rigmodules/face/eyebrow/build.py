@@ -29,19 +29,22 @@ def main(infs, parent_inf):
     root_rig = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, root_rig)
 
-    # main control
+    # -------------------------------------------------------------------------
+    # Main Control
+    # -------------------------------------------------------------------------
     target_end_in = targets[0]
     target_end_out = targets[-1]
 
-    vec_target_end_out = cm.Vector(target_end_out.worldMatrix.get().asT())
-    vec_target_end_in = cm.Vector(target_end_in.worldMatrix.get().asT())
+    pos_in = target_end_in.worldMatrix.get().asT()
+    pos_out = target_end_out.worldMatrix.get().asT()
 
+    main_ctrl_pos = (pos_in + pos_out) * 0.5
 
-    main_target_pos = (vec_target_end_in + vec_target_end_out) * 0.5
-    main_target = cm.O(cmds.createNode("transform", name=targets[0].name() + "_main"))
-    main_target.t.set(main_target_pos)
-    main_ctrl = control.Control.createNode(main_target, "_ctrl", parent_target)
-    cmds.delete(main_target)
+    main_ctrl = control.Control.createNode(
+        name=module_name + "_main_ctrl",
+        world_matrix=cm.M.makeT(main_ctrl_pos),
+        parent=parent_target,
+    )
 
     main_ctrl.addAttr(
         longName="up",
@@ -76,7 +79,8 @@ def main(infs, parent_inf):
     cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
     main_ctrl.editSDK.connectTo(setup_grp.visibility)
 
-
+    vec_target_end_out = cm.Vector(target_end_out.worldMatrix.get().asT())
+    vec_target_end_in = cm.Vector(target_end_in.worldMatrix.get().asT())
     len_out_to_in = (vec_target_end_out - vec_target_end_in).length()
     control_shape.apply_to_control(
         main_ctrl,
@@ -89,11 +93,19 @@ def main(infs, parent_inf):
     controls = []
     ctrl_shape = "cube"
     for target in targets:
-        ctrl_ = control.Control.createNode(target, "_ctrl", main_ctrl)
+        ctrl_ = control.Control.createNode(
+            target.name() + "_ctrl",
+            target.worldMatrix.get(),
+            parent=main_ctrl
+        )
         controls.append(ctrl_.name())
         control_shape.apply_to_control(ctrl_, ctrl_shape, scale=shape_size)
         
-        sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
+        sdk_ctrl = control.Control.createNode(
+            name=target.name() + "_sdk_ctrl",
+            world_matrix=target.worldMatrix.get(),
+            parent=setup_grp
+        )
         control_shape.apply_to_control(sdk_ctrl, ctrl_shape, scale=shape_size)
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
         ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, parent_target)
