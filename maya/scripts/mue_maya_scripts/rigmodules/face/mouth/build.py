@@ -316,7 +316,13 @@ def main(
     
     for ctrl in ctrls_sdk_up:
         control_shape.apply_to_control(
-            ctrl, "octagon_z", scale=tweak_ctrl_size, offset=(0, 0.5, 0.5), world_axis=True)
+            ctrl,
+            "octagon_z",
+            scale=tweak_ctrl_size,
+            offset=(0, 0.5, 0.5),
+            world_axis=True,
+            sdk=True
+        )
 
 
     ctrls_sdk_bottom = \
@@ -324,7 +330,13 @@ def main(
 
     for ctrl in ctrls_sdk_bottom:
         control_shape.apply_to_control(
-            ctrl, "octagon_z", scale=tweak_ctrl_size, offset=(0, -0.5, 0.5),world_axis=True)
+            ctrl,
+            "octagon_z",
+            scale=tweak_ctrl_size,
+            offset=(0, -0.5, 0.5),
+            world_axis=True,
+            sdk=True
+        )
 
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_bottom:

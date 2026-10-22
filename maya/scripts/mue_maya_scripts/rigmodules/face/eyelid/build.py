@@ -90,7 +90,11 @@ def main(
             parent=setup_grp,
         )
         control_shape.apply_to_control(
-            sdk_ctrl, tweak_ctrl_shape, scale=shape_size
+            sdk_ctrl,
+            "octagon_z",
+            scale=shape_size,
+            world_axis=True,
+            sdk=True
         )
 
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)

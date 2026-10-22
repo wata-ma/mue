@@ -373,11 +373,10 @@ def apply_curves_to_ik_foot_sdk(ctrl_ball, ctrl_toe, ctrl_heel):
     
     dist_up = mue_transform.get_distance(ctrl_ball, ctrl_toe)
     scale_value = dist_up * scale_multiplier
-    shape_ball = ctrl_shape.apply_to_control(ctrl_ball, "cube", (scale_value, scale_value, scale_value))
-    shape_toe = ctrl_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value))
-    shape_heel = ctrl_shape.apply_to_control(ctrl_heel, "cube", (scale_value, scale_value, scale_value))
-    for shape in [shape_ball, shape_toe, shape_heel]:
-        ctrl_shape.set_shapes_color(ctrl_shape.OverrideColor.LIGHT_BLUE, shape)
+    ctrl_shape.apply_to_control(ctrl_ball, "cube", (scale_value, scale_value, scale_value), sdk=True)
+    ctrl_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value), sdk=True)
+    ctrl_shape.apply_to_control(ctrl_heel, "cube", (scale_value, scale_value, scale_value), sdk=True)
+
     
 def apply_curves_to_ik_sdk_driver(sdk_driver_ctrl, ctrl_ik_ball):
     offset = mue_transform.get_distance(sdk_driver_ctrl, ctrl_ik_ball)

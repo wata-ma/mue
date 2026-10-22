@@ -87,7 +87,8 @@ def main(infs, parent_inf):
         main_ctrl,
         "square_z",
         scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1),
-        world_axis=True)
+        world_axis=True
+    )
     shape_size = (0.25, 0.25, 0.25)
     rev = cm.O(cmds.createNode("reverse"))
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
@@ -107,7 +108,13 @@ def main(infs, parent_inf):
             world_matrix=target.worldMatrix.get(),
             parent=setup_grp
         )
-        control_shape.apply_to_control(sdk_ctrl, ctrl_shape, scale=shape_size)
+        control_shape.apply_to_control(
+            sdk_ctrl,
+            "octagon_z",
+            scale=shape_size,
+            world_axis=True,
+            sdk=True
+        )
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
         ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, parent_target)
         sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, driver_type, t=True)

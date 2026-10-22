@@ -27,10 +27,6 @@ def toggle_selected_rig_influence_connections():
         selection=True,
         long=True,
     )
-
-    if len(selection) != 1:
-        raise ValueError("Select root_rig.")
-
     root_rig = selection[0]
 
     if _has_rig_to_influence_connection(root_rig):

@@ -33,7 +33,7 @@ def create_sdk(targets_sdk, setup_grp):
     return mue_ctrl.create_controller_chain(targets_sdk, "_ctrl", setup_grp)
 
 
-def apply_curves(controller_chain, curve_name="cuboid_tall"):
+def apply_curves(controller_chain, curve_name="cuboid_tall", sdk=False):
     scale_values = []
     scale_multiplier = 0.8 * 1/2
     for ctrl_pairs in pairNextToEachOther(controller_chain):
@@ -42,9 +42,9 @@ def apply_curves(controller_chain, curve_name="cuboid_tall"):
         scale_values.append(scale_value)
     shapes = []
     for scale_value, ctrl in zip(scale_values, controller_chain):
-        shape = ctrl_shape.apply_to_control(ctrl, curve_name, (scale_value, scale_value, scale_value))
+        shape = ctrl_shape.apply_to_control(ctrl, curve_name, (scale_value, scale_value, scale_value), sdk=sdk)
         shapes.append(shape)
-    shape = ctrl_shape.apply_to_control(controller_chain[-1], curve_name, (scale_values[-1], scale_values[-1], scale_values[-1]))
+    shape = ctrl_shape.apply_to_control(controller_chain[-1], curve_name, (scale_values[-1], scale_values[-1], scale_values[-1]), sdk=sdk)
     shapes.append(shape)
     return shapes
 

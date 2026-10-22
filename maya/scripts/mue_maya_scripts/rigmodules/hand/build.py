@@ -103,9 +103,7 @@ def main(finger_ranges_inf, inf_parent):
 
         # SDK
         controls_sdk = hand_controls.create_sdk(finger_chain_sdk, setup_grp)
-        sdk_shapes = hand_controls.apply_curves(controls_sdk, "octagon")
-        for shape in sdk_shapes:
-            control_shape.set_shapes_color(control_shape.OverrideColor.LIGHT_BLUE, shape)
+        hand_controls.apply_curves(controls_sdk, "octagon", sdk=True)
 
         fkSDKChain.build(
             controls, controls_sdk, finger_chain_rig, finger_chain_sdk, target_parent, setup_grp)

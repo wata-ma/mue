@@ -113,7 +113,8 @@ def apply_to_control(
     scale=(1.0, 1.0, 1.0),
     offset=(0, 0, 0),
     world_axis=False,
-    mirror_from_left=True
+    mirror_from_left=True,
+    sdk=False
 ) -> cm.nt.Shape:
 
     ctrl_name = ctrl.name()
@@ -175,6 +176,8 @@ def apply_to_control(
         color = OverrideColor.RED
     else:
         color = OverrideColor.YELLOW
+    if sdk:
+        color = OverrideColor.LIGHT_BLUE
 
     set_shapes_color(color, shape)
     return shape
