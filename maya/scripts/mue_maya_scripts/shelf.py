@@ -86,16 +86,16 @@ postprocess_builder.show()
     # -------------------------------------------------------------------------
     # mue postprocess editor
     # -------------------------------------------------------------------------
-    pp_editor_button_name = "MUE_PostprocessEditor"
+    sdk_editor_button_name = "MUE_SdkEditor"
 
-    if cmds.shelfButton(pp_editor_button_name, exists=True):
-        cmds.deleteUI(pp_editor_button_name)
+    if cmds.shelfButton(sdk_editor_button_name, exists=True):
+        cmds.deleteUI(sdk_editor_button_name)
 
     cmds.shelfButton(
-        pp_editor_button_name,
+        sdk_editor_button_name,
         parent=SHELF_NAME,
         label="MUE",
-        annotation="Open Postprocess Editor UI",
+        annotation="Open Set Driven Key Editor UI",
         image1=str(ICONS_DIR / "postprocess_editor.png"),
         sourceType="python",
         command="""
