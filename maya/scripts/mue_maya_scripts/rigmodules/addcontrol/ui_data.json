@@ -1,7 +1,7 @@
 {
-    "module_name": "local",
-    "target": "C_local",
-    "parent_target": "root",
+    "module_name": "L_upperarm",
+    "target": "L_upperarm",
+    "parent_target": "L_clavicle",
     "curve_name": 7,
     "curve_size": [
         20.0,

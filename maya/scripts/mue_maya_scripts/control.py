@@ -281,14 +281,23 @@ cm.nt.registerNodeClass(ControlSDK, 'transform')
 
 def create_controller_chain(jnt_ls, suffix, parent):
     ctrl_chain = []
+
     for i, jnt in enumerate(jnt_ls):
+        jnt = cm.O(jnt)
+
         if i == 0:
-            parent_=parent
+            parent_ = cm.O(parent)
         else:
-            parent_name = jnt_ls[i-1]
-            parent_ = cm.O(parent_name)
-        ctrl = Control.createNode(jnt, suffix, parent_)
+            parent_ = cm.O(jnt_ls[i - 1])
+
+        ctrl = Control.createNode(
+            name=jnt.name() + suffix,
+            world_matrix=jnt.worldMatrix.get(),
+            parent=parent_,
+        )
         ctrl_chain.append(ctrl)
-        if not "joint" == cmds.nodeType(parent_):
+
+        if cmds.nodeType(parent_) != "joint":
             parent_.scale.connectTo(ctrl.offset.inverseScale)
+
     return ctrl_chain
