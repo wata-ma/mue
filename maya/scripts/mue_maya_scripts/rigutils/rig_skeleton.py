@@ -194,28 +194,8 @@ def disconnect_selected_rig_from_influences():
 
 
 def _validate_root_rig(root_rig):
-    root_rig = str(root_rig)
-
-    if not cmds.objExists(root_rig):
-        raise ValueError("Select root_rig.")
-
-    short_name = root_rig.rsplit("|", 1)[-1]
-    short_name = short_name.rsplit(":", 1)[-1]
-
-    if short_name != "root_rig":
-        raise ValueError("Select root_rig.")
-
-    if not cmds.attributeQuery(
-        "rigModule",
-        node=root_rig,
-        exists=True,
-    ):
-        raise ValueError("Select root_rig.")
-
-    if cmds.getAttr(
-        root_rig + ".rigModule"
-    ) != "root":
-        raise ValueError("Select root_rig.")
+    if not _is_root_rig_joint(root_rig):
+        raise ValueError("Select a Root Rig joint.")
 
 
 def _get_mapped_rig_nodes(root_rig):
@@ -342,6 +322,12 @@ def get_or_create_rig_joint(
 def _is_root_rig_joint(rig_joint):
     rig_joint = str(rig_joint)
 
+    if not cmds.objExists(rig_joint):
+        return False
+
+    if cmds.nodeType(rig_joint) != "joint":
+        return False
+
     if not cmds.attributeQuery(
         "rigModule",
         node=rig_joint,
@@ -352,6 +338,7 @@ def _is_root_rig_joint(rig_joint):
     return cmds.getAttr(
         rig_joint + ".rigModule"
     ) == "root"
+
 
 def _parent_rig_joint(rig_joint, rig_parent):
     rig_joint = cm.O(rig_joint)

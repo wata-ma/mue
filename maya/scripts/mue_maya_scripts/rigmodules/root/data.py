@@ -30,7 +30,7 @@ def create(
         control_shape_offset = [[offset[0], offset[1]*-1, offset[2]] for offset in control_shape_offset]
     data = settings.get_data(root_rig)
     data[settings.control_shape_name] = shape_name
-    data["target"] = root_rig.plug("influenceJoint").get()    # root のターゲットは root_rig で固定。
+    data["target"] = root_rig.plug("influenceJoint").get()
     data["control_shape_offset"] = control_shape_offset
     data["control_shape_size"] = control_shape_size
     data["control_shape_rgb"] = control_shape.get_rgb(control_shape_list[0])

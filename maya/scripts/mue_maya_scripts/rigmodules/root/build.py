@@ -15,7 +15,6 @@ def main(inf_root):
     root_validator.validate(inf_root)
     influence_skeleton_validator.validate([inf_root], inf_root)
     root_rig = rig_skeleton.get_or_create_rig_joint(inf_root, inf_root=inf_root)
-    root_rig = cm.O(root_rig.rename(":root_rig"))
 
     ctrls_root = mue_ctrl.create_controls_root()
     pick_walk.set_pick_walk_chain(ctrls_root)
