@@ -21,35 +21,30 @@ from ....rigutils import transform
 def create(
     eyeball_target,
     target_parent,
-    primary_axis: XYZ,
+    aim_axis: XYZ,
     primary_axis_is_negative=False
 ):
     ctrl_root = control.Control.createNode(
-        eyeball_target,
-        "_ctrl",
-        target_parent,
-        rotated_by_target=True
+        name=eyeball_target.name() + "_ctrl",
+        world_matrix=eyeball_target.worldMatrix.get(),
+        parent=target_parent,
+        rotated_by_target=True,
+        rotation_target=eyeball_target
     )
-
-    target_end = cm.O(cmds.createNode("joint", name=eyeball_target.name() + "_aim"))
 
     direction = -1 if primary_axis_is_negative else 1
     end_vec = (
-        transform.get_world_axis(eyeball_target, primary_axis) * 20 * direction
+        transform.get_world_axis(eyeball_target, aim_axis) * 20 * direction
     )
 
     root_vec = ctrl_root.worldMatrix.get().asT()
     end_pos = root_vec + end_vec
 
-    target_end.t.set(end_pos)
-
     ctrl_end = control.Control.createNode(
-        target_end,
-        "_ctrl",
-        target_parent
+        name=eyeball_target.name() + "_aim_ctrl",
+        world_matrix=cm.M.makeT(end_pos),
+        parent=target_parent,
     )
-
-    cmds.delete(target_end)
 
     return ctrl_root, ctrl_end
 
