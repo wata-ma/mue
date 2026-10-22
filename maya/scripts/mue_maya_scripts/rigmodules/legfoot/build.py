@@ -9,7 +9,7 @@ from ... import control
 from ...validator import influence_skeleton as inf_sk_validator
 from ...validator import leg_foot as leg_foot_validator
 from ...constants import PrimaryAxis, SecondaryAxis
-from ...rigutils import naming, joint_chain, hierarchy, rig_skeleton
+from ...rigutils import naming, joint_chain, hierarchy, rig_skeleton, attribute
 from ...riggimmicks import (
         switchIkFkTwoBone,
         switchStretchyLockIkTwoBone,
@@ -143,6 +143,9 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
+    for target, inf in zip(targets, infs):
+        attribute.connect_transform_SRT(target, inf)
+
     switchIkFkTwoBone.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)

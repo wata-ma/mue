@@ -7,7 +7,7 @@ from ... import utils as rig_module_utils
 from .... import control
 from .... import control_shape
 from ....validator import influence_skeleton as inf_sk_validator
-from ....rigutils import  transform, hierarchy, rig_skeleton, naming
+from ....rigutils import  transform, hierarchy, rig_skeleton, naming, attribute
 from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
 from ....riggimmicks import pick_walk
@@ -90,6 +90,9 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
+    for target, inf in zip(targets, infs):
+        attribute.connect_transform_SRT(target, inf)
+
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = face_settings.Settings()

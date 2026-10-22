@@ -6,7 +6,7 @@ from . import settings as clavicle_settings
 from . import controls as clavicle_controls
 from .. import utils as rig_module_utils
 from ...validator import influence_skeleton as inf_sk_validator
-from ...rigutils import hierarchy, rig_skeleton, naming
+from ...rigutils import hierarchy, rig_skeleton, naming, attribute
 from ...riggimmicks import aim, pick_walk
 
 
@@ -38,6 +38,9 @@ def main(inf_root, inf_end, inf_parent):
     ctrl_root.sz.connectTo(target_root.sz)
 
     clavicle_controls.lock_and_hide_unused_attributes(ctrl_root, ctrl_end)
+
+    attribute.connect_transform_SRT(target_root, inf_root)
+
     settings = clavicle_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(target_root.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))

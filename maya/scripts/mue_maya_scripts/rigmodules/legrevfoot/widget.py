@@ -81,16 +81,23 @@ class LegRevFootWidget(QtWidgets.QWidget):
         text_heel = self.target_heel_line_edit.text()
 
         text_root_parent = self.target_root_parent_line_edit.text()
-        targets = (cm.nt.Transform(text_root), cm.nt.Transform(text_mid), cm.nt.Transform(text_end), cm.nt.Transform(text_ball))
+        targets = (
+            cm.O(text_root),
+            cm.O(text_mid),
+            cm.O(text_end),
+            cm.O(text_ball)
+        )
         primary_axis = self.primary_axis.value()
         secondary_axis = self.secondary_axis.value()
         build_leg_rev_foot.main(
             targets,
-            cm.nt.Joint(text_toe), cm.nt.Joint(text_heel),
-            cm.nt.Transform(text_root_parent),
+            cm.O(text_toe),
+            cm.O(text_heel),
+            cm.O(text_root_parent),
             XYZ(1),
             primary_axis,
-            secondary_axis)
+            secondary_axis
+        )
 
 
     def on_swap_side_clicked(self):

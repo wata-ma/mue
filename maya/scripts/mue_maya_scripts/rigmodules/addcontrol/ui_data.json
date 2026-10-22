@@ -1,6 +1,6 @@
 {
-    "module_name": "hips",
-    "target": "hips",
+    "module_name": "local",
+    "target": "C_local",
     "parent_target": "root",
     "curve_name": 7,
     "curve_size": [

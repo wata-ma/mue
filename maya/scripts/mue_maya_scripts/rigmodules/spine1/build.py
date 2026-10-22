@@ -7,7 +7,7 @@ from . import settings as spine_settings
 from .. import utils as rig_module_utils
 from ... import control as mue_ctrl
 from ...validator import influence_skeleton as inf_sk_validator
-from ...rigutils import joint_chain, hierarchy, rig_skeleton
+from ...rigutils import joint_chain, hierarchy, rig_skeleton, attribute
 from ...rigutils import naming as mue_naming
 from ...riggimmicks import constraint, stretchSplineIk, pick_walk
 from ...riggimmicks import target as mue_target
@@ -120,7 +120,10 @@ def main(infs, inf_parent):
     dm.outputTranslateX.connectTo(root_fk_ctrl.dst.translateX)
     dm.outputTranslateY.connectTo(root_fk_ctrl.dst.translateY)
     dm.outputTranslateZ.connectTo(root_fk_ctrl.dst.translateZ)
-    
+
+    for target, inf in zip(targets, infs):
+        attribute.connect_transform_SRT(target, inf)
+
     settings = spine_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))

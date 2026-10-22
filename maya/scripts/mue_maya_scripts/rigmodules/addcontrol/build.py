@@ -7,7 +7,7 @@ from .. import utils as rig_module_utils
 
 from ... import control as mue_ctrl
 from ... import control_shape as ctrl_shape
-from ...rigutils import hierarchy, rig_skeleton
+from ...rigutils import hierarchy, rig_skeleton, attribute
 from ...rigutils import naming as mue_naming
 from ...validator import influence_skeleton as inf_sk_validator
 
@@ -35,6 +35,8 @@ def main(
     constrain_S(ctrl_, target, parent_target)
     constrain_R(ctrl_, target, attr_out_scale_mat_target_parent(parent_target))
     constrain_T(ctrl_, target)
+
+    attribute.connect_transform_SRT(target, inf)
 
     if mue_naming.is_left(target.name()):
         module_name = "left_" + module_name

@@ -5,7 +5,7 @@ from .. import settings as eyeball_settings
 from ... import utils as rig_module_utils
 from ....validator import influence_skeleton as inf_sk_validator
 from ....constants import XYZ
-from ....rigutils import hierarchy, rig_skeleton, naming
+from ....rigutils import hierarchy, rig_skeleton, naming, attribute
 from ....riggimmicks import aim, pick_walk
 
 
@@ -19,18 +19,18 @@ def main(
 ):
     inf_root = rig_skeleton.validate_root_built(inf_eyeball)
     inf_sk_validator.validate_ssc([inf_eyeball], inf_root)
-    target_root = rig_skeleton.prepare_rig_joint(inf_eyeball)
+    target_eyeball = rig_skeleton.prepare_rig_joint(inf_eyeball)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     
-    if naming.is_left(target_root.name()):
+    if naming.is_left(target_eyeball.name()):
         module_name = "left_" + RIG_MODULE
-    elif naming.is_right(target_root.name()):
+    elif naming.is_right(target_eyeball.name()):
         module_name = "right_" + RIG_MODULE
     else:
         module_name = RIG_MODULE
     
     ctrl_root, ctrl_end = eyeball_control.create(
-        target_root,
+        target_eyeball,
         target_parent,
         aim_axis,
         aim_axis_is_negative)
@@ -52,29 +52,32 @@ def main(
         aim_axis_is_negative
     )
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
-    aim.build(ctrl_root, ctrl_end, target_root, target_parent, ctrl_end.twist)
-    ctrl_root.sx.connectTo(target_root.sx)
-    ctrl_root.sy.connectTo(target_root.sy)
-    ctrl_root.sz.connectTo(target_root.sz)
+    aim.build(ctrl_root, ctrl_end, target_eyeball, target_parent, ctrl_end.twist)
+    ctrl_root.sx.connectTo(target_eyeball.sx)
+    ctrl_root.sy.connectTo(target_eyeball.sy)
+    ctrl_root.sz.connectTo(target_eyeball.sz)
 
     eyeball_control.lock_and_hide_unused_attributes(ctrl_root, ctrl_end)
+
+    attribute.connect_transform_SRT(target_eyeball, inf_eyeball)
+
     settings = eyeball_settings.Settings()
-    parent_module_target = hierarchy.find_parent_with_attr(target_root.name(), "rigModule")
+    parent_module_target = hierarchy.find_parent_with_attr(target_eyeball.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.set_data(
-        target_root,
+        target_eyeball,
         rig_module=RIG_MODULE,
         module_name=module_name,
         controls=[ctrl_root, ctrl_end],
         parent_control=parent_control,
-        target=target_root,
+        target=target_eyeball,
         parent_target=target_parent,
         end_control=ctrl_end,
         control_shape_name=root_shape_name
     )
 
 
-    child_targets = hierarchy.find_children_with_attr(target_root.name(), "rigModule")
+    child_targets = hierarchy.find_children_with_attr(target_eyeball.name(), "rigModule")
     if not child_targets:
         return
     rig_module_utils.update_child_rig_parent_controls(child_targets, ctrl_root.name())

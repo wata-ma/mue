@@ -9,7 +9,7 @@ from . import controls as arm_controls
 from .. import utils as rig_module_utils
 from ...constants import PrimaryAxis, SecondaryAxis
 
-from ...rigutils import hierarchy, joint_chain, rig_skeleton
+from ...rigutils import hierarchy, joint_chain, rig_skeleton, attribute
 from ...rigutils import naming as mue_naming
 from ...validator import arm as arm_validator
 from ...validator import influence_skeleton as inf_sk_validator
@@ -112,6 +112,9 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
+    for target, inf in zip(targets, infs):
+        attribute.connect_transform_SRT(target, inf)
+
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
 

@@ -8,7 +8,7 @@ from .. import utils as rig_module_utils
 from ...validator import influence_skeleton as inf_sk_validator
 from ...validator import leg_foot as leg_foot_validator
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
-from ...rigutils import naming, joint_chain, hierarchy, matrix, rig_skeleton
+from ...rigutils import naming, joint_chain, hierarchy, matrix, rig_skeleton, attribute
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 from ...riggimmicks import constraint, fkChain, switchStretchyLockIkTwoBone, switchIkFkTwoBone, pick_walk
@@ -21,9 +21,10 @@ def main(
     inf_parent,
     ball_rotate_axis: XYZ,
     primary_axis: PrimaryAxis,
-    secondary_axis: SecondaryAxis):
+    secondary_axis: SecondaryAxis
+):
     """
-    targets はroot, mid, end, ball
+    infs はroot, mid, end, ball
     """
     inf_root = rig_skeleton.validate_root_built(infs[0])
     inf_sk_validator.validate_ssc(infs, inf_root)
@@ -95,7 +96,8 @@ def main(
         targets[-1],
         target_toe,
         target_heel,
-        ctrls_ik[3])
+        ctrls_ik[3]
+    )
     ctrl_sdk_driver =  legrevfoot_controls.create_sdk_driver_control(target_toe,  ctrls_ik[3])
     ctrl_ik_ball = legrevfoot_controls.create_ik_ball(targets[-1])
     pick_walk.set_pick_walk([ctrls_ik[2], ctrls_ik[-1]], ctrls_ik[1], True)
@@ -155,6 +157,9 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
+    for target, inf in zip(targets, infs):
+        attribute.connect_transform_SRT(target, inf)
+
     switchIkFkTwoBone.build(ctrls_ik + [ctrl_ik_ball], ctrls_fk, targets_ik, targets_fk, targets)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)

@@ -7,7 +7,7 @@ from ... import control as mue_ctrl
 from ... import control_shape as ctrl_shape
 from ...validator import influence_skeleton as influence_skeleton_validator
 from ...validator import root as root_validator
-from ...rigutils import rig_skeleton
+from ...rigutils import rig_skeleton, attribute
 from ...riggimmicks import pick_walk
 
 
@@ -69,6 +69,7 @@ def main(inf_root):
             cmds.parent(root_rig, "control_rig")    
     if not rig_root_parent:
         cmds.parent(root_rig, "control_rig")
+    attribute.connect_transform_SRT(root_rig, inf_root)
     settings = root_settings.Settings()
     settings.set_data(
         module_target=root_rig,

@@ -7,7 +7,7 @@ from . import settings as hand_settings
 from .. import utils as rig_module_utils
 from ...import control_shape
 from ...validator import influence_skeleton as inf_sk_validator
-from ...rigutils import hierarchy, rig_skeleton, naming, transform
+from ...rigutils import hierarchy, rig_skeleton, naming, transform, attribute
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 from ...riggimmicks import fkSDKChain, pick_walk
@@ -15,7 +15,6 @@ from ...riggimmicks import fkSDKChain, pick_walk
 
 
 def main(finger_ranges_inf, inf_parent):
-    # Validation
     if not finger_ranges_inf:
         raise ValueError("No finger ranges specified.")
 
@@ -115,6 +114,9 @@ def main(finger_ranges_inf, inf_parent):
             sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, driver_type, r=True)
             sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, r=True)
 
+        for target, inf in zip(finger_chain_rig, finger_chain_inf):
+            attribute.connect_transform_SRT(target, cm.O(inf))
+
     finger_controls_root_ls = [ctrl[0] for ctrl in finger_controls_ls]
     pick_walk.set_pick_walk(finger_controls_root_ls)
 
@@ -122,6 +124,8 @@ def main(finger_ranges_inf, inf_parent):
         module_name = "left_hand"
     elif naming.is_right(first_start_inf.name()):
         module_name = "right_hand"
+    else:
+        module_name = "hand"
 
     for finger_controls, finger_chain_rig in zip(finger_controls_ls, finger_chains_ls):
         settings = hand_settings.Settings()
