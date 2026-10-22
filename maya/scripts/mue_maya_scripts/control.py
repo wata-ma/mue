@@ -11,8 +11,8 @@ from mue_maya_scripts.dependencies import cymel as cm
 # 今後、rigrigutils に置くかも。
 
 
-def reset_controls(control_rig_node):
-    all_nodes = cmds.ls(control_rig_node, dagObjects=True)
+def reset_controls(rig_top_node):
+    all_nodes = cmds.ls(rig_top_node, dagObjects=True)
     all_controls = [node for node in all_nodes if is_mue_control(node)]
 
     # Auto Keyによる意図しないキー作成を防ぐ

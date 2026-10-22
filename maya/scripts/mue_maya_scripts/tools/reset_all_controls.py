@@ -4,5 +4,5 @@ from .. import control
 
 
 def main():
-    control_rig_node = cmds.ls(sl=True)[0]
-    control.reset_controls(control_rig_node)
+    rig_top_node = cmds.ls(sl=True)[0]
+    control.reset_controls(rig_top_node)

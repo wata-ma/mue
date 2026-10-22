@@ -61,14 +61,14 @@ def main(inf_root):
     md1.ox.connectTo(root_rig.sx)
     md1.oy.connectTo(root_rig.sy)
     md1.oz.connectTo(root_rig.sz)
-    cmds.createNode("transform", name="control_rig")
-    cmds.parent(ctrl_root, "control_rig")
+    control_rig = cmds.createNode("transform", name="control_rig")
+    cmds.parent(ctrl_root, control_rig)
     rig_root_parent = cmds.listRelatives(root_rig, parent=True) or []
     if rig_root_parent:
-        if not rig_root_parent[0] == "control_rig":
-            cmds.parent(root_rig, "control_rig")    
+        if not rig_root_parent[0] == control_rig:
+            cmds.parent(root_rig, control_rig)
     if not rig_root_parent:
-        cmds.parent(root_rig, "control_rig")
+        cmds.parent(root_rig, control_rig)
     attribute.connect_transform_SRT(root_rig, inf_root)
     settings = root_settings.Settings()
     settings.set_data(

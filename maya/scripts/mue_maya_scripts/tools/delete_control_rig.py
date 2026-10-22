@@ -5,9 +5,9 @@ from ..rigutils import rig_skeleton
 
 
 def main():
-    control_rig_node = cmds.ls(sl=True)[0]
+    rig_top_node = cmds.ls(sl=True)[0]
     descendants = cmds.listRelatives(
-        control_rig_node,
+        rig_top_node,
         allDescendents=True
     ) or []
 
@@ -22,6 +22,6 @@ def main():
 
     root_rig = root_rigs[0]
 
-    control.reset_controls(control_rig_node)
+    control.reset_controls(rig_top_node)
     rig_skeleton.disconnect_rig_from_influences(root_rig)
-    cmds.delete(control_rig_node)
+    cmds.delete(rig_top_node)
