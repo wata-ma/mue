@@ -31,7 +31,11 @@ def main(
     infs_root = rig_skeleton.validate_root_built(up_inf_top)
     up_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in up_infs_left]
     bottom_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in bottom_infs_left]
-    mouth_infs = [up_inf_top, bottom_inf_top, inf_jaw] + up_infs_left + bottom_infs_left + up_infs_right + bottom_infs_right
+    mouth_infs = (
+    [inf_jaw, up_inf_top, bottom_inf_top]
+    + up_infs_left + bottom_infs_left
+    + up_infs_right + bottom_infs_right
+    )
     inf_sk_validator.validate_ssc(
         mouth_infs,
         infs_root
@@ -49,27 +53,37 @@ def main(
     cmds.matchTransform(setup_grp, inf_parent)
     root_rig = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, root_rig)
-    ############################################################
-    ### create controls        
-    ############################################################
-    #######################
-    # root
-    #######################
+    #-----------------------------------------------------------
+    # create controls
+    #-----------------------------------------------------------
+    #----------------------
+    # Root
+    #----------------------
 
-    pos_left = calc_main_side_ctrl_pos(targets_up_l[-1], targets_bottom_l[-1], side="Left")    
-    pos_right = calc_main_side_ctrl_pos(targets_up_r[-1], targets_bottom_r[-1], side="Right")
+    pos_left = calc_main_side_ctrl_pos(
+        targets_up_l[-1], targets_bottom_l[-1], side="Left"
+    )
+    pos_right = calc_main_side_ctrl_pos(
+        targets_up_r[-1], targets_bottom_r[-1], side="Right"
+    )
     pos_root = calc_root_ctrl_pos(pos_left, pos_right)
 
-    target_root = cm.O(cmds.createNode("transform", name=RIG_MODULE + "_root"))
-    target_root.t.set(pos_root)
-
-    ctrl_mouth_root = control.Control.createNode(target_root, "_ctrl", parent_target)
-    cmds.delete(target_root)
+    ctrl_mouth_root = control.Control.createNode(
+        name=RIG_MODULE + "_root_ctrl",
+        world_matrix=cm.M.makeT(pos_root),
+        parent=parent_target,
+    )
 
     yz = (pos_left - pos_right).length()
     ctrl_root_scale = (yz, yz, 1)
+
     control_shape.apply_to_control(
-        ctrl_mouth_root, "square_z", scale=ctrl_root_scale, offset=(0, 0, yz), world_axis=True)
+        ctrl_mouth_root,
+        "square_z",
+        scale=ctrl_root_scale,
+        offset=(0, 0, yz),
+        world_axis=True,
+    )
     ctrl_mouth_root.addAttr(
         longName="a", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     ctrl_mouth_root.addAttr(
@@ -90,7 +104,11 @@ def main(
     #----------------------
     # jaw
     #----------------------
-    ctrl_jaw = control.Control.createNode(target_jaw, "_ctrl", ctrl_mouth_root)
+    ctrl_jaw = control.Control.createNode(
+        name=target_jaw.name() + "_ctrl",
+        world_matrix=target_jaw.worldMatrix.get(),
+        parent=ctrl_mouth_root
+    )
 
     ctrl_jaw_scale = (0.25, 0.25, 0.25)
     ctrl_jaw_offset = (0, -10, 10)
@@ -98,54 +116,70 @@ def main(
         ctrl_jaw,
         "cube",
         scale=ctrl_jaw_scale,
-        offset=world_offset_to_local(ctrl_jaw, ctrl_jaw_offset))
+        offset=world_offset_to_local(ctrl_jaw, ctrl_jaw_offset)
+    )
     ctrl_jaw.addAttr(ln="fixLip", type="bool", keyable=True, defaultValue=0)
    
-    #----------------------
-    # main corner l, r
-    #----------------------
-    main_ctrl_shape_scale=(0.25, 0.25, 0.25)
-    # corner はup, low 共通で使うから先に作る
-    target_corner_l = cm.O(cmds.createNode("transform", name=RIG_MODULE + "_l_main"))
-    target_corner_l.t.set(pos_left)
-    ctrl_main_corner_l = control.Control.createNode(target_corner_l, "_ctrl", ctrl_mouth_root)
-    cmds.delete(target_corner_l)
+    # -------------------------------------------------------------------------
+    # Main Corner L, R
+    # -------------------------------------------------------------------------
+    main_ctrl_shape_scale = (0.25, 0.25, 0.25)
+
+    # Corner はUp, Low共通で使うため先に作成する
+    ctrl_main_corner_l = control.Control.createNode(
+        name=RIG_MODULE + "_l_main_ctrl",
+        world_matrix=cm.M.makeT(pos_left),
+        parent=ctrl_mouth_root,
+    )
     control_shape.apply_to_control(
         ctrl_main_corner_l,
         "arrow_x_neg",
         scale=main_ctrl_shape_scale,
         offset=world_offset_to_local(ctrl_main_corner_l, (0.5, 0, 0.5)),
-        world_axis=True)
+        world_axis=True,
+    )
 
-    target_corner_r = cm.O(cmds.createNode("transform", name=RIG_MODULE + "_r_main"))
-    target_corner_r.t.set(pos_right)
-    ctrl_main_corner_r = control.Control.createNode(target_corner_r, "_ctrl", ctrl_mouth_root)
-    cmds.delete(target_corner_r)
+    ctrl_main_corner_r = control.Control.createNode(
+        name=RIG_MODULE + "_r_main_ctrl",
+        world_matrix=cm.M.makeT(pos_right),
+        parent=ctrl_mouth_root,
+    )
     control_shape.apply_to_control(
         ctrl_main_corner_r,
         "arrow_x_pos",
-        offset=world_offset_to_local(ctrl_main_corner_r, (-0.5, 0, 0.5)),
         scale=main_ctrl_shape_scale,
-        world_axis=True)
+        offset=world_offset_to_local(ctrl_main_corner_r, (-0.5, 0, 0.5)),
+        world_axis=True,
+    )
 
     #----------------------
     # main top up, low
     #----------------------
-    ctrl_main_up_top = control.Control.createNode(target_up_top, "_main_ctrl", ctrl_mouth_root)
+    ctrl_main_up_top = control.Control.createNode(
+        name=target_up_top.name() + "_main_ctrl",
+        world_matrix=target_up_top.worldMatrix.get(),
+        parent=ctrl_mouth_root
+    )
     control_shape.apply_to_control(
         ctrl_main_up_top,
         "arrow_y_neg",
         offset=world_offset_to_local(ctrl_main_up_top, (0, 0.5, 0.5)),
         scale=main_ctrl_shape_scale,
-        world_axis=True)
+        world_axis=True
+    )
 
-    ctrl_main_bottom_top = control.Control.createNode(target_bottom_top, "_main_ctrl", ctrl_mouth_root)
+    ctrl_main_bottom_top = control.Control.createNode(
+        target_bottom_top.name() + "_main_ctrl",
+        world_matrix=target_bottom_top.worldMatrix.get(),
+        parent=ctrl_mouth_root
+    )
     control_shape.apply_to_control(
         ctrl_main_bottom_top,
         "arrow_y_pos",
         offset=world_offset_to_local(ctrl_main_bottom_top, (0, -0.5, 0.5)),
         scale=main_ctrl_shape_scale,
-        world_axis=True)
+        world_axis=True
+    )
 
     pick_walk.set_pick_walk(
         nodes=[ctrl_jaw,ctrl_main_corner_l,ctrl_main_corner_r,ctrl_main_up_top,ctrl_main_bottom_top],
@@ -228,18 +262,53 @@ def main(
         [target_up_top] + targets_up_l + targets_up_r + \
         [target_bottom_top] + targets_bottom_l + targets_bottom_r
 
+    ctrl_sdk_up_top = control.Control.createNode(
+        name=target_up_top.name() + "_sdk_ctrl",
+        world_matrix=target_up_top.worldMatrix.get(),
+        parent=setup_grp,
+    )
 
-    ctrl_sdk_up_top = control.Control.createNode(target_up_top, "_sdk_ctrl", setup_grp)
     ctrls_sdk_up_l = [
-        control.Control.createNode(target, "_sdk_ctrl", setup_grp) for target in targets_up_l]
-    ctrls_sdk_up_r = [
-        control.Control.createNode(target, "_sdk_ctrl", setup_grp) for target in targets_up_r]
+        control.Control.createNode(
+            name=target.name() + "_sdk_ctrl",
+            world_matrix=target.worldMatrix.get(),
+            parent=setup_grp,
+        )
+        for target in targets_up_l
+    ]
 
-    ctrl_sdk_bottom_top = control.Control.createNode(target_bottom_top, "_sdk_ctrl", setup_grp)
+    ctrls_sdk_up_r = [
+        control.Control.createNode(
+            name=target.name() + "_sdk_ctrl",
+            world_matrix=target.worldMatrix.get(),
+            parent=setup_grp,
+        )
+        for target in targets_up_r
+    ]
+
+    ctrl_sdk_bottom_top = control.Control.createNode(
+        name=target_bottom_top.name() + "_sdk_ctrl",
+        world_matrix=target_bottom_top.worldMatrix.get(),
+        parent=setup_grp,
+    )
+
     ctrls_sdk_bottom_l = [
-        control.Control.createNode(target, "_sdk_ctrl", setup_grp) for target in targets_bottom_l]
+        control.Control.createNode(
+            name=target.name() + "_sdk_ctrl",
+            world_matrix=target.worldMatrix.get(),
+            parent=setup_grp,
+        )
+        for target in targets_bottom_l
+    ]
+
     ctrls_sdk_bottom_r = [
-        control.Control.createNode(target, "_sdk_ctrl", setup_grp) for target in targets_bottom_r]
+        control.Control.createNode(
+            name=target.name() + "_sdk_ctrl",
+            world_matrix=target.worldMatrix.get(),
+            parent=setup_grp,
+        )
+        for target in targets_bottom_r
+    ]
 
     ctrls_sdk_up = \
             [ctrl_sdk_up_top] + ctrls_sdk_up_l + ctrls_sdk_up_r
@@ -525,10 +594,22 @@ def ctrl_root_mat_scale_inv(ctrl_root):
     return inv_scale_mat
 
 
-def create_control_tweak_top(target_top, ctrl_parent, wt_jaw_def_value):
-    
-    ctrl = control.Control.createNode(target_top, "_ctrl", ctrl_parent)
-    ctrl.addAttr(ln="wtJaw", type="double", keyable=True, defaultValue=wt_jaw_def_value)
+def create_control_tweak_top(
+    target_top,
+    ctrl_parent,
+    wt_jaw_def_value
+):
+    ctrl = control.Control.createNode(
+        name=target_top.name() + "_ctrl",
+        world_matrix=target_top.worldMatrix.get(),
+        parent=ctrl_parent,
+    )
+    ctrl.addAttr(
+        ln="wtJaw",
+        type="double",
+        keyable=True,
+        defaultValue=wt_jaw_def_value,
+    )
     return ctrl
 
 
@@ -536,18 +617,37 @@ def create_controls_tweak_side(
     targets_side,
     ctrl_parent,
     wt_jaw_def_values: list,
-    wt_corner_def_values: list
+    wt_corner_def_values: list,
 ):
     """
     targets_side は_l, _r どちらか。
-    TODO: 分かりにくい。どっちも含んでいるかどちらかだけか変数名で判断できない。
+    TODO: どちらか一方のみを含むことが名前から分かりにくい。
     """
     ctrls = []
-    for target, wt_jaw_def_value, wt_corner_def_value in zip(targets_side, wt_jaw_def_values, wt_corner_def_values):
-        ctrl = control.Control.createNode(target, "_ctrl", ctrl_parent)
+
+    for target, wt_jaw_def_value, wt_corner_def_value in zip(
+        targets_side, wt_jaw_def_values, wt_corner_def_values
+    ):
+        ctrl = control.Control.createNode(
+            name=target.name() + "_ctrl",
+            world_matrix=target.worldMatrix.get(),
+            parent=ctrl_parent,
+        )
         ctrls.append(ctrl)
-        ctrl.addAttr(ln="wtJaw", type="double", keyable=True, defaultValue=wt_jaw_def_value)
-        ctrl.addAttr(ln="wtCorner", type="double", keyable=True, defaultValue=wt_corner_def_value)
+
+        ctrl.addAttr(
+            ln="wtJaw",
+            type="double",
+            keyable=True,
+            defaultValue=wt_jaw_def_value,
+        )
+        ctrl.addAttr(
+            ln="wtCorner",
+            type="double",
+            keyable=True,
+            defaultValue=wt_corner_def_value,
+        )
+
     return ctrls
 
 
