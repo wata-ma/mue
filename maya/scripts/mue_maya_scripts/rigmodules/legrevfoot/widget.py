@@ -36,11 +36,11 @@ class LegRevFootWidget(QtWidgets.QWidget):
 
         self.target_toe_line_edit = QtWidgets.QLineEdit()
         self.target_toe_line_edit.setReadOnly(True)
-        module_layout.addRow("Toe Joint", self.target_toe_line_edit)
+        module_layout.addRow("Toe Transform", self.target_toe_line_edit)
 
         self.target_heel_line_edit = QtWidgets.QLineEdit()
         self.target_heel_line_edit.setReadOnly(True)
-        module_layout.addRow("heel Joint", self.target_heel_line_edit)
+        module_layout.addRow("heel Transform", self.target_heel_line_edit)
 
         self.target_root_parent_line_edit = QtWidgets.QLineEdit()
         self.target_root_parent_line_edit.setReadOnly(True)
@@ -58,7 +58,12 @@ class LegRevFootWidget(QtWidgets.QWidget):
         )
         module_layout.addRow("Secondary Axis", self.secondary_axis)
 
-        gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
+        gui_widget.build_module_base_layout(
+            self, module_layout,
+            self.on_set_clicked,
+            self.on_build_clicked,
+            self.on_swap_side_clicked
+        )
 
 
     def on_set_clicked(self):
