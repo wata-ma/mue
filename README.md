@@ -10,6 +10,7 @@ MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現�
 - 既存スケルトンを基にRigを構築
 - Arm、Leg、Hand、Faceなどを必要な単位で追加
 - IK / FK Match、Space Switchなどのアニメーション向け機能
+- Scale対応
 
 既存スケルトンにはいくつかの要件があります。
 
@@ -24,9 +25,9 @@ MayaのY-Up環境を前提としています。
 
 ## Installation
 
-### 1. MUEをダウンロードする
+### 1. ダウンロードする
 
-MUEを任意のディレクトリに配置してください。
+任意のディレクトリに配置してください。
 
 例:
 
@@ -34,11 +35,11 @@ MUEを任意のディレクトリに配置してください。
 D:\tools\mue
 ```
 
-可能であれば、MUEを配置するパスにはスペースを含めないことを推奨します。
+可能であれば、配置するパスにはスペースを含めないことを推奨します。
 
 ### 2. Maya Moduleを登録する
 
-MUEのルートディレクトリにある
+ルートディレクトリにある
 
 ```text
 setup_mod_file.bat
@@ -52,13 +53,11 @@ setup_mod_file.bat
 Documents\maya\modules\mue.mod
 ```
 
-セットアップ後、Mayaを再起動してください。
-
-Maya起動時、同梱している cymel のプラグインを使用するため、MUE内部のプラグインパスがMayaのTrusted Plugin Locationへ登録されます。
+実行後、Mayaを再起動してください。
 
 ### 3. Mayaプラグインをロードする
 
-Mayaの Plug-in Manager を開き、以下のプラグインをロードしてください。
+Mayaの `Plug-in Manager` を開き、以下のプラグインをロードしてください。
 
 - `mue_maya_plugins.mll`
 - `mayaMathNodes.mll`
@@ -68,14 +67,18 @@ Mayaの Plug-in Manager を開き、以下のプラグインをロードして�
 
 ### 4. MUE Shelfを作成する
 
-Mayaの Script Editor をPythonモードにして、以下を一度実行してください。
+Mayaの`Script Editor`をPythonモードにして、以下を一度実行してください。
 
 ```python
 import mue_maya_scripts.shelf as shelf
 shelf.create()
 ```
 
-MUE Shelfが作成され、`MUE`の各ツールへアクセスできるようになります。
+MUE Shelfが作成され、MUEの各ツールへアクセスできるようになります。
+
+> **Note:** MUEのシェルフツールを初めて使用する際などに、Untrusted Plugin Loading警告が表示される場合があります。
+> LocationがMUE内の `_vendor/cymel/plugins` であることを確認し、
+> `Apply to all plugins in this location` にチェックを入れて `Allow` をクリックしてください。
 
 ## Updating
 
@@ -93,7 +96,7 @@ Documents\maya\modules\mue.mod
 
 Mayaから `MUE` Shelfを削除してください。
 
-Mayaの Preferences > Security > Plugins から、MUE内部の以下のパスを削除してください。
+Mayaの Preferences > Security > Plugins で、以下のパスが`My trusted plugin locations`に登録されている場合は削除してください。
 
 ```text
 <MUE>/maya/scripts/mue_maya_scripts/_vendor/cymel/plugins
