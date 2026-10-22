@@ -82,16 +82,17 @@ class Control(cm.nt.Transform):
     @classmethod
     def createNode(
             cls,
-            target,
-            suffix: str,
+            name,
+            world_matrix,
             parent,
             rotated_by_target=False,
             rotate_pivot=False,
             scale_pivot=False,
-            **kwargs):
+            rotation_target=None,
+            **kwargs
+        ):
         # create
         nodename = super(Control, cls).createNode(**kwargs)
-        name = target.name() + suffix
         ctrl = cm.O(cmds.rename(nodename, name))
         dst_node = cm.O(cmds.createNode("joint", name=ctrl + "_dst"))
         dst_node.drawStyle.set(2)
@@ -104,23 +105,23 @@ class Control(cm.nt.Transform):
         cmds.parent(offset_node, parent)
 
         # position
-        cmds.matchTransform(offset_node, target)
+        offset_node.setT(world_matrix.asT(), ws=True)
+        offset_node.setQ(world_matrix.asQ(), ws=True)
         cmds.makeIdentity(offset_node, apply=True)
 
         # add attr
         cmds.addAttr(ctrl, ln='mueControlTag', at='message', hidden=True)
         cmds.addAttr(ctrl, ln='matrixSum', dt='matrix', keyable=False)
-        cmds.addAttr(ctrl, ln="suffix", dt="string", keyable=False)
-        ctrl.suffix.set(suffix)
+
         # connect
         mm = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSum"))
         if rotated_by_target:
             cm_t = cm.O(cmds.createNode("composeMatrix"))
             ctrl.t.connectTo(cm_t.inputTranslate)
             cm_t.outputMatrix.connectTo(mm.matrixIn[0])
-            target.rx.connectTo(ctrl.rx)
-            target.ry.connectTo(ctrl.ry)
-            target.rz.connectTo(ctrl.rz)
+            rotation_target.rx.connectTo(ctrl.rx)
+            rotation_target.ry.connectTo(ctrl.ry)
+            rotation_target.rz.connectTo(ctrl.rz)
         else:
             ctrl.matrix.connectTo(mm.matrixIn[0])
         dst_node.matrix.connectTo(mm.matrixIn[1])
