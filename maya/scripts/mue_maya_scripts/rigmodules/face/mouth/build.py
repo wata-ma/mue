@@ -40,6 +40,7 @@ def main(
         mouth_infs,
         infs_root
     )
+    inf_sk_validator.validate(mouth_infs, infs_root)
     target_up_top = rig_skeleton.prepare_rig_joint(up_inf_top)
     targets_up_l = rig_skeleton.prepare_rig_joints(up_infs_left)
     target_bottom_top = rig_skeleton.prepare_rig_joint(bottom_inf_top)

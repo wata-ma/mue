@@ -1,27 +1,54 @@
 import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
 from . import transform
 from .. import utils
 
 
-def validate(root_inf: str):
-    inf_skeleton: list = cmds.ls(root_inf, dagObjects=True, type="joint")
+def validate(infs, inf_root):
+    root = cmds.ls(str(inf_root), long=True)[0]
+
+    nodes = []
+    visited = set()
+
+    for inf in infs:
+        current = cmds.ls(str(inf), long=True)[0]
+
+        while current != root:
+            if current not in visited:
+                nodes.append(current)
+                visited.add(current)
+
+            parents = cmds.listRelatives(
+                current,
+                parent=True,
+                fullPath=True
+            ) or []
+
+            if not parents:
+                raise ValueError(
+                    f"{inf}: Joint is not under Skeleton Root."
+                )
+
+            current = parents[0]
+
+        if root not in visited:
+            nodes.append(root)
+            visited.add(root)
+
     errors = []
-    for inf in inf_skeleton:
-        if not transform.is_identity_scale(inf):
+
+    for node in nodes:
+        if not transform.is_identity_scale(node):
             errors.append(
-                f"{inf}: Scale must be identity."
+                f"{node}: Scale must be identity."
             )
 
-        if not transform.is_identity_rotate(inf):
-            joint_orient = cm.M(cm.O(inf).matrix.get()).asE().asD()
-            errors.append(
-                f"{inf}: Rotation must be identity.\n"
-                f"Suggested Joint Orient: "
-                f"({utils.format_values(joint_orient)}\n"
-            )
+        if not transform.is_identity_rotate(node):
+            message = f"{node}: Rotation must be identity."
+            errors.append(message)
+
     if errors:
         raise ValueError(
             "Influence Skeleton contains non-identity rotate or scale:\n"

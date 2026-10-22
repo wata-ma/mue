@@ -1,7 +1,7 @@
 {
     "module_name": "L_upperarm",
-    "target": "L_upperarm",
-    "parent_target": "L_clavicle",
+    "target": "arm_l",
+    "parent_target": "clavicle_l",
     "curve_name": 7,
     "curve_size": [
         20.0,

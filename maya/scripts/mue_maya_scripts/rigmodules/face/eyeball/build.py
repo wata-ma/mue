@@ -19,6 +19,7 @@ def main(
 ):
     inf_root = rig_skeleton.validate_root_built(inf_eyeball)
     inf_sk_validator.validate_ssc([inf_eyeball], inf_root)
+    inf_sk_validator.validate([inf_eyeball], inf_root)
     target_eyeball = rig_skeleton.prepare_rig_joint(inf_eyeball)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     

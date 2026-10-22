@@ -15,6 +15,7 @@ from ....riggimmicks import pick_walk
 def main(infs, parent_inf):
     inf_root = rig_skeleton.validate_root_built(infs[0])
     inf_sk_validator.validate_ssc(infs, inf_root)
+    inf_sk_validator.validate(infs, inf_root)
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if naming.is_left(targets[0].name()):

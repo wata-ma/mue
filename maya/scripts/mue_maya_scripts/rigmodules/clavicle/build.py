@@ -13,6 +13,7 @@ from ...riggimmicks import aim, pick_walk
 def main(inf_root, inf_end, inf_parent):
     inf_root_ = rig_skeleton.validate_root_built(inf_root)
     inf_sk_validator.validate_ssc([inf_root], inf_root_)
+    inf_sk_validator.validate([inf_root], inf_root)
     target_root = rig_skeleton.prepare_rig_joint(inf_root)
     target_end = rig_skeleton.get_or_create_rig_joint(inf_end)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)

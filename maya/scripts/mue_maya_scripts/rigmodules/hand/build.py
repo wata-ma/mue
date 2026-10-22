@@ -31,6 +31,7 @@ def main(finger_ranges_inf, inf_parent):
             )
 
         inf_sk_validator.validate_ssc(finger_chain_inf, inf_root)
+        inf_sk_validator.validate(finger_chain_inf, inf_root)
         finger_chains_inf.append(finger_chain_inf)
 
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)

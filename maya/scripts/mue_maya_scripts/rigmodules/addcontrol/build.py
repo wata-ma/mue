@@ -27,6 +27,7 @@ def main(
 
     inf_root = rig_skeleton.validate_root_built(inf)
     inf_sk_validator.validate_ssc([inf], inf_root)
+    inf_sk_validator.validate([inf], inf_root)
     target = rig_skeleton.prepare_rig_joint(inf)    
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
