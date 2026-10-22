@@ -29,45 +29,31 @@ MayaのY-Up環境を前提としています。
 
 任意のディレクトリに配置してください。
 
-例:
-
-```text
-D:\tools\mue
-```
+例: `D:\tools\mue`
 
 可能であれば、配置するパスにはスペースを含めないことを推奨します。
 
 ### 2. Maya Moduleを登録する
 
-ルートディレクトリにある
+ルートディレクトリにある `setup_mod_file.bat` を実行してください。
 
-```text
-setup_mod_file.bat
-```
-
-を実行してください。
-
-実行すると、以下にMaya Moduleファイルが作成されます。
-
-```text
-Documents\maya\modules\mue.mod
-```
+実行すると、`Documents\maya\modules\mue.mod` が作成されます。
 
 実行後、Mayaを再起動してください。
 
 ### 3. Mayaプラグインをロードする
 
-Mayaの `Plug-in Manager` を開き、以下のプラグインをロードしてください。
+Mayaの **Plug-in Manager** を開き、以下のプラグインをロードしてください。
 
 - `mue_maya_plugins.mll`
 - `mayaMathNodes.mll`
 - `rotationDriver.py`
 
-必要に応じて `Auto load` を有効にしてください。
+必要に応じて **Auto load** を有効にしてください。
 
 ### 4. MUE Shelfを作成する
 
-Mayaの`Script Editor`をPythonモードにして、以下を一度実行してください。
+Mayaの **Script Editor** をPythonモードにして、以下を一度実行してください。
 
 ```python
 import mue_maya_scripts.shelf as shelf
@@ -77,8 +63,7 @@ shelf.create()
 MUE Shelfが作成され、MUEの各ツールへアクセスできるようになります。
 
 > **Note:** MUEのシェルフツールを初めて使用する際などに、Untrusted Plugin Loading警告が表示される場合があります。
-> LocationがMUE内の `_vendor/cymel/plugins` であることを確認し、
-> `Apply to all plugins in this location` にチェックを入れて `Allow` をクリックしてください。
+> **Location** がMUE内の `_vendor/cymel/plugins` であることを確認し、**Apply to all plugins in this location** にチェックを入れて **Allow** をクリックしてください。
 
 ## Updating
 
@@ -90,17 +75,13 @@ MUEの配置場所を変更した場合や、対応するMayaバージョンが�
 
 以下のファイルを削除してください。
 
-```text
-Documents\maya\modules\mue.mod
-```
+`Documents\maya\modules\mue.mod`
 
-Mayaから `MUE` Shelfを削除してください。
+MayaからMUE Shelfを削除してください。
 
-Mayaの Preferences > Security > Plugins で、以下のパスが`My trusted plugin locations`に登録されている場合は削除してください。
+Mayaの **Preferences > Security > Plugins** で、以下のパスが **My trusted plugin locations** に登録されている場合は削除してください。
 
-```text
-<MUE>/maya/scripts/mue_maya_scripts/_vendor/cymel/plugins
-```
+`<MUE>/maya/scripts/mue_maya_scripts/_vendor/cymel/plugins`
 
 最後に、MUE本体のディレクトリを削除してください。
 
@@ -108,20 +89,18 @@ Mayaの Preferences > Security > Plugins で、以下のパスが`My trusted plu
 
 MUEに含まれるサードパーティソフトウェアについては、以下を参照してください。
 
-```text
-THIRD_PARTY.md
-THIRD_PARTY_LICENSES/
-```
+- [THIRD_PARTY.md](THIRD_PARTY.md)
+- [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES/)
 
 ## License
 
 MUE is licensed under the MIT License.
 
-See `LICENSE` for details.
+See [LICENSE](LICENSE) for details。
 
 ## 参考資料
 
-mue_maya_pluginの実装にあたり、以下の資料を参考にしました。
+mue_maya_pluginsの実装にあたり、以下の資料を参考にしました。
 
 - **ベクトルの回転処理**
   - [【Maya】前後左右の動きに分解してスカートのリグを作ってみる](https://3d.crdg.jp/tech/archives/231)
