@@ -30,7 +30,11 @@ def main(
     target = rig_skeleton.prepare_rig_joint(inf)    
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
-    ctrl_ = mue_ctrl.Control.createNode(target, "_ctrl", parent_target)
+    ctrl_ = mue_ctrl.Control.createNode(
+        target.name() + "_ctrl",
+        target.worldMatrix.get(),
+        parent_target
+    )
     ctrl_shape.apply_to_control(ctrl_, shape_name.value, scale=shape_size)
     constrain_S(ctrl_, target, parent_target)
     constrain_R(ctrl_, target, attr_out_scale_mat_target_parent(parent_target))

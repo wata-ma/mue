@@ -81,17 +81,18 @@ class Control(cm.nt.Transform):
 
     @classmethod
     def createNode(
-            cls,
-            target,
-            suffix: str,
-            parent,
-            rotated_by_target=False,
-            rotate_pivot=False,
-            scale_pivot=False,
-            **kwargs):
+        cls,
+        name,
+        world_matrix,
+        parent,
+        rotated_by_target=False,
+        rotate_pivot=False,
+        scale_pivot=False,
+        rotation_target=None,
+        **kwargs
+    ):
         # create
         nodename = super(Control, cls).createNode(**kwargs)
-        name = target.name() + suffix
         ctrl = cm.O(cmds.rename(nodename, name))
         dst_node = cm.O(cmds.createNode("joint", name=ctrl + "_dst"))
         dst_node.drawStyle.set(2)
@@ -104,23 +105,23 @@ class Control(cm.nt.Transform):
         cmds.parent(offset_node, parent)
 
         # position
-        cmds.matchTransform(offset_node, target)
+        offset_node.setT(world_matrix.asT(), ws=True)
+        offset_node.setQ(world_matrix.asQ(), ws=True)
         cmds.makeIdentity(offset_node, apply=True)
 
         # add attr
         cmds.addAttr(ctrl, ln='mueControlTag', at='message', hidden=True)
         cmds.addAttr(ctrl, ln='matrixSum', dt='matrix', keyable=False)
-        cmds.addAttr(ctrl, ln="suffix", dt="string", keyable=False)
-        ctrl.suffix.set(suffix)
+
         # connect
         mm = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSum"))
         if rotated_by_target:
             cm_t = cm.O(cmds.createNode("composeMatrix"))
             ctrl.t.connectTo(cm_t.inputTranslate)
             cm_t.outputMatrix.connectTo(mm.matrixIn[0])
-            target.rx.connectTo(ctrl.rx)
-            target.ry.connectTo(ctrl.ry)
-            target.rz.connectTo(ctrl.rz)
+            rotation_target.rx.connectTo(ctrl.rx)
+            rotation_target.ry.connectTo(ctrl.ry)
+            rotation_target.rz.connectTo(ctrl.rz)
         else:
             ctrl.matrix.connectTo(mm.matrixIn[0])
         dst_node.matrix.connectTo(mm.matrixIn[1])
@@ -280,14 +281,23 @@ cm.nt.registerNodeClass(ControlSDK, 'transform')
 
 def create_controller_chain(jnt_ls, suffix, parent):
     ctrl_chain = []
+
     for i, jnt in enumerate(jnt_ls):
+        jnt = cm.O(jnt)
+
         if i == 0:
-            parent_=parent
+            parent_ = cm.O(parent)
         else:
-            parent_name = jnt_ls[i-1]
-            parent_ = cm.O(parent_name)
-        ctrl = Control.createNode(jnt, suffix, parent_)
+            parent_ = cm.O(jnt_ls[i - 1])
+
+        ctrl = Control.createNode(
+            name=jnt.name() + suffix,
+            world_matrix=jnt.worldMatrix.get(),
+            parent=parent_,
+        )
         ctrl_chain.append(ctrl)
-        if not "joint" == cmds.nodeType(parent_):
+
+        if cmds.nodeType(parent_) != "joint":
             parent_.scale.connectTo(ctrl.offset.inverseScale)
+
     return ctrl_chain

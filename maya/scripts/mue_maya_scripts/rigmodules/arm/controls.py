@@ -41,7 +41,8 @@ def create_ik(
     target_parent,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis,
-    module_name):
+    module_name
+):
     """_summary_
 
     Args:
@@ -53,30 +54,30 @@ def create_ik(
     Returns:
         _type_: [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
     """
-    limb_value = "arm"
-    end_parts = "hand"
     #--------------------------------------------------------------------------------------------
     # root, mid control
     #--------------------------------------------------------------------------------------------
-    # TODO: ctrl_chain だがbuild_controller_chain を実行していない。limb_end のコントローラは特殊だから、
-    #       別関数、またはクラスで定義するか？
-    #       なぜctrl_chain じゃなくて個別で作っているか説明できる？
-    ctrl_root_ik = mue_ctrl.Control.createNode(target_root, "_ik_ctrl", target_parent, rotated_by_target=True)
-    ctrl_mid_ik = mue_ctrl.Control.createNode(target_mid, "_ik_ctrl", target_mid)
+    ctrl_root_ik = mue_ctrl.Control.createNode(
+        name=target_root.name() + "_ik_ctrl",
+        world_matrix=target_root.worldMatrix.get(),
+        parent=target_parent,
+        rotated_by_target=True,
+        rotation_target=target_root
+    )
+    ctrl_mid_ik = mue_ctrl.Control.createNode(
+        name=target_mid.name() + "_ik_ctrl",
+        world_matrix=target_mid.worldMatrix.get(),
+        parent=target_mid
+    )
 
     #--------------------------------------------------------------------------------------------
     # effector control
     #--------------------------------------------------------------------------------------------
-    target_eff = cm.O(cmds.createNode("transform", name=module_name))
-    cmds.xform(
-        target_eff,
-        ws=True,
-        t=target_end.worldMatrix.get().asT()
+    ctrl_ik_eff = mue_ctrl.Control.createNode(
+        name=module_name + "_eff_ik_ctrl",
+        world_matrix=cm.M.makeT(target_end.worldMatrix.get().asT()),
+        parent=target_parent,
     )
-    
-    ctrl_ik_eff = mue_ctrl.Control.createNode(target_eff, "_eff_ik_ctrl", target_parent)
-    cmds.delete(target_eff)
-
     #----------------
     # dummy space
     #----------------
@@ -96,22 +97,27 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # hand control
     #--------------------------------------------------------------------------------------------
-    ctrl_ik_end = mue_ctrl.Control.createNode(target_end, "_ik_ctrl", target_mid)
+    ctrl_ik_end = mue_ctrl.Control.createNode(
+        name=target_end.name() + "_ik_ctrl",
+        world_matrix=target_end.worldMatrix.get(),
+        parent=target_mid)
 
     #--------------------------------------------------------------------------------------------
     # pole vector control
     #--------------------------------------------------------------------------------------------
-    target_pv = cm.O(cmds.createNode("transform", name=module_name))
-    target_pv_pos = joint_chain.calculate_pole_vector_position(target_root, target_mid, target_end, primary_axis, secondary_axis)
-    cmds.xform(
-        target_pv,
-        ws=True,
-        t=(target_pv_pos.x, target_pv_pos.y, target_pv_pos.z)
+    target_pv_pos = joint_chain.calculate_pole_vector_position(
+        target_root,
+        target_mid,
+        target_end,
+        primary_axis,
+        secondary_axis,
     )
-    
-    ctrl_ik_pv = mue_ctrl.Control.createNode(target_pv, "_pv_ik_ctrl", target_parent)
-    cmds.delete(target_pv)
 
+    ctrl_ik_pv = mue_ctrl.Control.createNode(
+        name=module_name + "_pv_ik_ctrl",
+        world_matrix=cm.M.makeT(target_pv_pos),
+        parent=target_parent,
+    )
     #----------------
     # dummy space
     #----------------

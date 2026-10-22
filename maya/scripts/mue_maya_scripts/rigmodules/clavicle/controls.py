@@ -9,8 +9,21 @@ from ...rigutils import naming as mue_naming
 
 
 def create(target_root, target_end, target_parent):
-    ctrl_root = mue_ctrl.Control.createNode(target_root, "_ctrl", target_parent)
-    ctrl_end = mue_ctrl.Control.createNode(target_end, "_end_ctrl", target_parent)
+    ctrl_root = mue_ctrl.Control.createNode(
+        name=target_root.name() + "_ctrl",
+        world_matrix=target_root.worldMatrix.get(),
+        parent=target_parent
+    )
+
+    world_matrix = target_root.worldMatrix.get().asRM()
+    world_matrix.setTranslation(target_end.worldMatrix.get().asT())
+
+    ctrl_end = mue_ctrl.Control.createNode(
+        name=target_end.name() + "_end_ctrl",
+        world_matrix=world_matrix,
+        parent=target_parent,
+    )
+
     return ctrl_root, ctrl_end
 
 

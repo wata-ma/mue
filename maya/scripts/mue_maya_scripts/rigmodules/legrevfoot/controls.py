@@ -1,19 +1,15 @@
 import math
 
-from maya import cmds
-from maya.api import OpenMaya as om
+import maya.cmds as cmds
 
+from ...dependencies import cymel as cm
 
-from mue_maya_scripts.dependencies import cymel as cm
-
-
-from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis, XYZ
-from mue_maya_scripts.rigutils import joint_chain
-import mue_maya_scripts.rigutils.transform as mue_transform
-import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as ctrl_shape
+from ...constants import PrimaryAxis, SecondaryAxis, XYZ
+from ...rigutils import joint_chain
 from ...rigutils import naming as mue_naming
-
+from ...rigutils import transform as mue_transform
+from ... import control as mue_ctrl
+from ... import control_shape as ctrl_shape
 
 
 def create_fk(
@@ -23,11 +19,16 @@ def create_fk(
     target_ball,
     target_toe,
     target_parent,
-    ball_rotate_axis: XYZ):
+    ball_rotate_axis: XYZ
+):
     targets_leg_foot = [target_root, target_mid, target_end]
     ctrls = mue_ctrl.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
     mue_ball_target = _create_mue_ball_target(target_ball, target_toe)
-    ball_ctrl = mue_ctrl.Control.createNode(mue_ball_target, "_fk_ctrl", target_end)
+    ball_ctrl = mue_ctrl.Control.createNode(
+        name=mue_ball_target.name() + "_fk_ctrl",
+        world_matrix=mue_ball_target.worldMatrix.get(),
+        parent=target_end
+    )
     cmds.delete(mue_ball_target)
     ctrls.append(ball_ctrl)
     
@@ -103,29 +104,28 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # root, mid control
     #--------------------------------------------------------------------------------------------
-    # TODO: なぜctrl_chain じゃなくて個別で作っているか説明できる？    
-    
     ctrl_root_ik = mue_ctrl.Control.createNode(
-        target_root,
-        "_ik_ctrl",
-        target_parent,
-        rotated_by_target=True)
+        name=target_root.name() + "_ik_ctrl",
+        world_matrix=target_root.worldMatrix.get(),
+        parent=target_parent,
+        rotated_by_target=True,
+        rotation_target=target_root
+    )
     
-    ctrl_mid_ik = mue_ctrl.Control.createNode(target_mid, "_ik_ctrl", target_mid)
+    ctrl_mid_ik = mue_ctrl.Control.createNode(
+        name=target_mid.name() + "_ik_ctrl",
+        world_matrix=target_mid.worldMatrix.get(),
+        parent=target_mid
+    )
 
     #--------------------------------------------------------------------------------------------
     # effector control
     #--------------------------------------------------------------------------------------------
-
-    target_eff = cm.O(cmds.createNode("transform", name=module_name))
-    cmds.xform(
-        target_eff,
-        ws=True,
-        t=target_end.worldMatrix.get().asT()
+    ctrl_ik_eff = mue_ctrl.Control.createNode(
+        name=module_name + "_eff_ik_ctrl",
+        world_matrix=cm.M.makeT(target_end.worldMatrix.get().asT()),
+        parent=target_parent
     )
-    
-    ctrl_ik_eff = mue_ctrl.Control.createNode(target_eff, "_eff_ik_ctrl", target_parent)
-    cmds.delete(target_eff)
     
     #----------------
     # dummy space
@@ -146,7 +146,12 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # foot control
     #--------------------------------------------------------------------------------------------
-    ctrl_ik_end = mue_ctrl.Control.createNode(target_end, "_ik_ctrl", ctrl_ik_eff, rotate_pivot=True)
+    ctrl_ik_end = mue_ctrl.Control.createNode(
+        name=target_end.name() + "_ik_ctrl",
+        world_matrix=target_end.worldMatrix.get(),
+        parent=ctrl_ik_eff,
+        rotate_pivot=True
+    )
     ctrl_ik_end.addAttr(longName="uniformScale", type="double", keyable=True, min=0, defaultValue=1)
     ctrl_ik_end.uniformScale.connectTo(ctrl_ik_end.sx)
     ctrl_ik_end.uniformScale.connectTo(ctrl_ik_end.sy)
@@ -155,7 +160,6 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # pole vector control
     #--------------------------------------------------------------------------------------------
-    target_pv = cm.O(cmds.createNode("transform", name=module_name))
     target_pv_pos = joint_chain.calculate_pole_vector_position(
         target_root,
         target_mid,
@@ -163,24 +167,22 @@ def create_ik(
         primary_axis,
         secondary_axis
     )
-    cmds.xform(
-        target_pv,
-        ws=True,
-        t=(target_pv_pos.x, target_pv_pos.y, target_pv_pos.z)
+
+    ctrl_ik_pv = mue_ctrl.Control.createNode(
+        name=module_name + "_pv_ik_ctrl",
+        world_matrix=cm.M.makeT(target_pv_pos),
+        parent=target_parent
     )
-    ctrl_pv_ik_name = target_end.name().replace(parts_end, limb_value) + "_pv_ik_ctrl"    # pos
-    ctrl_ik_pv = mue_ctrl.Control.createNode(target_pv, "_pv_ik_ctrl", target_parent)
-    cmds.delete(target_pv)
     #----------------
     # dummy space
     #----------------
-    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_pv_ik_name + "_dummy")
+    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_ik_pv.name() + "_dummy")
     cmds.matchTransform(ctrl_root_dummy, target_root)
     cmds.makeIdentity(ctrl_root_dummy, apply=True)
     cmds.parent(ctrl_root_dummy, target_parent)
 
     # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
-    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_pv_ik_name + "_parent_dummy")
+    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_ik_pv.name() + "_parent_dummy")
     cmds.matchTransform(ctrl_parent_dummy, target_parent)
     cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
     cmds.parent(ctrl_ik_pv.offset, ctrl_parent_dummy)
@@ -189,15 +191,17 @@ def create_ik(
 
 def create_sdk_driver_control(target_toe, target_parent):
     if mue_naming.is_left(target_toe.name()):
-        target_sdk_driver_name = "left_foot_driver"
+        name = "left_foot_driver_ctrl"
     elif mue_naming.is_right(target_toe.name()):
-        target_sdk_driver_name = "right_foot_driver"
+        name = "right_foot_driver_ctrl"
     else:
-        target_sdk_driver_name = "foot_driver"
-    sdk_driver_target = cm.O(cmds.createNode("transform", name=target_sdk_driver_name))
-    cmds.matchTransform(sdk_driver_target, target_toe ,position=True, rotation=False)
-    sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)
-    cmds.delete(sdk_driver_target)
+        name = "foot_driver_ctrl"
+
+    sdk_driver_ctrl = mue_ctrl.Control.createNode(
+        name=name,
+        world_matrix=cm.M.makeT(target_toe.worldMatrix.get().asT()),
+        parent=target_parent
+    )
 
     sdk_driver_ctrl.addAttr(longName="ballRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=1)
     sdk_driver_ctrl.addAttr(longName="toeRoll", attributeType="double", keyable=True, defaultValue=0, minValue=-1, maxValue=0)
@@ -234,27 +238,46 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     return [ctrl_ball, ctrl_toe, ctrl_heel]
     
     """
-    # reverse foot のコントロール階層は、separated なので、
-    # control chain で作れない。
     mue_toe_target = _create_mue_ball_target(
         target_ball=target_ball,
         target_toe=target_toe)
-    
-    ctrl_heel = mue_ctrl.Control.createNode(target_heel, "_eff_ik_sdk_ctrl", ctrl_foot)
-    cmds.matchTransform(ctrl_heel.offset, mue_toe_target, position=False, rotation=True)
-    #rotation.match_rotation_nearest_axes(target_toe.name(), ctrl_heel.offset.name())
-    cmds.makeIdentity(ctrl_heel.offset, apply=True)
 
-    ctrl_toe = mue_ctrl.Control.createNode(target_toe, "_ik_sdk_ctrl", ctrl_heel)
-    cmds.matchTransform(ctrl_toe.offset, mue_toe_target, position=False, rotation=True)
-    
-    #rotation.match_rotation_nearest_axes(target_toe.name(), ctrl_toe.offset.name())
-    cmds.makeIdentity(ctrl_toe.offset, apply=True)
+    #---------------------------------------------------------------------
+    # Heel
+    #---------------------------------------------------------------------
+    # reverse foot のコントロール階層は、separated なので、
+    # control chain で作れない。    
+    heel_matrix = mue_toe_target.worldMatrix.get().asRM()
+    heel_matrix.setTranslation(target_heel.worldMatrix.get().asT())
 
-    ctrl_ball = mue_ctrl.Control.createNode(target_ball, "_ik_sdk_ctrl", ctrl_toe)
-    cmds.matchTransform(ctrl_ball.offset, mue_toe_target, position=False, rotation=True)
-    #rotation.match_rotation_nearest_axes(target_toe.name(), ctrl_ball.offset.name())
-    cmds.makeIdentity(ctrl_ball.offset, apply=True)
+    ctrl_heel = mue_ctrl.Control.createNode(
+        name=target_heel.name() + "_eff_ik_sdk_ctrl",
+        world_matrix=heel_matrix,
+        parent=ctrl_foot
+    )
+
+    #---------------------------------------------------------------------
+    # Toe
+    #---------------------------------------------------------------------
+    toe_matrix = mue_toe_target.worldMatrix.get().asRM()
+    toe_matrix.setTranslation(target_toe.worldMatrix.get().asT())
+
+    ctrl_toe = mue_ctrl.Control.createNode(
+        name=target_toe.name() + "_ik_sdk_ctrl",
+        world_matrix=toe_matrix,
+        parent=ctrl_heel
+    )
+    #---------------------------------------------------------------------
+    # Ball
+    #---------------------------------------------------------------------
+    ball_matrix = mue_toe_target.worldMatrix.get().asRM()
+    ball_matrix.setTranslation(target_ball.worldMatrix.get().asT())
+
+    ctrl_ball = mue_ctrl.Control.createNode(
+        name=target_ball.name() + "_ik_sdk_ctrl",
+        world_matrix=ball_matrix,
+        parent=ctrl_toe
+    )
 
     for ctrl in [ctrl_ball, ctrl_toe, ctrl_heel]:
         ctrl.v.setKeyable(False)
@@ -273,6 +296,15 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
 
 
 def _create_mue_ball_target(target_ball, target_toe):
+    """mue に都合の良い軸をもつジョイントを生成する。
+
+    Args:
+        target_ball (_type_): _description_
+        target_toe (_type_): _description_
+
+    Returns:
+        _type_: _description_
+    """
     target_ball_mue = cm.O(cmds.createNode("joint", name=target_toe.name() + "_mue"))
     cmds.matchTransform(target_ball_mue, target_ball, position=True, rotation=False)
     _aim_x_at_target_on_xz_plane(target_ball_mue, target_toe)
@@ -292,7 +324,11 @@ def _aim_x_at_target_on_xz_plane(node, target):
     node.r.set((math.radians(-90), angle_y, 0.0))
 
 def create_ik_ball(target_ball):
-    ball_ctrl =  mue_ctrl.Control.createNode(target_ball, "_ik_ctrl", target_ball)
+    ball_ctrl = mue_ctrl.Control.createNode(
+        name=target_ball.name() + "_ik_ctrl",
+        world_matrix=target_ball.worldMatrix.get(),
+        parent=target_ball
+    )
     ball_ctrl.t.lock()
     ball_ctrl.tx.setKeyable(False)
     ball_ctrl.ty.setKeyable(False)

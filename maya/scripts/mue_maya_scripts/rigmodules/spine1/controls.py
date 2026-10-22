@@ -1,7 +1,8 @@
 import maya.cmds as cmds
-import mue_maya_scripts.rigutils.transform as mue_transform
-import mue_maya_scripts.control as mue_ctrl
-import mue_maya_scripts.control_shape as ctrl_shape
+
+from ... rigutils import transform as mue_transform
+from ... import control as mue_ctrl
+from ... import control_shape as ctrl_shape
 
 
 def create_fk(driven_jnt_chain, driven_parent):
@@ -11,8 +12,17 @@ def create_fk(driven_jnt_chain, driven_parent):
 
 
 def create_ik(root_ik_jnt, end_ik_jnt, target_parent):
-    root_ik_ctrl = mue_ctrl.Control.createNode(root_ik_jnt, "_ik_ctrl", target_parent)
-    end_ik_ctrl = mue_ctrl.Control.createNode(end_ik_jnt, "_ik_ctrl", target_parent)
+
+    root_ik_ctrl = mue_ctrl.Control.createNode(
+        name=root_ik_jnt.name() + "_ik_ctrl",
+        world_matrix=root_ik_jnt.worldMatrix.get(),
+        parent=target_parent
+    )
+    end_ik_ctrl = mue_ctrl.Control.createNode(
+        end_ik_jnt.name() + "_ik_ctrl",
+        world_matrix=end_ik_jnt.worldMatrix.get(),
+        parent=target_parent
+    )
     
     #----------------
     # dummy space

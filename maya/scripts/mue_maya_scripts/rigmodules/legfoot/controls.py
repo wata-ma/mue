@@ -70,30 +70,29 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # root, mid control
     #--------------------------------------------------------------------------------------------
-    # TODO: なぜctrl_chain じゃなくて個別で作っているか説明できる？    
-    
     ctrl_root_ik = mue_ctrl.Control.createNode(
-        target_root,
-        "_ik_ctrl",
-        target_parent,
-        rotated_by_target=True)
-    
-    ctrl_mid_ik = mue_ctrl.Control.createNode(target_mid, "_ik_ctrl", target_mid)
-
-    #--------------------------------------------------------------------------------------------
-    # effector control
-    #--------------------------------------------------------------------------------------------
-
-    target_eff = cm.O(cmds.createNode("transform", name=module_name))
-    cmds.xform(
-        target_eff,
-        ws=True,
-        t=target_end.worldMatrix.get().asT()
+        name=target_root.name() + "_ik_ctrl",
+        world_matrix=target_root.worldMatrix.get(),
+        parent=target_parent,
+        rotated_by_target=True,
+        rotation_target=target_root
     )
-    
-    ctrl_ik_eff = mue_ctrl.Control.createNode(target_eff, "_eff_ik_ctrl", target_parent)
-    cmds.delete(target_eff)
-    
+
+    ctrl_mid_ik = mue_ctrl.Control.createNode(
+        name=target_mid.name() + "_ik_ctrl",
+        world_matrix=target_mid.worldMatrix.get(),
+        parent=target_mid
+    )
+
+    # -------------------------------------------------------------------------
+    # Effector Control
+    # -------------------------------------------------------------------------
+    ctrl_ik_eff = mue_ctrl.Control.createNode(
+        name=module_name + "_eff_ik_ctrl",
+        world_matrix=cm.M.makeT(target_end.worldMatrix.get().asT()),
+        parent=target_parent,
+    )
+        
     #----------------
     # dummy space
     #----------------
@@ -113,37 +112,38 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # foot control
     #--------------------------------------------------------------------------------------------
-    ctrl_ik_end = mue_ctrl.Control.createNode(target_end, "_ik_ctrl", target_mid)
+    ctrl_ik_end = mue_ctrl.Control.createNode(
+        target_end.name() + "_ik_ctrl",
+        world_matrix=target_end.worldMatrix.get(),
+        parent=target_mid
+    )
  
-    #--------------------------------------------------------------------------------------------
-    # pole vector control
-    #--------------------------------------------------------------------------------------------
-    target_pv = cm.O(cmds.createNode("transform", name=module_name))
+    # -------------------------------------------------------------------------
+    # Pole Vector Control
+    # -------------------------------------------------------------------------
     target_pv_pos = joint_chain.calculate_pole_vector_position(
         target_root,
         target_mid,
         target_end,
         primary_axis,
-        secondary_axis
+        secondary_axis,
     )
-    cmds.xform(
-        target_pv,
-        ws=True,
-        t=(target_pv_pos.x, target_pv_pos.y, target_pv_pos.z)
+
+    ctrl_ik_pv = mue_ctrl.Control.createNode(
+        name=module_name + "_pv_ik_ctrl",
+        world_matrix=cm.M.makeT(target_pv_pos),
+        parent=target_parent,
     )
-    ctrl_pv_ik_name = target_end.name().replace(parts_end, limb_value) + "_pv_ik_ctrl"    # pos
-    ctrl_ik_pv = mue_ctrl.Control.createNode(target_pv, "_pv_ik_ctrl", target_parent)
-    cmds.delete(target_pv)
     #----------------
     # dummy space
     #----------------
-    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_pv_ik_name + "_dummy")
+    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_ik_pv.name() + "_dummy")
     cmds.matchTransform(ctrl_root_dummy, target_root)
     cmds.makeIdentity(ctrl_root_dummy, apply=True)
     cmds.parent(ctrl_root_dummy, target_parent)
 
     # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
-    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_pv_ik_name + "_parent_dummy")
+    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_ik_pv.name() + "_parent_dummy")
     cmds.matchTransform(ctrl_parent_dummy, target_parent)
     cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
     cmds.parent(ctrl_ik_pv.offset, ctrl_parent_dummy)
@@ -152,9 +152,12 @@ def create_ik(
 
 
 def create_ball(target_ball, target_foot):
-    ball_ctrl =  mue_ctrl.Control.createNode(target_ball, "_ctrl", target_foot)
-    return ball_ctrl
-
+    return  mue_ctrl.Control.createNode(
+        name=target_ball.name() + "_ctrl",
+        world_matrix=target_ball.worldMatrix.get(),
+        parent=target_foot
+    )
+    
 
 def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv, target_ball):
     scale_multiplier = 0.8 * 1/2
