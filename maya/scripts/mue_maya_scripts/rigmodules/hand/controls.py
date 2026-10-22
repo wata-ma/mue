@@ -1,7 +1,3 @@
-import maya.cmds as cmds
-
-from mue_maya_scripts.dependencies import cymel as cm
-
 from ...rigutils import naming as mue_naming
 from ...rigutils import transform as mue_transform
 from ... import control as mue_ctrl
@@ -11,27 +7,29 @@ from ... import control_shape as ctrl_shape
 def create(targets, target_parent):
     return mue_ctrl.create_controller_chain(targets, "_ctrl", target_parent)
 
+
 def create_sdk_driver_control(target_chain_root, target_parent):
     if mue_naming.is_left(target_chain_root.name()):
-        target_name = "left_hand_sdk_driver"
-
+        name = "left_hand_sdk_driver_ctrl"
     elif mue_naming.is_right(target_chain_root.name()):
-        target_name = "right_hand_sdk_driver"
-
+        name = "right_hand_sdk_driver_ctrl"
     else:
-        target_name = "hand_sdk_driver"
-
-    sdk_driver_target = cm.O(cmds.createNode("transform", name=target_name))
-    cmds.matchTransform(sdk_driver_target, target_parent ,position=True, rotation=True)
-    sdk_driver_ctrl =  mue_ctrl.Control.createNode(sdk_driver_target, "_ctrl", target_parent)
-    cmds.delete(sdk_driver_target)
-    ctrl_shape.apply_to_control(sdk_driver_ctrl, "square", scale=(8, 8, 8), offset=(20, 0, 0))
-
+        name = "hand_sdk_driver_ctrl"
+    sdk_driver_ctrl =  mue_ctrl.Control.createNode(
+        name=name,
+        world_matrix=target_parent.worldMatrix.get(),
+        parent=target_parent
+    )
+    ctrl_shape.apply_to_control(
+        sdk_driver_ctrl,
+        "square",
+        scale=(8, 8, 8),
+        offset=(20, 0, 0)
+    )
     return sdk_driver_ctrl
 
 
 def create_sdk(targets_sdk, setup_grp):
-    
     return mue_ctrl.create_controller_chain(targets_sdk, "_ctrl", setup_grp)
 
 
