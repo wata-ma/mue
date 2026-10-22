@@ -13,6 +13,11 @@ from ....riggimmicks import pick_walk
 
 
 def main(infs, parent_inf):
+    """
+    Args:
+        infs (_type_): Inner → Outer
+        parent_inf (_type_): _description_
+    """
     inf_root = rig_skeleton.validate_root_built(infs[0])
     inf_sk_validator.validate_ssc(infs, inf_root)
     inf_sk_validator.validate(infs, inf_root)

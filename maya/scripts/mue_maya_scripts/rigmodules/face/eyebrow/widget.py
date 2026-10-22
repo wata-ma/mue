@@ -16,8 +16,10 @@ class EyebrowWidget(QtWidgets.QWidget):
 
 
         self.targets_eyebrow_line_edit = QtWidgets.QLineEdit()
-        module_layout.addRow("Eyebrow Joints", self.targets_eyebrow_line_edit)
-
+        module_layout.addRow(
+            "Eyebrow Joints (Inner → Outer)",
+            self.targets_eyebrow_line_edit
+        )
         # Parent Control
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow("Eyebrow Parent Control", self.targets_parent_line_edit)
