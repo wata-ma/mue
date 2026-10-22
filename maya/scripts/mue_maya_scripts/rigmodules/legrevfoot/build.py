@@ -96,7 +96,8 @@ def main(
         targets[-1],
         target_toe,
         target_heel,
-        ctrls_ik[3]
+        ctrls_ik[3],
+        module_name=module_name
     )
     ctrl_sdk_driver =  legrevfoot_controls.create_sdk_driver_control(target_toe,  ctrls_ik[3])
     ctrl_ik_ball = legrevfoot_controls.create_ik_ball(targets[-1])

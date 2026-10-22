@@ -229,7 +229,13 @@ def create_sdk_driver_control(target_toe, target_parent):
     return sdk_driver_ctrl
 
 
-def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
+def create_ik_foot_sdk(
+    target_ball,
+    target_toe,
+    target_heel,
+    ctrl_foot,
+    module_name
+):
     """
     multMatrix で使用するから順番重要
 
@@ -251,7 +257,7 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     heel_matrix.setTranslation(target_heel.worldMatrix.get().asT())
 
     ctrl_heel = mue_ctrl.Control.createNode(
-        name=target_heel.name() + "_eff_ik_sdk_ctrl",
+        name=module_name + "_heel_sdk_ik_ctrl",
         world_matrix=heel_matrix,
         parent=ctrl_foot
     )
@@ -263,7 +269,7 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     toe_matrix.setTranslation(target_toe.worldMatrix.get().asT())
 
     ctrl_toe = mue_ctrl.Control.createNode(
-        name=target_toe.name() + "_ik_sdk_ctrl",
+        name=module_name + "_toe_sdk_ik_ctrl",
         world_matrix=toe_matrix,
         parent=ctrl_heel
     )
@@ -274,7 +280,7 @@ def create_ik_foot_sdk(target_ball, target_toe, target_heel, ctrl_foot):
     ball_matrix.setTranslation(target_ball.worldMatrix.get().asT())
 
     ctrl_ball = mue_ctrl.Control.createNode(
-        name=target_ball.name() + "_ik_sdk_ctrl",
+        name=target_ball.name() + "_sdk_ik_ctrl",
         world_matrix=ball_matrix,
         parent=ctrl_toe
     )
