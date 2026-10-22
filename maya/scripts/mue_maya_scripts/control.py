@@ -81,16 +81,16 @@ class Control(cm.nt.Transform):
 
     @classmethod
     def createNode(
-            cls,
-            name,
-            world_matrix,
-            parent,
-            rotated_by_target=False,
-            rotate_pivot=False,
-            scale_pivot=False,
-            rotation_target=None,
-            **kwargs
-        ):
+        cls,
+        name,
+        world_matrix,
+        parent,
+        rotated_by_target=False,
+        rotate_pivot=False,
+        scale_pivot=False,
+        rotation_target=None,
+        **kwargs
+    ):
         # create
         nodename = super(Control, cls).createNode(**kwargs)
         ctrl = cm.O(cmds.rename(nodename, name))

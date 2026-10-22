@@ -25,8 +25,6 @@ def main(inf_root, inf_end, inf_parent):
         module_name = "clavicle"
     
     ctrl_root, ctrl_end = clavicle_controls.create(target_root, target_end, target_parent)
-    cmds.matchTransform(ctrl_end.offset, target_root, rotation=True)
-    cmds.makeIdentity(ctrl_end.offset, apply=True)
     pick_walk.set_pick_walk_chain([ctrl_root, ctrl_end])
     root_shape_name = "ik_effector"
     end_shape_name = "cuboid_flat"
