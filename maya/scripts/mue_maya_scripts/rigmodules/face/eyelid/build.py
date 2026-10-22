@@ -32,16 +32,25 @@ def main(
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
     root_rig = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, root_rig)
-    # main control
-    target_eyeball = cm.O(cmds.createNode("joint", name=module_name + "_main"))
+
+    # -------------------------------------------------------------------------
+    # Main Control
+    # -------------------------------------------------------------------------
     pos = get_center_position(infs)
-    target_eyeball.t.set(pos)
-    
-    main_ctrl = control.Control.createNode(target_eyeball, "_ctrl", target_parent)
-    radius = transform.get_distance(target_eyeball, targets[0])
+
+    main_ctrl = control.Control.createNode(
+        name=module_name + "_main_ctrl",
+        world_matrix=cm.M.makeT(pos),
+        parent=target_parent,
+    )
+
+    radius = transform.get_distance(main_ctrl, targets[0])
+
     control_shape.apply_to_control(
-        main_ctrl, "square_z", scale=(radius * 1.5, radius * 1.5, 1))
-    cmds.delete(target_eyeball)
+        main_ctrl,
+        "square_z",
+        scale=(radius * 1.5, radius * 1.5, 1),
+    )
     main_ctrl.addAttr(
         longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
     main_ctrl.addAttr(
@@ -53,22 +62,41 @@ def main(
     cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
     main_ctrl.editSDK.connectTo(setup_grp.visibility)
 
-    # tweak controls
+    # -------------------------------------------------------------------------
+    # Tweak Controls
+    # -------------------------------------------------------------------------
     rev = cm.O(cmds.createNode("reverse"))
     shape_size = (0.25, 0.25, 0.25)
     all_tweak_controls = []
     tweak_ctrl_shape = "cube"
+
     for target in targets:
-        ctrl_ = control.Control.createNode(target, "_ctrl", main_ctrl)
+        world_matrix = target.worldMatrix.get()
+
+        ctrl_ = control.Control.createNode(
+            name=target.name() + "_ctrl",
+            world_matrix=world_matrix,
+            parent=main_ctrl,
+        )
         control_shape.apply_to_control(
-            ctrl_, tweak_ctrl_shape, scale=shape_size)
+            ctrl_, tweak_ctrl_shape, scale=shape_size
+        )
         all_tweak_controls.append(ctrl_.name())
 
-        sdk_ctrl = control.Control.createNode(target, "_sdk_ctrl", setup_grp)
+        sdk_ctrl = control.Control.createNode(
+            name=target.name() + "_sdk_ctrl",
+            world_matrix=world_matrix,
+            parent=setup_grp,
+        )
         control_shape.apply_to_control(
-            sdk_ctrl, tweak_ctrl_shape, scale=shape_size)
+            sdk_ctrl, tweak_ctrl_shape, scale=shape_size
+        )
+
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
-        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, target_parent)
+        ctrl_constrain_target(
+            main_ctrl, ctrl_, sdk_ctrl, target, target_parent
+        )
+
 
         driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
         sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, t=True)
