@@ -8,14 +8,12 @@ import maya.cmds as cmds
 from .dependencies import cymel as cm
 
 from . import control
-from .rigutils import naming, transform
-from .constants import XYZ
+from .rigutils import naming, transform, hierarchy
 
 
-def get_or_create_shape_sources(rig_root):
+def get_or_create_shape_sources(control):
     """Original Shapeを格納するTransformを取得・生成する。"""
-    rig_root = str(rig_root)
-
+    rig_root = hierarchy.find_control_rig_root(control)
     children = cmds.listRelatives(
         rig_root,
         children=True,
