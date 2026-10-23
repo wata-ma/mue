@@ -11,6 +11,227 @@ from . import control
 from .rigutils import naming, transform
 from .constants import XYZ
 
+
+def get_or_create_shape_sources(rig_root):
+    """Original Shapeを格納するTransformを取得・生成する。"""
+    rig_root = str(rig_root)
+
+    children = cmds.listRelatives(
+        rig_root,
+        children=True,
+        type="transform",
+        fullPath=True,
+    ) or []
+
+    for child in children:
+        if child.rsplit("|", 1)[-1].rsplit(":", 1)[-1] == "shape_sources":
+            return child
+
+    sources = cmds.createNode(
+        "transform",
+        name="shape_sources",
+        parent=rig_root,
+    )
+
+    cmds.setAttr(sources + ".inheritsTransform", False)
+    cmds.setAttr(sources + ".visibility", False)
+
+    return sources
+
+
+def _duplicate_curve_shape(shape, parent):
+    """NURBS Curve Shapeを複製し、指定Transformの子にする。"""
+    shape = str(shape)
+    parent = str(parent)
+
+    original_parent = cmds.listRelatives(
+        shape, parent=True, fullPath=True
+    )[0]
+
+    original_shapes = cmds.listRelatives(
+        original_parent,
+        shapes=True,
+        noIntermediate=True,
+        type="nurbsCurve",
+        fullPath=True,
+    ) or []
+
+    shape_index = original_shapes.index(
+        cmds.ls(shape, long=True)[0]
+    )
+
+    duplicated = cmds.duplicate(
+        shape,
+        returnRootsOnly=True,
+        renameChildren=True,
+    )[0]
+
+    if cmds.nodeType(duplicated) == "nurbsCurve":
+        duplicated_shape = duplicated
+        temp_parent = cmds.listRelatives(
+            duplicated_shape, parent=True, fullPath=True
+        )[0]
+    else:
+        temp_parent = duplicated
+
+        duplicated_shapes = cmds.listRelatives(
+            temp_parent,
+            shapes=True,
+            noIntermediate=True,
+            type="nurbsCurve",
+            fullPath=True,
+        ) or []
+
+        if len(duplicated_shapes) == 1:
+            duplicated_shape = duplicated_shapes[0]
+        elif len(duplicated_shapes) == len(original_shapes):
+            duplicated_shape = duplicated_shapes[shape_index]
+        else:
+            if temp_parent != original_parent:
+                cmds.delete(temp_parent)
+            raise RuntimeError(
+                f"Cannot identify duplicated shape: {shape}"
+            )
+
+    result = cmds.parent(
+        duplicated_shape,
+        parent,
+        shape=True,
+        relative=True,
+    )[0]
+
+    if temp_parent != original_parent:
+        cmds.delete(temp_parent)
+
+    shape_name = shape.rsplit("|", 1)[-1]
+    result = cmds.rename(result, shape_name + "Orig")
+
+    cmds.setAttr(result + ".intermediateObject", True)
+
+    return result
+
+
+def connect_shape_scale(ctrl, scale_source, shape_sources):
+    """親のScaleを子のローカル座標系へ変換してShapeに適用する。"""
+    ctrl = str(ctrl)
+    scale_source = str(scale_source)
+    shape_sources = str(shape_sources)
+
+    shapes = cmds.listRelatives(
+        ctrl,
+        shapes=True,
+        noIntermediate=True,
+        type="nurbsCurve",
+        fullPath=True,
+    ) or []
+
+    if not shapes:
+        raise ValueError(f"No NURBS Curve Shape: {ctrl}")
+
+    for shape in shapes:
+        connections = cmds.listConnections(
+            shape + ".create",
+            source=True,
+            destination=False,
+        ) or []
+
+        if connections:
+            raise ValueError(
+                f"Shape already has input history: {shape}"
+            )
+
+    ctrl_name = ctrl.rsplit("|", 1)[-1]
+
+    # 親のScale行列
+    compose = cmds.createNode(
+        "composeMatrix",
+        name=ctrl_name + "_shapeScale_cm",
+    )
+    cmds.connectAttr(
+        scale_source + ".scale",
+        compose + ".inputScale",
+    )
+
+    # 親のワールド回転行列
+    parent_rot = cmds.createNode("pickMatrix")
+    cmds.connectAttr(
+        scale_source + ".worldMatrix[0]",
+        parent_rot + ".inputMatrix",
+    )
+
+    # 子のワールド回転行列
+    child_rot = cmds.createNode("pickMatrix")
+    cmds.connectAttr(
+        ctrl + ".worldMatrix[0]",
+        child_rot + ".inputMatrix",
+    )
+
+    for node in (parent_rot, child_rot):
+        cmds.setAttr(node + ".useTranslate", False)
+        cmds.setAttr(node + ".useScale", False)
+        cmds.setAttr(node + ".useShear", False)
+
+    # 逆行列
+    parent_rot_inv = cmds.createNode("inverseMatrix")
+    child_rot_inv = cmds.createNode("inverseMatrix")
+
+    cmds.connectAttr(
+        parent_rot + ".outputMatrix",
+        parent_rot_inv + ".inputMatrix",
+    )
+    cmds.connectAttr(
+        child_rot + ".outputMatrix",
+        child_rot_inv + ".inputMatrix",
+    )
+
+    # 親Scaleを子のローカル空間へ変換
+    mm = cmds.createNode(
+        "multMatrix",
+        name=ctrl_name + "_shapeScale_mm",
+    )
+
+    matrices = (
+        child_rot + ".outputMatrix",
+        parent_rot_inv + ".outputMatrix",
+        compose + ".outputMatrix",
+        parent_rot + ".outputMatrix",
+        child_rot_inv + ".outputMatrix",
+    )
+
+    for i, matrix in enumerate(matrices):
+        cmds.connectAttr(
+            matrix,
+            f"{mm}.matrixIn[{i}]",
+        )
+
+    # 各Shapeへ適用
+    for shape in shapes:
+        original_shape = _duplicate_curve_shape(
+            shape,
+            shape_sources,
+        )
+
+        shape_name = shape.rsplit("|", 1)[-1]
+
+        trans_geo = cmds.createNode(
+            "transformGeometry",
+            name=shape_name + "_scale_tg",
+        )
+
+        cmds.connectAttr(
+            original_shape + ".local",
+            trans_geo + ".inputGeometry",
+        )
+        cmds.connectAttr(
+            mm + ".matrixSum",
+            trans_geo + ".transform",
+        )
+        cmds.connectAttr(
+            trans_geo + ".outputGeometry",
+            shape + ".create",
+        )
+
+
 class CurveNameBase(enum.Enum):
     pass
 

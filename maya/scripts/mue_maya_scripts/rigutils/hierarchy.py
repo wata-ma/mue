@@ -1,6 +1,29 @@
 import maya.cmds as cmds
 
 
+def find_control_rig_root(node):
+    """親階層からControl Rigのルートを取得する。"""
+    node = str(node)
+
+    while node:
+        if cmds.attributeQuery(
+            "controlRigRoot",
+            node=node,
+            exists=True,
+        ):
+            return node
+
+        parents = cmds.listRelatives(
+            node,
+            parent=True,
+            fullPath=True,
+        ) or []
+
+        node = parents[0] if parents else None
+
+    raise ValueError("Control Rig root not found.")
+
+
 def find_top_parent(node: str):
     current = node
     while True:

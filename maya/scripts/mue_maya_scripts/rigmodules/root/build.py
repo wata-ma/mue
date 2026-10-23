@@ -61,6 +61,12 @@ def main(inf_root):
     md1.oy.connectTo(root_rig.sy)
     md1.oz.connectTo(root_rig.sz)
     control_rig = cmds.createNode("transform", name="control_rig")
+    cmds.addAttr(
+        control_rig,
+        longName="controlRigRoot",
+        attributeType="message",
+        hidden=True,
+    )
     cmds.parent(ctrl_root, control_rig)
     rig_root_parent = cmds.listRelatives(root_rig, parent=True) or []
     if rig_root_parent:
