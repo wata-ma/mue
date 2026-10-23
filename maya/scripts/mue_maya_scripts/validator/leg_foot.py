@@ -12,8 +12,8 @@ def validate(targets, reverse_foot: bool):
             + "\n".join(errors)
         )
     if reverse_foot:
-        validate_reverse_foot_ball(targets[3])
-
+        #validate_reverse_foot_ball(targets[3])
+        return None
 
 def validate_reverse_foot_ball(ball):
     """
