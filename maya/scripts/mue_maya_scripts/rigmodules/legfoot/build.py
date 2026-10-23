@@ -28,178 +28,252 @@ def main(
     """
     infs はroot, mid, end, ball
     """
-    inf_root = rig_skeleton.validate_root_built(infs[0])
+    root_inf = infs[0]
+
+    inf_root = rig_skeleton.validate_root_built(root_inf)
     inf_sk_validator.validate_ssc(infs, inf_root)
     inf_sk_validator.validate(infs, inf_root)
     leg_foot_validator.validate(infs, reverse_foot=False)
+
     targets = rig_skeleton.prepare_rig_joints(infs)
     parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
-    if naming.is_left(targets[0].name()):
+    root_target = targets[0]
+    mid_target = targets[1]
+    end_target = targets[2]
+    ball_target = targets[3]
+
+    if naming.is_left(root_target.name()):
         module_name = "left_legFoot"
-    elif naming.is_right(targets[0].name()):
+    elif naming.is_right(root_target.name()):
         module_name = "right_legFoot"
     else:
         module_name = "legFoot"
+
     #--------------------------------------------------------------------------
     # Setup group
     #--------------------------------------------------------------------------
-    setup_grp = cm.O(cmds.createNode("transform", name=module_name + "_setup_grp"))
+    setup_grp = cm.O(
+        cmds.createNode("transform", name=module_name + "_setup_grp")
+    )
     cmds.matchTransform(setup_grp, parent_target)
+
     root_rig = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, root_rig)
+
     #--------------------------------------------------------------------------
     # Identity node
     #--------------------------------------------------------------------------
-    identity_node = cm.O(cmds.createNode("transform", name=module_name + "_identity"))
+    identity_node = cm.O(
+        cmds.createNode("transform", name=module_name + "_identity")
+    )
     identity_node.t.lock()
     identity_node.r.lock()
     identity_node.s.lock()
     cmds.parent(identity_node, setup_grp)
+
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
     targets_fk = _duplicate_joint_chain(targets[:-1], "_fk")
-    cmds.parent(targets_fk[0], setup_grp)
+    fk_target_root = targets_fk[0]
+    fk_target_mid = targets_fk[1]
+    fk_target_end = targets_fk[2]
+    cmds.parent(fk_target_root, setup_grp)
 
-    controls_fk = legfoot_controls.create_fk(*targets[:-1], parent_target)
+    controls_fk = legfoot_controls.create_fk(
+        root_target, mid_target, end_target, parent_target
+    )
+    fk_ctrl_root = controls_fk[0]
+    fk_ctrl_mid = controls_fk[1]
+    fk_ctrl_end = controls_fk[2]
+
     pick_walk.set_pick_walk_chain(controls_fk)
+
     fk_control_shape_name = "octagon"
-    legfoot_controls.apply_curves_to_fk(*controls_fk, control_shape_name=fk_control_shape_name)
-    legfoot_controls.limit_transform_mid_fk(controls_fk[1], primary_axis, secondary_axis)
-    legfoot_controls.lock_unused_attr_mid_fk(controls_fk[1], secondary_axis)
+    legfoot_controls.apply_curves_to_fk(
+        *controls_fk, control_shape_name=fk_control_shape_name
+    )
+    legfoot_controls.limit_transform_mid_fk(
+        fk_ctrl_mid, primary_axis, secondary_axis
+    )
+    legfoot_controls.lock_unused_attr_mid_fk(
+        fk_ctrl_mid, secondary_axis
+    )
+
     # Root
     attr_out_cm = fkChain.attr_out_scale_mat_target_parent(parent_target)
-    constraint.constrain_S(controls_fk[0], targets_fk[0], parent_target)
-    fkChain.constrain_R(controls_fk[0], targets_fk[0], attr_out_cm)
-    constraint.constrain_T(controls_fk[0], targets_fk[0])
-    # Mid
-    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[0])
-    constraint.constrain_S(controls_fk[1], targets_fk[1], targets_fk[0])
-    fkChain.constrain_R(controls_fk[1], targets_fk[1], attr_out_cm)
-    # End
-    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[1])
-    controls_fk[2].sx.connectTo(targets_fk[2].sx)
-    controls_fk[2].sy.connectTo(targets_fk[2].sy)
-    controls_fk[2].sz.connectTo(targets_fk[2].sz)
-    fkChain.constrain_R(controls_fk[2], targets_fk[2], attr_out_cm)
+    constraint.constrain_S(fk_ctrl_root, fk_target_root, parent_target)
+    fkChain.constrain_R(fk_ctrl_root, fk_target_root, attr_out_cm)
+    constraint.constrain_T(fk_ctrl_root, fk_target_root)
 
-    shape_sources = control_shape.get_or_create_shape_sources(
-        controls_fk[0]
-    )
+    # Mid
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(fk_target_root)
+    constraint.constrain_S(fk_ctrl_mid, fk_target_mid, fk_target_root)
+    fkChain.constrain_R(fk_ctrl_mid, fk_target_mid, attr_out_cm)
+
+    # End
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(fk_target_mid)
+    fk_ctrl_end.sx.connectTo(fk_target_end.sx)
+    fk_ctrl_end.sy.connectTo(fk_target_end.sy)
+    fk_ctrl_end.sz.connectTo(fk_target_end.sz)
+    fkChain.constrain_R(fk_ctrl_end, fk_target_end, attr_out_cm)
+
+    shape_sources = control_shape.get_or_create_shape_sources(fk_ctrl_root)
     control_shape.connect_shape_scale(
-        ctrl=controls_fk[1],
-        scale_source=targets[0],
+        ctrl=fk_ctrl_mid,
+        scale_source=root_target,
         shape_sources=shape_sources,
     )
     control_shape.connect_shape_scale(
-        ctrl=controls_fk[2],
-        scale_source=targets[1],
+        ctrl=fk_ctrl_end,
+        scale_source=mid_target,
         shape_sources=shape_sources,
     )
+
     # ----------------------------------------------------------------
     # Setup ik
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets[:-1], "_ik")
-    cmds.parent(targets_ik[0], setup_grp)
+    ik_target_root = targets_ik[0]
+    ik_target_mid = targets_ik[1]
+    ik_target_end = targets_ik[2]
+    cmds.parent(ik_target_root, setup_grp)
 
     # Create ik controls.
-    controls_ik = legfoot_controls.create_ik(*targets[:-1], parent_target, primary_axis, secondary_axis, module_name)
-    pick_walk.set_pick_walk([controls_ik[2], controls_ik[-1]], controls_ik[1], True)
+    controls_ik = legfoot_controls.create_ik(
+        root_target,
+        mid_target,
+        end_target,
+        parent_target,
+        primary_axis,
+        secondary_axis,
+        module_name
+    )
+    ctrl_ik_root = controls_ik[0]
+    ctrl_ik_mid = controls_ik[1]
+    ctrl_ik_eff = controls_ik[2]
+    ctrl_ik_end = controls_ik[3]
+    ctrl_ik_pv = controls_ik[4]
+
+    pick_walk.set_pick_walk(
+        [ctrl_ik_eff, ctrl_ik_pv], ctrl_ik_mid, True
+    )
     pick_walk.set_pick_walk_chain(controls_ik[:-1])
 
     ctrls_ik_all = controls_ik
-    ctrl_ik_root = ctrls_ik_all[0]
-    ctrl_ik_root.addAttr(longName="moduleTarget", type="string", keyable=True)
+
+    ctrl_ik_root.addAttr(
+        longName="moduleTarget", type="string", keyable=True
+    )
     for ctrl in ctrls_ik_all[1:] + controls_fk:
-        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ctrl_ik_root.name() + ".moduleTarget")
-    ctrl_ik_root.plug("moduleTarget").set(targets[-1])
+        cmds.addAttr(
+            ctrl,
+            longName="moduleTarget",
+            proxy=ctrl_ik_root.name() + ".moduleTarget"
+        )
+    ctrl_ik_root.plug("moduleTarget").set(ball_target)
 
-    legfoot_controls.apply_curves_to_ik(*controls_ik, targets[-1])
+    legfoot_controls.apply_curves_to_ik(
+        *controls_ik, ball_target
+    )
 
-    legfoot_controls.lock_unused_attr_root_ik(controls_ik[0])
-    legfoot_controls.lock_unused_attr_mid_ik(controls_ik[1])
-    legfoot_controls.lock_unused_attr_eff_ik(controls_ik[2])
-    legfoot_controls.lock_unused_attr_end_ik(controls_ik[3])
-    legfoot_controls.lock_unused_attr_pole_vector(controls_ik[4])
+    legfoot_controls.lock_unused_attr_root_ik(ctrl_ik_root)
+    legfoot_controls.lock_unused_attr_mid_ik(ctrl_ik_mid)
+    legfoot_controls.lock_unused_attr_eff_ik(ctrl_ik_eff)
+    legfoot_controls.lock_unused_attr_end_ik(ctrl_ik_end)
+    legfoot_controls.lock_unused_attr_pole_vector(ctrl_ik_pv)
 
     # Setup ik.
-    target_ik_root = targets_ik[0]
-    target_ik_mid = targets_ik[1]
-    target_ik_end = targets_ik[2]
     setup_ik(
-        root_ik_jnt=target_ik_root,
-        mid_ik_jnt=target_ik_mid,
-        end_ik_jnt=target_ik_end,
-        ctrl_root_ik=controls_ik[0],
-        ctrl_mid_ik=controls_ik[1],
-        ctrl_ik_eff=controls_ik[2],
-        ctrl_ik_end=controls_ik[3],
-        ctrl_ik_pv=controls_ik[4],
+        root_ik_jnt=ik_target_root,
+        mid_ik_jnt=ik_target_mid,
+        end_ik_jnt=ik_target_end,
+        ctrl_root_ik=ctrl_ik_root,
+        ctrl_mid_ik=ctrl_ik_mid,
+        ctrl_ik_eff=ctrl_ik_eff,
+        ctrl_ik_end=ctrl_ik_end,
+        ctrl_ik_pv=ctrl_ik_pv,
         identity_node=identity_node,
         primary_axis=primary_axis,
         secondary_axis=secondary_axis
     )
-    joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], controls_ik[-1])
+    joint_chain.visualize_pole_vector(
+        ik_target_root, ik_target_mid, ctrl_ik_pv
+    )
+
     control_shape.connect_shape_scale(
-        ctrl=controls_ik[1],
-        scale_source=targets[0],
+        ctrl=ctrl_ik_mid,
+        scale_source=root_target,
         shape_sources=shape_sources,
     )
 
     # -------------------------------------------------------------------------
     # Ball
     # -------------------------------------------------------------------------
-    target_ball = targets[-1]
-    ctrl_ball = legfoot_controls.create_ball(target_ball, targets[-2])
-    legfoot_controls.apply_curves_to_ball(ctrl_ball, controls_ik[-2])
+    ctrl_ball = legfoot_controls.create_ball(ball_target, end_target)
+    legfoot_controls.apply_curves_to_ball(ctrl_ball, ctrl_ik_end)
 
-    constrain_S_ball(ctrl_ball, target_ball, targets[-2])
-    scale_mat_plug = constraint.attr_out_scale_mat_target_parent(targets[-2])
-    constraint.constrain_R(ctrl_ball, target_ball, scale_mat_plug)
-    constraint.constrain_T(ctrl_ball, target_ball)
+    constrain_S_ball(ctrl_ball, ball_target, end_target)
+    scale_mat_plug = constraint.attr_out_scale_mat_target_parent(end_target)
+    constraint.constrain_R(ctrl_ball, ball_target, scale_mat_plug)
+    constraint.constrain_T(ctrl_ball, ball_target)
+
     control_shape.connect_shape_scale(
         ctrl=ctrl_ball,
-        scale_source=targets[2].name(),
+        scale_source=end_target.name(),
         shape_sources=shape_sources,
     )
+
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
     for target, inf in zip(targets, infs):
         attribute.connect_transform_SRT(target, inf)
 
-    switchIkFkTwoBone.build(controls_ik, controls_fk, targets_ik, targets_fk, targets)
+    switchIkFkTwoBone.build(
+        controls_ik, controls_fk, targets_ik, targets_fk, targets
+    )
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
+
     settings = legfoot_settings.Settings()
-    parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
+    parent_module_target = hierarchy.find_parent_with_attr(
+        root_target.name(), "rigModule"
+    )
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
-    ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end = controls_ik[0].name(), controls_ik[1].name(), controls_ik[3].name()
-    ctrl_ik_eff = controls_ik[2].name()
-    ctrl_ik_pv = controls_ik[-1].name()
+
     settings.set_data(
-        module_target=targets[-1],
+        module_target=ball_target,
         rig_module="legFoot",
         module_name=module_name,
         fk_controls=[ctrl.name() for ctrl in controls_fk],
-        ik_controls=[ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end],
-        pv_control=ctrl_ik_pv,
-        eff_control=ctrl_ik_eff,
+        ik_controls=[
+            ctrl_ik_root.name(),
+            ctrl_ik_mid.name(),
+            ctrl_ik_end.name()
+        ],
+        pv_control=ctrl_ik_pv.name(),
+        eff_control=ctrl_ik_eff.name(),
         ball_control=ctrl_ball.name(),
         parent_control=parent_control,
         target=[jnt.name() for jnt in targets],
         parent_target=parent_target.name(),
-        end_control=controls_fk[-1].name(),
+        end_control=fk_ctrl_end.name(),
         fk_control_shape_name=fk_control_shape_name,
         primary_axis=primary_axis,
         secondary_axis=secondary_axis
     )
 
-    child_targets = hierarchy.find_children_with_attr(targets[-1].name(), "rigModule")
+    child_targets = hierarchy.find_children_with_attr(
+        ball_target.name(), "rigModule"
+    )
     if not child_targets:
         return
-    rig_module_utils.update_child_rig_parent_controls(child_targets, controls_fk[-1].name())
+
+    rig_module_utils.update_child_rig_parent_controls(
+        child_targets, fk_ctrl_end.name()
+    )
 
 
 def _duplicate_joint_chain(joint_chain, suffix):
@@ -259,7 +333,7 @@ def setup_ik(
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
 
     constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt, primary_axis, secondary_axis)    # plugin がロードされていなければエラー
-    constrain_target_ik_SR_end(ctrl_ik_end, ctrl_ik_eff, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
+    constrain_target_ik_SR_end(ctrl_ik_end, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
     # constrain_S_ik_leg
     ctrl_root_ik.sy.connectTo(root_ik_jnt.sy)
     ctrl_root_ik.sz.connectTo(root_ik_jnt.sz)
@@ -371,20 +445,23 @@ def constrain_target_ik_T_root(ctrl_root_ik, target_root_ik):
     dm_t.otz.connectTo(target_root_ik.tz)
 
 
-def constrain_target_ik_SR_end(ctrl_end_ik, ctrl_eff_ik, target_limb_ik):
+def constrain_target_ik_SR_end(ctrl_end_ik, target_limb_ik):
+    target_mid_ik = target_limb_ik[1]
+    target_end_ik = target_limb_ik[2]
+
     mm = cm.O(cmds.createNode("multMatrix"))
     ctrl_end_ik.matrixSum.connectTo(mm.matrixIn[0])
 
-    target_end_ik = target_limb_ik[2]
-    
     cm_ = cm.O(cmds.createNode("composeMatrix"))
-    target_limb_ik[1].s.connectTo(cm_.inputScale)
+    target_mid_ik.s.connectTo(cm_.inputScale)
     cm_.outputMatrix.connectTo(mm.matrixIn[1])
-    
+
     target_jo_inv = cm.E(target_end_ik.jointOrient.get()).asM().inverse()
     mm.matrixIn[2].set(target_jo_inv)
+
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.matrixSum.connectTo(dm.inputMatrix)
+
     dm.orx.connectTo(target_end_ik.rx)
     dm.ory.connectTo(target_end_ik.ry)
     dm.orz.connectTo(target_end_ik.rz)
@@ -393,7 +470,6 @@ def constrain_target_ik_SR_end(ctrl_end_ik, ctrl_eff_ik, target_limb_ik):
     dm.osz.connectTo(target_end_ik.sz)
 
 
-# sub
 def _duplicate_transform(transform: str, name: str):
     """transform のシェイプを除く子階層を無視して複製"""
     if cmds.objExists(name):
