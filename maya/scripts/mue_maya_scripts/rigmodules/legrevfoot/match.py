@@ -210,28 +210,19 @@ def _match_stretch_and_scale(
     # -------------------------------------------------------------------------
     # Stretch
     # -------------------------------------------------------------------------
-    stretch_up = (
-        root_fk_scale.x
-        / root_ik_scale.x
-    )
 
-    stretch_low = (
-        mid_fk_scale.x
-        / mid_ik_scale.x
+    
+    _match_scale(
+        target_root,
+        target_mid,
+        root_fk_scale,
+        mid_fk_scale,
+        end_fk_scale,
+        fk_ctrls,
+        ctrl_ik_root,
+        ctrl_ik_mid,
+        ctrl_ik_foot
     )
-
-    ctrl_ik_root.plug(
-        "stretchUp"
-    ).set(
-        stretch_up
-    )
-
-    ctrl_ik_mid.plug(
-        "stretchLow"
-    ).set(
-        stretch_low
-    )
-
     # -------------------------------------------------------------------------
     # Root / Mid Scale YZ
     # -------------------------------------------------------------------------
@@ -247,15 +238,6 @@ def _match_stretch_and_scale(
     )
     ctrl_ik_mid.sz.set(
         fk_ctrls[1].sz.get()
-    )
-
-    # -------------------------------------------------------------------------
-    # Foot Scale
-    # -------------------------------------------------------------------------
-    ctrl_ik_foot.plug(
-        "uniformScale"
-    ).set(
-        end_fk_scale.x
     )
 
 
@@ -379,18 +361,50 @@ def ik_to_fk(ctrl_ik):
         sdk_rotation,
     )
 
-    ctrl_fk_ball.s.set(
-        [
-            ball_scale.x / end_scale.x,
-            ball_scale.y / end_scale.y,
-            ball_scale.z / end_scale.z,
-        ]
+    offset_x = _get_joint_orient_offset_x(
+        ctrl_fk_ball.offset,
+        target_ball,
     )
+
+    remaped_scale = remap_scale(
+        target_ball.s.get(),
+        offset_x,
+    )
+
+    ctrl_fk_ball_scale = [
+        remaped_scale[0] / end_scale.x,
+        remaped_scale[1] / end_scale.y,
+        remaped_scale[2] / end_scale.z,
+    ]
+
+    ctrl_fk_ball.s.set(ctrl_fk_ball_scale)
 
     # -------------------------------------------------------------------------
     # Switch to FK
     # -------------------------------------------------------------------------
     ctrl_fk_root.plug("fk").set(1)
+
+
+def remap_scale(scale, offset_x):
+    """X軸周りの90度単位のオフセットに応じてScaleを補正する。"""
+
+    angle = round(offset_x / 90) % 4
+
+    if angle % 2:
+        return (scale[0], scale[2], scale[1])
+
+    return tuple(scale)
+
+
+def _get_joint_orient_offset_x(ctrl, target):
+    """jointOrientからX軸周りの初期回転オフセットを取得する。"""
+
+    ctrl_mat = cm.E(ctrl.jointOrient.get()).asM()
+    target_mat = cm.E(target.jointOrient.get()).asM()
+
+    relative_mat = ctrl_mat * target_mat.inverse()
+
+    return relative_mat.asD()[0]
 
 
 def _get_nodes(module_target, attr_name):
@@ -413,6 +427,11 @@ def _match_scale(
     ctrl_ik_mid,
     ctrl_ik_foot,
 ):
+    # foot がスケールすると、root, mid rot に値が入る
+    ctrl_ik_foot.plug("uniformScale").set(
+        end_fk_scale.x
+    )
+        
     # stretchUp / stretchLow = 1 の状態でのIK scale
     root_ik_scale = cm.Vector(target_root.s.get())
     mid_ik_scale = cm.Vector(target_mid.s.get())
@@ -447,10 +466,6 @@ def _match_scale(
     )
     ctrl_ik_mid.sz.set(
         fk_ctrls[1].sz.get()
-    )
-
-    ctrl_ik_foot.plug("uniformScale").set(
-        end_fk_scale.x
     )
 
 

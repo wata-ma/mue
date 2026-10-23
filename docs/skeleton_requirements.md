@@ -95,4 +95,8 @@ Joint Orient Z = -50
 
 ## LegRevFoot
 
-Ball JointのローカルX / Y / Z軸のいずれかをWorld Y軸と平行にしてください。
+### Ball Joint
+
+- `jointOrientX` は90度単位であること
+- `jointOrientY` と `jointOrientZ` は、少なくとも一方が0であること
+- Ball Joint は縦方向に曲がっていてもよいが、横方向に曲がっていてはならない

@@ -23,10 +23,16 @@ def create_fk(
 ):
     targets_leg_foot = [target_root, target_mid, target_end]
     ctrls = mue_ctrl.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
-    mue_ball_target = _create_mue_ball_target(target_ball, target_toe)
+    mue_ball_target = _create_mue_ball_sdk_target(target_ball)
+
+    ball_matrix = mue_ball_target.worldMatrix.get().asRM()
+    ball_matrix.setTranslation(
+        target_ball.worldMatrix.get().asT()
+    )
+
     ball_ctrl = mue_ctrl.Control.createNode(
-        name=mue_ball_target.name() + "_fk_ctrl",
-        world_matrix=mue_ball_target.worldMatrix.get(),
+        name=target_ball.name() + "_fk_ctrl",
+        world_matrix=ball_matrix,
         parent=target_end
     )
     cmds.delete(mue_ball_target)
@@ -276,14 +282,20 @@ def create_ik_foot_sdk(
     #---------------------------------------------------------------------
     # Ball
     #---------------------------------------------------------------------
-    ball_matrix = mue_toe_target.worldMatrix.get().asRM()
-    ball_matrix.setTranslation(target_ball.worldMatrix.get().asT())
+    mue_ball_target = _create_mue_ball_sdk_target(target_ball)
+
+    ball_matrix = mue_ball_target.worldMatrix.get().asRM()
+    ball_matrix.setTranslation(
+        target_ball.worldMatrix.get().asT()
+    )
 
     ctrl_ball = mue_ctrl.Control.createNode(
         name=target_ball.name() + "_sdk_ik_ctrl",
         world_matrix=ball_matrix,
         parent=ctrl_toe
     )
+
+    cmds.delete(mue_ball_target)
 
     for ctrl in [ctrl_ball, ctrl_toe, ctrl_heel]:
         ctrl.v.setKeyable(False)
@@ -299,6 +311,39 @@ def create_ik_foot_sdk(
     cmds.delete(mue_toe_target)
     return ctrl_ball, ctrl_toe, ctrl_heel
 
+
+def _create_mue_ball_sdk_target(target_ball):
+    """Ball のX軸を維持し、Z軸をWorld Y方向へ向けたJointを生成する。"""
+    target = cm.O(
+        cmds.createNode(
+            "joint",
+            name=target_ball.name() + "_sdk_mue"
+        )
+    )
+
+    cmds.matchTransform(
+        target,
+        target_ball,
+        position=True,
+        rotation=True
+    )
+
+    y_axis = mue_transform.get_world_axis(target, XYZ.Y)
+    z_axis = mue_transform.get_world_axis(target, XYZ.Z)
+
+    angle_x = math.atan2(-y_axis.y, z_axis.y)
+
+    if math.hypot(y_axis.y, z_axis.y) > 1e-8:
+        cmds.rotate(
+            f"{math.degrees(angle_x)}deg",
+            0,
+            0,
+            target.name(),
+            relative=True,
+            objectSpace=True
+        )
+
+    return target
 
 
 def _create_mue_ball_target(target_ball, target_toe):

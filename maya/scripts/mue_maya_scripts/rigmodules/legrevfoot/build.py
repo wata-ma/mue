@@ -82,9 +82,15 @@ def main(
     ctrls_fk[2].sz.connectTo(targets_fk[2].sz)
     fkChain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
     # Ball
-    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[2])
-    constraint.constrain_S(ctrls_fk[3], targets_fk[3], targets_fk[2])
-    fkChain.constrain_R(ctrls_fk[3], targets_fk[3], attr_out_cm, maintain_offset=True)
+    attr_out_cm = constraint.attr_out_scale_mat_target_parent(targets_fk[2])
+    constraint.constrain_R(
+        ctrl=ctrls_fk[3],
+        target=targets_fk[3],
+        attr_out_scale_mat_target_parent=attr_out_cm,
+        maintain_offset=True,
+        constrain_s=True,
+        target_parent=targets_fk[2]
+    )
     # ----------------------------------------------------------------
     # Setup ik
     # ----------------------------------------------------------------
