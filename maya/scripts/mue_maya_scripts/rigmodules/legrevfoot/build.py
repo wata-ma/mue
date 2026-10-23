@@ -27,7 +27,9 @@ def main(
     """
     infs はroot, mid, end, ball
     """
-    inf_root = rig_skeleton.validate_root_built(infs[0])
+    root_inf = infs[0]
+
+    inf_root = rig_skeleton.validate_root_built(root_inf)
     inf_sk_validator.validate_ssc(infs, inf_root)
     inf_sk_validator.validate(infs, inf_root)
     leg_foot_validator.validate(infs, reverse_foot=True)
@@ -35,9 +37,14 @@ def main(
     targets = rig_skeleton.prepare_rig_joints(infs)
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
 
-    if naming.is_left(targets[0].name()):
+    root_target = targets[0]
+    mid_target = targets[1]
+    end_target = targets[2]
+    ball_target = targets[3]
+
+    if naming.is_left(root_target.name()):
         module_name = "left_legRevFoot"
-    elif naming.is_right(targets[0].name()):
+    elif naming.is_right(root_target.name()):
         module_name = "right_legRevFoot"
     else:
         module_name = "legRevFoot"
@@ -127,12 +134,12 @@ def main(
     shape_sources = control_shape.get_or_create_shape_sources(fk_ctrl_root)
     control_shape.connect_shape_scale(
         ctrl=fk_ctrl_mid,
-        scale_source=targets[0],
+        scale_source=root_target,
         shape_sources=shape_sources,
     )
     control_shape.connect_shape_scale(
         ctrl=fk_ctrl_ball,
-        scale_source=targets[2],
+        scale_source=end_target,
         shape_sources=shape_sources,
     )
 
@@ -140,37 +147,53 @@ def main(
     # Setup ik
     # ----------------------------------------------------------------
     targets_ik = _duplicate_joint_chain(targets, "_ik")
-    cmds.parent(targets_ik[0], setup_grp)
+    ik_target_root = targets_ik[0]
+    ik_target_mid = targets_ik[1]
+    ik_target_end = targets_ik[2]
+    ik_target_ball = targets_ik[3]
+    cmds.parent(ik_target_root, setup_grp)
 
     # Create ik controls.
     controls_ik = legrevfoot_controls.create_ik(
-        *targets[0:3],
+        root_target,
+        mid_target,
+        end_target,
         target_parent,
         primary_axis,
         secondary_axis,
         module_name
     )
+    ctrl_ik_root = controls_ik[0]
+    ctrl_ik_mid = controls_ik[1]
+    ctrl_ik_eff = controls_ik[2]
+    ctrl_ik_end = controls_ik[3]
+    ctrl_ik_pv = controls_ik[4]
+
     ctrls_ik_foot_sdk = legrevfoot_controls.create_ik_foot_sdk(
-        targets[-1],
+        ball_target,
         target_toe,
         target_heel,
-        controls_ik[3],
+        ctrl_ik_end,
         module_name=module_name
     )
+    ctrl_ik_ball_sdk = ctrls_ik_foot_sdk[0]
+    ctrl_ik_toe_sdk = ctrls_ik_foot_sdk[1]
+    ctrl_ik_heel_sdk = ctrls_ik_foot_sdk[2]
+
     ctrl_sdk_driver = legrevfoot_controls.create_sdk_driver_control(
-        target_toe, controls_ik[3]
+        target_toe, ctrl_ik_end
     )
-    ctrl_ik_ball = legrevfoot_controls.create_ik_ball(targets[-1])
+    ctrl_ik_ball = legrevfoot_controls.create_ik_ball(ball_target)
 
     pick_walk.set_pick_walk(
-        [controls_ik[2], controls_ik[-1]], controls_ik[1], True
+        [ctrl_ik_eff, ctrl_ik_pv], ctrl_ik_mid, True
     )
     pick_walk.set_pick_walk_chain(
         controls_ik[:-1] + [ctrl_ik_ball, ctrl_sdk_driver]
     )
 
     ctrls_ik_all = controls_ik + [ctrl_ik_ball, ctrl_sdk_driver]
-    ctrl_ik_root = ctrls_ik_all[0]
+
     ctrl_ik_root.addAttr(
         longName="moduleTarget", type="string", keyable=True
     )
@@ -180,10 +203,10 @@ def main(
             longName="moduleTarget",
             proxy=ctrl_ik_root.name() + ".moduleTarget"
         )
-    ctrl_ik_root.plug("moduleTarget").set(targets[-1])
+    ctrl_ik_root.plug("moduleTarget").set(ball_target)
 
     legrevfoot_controls.apply_curves_to_ik(
-        *controls_ik, targets[-1]
+        *controls_ik, ball_target
     )
     legrevfoot_controls.apply_curves_to_ik_foot_sdk(
         *ctrls_ik_foot_sdk
@@ -192,14 +215,14 @@ def main(
         ctrl_sdk_driver, ctrl_ik_ball
     )
     legrevfoot_controls.apply_curves_to_ik_ball(
-        ctrl_ik_ball, ctrls_ik_foot_sdk[1]
+        ctrl_ik_ball, ctrl_ik_toe_sdk
     )
 
-    legrevfoot_controls.lock_unused_attr_root_ik(controls_ik[0])
-    legrevfoot_controls.lock_unused_attr_mid_ik(controls_ik[1])
-    legrevfoot_controls.lock_unused_attr_eff_ik(controls_ik[2])
-    legrevfoot_controls.lock_unused_attr_end_ik(controls_ik[3])
-    legrevfoot_controls.lock_unused_attr_pole_vector(controls_ik[4])
+    legrevfoot_controls.lock_unused_attr_root_ik(ctrl_ik_root)
+    legrevfoot_controls.lock_unused_attr_mid_ik(ctrl_ik_mid)
+    legrevfoot_controls.lock_unused_attr_eff_ik(ctrl_ik_eff)
+    legrevfoot_controls.lock_unused_attr_end_ik(ctrl_ik_end)
+    legrevfoot_controls.lock_unused_attr_pole_vector(ctrl_ik_pv)
 
     # Setup ik.
     setup_ik(
@@ -212,7 +235,7 @@ def main(
         secondary_axis
     )
     joint_chain.visualize_pole_vector(
-        targets_ik[0], targets_ik[1], controls_ik[-1]
+        ik_target_root, ik_target_mid, ctrl_ik_pv
     )
 
     # Setup SDK.
@@ -220,9 +243,6 @@ def main(
         ctrl_sdk_driver.editSDK.connectTo(ctrl_ik_foot_sdk.visibility)
 
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-    ctrl_ik_ball_sdk = ctrls_ik_foot_sdk[0]
-    ctrl_ik_toe_sdk = ctrls_ik_foot_sdk[1]
-    ctrl_ik_heel_sdk = ctrls_ik_foot_sdk[2]
 
     sdk_node_ball = sdk.initialize_sdk(
         ctrl_sdk_driver.ballRoll, ctrl_ik_ball_sdk, driver_type, r=True
@@ -262,13 +282,13 @@ def main(
     )
 
     control_shape.connect_shape_scale(
-        ctrl=controls_ik[1],
-        scale_source=targets[0],
+        ctrl=ctrl_ik_mid,
+        scale_source=root_target,
         shape_sources=shape_sources,
     )
     control_shape.connect_shape_scale(
         ctrl=ctrl_ik_ball,
-        scale_source=targets[2].name(),
+        scale_source=end_target.name(),
         shape_sources=shape_sources,
     )
 
@@ -290,27 +310,22 @@ def main(
 
     settings = legrevfoot_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(
-        targets[0].name(), "rigModule"
+        root_target.name(), "rigModule"
     )
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
 
-    ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end = (
-        controls_ik[0].name(),
-        controls_ik[1].name(),
-        controls_ik[3].name()
-    )
-    ctrl_ik_eff = controls_ik[2].name()
-    ctrl_ik_pv = controls_ik[-1].name()
-    ctrl_ik_ball_sdk = ctrls_ik_foot_sdk[0]
-
     settings.set_data(
-        module_target=targets[-1],
+        module_target=ball_target,
         rig_module="legRevFoot",
         module_name=module_name,
         fk_controls=[ctrl.name() for ctrl in controls_fk],
-        ik_controls=[ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end],
-        pv_control=ctrl_ik_pv,
-        eff_control=ctrl_ik_eff,
+        ik_controls=[
+            ctrl_ik_root.name(),
+            ctrl_ik_mid.name(),
+            ctrl_ik_end.name()
+        ],
+        pv_control=ctrl_ik_pv.name(),
+        eff_control=ctrl_ik_eff.name(),
         ball_sdk_control=ctrl_ik_ball_sdk.name(),
         sdk_driver_control=ctrl_sdk_driver.name(),
         ball_control=ctrl_ik_ball.name(),
@@ -318,20 +333,20 @@ def main(
         parent_control=parent_control,
         target=[jnt.name() for jnt in targets],
         parent_target=target_parent.name(),
-        end_control=controls_fk[-1].name(),
+        end_control=fk_ctrl_ball.name(),
         fk_control_shape_name=fk_control_shape_name,
         primary_axis=primary_axis,
         secondary_axis=secondary_axis
     )
 
     child_targets = hierarchy.find_children_with_attr(
-        targets[-1].name(), "rigModule"
+        ball_target.name(), "rigModule"
     )
     if not child_targets:
         return
 
     rig_module_utils.update_child_rig_parent_controls(
-        child_targets, controls_fk[-1].name()
+        child_targets, fk_ctrl_ball.name()
     )
 
 
