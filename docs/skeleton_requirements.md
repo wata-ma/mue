@@ -97,6 +97,6 @@ Joint Orient Z = -50
 
 ### Ball Joint
 
-- `jointOrientX` は90度単位であること
-- `jointOrientY` と `jointOrientZ` は、少なくとも一方が0であること
-- Ball Joint は縦方向に曲がっていてもよいが、横方向に曲がっていてはならない
+- `jointOrientX` は90度単位である必要があります。
+- `jointOrientY` と `jointOrientZ` は、少なくとも一方が0である必要があります。
+- Ball Joint は縦方向に曲がっていてもよいが、横方向に曲がっていてはなりません。
