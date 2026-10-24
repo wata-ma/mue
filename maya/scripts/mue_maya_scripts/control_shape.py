@@ -108,126 +108,54 @@ def _duplicate_curve_shape(shape, parent):
 
     return result
 
-
-def connect_shape_scale(ctrl, scale_source, shape_sources):
-    """親のScaleを子のローカル座標系へ変換してShapeに適用する。"""
+def connect_shape_scale(ctrl, target, shape_sources):
+    """親のScaleを子のローカル軸に合わせてShapeに適用する。"""
     ctrl = str(ctrl)
-    scale_source = str(scale_source)
+    target = str(target)
     shape_sources = str(shape_sources)
 
-    shapes = cmds.listRelatives(
+    ctrl_shape = cmds.listRelatives(
         ctrl,
         shapes=True,
         noIntermediate=True,
         type="nurbsCurve",
-        fullPath=True,
-    ) or []
+    )[0] or []
 
-    if not shapes:
-        raise ValueError(f"No NURBS Curve Shape: {ctrl}")
-
-    for shape in shapes:
-        connections = cmds.listConnections(
-            shape + ".create",
-            source=True,
-            destination=False,
-        ) or []
-
-        if connections:
-            raise ValueError(
-                f"Shape already has input history: {shape}"
-            )
-
-    ctrl_name = ctrl.rsplit("|", 1)[-1]
-
-    # 親のScale行列
-    compose = cmds.createNode(
-        "composeMatrix",
-        name=ctrl_name + "_shapeScale_cm",
-    )
-    cmds.connectAttr(
-        scale_source + ".scale",
-        compose + ".inputScale",
-    )
-
-    # 親のワールド回転行列
-    parent_rot = cmds.createNode("pickMatrix")
-    cmds.connectAttr(
-        scale_source + ".worldMatrix[0]",
-        parent_rot + ".inputMatrix",
-    )
-
-    # 子のワールド回転行列
-    child_rot = cmds.createNode("pickMatrix")
-    cmds.connectAttr(
-        ctrl + ".worldMatrix[0]",
-        child_rot + ".inputMatrix",
-    )
-
-    for node in (parent_rot, child_rot):
-        cmds.setAttr(node + ".useTranslate", False)
-        cmds.setAttr(node + ".useScale", False)
-        cmds.setAttr(node + ".useShear", False)
-
-    # 逆行列
-    parent_rot_inv = cmds.createNode("inverseMatrix")
-    child_rot_inv = cmds.createNode("inverseMatrix")
+    md = cmds.createNode("multiplyDivide")
+    cmds.setAttr(md + ".operation", 2)  # Divide
 
     cmds.connectAttr(
-        parent_rot + ".outputMatrix",
-        parent_rot_inv + ".inputMatrix",
+        target + ".scale",
+        md + ".input1",
     )
     cmds.connectAttr(
-        child_rot + ".outputMatrix",
-        child_rot_inv + ".inputMatrix",
+        ctrl + ".scale",
+        md + ".input2",
     )
 
-    # 親Scaleを子のローカル空間へ変換
-    mm = cmds.createNode(
-        "multMatrix",
-        name=ctrl_name + "_shapeScale_mm",
+    cm_scale = cmds.createNode("composeMatrix")
+    cmds.connectAttr(
+        md + ".output",
+        cm_scale + ".inputScale",
     )
 
-    matrices = (
-        child_rot + ".outputMatrix",
-        parent_rot_inv + ".outputMatrix",
-        compose + ".outputMatrix",
-        parent_rot + ".outputMatrix",
-        child_rot_inv + ".outputMatrix",
+    original_shape = _duplicate_curve_shape(
+        ctrl_shape,
+        shape_sources,
     )
-
-    for i, matrix in enumerate(matrices):
-        cmds.connectAttr(
-            matrix,
-            f"{mm}.matrixIn[{i}]",
-        )
-
-    # 各Shapeへ適用
-    for shape in shapes:
-        original_shape = _duplicate_curve_shape(
-            shape,
-            shape_sources,
-        )
-
-        shape_name = shape.rsplit("|", 1)[-1]
-
-        trans_geo = cmds.createNode(
-            "transformGeometry",
-            name=shape_name + "_scale_tg",
-        )
-
-        cmds.connectAttr(
-            original_shape + ".local",
-            trans_geo + ".inputGeometry",
-        )
-        cmds.connectAttr(
-            mm + ".matrixSum",
-            trans_geo + ".transform",
-        )
-        cmds.connectAttr(
-            trans_geo + ".outputGeometry",
-            shape + ".create",
-        )
+    trans_geo = cmds.createNode("transformGeometry")
+    cmds.connectAttr(
+        original_shape + ".local",
+        trans_geo + ".inputGeometry",
+    )
+    cmds.connectAttr(
+        cm_scale + ".outputMatrix",
+        trans_geo + ".transform",
+    )
+    cmds.connectAttr(
+        trans_geo + ".outputGeometry",
+        ctrl_shape + ".create",
+    )
 
 
 class CurveNameBase(enum.Enum):

@@ -122,12 +122,12 @@ def main(
     shape_sources = control_shape.get_or_create_shape_sources(fk_ctrl_root)
     control_shape.connect_shape_scale(
         ctrl=fk_ctrl_mid,
-        scale_source=root_target,
+        target=mid_target,
         shape_sources=shape_sources,
     )
     control_shape.connect_shape_scale(
         ctrl=fk_ctrl_end,
-        scale_source=mid_target,
+        target=end_target,
         shape_sources=shape_sources,
     )
 
@@ -204,7 +204,7 @@ def main(
 
     control_shape.connect_shape_scale(
         ctrl=ctrl_ik_mid,
-        scale_source=root_target,
+        target=mid_target,
         shape_sources=shape_sources,
     )
 
@@ -221,7 +221,7 @@ def main(
 
     control_shape.connect_shape_scale(
         ctrl=ctrl_ball,
-        scale_source=end_target.name(),
+        target=ball_target.name(),
         shape_sources=shape_sources,
     )
 

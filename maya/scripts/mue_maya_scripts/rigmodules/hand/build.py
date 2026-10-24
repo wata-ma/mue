@@ -100,7 +100,15 @@ def main(finger_ranges_inf, inf_parent):
         for ctrl_ in controls:
             rev.outputX.connectTo(ctrl_.visibility)
         hand_controls.apply_curves(controls, shape_name)
+        # Shape Scale
+        shape_sources = control_shape.get_or_create_shape_sources(controls[0])
 
+        for ctrl, target in zip(controls, finger_chain_rig):
+            control_shape.connect_shape_scale(
+                ctrl=ctrl,
+                target=target.name(),
+                shape_sources=shape_sources,
+            )
         # SDK
         controls_sdk = hand_controls.create_sdk(finger_chain_sdk, setup_grp)
         hand_controls.apply_curves(controls_sdk, "octagon", sdk=True)
