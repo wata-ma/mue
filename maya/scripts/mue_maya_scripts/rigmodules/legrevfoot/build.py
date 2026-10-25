@@ -59,18 +59,6 @@ def main(
 
     root_rig = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, root_rig)
-
-    #--------------------------------------------------------------------------
-    # Identity node
-    #--------------------------------------------------------------------------
-    identity_node = cm.O(
-        cmds.createNode("transform", name=module_name + "_identity")
-    )
-    identity_node.t.lock()
-    identity_node.r.lock()
-    identity_node.s.lock()
-    cmds.parent(identity_node, setup_grp)
-
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
@@ -230,7 +218,6 @@ def main(
         *controls_ik,
         *ctrls_ik_foot_sdk,
         ctrl_ik_ball,
-        identity_node,
         primary_axis,
         secondary_axis
     )
@@ -405,7 +392,6 @@ def setup_ik(
     ctrl_sdk_toe,
     ctrl_sdk_heel,
     ctrl_ik_ball,
-    identity_node,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis
 ):
@@ -468,7 +454,6 @@ def setup_ik(
         ctrl_mid_ik,
         ctrl_ik_eff,
         ctrl_ik_pv,
-        identity_node,
         eff
     )
 
