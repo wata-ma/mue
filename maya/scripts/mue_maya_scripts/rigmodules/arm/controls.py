@@ -11,13 +11,6 @@ import mue_maya_scripts.control_shape as ctrl_shape
 
 def create_fk(target_root, target_mid, target_end, target_parent):
     ctrls = mue_ctrl.create_controller_chain([target_root, target_mid, target_end], "_fk_ctrl", target_parent)
-
-    ctrl_fk_root = ctrls[0]
-    ctrl_fk_root.addAttr(longName="moduleTarget", type="string", keyable=True)
-    for ctrl in ctrls[1:]:
-        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ctrl_fk_root.name() + ".moduleTarget")
-    ctrl_fk_root.plug("moduleTarget").set(target_end)
-
     return ctrls
 
 def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, control_shape_name):

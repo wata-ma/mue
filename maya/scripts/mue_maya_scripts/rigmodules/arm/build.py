@@ -104,10 +104,6 @@ def main(
     ik_root_ctrl, ik_mid_ctrl, ik_eff_ctrl, ik_end_ctrl, ik_pv_ctrl = ik_controls
     pick_walk.set_pick_walk([ik_eff_ctrl, ik_pv_ctrl], ik_mid_ctrl, True)
     pick_walk.set_pick_walk_chain(ik_controls[:-1])
-    ik_root_ctrl.addAttr(longName="moduleTarget", type="string", keyable=True)
-    for ctrl in ik_controls[1:]:
-        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ik_root_ctrl.name() + ".moduleTarget")
-    ik_root_ctrl.plug("moduleTarget").set(ik_end_target)
 
     arm_controls.apply_curves_to_ik(*ik_controls)
     control_shape.connect_shape_scale(
@@ -130,6 +126,17 @@ def main(
         targets
     )
     joint_chain.visualize_pole_vector(ik_root_target, ik_mid_target, ik_pv_ctrl)
+
+    module_target = targets[-1]
+    fk_root_ctrl.addAttr(longName="moduleTarget", type="string", keyable=True)
+    for ctrl in fk_controls[1:]:
+        cmds.addAttr(ctrl, longName="moduleTarget", proxy=fk_root_ctrl.name() + ".moduleTarget")
+    fk_root_ctrl.plug("moduleTarget").set(targets[-1])
+
+    ik_root_ctrl.addAttr(longName="moduleTarget", type="string", keyable=True)
+    for ctrl in ik_controls[1:]:
+        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ik_root_ctrl.name() + ".moduleTarget")
+    ik_root_ctrl.plug("moduleTarget").set(targets[-1])
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
@@ -142,7 +149,6 @@ def main(
     settings = arm_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(root_target.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
-    module_target = targets[-1]
     end_ctrl = fk_end_ctrl
 
     settings.set_data(
@@ -161,7 +167,6 @@ def main(
         primary_axis=primary_axis,
         secondary_axis=secondary_axis
     )
-    # 
     child_targets = hierarchy.find_children_with_attr(module_target.name(), "rigModule")
     if not child_targets:
         return
