@@ -60,18 +60,6 @@ def main(
 
     root_rig = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, root_rig)
-
-    #--------------------------------------------------------------------------
-    # Identity node
-    #--------------------------------------------------------------------------
-    identity_node = cm.O(
-        cmds.createNode("transform", name=module_name + "_identity")
-    )
-    identity_node.t.lock()
-    identity_node.r.lock()
-    identity_node.s.lock()
-    cmds.parent(identity_node, setup_grp)
-
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
@@ -194,7 +182,6 @@ def main(
         ctrl_ik_eff=ctrl_ik_eff,
         ctrl_ik_end=ctrl_ik_end,
         ctrl_ik_pv=ctrl_ik_pv,
-        identity_node=identity_node,
         primary_axis=primary_axis,
         secondary_axis=secondary_axis
     )
@@ -322,7 +309,6 @@ def setup_ik(
     ctrl_ik_eff: control.Control,
     ctrl_ik_end: control.Control,
     ctrl_ik_pv: control.Control,
-    identity_node: control.Control,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis
 ):
@@ -349,7 +335,7 @@ def setup_ik(
 
     switchStretchyLockIkTwoBone.build(
         root_ik_jnt, mid_ik_jnt, end_ik_jnt,
-        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv, identity_node)
+        ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_pv)
 
 
 # setup ik
