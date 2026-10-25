@@ -14,12 +14,12 @@ def create_fk(driven_jnt_chain, driven_parent):
 def create_ik(root_ik_jnt, end_ik_jnt, target_parent):
 
     root_ik_ctrl = mue_ctrl.Control.createNode(
-        name=root_ik_jnt.name() + "_ik_ctrl",
+        name=root_ik_jnt.name() + "_ctrl",
         world_matrix=root_ik_jnt.worldMatrix.get(),
         parent=target_parent
     )
     end_ik_ctrl = mue_ctrl.Control.createNode(
-        end_ik_jnt.name() + "_ik_ctrl",
+        end_ik_jnt.name() + "_ctrl",
         world_matrix=end_ik_jnt.worldMatrix.get(),
         parent=target_parent
     )

@@ -7,7 +7,7 @@ from mue_maya_scripts.dependencies import cymel as cm
 
 from .root import data as root_data
 from .addcontrol import data as addCtrl_data
-from .spine1 import data as spine_data
+from .spine import data as spine_data
 from .clavicle import data as clavicle_data
 from .arm import data as arm_data
 from .hand import data as hand_data

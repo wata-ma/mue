@@ -1,7 +1,7 @@
 
 import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
 
 from . import settings as spine_settings
 from ... import control_shape

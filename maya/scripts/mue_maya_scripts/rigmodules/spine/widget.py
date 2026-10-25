@@ -4,9 +4,9 @@ try:
 except ImportError:
   from PySide2 import QtWidgets
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
 
-from . import build as build_spine1
+from . import build as build_spine
 from ...gui import widget as gui_widget
 
 class Spine1Widget(QtWidgets.QWidget):
@@ -36,4 +36,4 @@ class Spine1Widget(QtWidgets.QWidget):
         targets = [cm.nt.Joint(target) for target in targets_]
         text_targets_parent = self.targets_parent_line_edit.text()
 
-        build_spine1.main(targets, cm.nt.Transform(text_targets_parent))
+        build_spine.main(targets, cm.O(text_targets_parent))
