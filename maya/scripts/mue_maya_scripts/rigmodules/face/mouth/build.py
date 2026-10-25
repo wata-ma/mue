@@ -429,7 +429,9 @@ def main(
         ctrl_main_up_top,
         ctrl_jaw,
         target_up_top,
-        mat_jo_target_jaw)
+        mat_jo_target_jaw,
+        parent_target
+    )
 
     constrain_target_top_S(
         ctrl_bottom_top,
@@ -437,7 +439,9 @@ def main(
         ctrl_main_bottom_top,
         ctrl_jaw,
         target_bottom_top,
-        mat_jo_target_jaw)
+        mat_jo_target_jaw,
+        parent_target
+    )
 
     constrain_target_R(
         ctrl_up_top,
@@ -469,7 +473,9 @@ def main(
         ctrl_main_corner_l,
         ctrl_jaw,
         targets_up_l,
-        mat_jo_target_jaw)
+        mat_jo_target_jaw,
+        parent_target
+    )
     
     constrain_targets_side_S(
         ctrls_bottom_l,
@@ -478,7 +484,9 @@ def main(
         ctrl_main_corner_l,
         ctrl_jaw,
         targets_bottom_l,
-        mat_jo_target_jaw)
+        mat_jo_target_jaw,
+        parent_target
+    )
 
     constrain_targets_side_S(
         ctrls_up_r,
@@ -487,7 +495,9 @@ def main(
         ctrl_main_corner_r,
         ctrl_jaw,
         targets_up_r,
-        mat_jo_target_jaw)
+        mat_jo_target_jaw,
+        parent_target
+    )
 
     constrain_targets_side_S(
         ctrls_bottom_r,
@@ -496,7 +506,9 @@ def main(
         ctrl_main_corner_r,
         ctrl_jaw,
         targets_bottom_r,
-        mat_jo_target_jaw)
+        mat_jo_target_jaw,
+        parent_target
+    )
 
     constrain_targets_R(
         ctrls_up_l,
@@ -528,7 +540,7 @@ def main(
     constrain_targets_T(ctrls_bottom_r, ctrl_mouth_root, targets_bottom_r)
 
     # constrain jaw
-    constrain_S(ctrl_jaw, target_jaw, ctrl_mouth_root)
+    constrain_jaw_S(ctrl_jaw, target_jaw, ctrl_mouth_root, parent_target)
     constrain_target_R(ctrl_jaw, ctrl_mouth_root, target_jaw, ctrl_root_mat_scale_inv_)
     constrain_target_T(ctrl_jaw, ctrl_mouth_root, target_jaw)
     
@@ -586,14 +598,20 @@ def world_offset_to_local(ctrl, offset):
     return tuple(vec)
 
 
-def constrain_S(ctrl, target, target_parent):
+def constrain_jaw_S(ctrl, target, mouth_root_ctrl, target_parent):
     md = cm.O(cmds.createNode("multiplyDivide"))
-    target_parent.scale.connectTo(md.input1)
+    mouth_root_ctrl.scale.connectTo(md.input1)
     ctrl.scale.connectTo(md.input2)
-    md.ox.connectTo(target.sx)
-    md.oy.connectTo(target.sy)
-    md.oz.connectTo(target.sz)
-    cmds.addAttr(md, ln='MUE_Gimmick_fkChain', at='message', hidden=True)
+    
+    md2 = cm.O(cmds.createNode("multiplyDivide"))
+    
+    md.output.connectTo(md2.input1)
+    target_parent.s.connectTo(md2.input2)
+
+    md2.ox.connectTo(target.sx)    
+    md2.oy.connectTo(target.sy)
+    md2.oz.connectTo(target.sz)
+
 
 
 def ctrl_root_mat_scale_inv(ctrl_root):
@@ -837,7 +855,7 @@ def _get_matrix_R(tweak_ctrl, main_ctrl, mm_name):
     return mm_main
 
 
-def constrain_target_top_S(ctrl, ctrl_root, ctrl_main_top, jaw_ctrl, target, mat_joint_orient_jaw):
+def constrain_target_top_S(ctrl, ctrl_root, ctrl_main_top, jaw_ctrl, target, mat_joint_orient_jaw, parent_target):
     mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainS_mm"))
     # TODO: jaw_ctrl.scale がウェイト関係なく掛けられている
     mm.matrixIn[0].set(mat_joint_orient_jaw)
@@ -857,19 +875,21 @@ def constrain_target_top_S(ctrl, ctrl_root, ctrl_main_top, jaw_ctrl, target, mat
     md1.output.connectTo(cons_scale.input1)
     ctrl_root.scale.connectTo(cons_scale.input2)
 
-    cons_scale.ox.connectTo(target.sx)
-    cons_scale.oy.connectTo(target.sy)
-    cons_scale.oz.connectTo(target.sz)
-    cmds.addAttr(cons_scale, ln='MUE_Module_Mouth', at='message', hidden=True)
+    md_parent = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_multiplyScaleParent_md"))
+    cons_scale.output.connectTo(md_parent.input1)
+    parent_target.s.connectTo(md_parent.input2)
+
+    md_parent.ox.connectTo(target.sx)
+    md_parent.oy.connectTo(target.sy)
+    md_parent.oz.connectTo(target.sz)
 
 
-def constrain_target_side_S(ctrl, ctrl_root, ctrl_main_top, ctrl_main_corner, jaw_ctrl, target, mat_joint_orient_jaw):
+def constrain_target_side_S(ctrl, ctrl_root, ctrl_main_top, ctrl_main_corner, jaw_ctrl, target, mat_joint_orient_jaw, parent_target):
     mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainS_mm"))
     # TODO: jaw_ctrl.scale がウェイト関係なく掛けられている
     #       jaw_ctrl.scale がかかるtargets はbottom のみでいいのでは？
     mm.matrixIn[0].set(mat_joint_orient_jaw)
     jaw_ctrl.matrixSum.connectTo(mm.matrixIn[1])
-    ctrl_root.matrixSum.connectTo(mm.matrixIn[2])
     dm = cm.O(cmds.createNode("decomposeMatrix", name=ctrl.name() + "_constrainS_dm"))
     mm.matrixSum.connectTo(dm.inputMatrix)
     
@@ -886,20 +906,40 @@ def constrain_target_side_S(ctrl, ctrl_root, ctrl_main_top, ctrl_main_corner, ja
     md.output.connectTo(md1.input1)
     lerp_scale_top_and_corner.output.connectTo(md1.input2)
 
-    # TODO: cons_scale の名前
     cons_scale = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_constrainS_md"))
     md1.output.connectTo(cons_scale.input1)
     ctrl_root.scale.connectTo(cons_scale.input2)
 
-    cons_scale.ox.connectTo(target.sx)
-    cons_scale.oy.connectTo(target.sy)
-    cons_scale.oz.connectTo(target.sz)
-    cmds.addAttr(cons_scale, ln='MUE_Module_Mouth', at='message', hidden=True)
+    md_parent = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_multiplyScaleParent_md"))
+    cons_scale.output.connectTo(md_parent.input1)
+    parent_target.s.connectTo(md_parent.input2)
+
+    md_parent.ox.connectTo(target.sx)
+    md_parent.oy.connectTo(target.sy)
+    md_parent.oz.connectTo(target.sz)
 
 
-def constrain_targets_side_S(controls, ctrl_root, ctrl_main_top, ctrl_main_corner, jaw_ctrl, targets, mat_joint_orient_jaw):
+def constrain_targets_side_S(
+    controls,
+    ctrl_root,
+    ctrl_main_top,
+    ctrl_main_corner,
+    jaw_ctrl,
+    targets,
+    mat_joint_orient_jaw,
+    parent_target
+):
     for ctrl, target in zip(controls, targets):
-        constrain_target_side_S(ctrl, ctrl_root, ctrl_main_top, ctrl_main_corner, jaw_ctrl, target, mat_joint_orient_jaw)
+        constrain_target_side_S(
+            ctrl,
+            ctrl_root,
+            ctrl_main_top,
+            ctrl_main_corner,
+            jaw_ctrl,
+            target,
+            mat_joint_orient_jaw,
+            parent_target
+        )
 
 
 def constrain_target_R(ctrl, ctrl_root, target, parent_scale_mat_inv):
