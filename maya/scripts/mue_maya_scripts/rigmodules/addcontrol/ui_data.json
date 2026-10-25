@@ -1,12 +1,12 @@
 {
-    "module_name": "L_upperarm",
-    "target": "arm_r",
-    "parent_target": "clavicle_r",
+    "module_name": "upperBody",
+    "target": "upperBody",
+    "parent_target": "hips",
     "curve_name": 8,
     "curve_size": [
-        20.0,
-        20.0,
-        20.0
+        23.0,
+        23.0,
+        23.0
     ],
     "curve_size_presets": 1
 }
