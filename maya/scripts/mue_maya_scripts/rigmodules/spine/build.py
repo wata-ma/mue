@@ -5,7 +5,7 @@ from ...dependencies import cymel as cm
 from . import controls as spine_controls
 from . import settings as spine_settings
 from .. import utils as rig_module_utils
-from ... import control
+from ... import control, control_shape
 from ...validator import influence_skeleton as inf_sk_validator
 from ...rigutils import joint_chain, hierarchy, rig_skeleton, attribute, naming
 from ...riggimmicks import constraint, stretchSplineIk, pick_walk
@@ -129,6 +129,9 @@ def main(infs, inf_parent):
     for target, inf in zip(targets, infs):
         attribute.connect_transform_SRT(target, inf)
 
+    shape_sources = control_shape.get_or_create_shape_sources(fk_ctrl_chain[0])
+    for fk_ctrl, target in zip(fk_ctrl_chain[1:], targets[1:]):
+        control_shape.connect_shape_scale(fk_ctrl, target, shape_sources)
     settings = spine_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
