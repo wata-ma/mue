@@ -1,14 +1,12 @@
-from os import error
+import maya.cmds as cmds
 
-from maya import cmds
-
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
 
 from . import settings as arm_settings
 from . import controls as arm_controls
 from .. import utils as rig_module_utils
+from ... import control_shape
 from ...constants import PrimaryAxis, SecondaryAxis
-
 from ...rigutils import hierarchy, joint_chain, rig_skeleton, attribute
 from ...rigutils import naming as mue_naming
 from ...validator import arm as arm_validator
@@ -33,10 +31,10 @@ def main(
     inf_sk_validator.validate(infs, inf_root)
     arm_validator.validate(infs)
     targets = rig_skeleton.prepare_rig_joints(infs)
-    parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
-    if mue_naming.is_left(targets[0].name()):
+    root_target = targets[0]
+    if mue_naming.is_left(root_target.name()):
         module_name = "left_arm"
-    elif mue_naming.is_right(targets[0].name()):
+    elif mue_naming.is_right(root_target.name()):
         module_name = "right_arm"
     else:
         module_name = "arm"
@@ -45,71 +43,93 @@ def main(
     #--------------------------------------------------------------------------
     setup_grp_name = module_name + "_setup_grp"
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
+    parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
     cmds.matchTransform(setup_grp, parent_target)
     root_rig = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, root_rig)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
-
-    #--------------------------------------------------------------------------
-    # Identity node
-    #--------------------------------------------------------------------------
-    identity_node = cm.O(cmds.createNode("transform", name=module_name + "_identity"))
-    identity_node.t.lock()
-    identity_node.r.lock()
-    identity_node.s.lock()
-    cmds.parent(identity_node, setup_grp)
     # ----------------------------------------------------------------
     # Setup fk
     # ----------------------------------------------------------------
-    targets_fk = _duplicate_joint_chain(targets, "_fk")
-    cmds.parent(targets_fk[0], setup_grp)
-    ctrls_fk = arm_controls.create_fk(*targets, parent_target)
-    pick_walk.set_pick_walk_chain(ctrls_fk)
+    fk_targets = _duplicate_joint_chain(targets, "_fk")
+    fk_root_target = fk_targets[0]
+    fk_mid_target = fk_targets[1]
+    fk_end_target = fk_targets[2]
+    cmds.parent(fk_root_target, setup_grp)
+    fk_controls = arm_controls.create_fk(*targets, parent_target)
+    fk_root_ctrl = fk_controls[0]
+    fk_mid_ctrl = fk_controls[1]
+    fk_end_ctrl = fk_controls[2]
+    pick_walk.set_pick_walk_chain(fk_controls)
     control_shape_name = "octagon"
-    arm_controls.apply_curves_to_fk(*ctrls_fk, control_shape_name)
-    arm_controls.limit_transform_mid_fk(ctrls_fk[1], primary_axis, secondary_axis)
-    arm_controls.lock_and_hide_unused_attr_mid_fk(ctrls_fk[1], secondary_axis)
-    arm_controls.lock_and_hide_unused_attr_end_fk(ctrls_fk[-1])
+    arm_controls.apply_curves_to_fk(*fk_controls, control_shape_name)
+    shape_sources = control_shape.get_or_create_shape_sources(root_target)
+    control_shape.connect_shape_scale(
+        ctrl=fk_mid_ctrl,
+        target=fk_mid_target,
+        shape_sources=shape_sources
+    )
+    arm_controls.limit_transform_mid_fk(fk_mid_ctrl, primary_axis, secondary_axis)
+    arm_controls.lock_and_hide_unused_attr_mid_fk(fk_mid_ctrl, secondary_axis)
+    arm_controls.lock_and_hide_unused_attr_end_fk(fk_end_ctrl)
     # Root
     attr_out_cm = fkChain.attr_out_scale_mat_target_parent(parent_target)
-    constraint.constrain_S(ctrls_fk[0], targets_fk[0], parent_target)
-    fkChain.constrain_R(ctrls_fk[0], targets_fk[0], attr_out_cm)
-    constraint.constrain_T(ctrls_fk[0], targets_fk[0])
+    constraint.constrain_S(fk_root_ctrl, fk_root_target, parent_target)
+    fkChain.constrain_R(fk_root_ctrl, fk_root_target, attr_out_cm)
+    constraint.constrain_T(fk_root_ctrl, fk_root_target)
     # Mid
-    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[0])
-    constraint.constrain_S(ctrls_fk[1], targets_fk[1], targets_fk[0])
-    fkChain.constrain_R(ctrls_fk[1], targets_fk[1], attr_out_cm)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(fk_root_target)
+    constraint.constrain_S(fk_mid_ctrl, fk_mid_target, fk_root_target)
+    fkChain.constrain_R(fk_mid_ctrl, fk_mid_target, attr_out_cm)
     # End
-    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(targets_fk[1])
-    ctrls_fk[2].sx.connectTo(targets_fk[2].sx)
-    ctrls_fk[2].sy.connectTo(targets_fk[2].sy)
-    ctrls_fk[2].sz.connectTo(targets_fk[2].sz)
-    fkChain.constrain_R(ctrls_fk[2], targets_fk[2], attr_out_cm)
+    attr_out_cm = fkChain.attr_out_scale_mat_target_parent(fk_mid_target)
+    fk_end_ctrl.sx.connectTo(fk_end_target.sx)
+    fk_end_ctrl.sy.connectTo(fk_end_target.sy)
+    fk_end_ctrl.sz.connectTo(fk_end_target.sz)
+    fkChain.constrain_R(fk_end_ctrl, fk_end_target, attr_out_cm)
 
     # ----------------------------------------------------------------
     # Setup ik
     # ----------------------------------------------------------------
-    targets_ik = _duplicate_joint_chain(targets, "_ik")
-    cmds.parent(targets_ik[0], setup_grp)
-    ctrls_ik = arm_controls.create_ik(*targets, parent_target, primary_axis, secondary_axis, module_name)
-    pick_walk.set_pick_walk([ctrls_ik[2], ctrls_ik[-1]], ctrls_ik[1], True)
-    pick_walk.set_pick_walk_chain(ctrls_ik[:-1])
-    ctrl_ik_root = ctrls_ik[0]
-    ctrl_ik_root.addAttr(longName="moduleTarget", type="string", keyable=True)
-    for ctrl in ctrls_ik[1:]:
-        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ctrl_ik_root.name() + ".moduleTarget")
-    ctrl_ik_root.plug("moduleTarget").set(targets[-1])
+    ik_targets = _duplicate_joint_chain(targets, "_ik")
+    ik_root_target, ik_mid_target, ik_end_target = ik_targets
+    cmds.parent(ik_root_target, setup_grp)
+    ik_controls = arm_controls.create_ik(
+        *targets,
+        parent_target,
+        primary_axis,
+        secondary_axis,
+        module_name
+    )
+    ik_root_ctrl, ik_mid_ctrl, ik_eff_ctrl, ik_end_ctrl, ik_pv_ctrl = ik_controls
+    pick_walk.set_pick_walk([ik_eff_ctrl, ik_pv_ctrl], ik_mid_ctrl, True)
+    pick_walk.set_pick_walk_chain(ik_controls[:-1])
+    ik_root_ctrl.addAttr(longName="moduleTarget", type="string", keyable=True)
+    for ctrl in ik_controls[1:]:
+        cmds.addAttr(ctrl, longName="moduleTarget", proxy=ik_root_ctrl.name() + ".moduleTarget")
+    ik_root_ctrl.plug("moduleTarget").set(ik_end_target)
 
-    arm_controls.apply_curves_to_ik(*ctrls_ik)
-    arm_controls.lock_unused_attr_root_ik(ctrls_ik[0])
-    arm_controls.lock_unused_attr_mid_ik(ctrls_ik[1])
-    arm_controls.lock_unused_attr_eff_ik(ctrls_ik[2])
-    arm_controls.lock_unused_attr_end_ik(ctrls_ik[3])
-    arm_controls.lock_unused_attr_pole_vector(ctrls_ik[4])
-    setup_ik(*targets_ik, *ctrls_ik, identity_node, primary_axis, secondary_axis)
+    arm_controls.apply_curves_to_ik(*ik_controls)
+    control_shape.connect_shape_scale(
+        ik_mid_ctrl,
+        ik_mid_target,
+        shape_sources
+    )
+    arm_controls.lock_unused_attr_root_ik(ik_root_ctrl)
+    arm_controls.lock_unused_attr_mid_ik(ik_mid_ctrl)
+    arm_controls.lock_unused_attr_eff_ik(ik_eff_ctrl)
+    arm_controls.lock_unused_attr_end_ik(ik_end_ctrl)
+    arm_controls.lock_unused_attr_pole_vector(ik_pv_ctrl)
+    setup_ik(*ik_targets, *ik_controls, primary_axis, secondary_axis)
 
-    switchIkFkTwoBone.build(ctrls_ik, ctrls_fk, targets_ik, targets_fk, targets)
-    joint_chain.visualize_pole_vector(targets_ik[0], targets_ik[1], ctrls_ik[-1])
+    switchIkFkTwoBone.build(
+        ik_controls,
+        fk_controls,
+        ik_targets,
+        fk_targets,
+        targets
+    )
+    joint_chain.visualize_pole_vector(ik_root_target, ik_mid_target, ik_pv_ctrl)
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
@@ -120,21 +140,19 @@ def main(
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
 
     settings = arm_settings.Settings()
-    parent_module_target = hierarchy.find_parent_with_attr(targets[0].name(), "rigModule")
+    parent_module_target = hierarchy.find_parent_with_attr(root_target.name(), "rigModule")
     parent_control = settings.get_parent_control(cm.O(parent_module_target))
     module_target = targets[-1]
-    end_ctrl = ctrls_fk[-1]
-    ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end = ctrls_ik[0].name(), ctrls_ik[1].name(), ctrls_ik[3].name()
-    ctrl_ik_eff = ctrls_ik[2].name()
-    ctrl_ik_pv = ctrls_ik[-1].name()
+    end_ctrl = fk_end_ctrl
+
     settings.set_data(
         module_target=module_target,
         rig_module="arm",
         module_name=module_name,
-        fk_controls=[ctrl.name() for ctrl in ctrls_fk],
-        ik_controls=[ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end],
-        pv_control=ctrl_ik_pv,
-        eff_control=ctrl_ik_eff,
+        fk_controls=[ctrl.name() for ctrl in fk_controls],
+        ik_controls=[ik_root_ctrl.name(), ik_mid_ctrl.name(), ik_end_ctrl.name()],
+        pv_control=ik_pv_ctrl.name(),
+        eff_control=ik_eff_ctrl.name(),
         parent_control=parent_control,
         target=[jnt.name() for jnt in targets],
         parent_target=parent_target.name(),
@@ -148,7 +166,6 @@ def main(
     if not child_targets:
         return
     rig_module_utils.update_child_rig_parent_controls(child_targets, end_ctrl.name())
-
 
 
 def _duplicate_joint_chain(joint_chain, suffix):
@@ -179,7 +196,6 @@ def setup_ik(
     ctrl_ik_eff,
     ctrl_ik_end,
     ctrl_ik_pv,
-    identity_node,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis
 ):
@@ -189,8 +205,8 @@ def setup_ik(
     dm_eff = ctrl_ik_eff.decompose_matrix_sum()
     dm_pv = ctrl_ik_pv.decompose_matrix_sum()
 
-    constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt, primary_axis, secondary_axis)    # plugin がロードされていなければエラー
-    constrain_target_ik_SR_end(ctrl_ik_end, ctrl_ik_eff, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
+    constrain_targets_ik_R_root_mid(dm_root, dm_eff, dm_pv, root_ik_jnt, mid_ik_jnt, end_ik_jnt, primary_axis, secondary_axis)
+    constrain_target_ik_SR_end(ctrl_ik_end, [root_ik_jnt, mid_ik_jnt, end_ik_jnt])
     # constrain_S_ik_leg
     ctrl_root_ik.sy.connectTo(root_ik_jnt.sy)
     ctrl_root_ik.sz.connectTo(root_ik_jnt.sz)
@@ -211,8 +227,7 @@ def setup_ik(
         ctrl_root_ik,
         ctrl_mid_ik,
         ctrl_ik_eff,
-        ctrl_ik_pv,
-        identity_node
+        ctrl_ik_pv
     )
 
 
@@ -226,8 +241,7 @@ def ik_two_bone(
     target_end,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis
-    ):
-    # TODO: name
+):
     ik = cm.O(cmds.createNode("mue_ikTwoBone"))
     ik.primaryAxis.set(primary_axis.value)
     ik.secondaryAxis.set(secondary_axis.value)
@@ -235,8 +249,7 @@ def ik_two_bone(
     ctrl_eff_matrix_sum_decomposed.ot.connectTo(ik.translateEff)
     ctrl_pv_matrix_sum_decomposed.ot.connectTo(ik.translatePv)
     # len
-    
-    # TODO: name
+
     len_up = cm.O(cmds.createNode("math_Multiply", name="len_up"))
     target_root.sx.connectTo(len_up.input1)
     
@@ -247,8 +260,7 @@ def ik_two_bone(
     len_up_init = abs(local_mat.asT().length())
     len_up.input2.set(len_up_init)
     len_up.output.connectTo(ik.lengthUp)
-    
-    # TODO: name
+
     len_low = cm.O(cmds.createNode("math_Multiply", name="len_low"))
     target_mid.sx.connectTo(len_low.input1)
     
@@ -272,8 +284,7 @@ def constrain_targets_ik_R_root_mid(
     target_end,
     primary_axis: PrimaryAxis,
     secondary_axis: SecondaryAxis
-    ):
-    # TODO: up vector をベクターで渡す。今はint を渡している。
+):
     ik_ = ik_two_bone(
         ctrl_root_matrix_sum_decomposed,
         ctrl_eff_matrix_sum_decomposed,
@@ -282,7 +293,8 @@ def constrain_targets_ik_R_root_mid(
         target_mid,
         target_end,
         primary_axis,
-        secondary_axis)
+        secondary_axis
+    )
 
     mm_root = multiply_ik_rot_mat_and_target_jo_inv_mat(ik_.rotateRoot, target_root)
     dm_root = cm.O(cmds.createNode("decomposeMatrix"))
@@ -310,7 +322,7 @@ def constrain_target_ik_T_root(ctrl_root_ik, target_root_ik):
     cmds.addAttr(dm_t, ln='MUE_Module_Arm', at='message', hidden=True)
 
 
-def constrain_target_ik_SR_end(ctrl_end_ik, ctrl_eff_ik, target_limb_ik):
+def constrain_target_ik_SR_end(ctrl_end_ik, target_limb_ik):
     mm = cm.O(cmds.createNode("multMatrix"))
     ctrl_end_ik.matrixSum.connectTo(mm.matrixIn[0])
 
@@ -332,7 +344,6 @@ def constrain_target_ik_SR_end(ctrl_end_ik, ctrl_eff_ik, target_limb_ik):
     dm.osz.connectTo(target_end_ik.sz)
         
 
-# sub
 def _duplicate_transform(transform: str, name: str):
     """transform のシェイプを除く子階層を無視して複製"""
     if cmds.objExists(name):
@@ -350,7 +361,8 @@ def visualize_pole_vector(
     mid_jnt: str,
     pv_ctrl: str,
     ctrl_space: str,
-    line_shape_tip_index = 1):
+    line_shape_tip_index = 1
+):
 
     line_shape_tip = line_shape + f".controlPoints[{line_shape_tip_index}]"
 
