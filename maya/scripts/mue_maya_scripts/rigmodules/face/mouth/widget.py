@@ -8,8 +8,6 @@ from . import build as build_mouth
 
 
 class MouthWidget(qt.QtWidgets.QWidget):
-    """Widget for configuring and building a Mouth rig module."""
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -56,7 +54,7 @@ class MouthWidget(qt.QtWidgets.QWidget):
 
         self.targets_parent_line_edit = qt.QtWidgets.QLineEdit()
         self.targets_parent_line_edit.setReadOnly(True)
-        jaw_form.addRow("Parent Influence", self.targets_parent_line_edit)
+        jaw_form.addRow("Parent Controller", self.targets_parent_line_edit)
 
         set_jaw_button = qt.QtWidgets.QPushButton("Set Jaw & Parent")
         jaw_button_layout = qt.QtWidgets.QHBoxLayout()
