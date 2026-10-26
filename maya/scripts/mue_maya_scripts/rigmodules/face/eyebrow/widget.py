@@ -14,7 +14,6 @@ class EyebrowWidget(QtWidgets.QWidget):
         super(EyebrowWidget, self).__init__(*args, **kwargs)
         module_layout = QtWidgets.QFormLayout()
 
-
         self.targets_eyebrow_line_edit = QtWidgets.QLineEdit()
         module_layout.addRow(
             "Eyebrow Joints (Inner → Outer)",
@@ -22,29 +21,25 @@ class EyebrowWidget(QtWidgets.QWidget):
         )
         # Parent Control
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
-        module_layout.addRow("Eyebrow Parent Control", self.targets_parent_line_edit)
-
+        module_layout.addRow("Parent Control", self.targets_parent_line_edit)
 
         gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)
 
 
     def on_set_clicked(self):
         selection = cmds.ls(selection=True)
-
         self.targets_eyebrow_line_edit.setText(", ".join(selection[0:-1]))
         self.targets_parent_line_edit.setText(selection[-1])
 
 
     def on_build_clicked(self):
-        
         text_targets = self.targets_eyebrow_line_edit.text()
         targets_eyebrow_ = text_targets.split(", ")
         targets_eyebrow = [cm.nt.Joint(target) for target in targets_eyebrow_]
 
-
         text_targets_parent = self.targets_parent_line_edit.text()
         targets_parent = cm.O(text_targets_parent)
-        
+
         build_eyebrow.main(
            targets_eyebrow,
            targets_parent

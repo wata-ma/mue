@@ -6,13 +6,13 @@ from .. import settings as face_settings
 from ... import utils as rig_module_utils
 from .... import control, control_shape
 from ....validator import influence_skeleton as inf_sk_validator
-from ....rigutils import naming,hierarchy, rig_skeleton, attribute
+from ....rigutils import naming,hierarchy, rig_skeleton, attribute, matrix
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 from ....riggimmicks import pick_walk
 
 
-def main(infs, parent_inf):
+def main(infs, parent_control):
     """
     Args:
         infs (_type_): Inner → Outer
@@ -22,7 +22,7 @@ def main(infs, parent_inf):
     inf_sk_validator.validate_ssc(infs, inf_root)
     inf_sk_validator.validate(infs, inf_root)
     targets = rig_skeleton.prepare_rig_joints(infs)
-    parent_target = rig_skeleton.get_or_create_rig_joint(parent_inf)
+
     if naming.is_left(targets[0].name()):
         module_name = "left_eyebrow"
     elif naming.is_right(targets[0].name()):
@@ -32,7 +32,7 @@ def main(infs, parent_inf):
     setup_grp_name = f"{module_name}_setup_grp"
             
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-    root_rig = hierarchy.find_top_parent(parent_target)
+    root_rig = hierarchy.find_top_parent(targets[0])
     cmds.parent(setup_grp, root_rig)
 
     # -------------------------------------------------------------------------
@@ -49,7 +49,7 @@ def main(infs, parent_inf):
     main_ctrl = control.Control.createNode(
         name=module_name + "_main_ctrl",
         world_matrix=cm.M.makeT(main_ctrl_pos),
-        parent=parent_target,
+        parent=parent_control,
     )
 
     main_ctrl.addAttr(
@@ -99,15 +99,16 @@ def main(infs, parent_inf):
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     controls = []
     ctrl_shape = "cube"
+    shape_sources = control_shape.get_or_create_shape_sources(main_ctrl)
     for target in targets:
         ctrl_ = control.Control.createNode(
             target.name() + "_ctrl",
             target.worldMatrix.get(),
-            parent=main_ctrl
+            parent=parent_control
         )
         controls.append(ctrl_.name())
         control_shape.apply_to_control(ctrl_, ctrl_shape, scale=shape_size)
-        
+        control_shape.connect_shape_scale(ctrl_, target, shape_sources)
         sdk_ctrl = control.Control.createNode(
             name=target.name() + "_sdk_ctrl",
             world_matrix=target.worldMatrix.get(),
@@ -121,7 +122,7 @@ def main(infs, parent_inf):
             sdk=True
         )
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
-        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, parent_target)
+        ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, parent_control)
         sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, driver_type, t=True)
         sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, driver_type, t=True)
         sdk.initialize_sdk(main_ctrl.inUp, sdk_ctrl, driver_type, t=True)
@@ -159,32 +160,16 @@ def main(infs, parent_inf):
         controls=controls,
         parent_control=parent_control,
         target=[target.name() for target in targets],
-        parent_target=parent_target,
+        parent_target=cmds.listRelatives(targets[0].name(), parent=True)[0],
         end_control=main_ctrl,
         control_shape_name=ctrl_shape
     )
-
+    print(targets[0].rigModule.get())
     child_targets = hierarchy.find_children_with_attr(
         targets[0].name(), "rigModule")
     if not child_targets:
         return
     rig_module_utils.update_child_rig_parent_controls(child_targets, main_ctrl.name())
-
-def retarget_parent_constraint(inf, ctrl, frames):
-    
-    current_time = cmds.currentTime(query=True)
-    cmds.currentTime(0)
-    # ctrl が現在のフレームで値が入っていると、その値でkeyframeが打たれてしまう。
-    # しかし、ctrl じゃなくてinf の場合、makeIdentity 出来ない。
-    #cmds.makeIdentity(ctrl, apply=False)
-    cmds.setKeyframe(ctrl)
-
-    for frame in frames:
-        cmds.currentTime(frame)
-        cmds.matchTransform(ctrl, inf)
-        cmds.setKeyframe(ctrl)
-
-    cmds.currentTime(current_time)
 
 
 def sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_dst):
@@ -197,15 +182,30 @@ def sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_dst):
     sdk_ctrl.sx.connectTo(ctrl_dst.sx)
     sdk_ctrl.sy.connectTo(ctrl_dst.sy)
     sdk_ctrl.sz.connectTo(ctrl_dst.sz)
+
+
+def constrain_ctrl_dst_with_main_ctrl(
+    ctrl,
+    main_ctrl
+):
+    dst = ctrl.dst
+    offset_mat = matrix.offset_matrix(dst, main_ctrl)
+    mm = cm.O(cmds.createNode("multMatrix"))
+    mm.matrixIn[0].set(offset_mat)
+    main_ctrl.matrixSum.connectTo(mm.matrixIn[1])
+    ctrl.offset.inverseMatrix.connectTo(mm.matrixIn[2])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+    dm.ot.connectTo(dst.t)
+    dm.outputRotate.connectTo(dst.r)
     
 
 def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
-    # この関数実行前は、target にはanim node が接続されている。
     # T
     mm_pos = cm.O(cmds.createNode("multMatrix", name=ctrl + "_posConstraint_mm"))
 
     ctrl.matrixSum.connectTo(mm_pos.matrixIn[0])
-    main_ctrl.matrixSum.connectTo(mm_pos.matrixIn[1])
+
     dm_pos = cm.O(cmds.createNode("decomposeMatrix", name=ctrl + "_posConstraint_dm"))
     mm_pos.matrixSum.connectTo(dm_pos.inputMatrix)
     # anim node が接続されているから、force=True にしないとエラーになる。
@@ -215,7 +215,7 @@ def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
     # R
     mm_rot = cm.O(cmds.createNode("multMatrix", name=ctrl + "_rotConstraint_mm"))
     ctrl.matrixSum.connectTo(mm_rot.matrixIn[0])
-    main_ctrl.matrixSum.connectTo(mm_rot.matrixIn[1])
+
 
     compose_s_mat = cm.O(cmds.createNode("composeMatrix", name=ctrl_parent + "_preventShear_cm"))
     ctrl_parent.scale.connectTo(compose_s_mat.inputScale)
@@ -232,8 +232,7 @@ def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
     cmds.connectAttr(dm_rot.outputRotateZ.name(), target.rotateZ.name(), force=True)
     
     # S
-    # TODO: multiply divide の名前
-    # 3つのコントローラのlocal scale を掛けるだけ
+    # 4つのコントローラのlocal scale を掛けるだけ
     md = cm.O(cmds.createNode("multiplyDivide"))
     ctrl.scale.connectTo(md.input1)
     ctrl_sdk.scale.connectTo(md.input2)
@@ -242,37 +241,12 @@ def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
     md.output.connectTo(md1.input1)
     main_ctrl.scale.connectTo(md1.input2)
 
-    md1.ox.connectTo(target.sx)
-    md1.oy.connectTo(target.sy)
-    md1.oz.connectTo(target.sz)
+    md2 = cm.O(cmds.createNode("multiplyDivide"))
+    md1.output.connectTo(md2.input1)
+    ctrl_parent.scale.connectTo(md2.input2)
 
+    md2.ox.connectTo(target.sx)
+    md2.oy.connectTo(target.sy)
+    md2.oz.connectTo(target.sz)
 
-def convert_anim_curve_to_sdk(sdk_ctrl, frames, driver_attr):
-    pass
-
-
-def delete_rig(ctrl_ls, sdk_ctrl_ls, target_ls, frames):
-    # TODO: リグ削除時にアニメーションが消えちゃうから、ctrl→target のリターゲットも必要。
-    #       pair blend が勝手に生成される。
-    #       rotation のみつながっている。
-    #       pair blend を削除したら、anim node が自動的にtarget に接続される。
-    #       target に、blend decompose matrix というアトリビュートが追加される。
-    for sdk, target in zip(sdk_ctrl_ls, target_ls):
-        retarget_parent_constraint(sdk, target, frames)
-        cmds.delete(sdk)
-    for ctrl in ctrl_ls:
-        cmds.delete(ctrl)
-        # delete pair blend node
-
-
-# TODO: build 後anim curve node が残る。
-
-
-def export_control_shapes():
-# TODO: build 後、shapes を調整→delete_rig()したら、せっかく調整したshapes を削除することになる。
-#       shapes を外部に保存する。
-    pass
-
-
-def import_control_shapes():
-    pass
+    constrain_ctrl_dst_with_main_ctrl(ctrl, main_ctrl)
