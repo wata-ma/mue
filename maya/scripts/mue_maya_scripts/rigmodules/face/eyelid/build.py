@@ -7,7 +7,7 @@ from ... import utils as rig_module_utils
 from .... import control
 from .... import control_shape
 from ....validator import influence_skeleton as inf_sk_validator
-from ....rigutils import  transform, hierarchy, rig_skeleton, naming, attribute
+from ....rigutils import  transform, hierarchy, rig_skeleton, naming, attribute, matrix
 from ....rigutils.sdk import main as sdk_main
 from ....rigutils.sdk import settings as sdk_settings
 from ....riggimmicks import pick_walk
@@ -16,13 +16,12 @@ RIG_MODULE = "eyelid"
 
 def main(
     infs,
-    parent_inf
+    parent_control
 ):
     inf_root = rig_skeleton.validate_root_built(infs[0])
     inf_sk_validator.validate_ssc(infs, inf_root)
     inf_sk_validator.validate(infs, inf_root)
     targets = rig_skeleton.prepare_rig_joints(infs)
-    target_parent = rig_skeleton.get_or_create_rig_joint(parent_inf)
     if naming.is_left(targets[0].name()):
         module_name = "left_" + RIG_MODULE
     elif naming.is_right(targets[0].name()):
@@ -31,7 +30,7 @@ def main(
         module_name = RIG_MODULE
     setup_grp_name = f"{module_name}_setup_grp"  
     setup_grp = cm.O(cmds.createNode("transform", name=setup_grp_name))
-    root_rig = hierarchy.find_top_parent(target_parent)
+    root_rig = hierarchy.find_top_parent(targets[0])
     cmds.parent(setup_grp, root_rig)
 
     # -------------------------------------------------------------------------
@@ -42,7 +41,7 @@ def main(
     main_ctrl = control.Control.createNode(
         name=module_name + "_main_ctrl",
         world_matrix=cm.M.makeT(pos),
-        parent=target_parent,
+        parent=parent_control,
     )
 
     radius = transform.get_distance(main_ctrl, targets[0])
@@ -71,17 +70,19 @@ def main(
     all_tweak_controls = []
     tweak_ctrl_shape = "cube"
 
+    shape_sources = control_shape.get_or_create_shape_sources(main_ctrl)
     for target in targets:
         world_matrix = target.worldMatrix.get()
 
         ctrl_ = control.Control.createNode(
             name=target.name() + "_ctrl",
             world_matrix=world_matrix,
-            parent=main_ctrl,
+            parent=parent_control,
         )
         control_shape.apply_to_control(
             ctrl_, tweak_ctrl_shape, scale=shape_size
         )
+        control_shape.connect_shape_scale(ctrl_, target, shape_sources)
         all_tweak_controls.append(ctrl_.name())
 
         sdk_ctrl = control.Control.createNode(
@@ -99,7 +100,7 @@ def main(
 
         sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
         ctrl_constrain_target(
-            main_ctrl, ctrl_, sdk_ctrl, target, target_parent
+            main_ctrl, ctrl_, sdk_ctrl, target, parent_control
         )
 
 
@@ -117,7 +118,6 @@ def main(
         sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, s=True)
         rev.outputX.connectTo(ctrl_.visibility)
     pick_walk.set_pick_walk(all_tweak_controls, main_ctrl)
-    #pick_walk.set_pick_walk_chain(all_tweak_controls)
     main_ctrl.editSDK.connectTo(rev.inputX)
 
     # -------------------------------------------------------------------------
@@ -130,19 +130,14 @@ def main(
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     settings = face_settings.Settings()
     module_target = targets[0]
-    parent_module_target = hierarchy.find_parent_with_attr(
-        module_target.name(),
-        "rigModule"
-    )
-    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.set_data(
         module_target,
         rig_module=RIG_MODULE,
         module_name=module_name,
         controls=[main_ctrl.name()] + all_tweak_controls,
-        parent_control=parent_control,
+        parent_control=parent_control.name(),
         target=[target.name() for target in targets],
-        parent_target=target_parent,
+        parent_target=cmds.listRelatives(targets[0].name(), parent=True)[0],
         end_control=main_ctrl,
         control_shape_name=tweak_ctrl_shape
     )
@@ -189,25 +184,37 @@ def sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_dst):
     sdk_ctrl.sx.connectTo(ctrl_dst.sx)
     sdk_ctrl.sy.connectTo(ctrl_dst.sy)
     sdk_ctrl.sz.connectTo(ctrl_dst.sz)
-    
+
+
+def constrain_ctrl_dst_with_main_ctrl(
+    ctrl,
+    main_ctrl
+):
+    dst = ctrl.dst
+    offset_mat = matrix.offset_matrix(dst, main_ctrl)
+    mm = cm.O(cmds.createNode("multMatrix"))
+    mm.matrixIn[0].set(offset_mat)
+    main_ctrl.matrixSum.connectTo(mm.matrixIn[1])
+    ctrl.offset.inverseMatrix.connectTo(mm.matrixIn[2])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
+    dm.ot.connectTo(dst.t)
+    dm.outputRotate.connectTo(dst.r)
+
 
 def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
-    # この関数実行前は、target にはanim node が接続されている。
     # T
     mm_pos = cm.O(cmds.createNode("multMatrix", name=ctrl + "_posConstraint_mm"))
 
     ctrl.matrixSum.connectTo(mm_pos.matrixIn[0])
-    main_ctrl.matrixSum.connectTo(mm_pos.matrixIn[1])
     dm_pos = cm.O(cmds.createNode("decomposeMatrix", name=ctrl + "_posConstraint_dm"))
     mm_pos.matrixSum.connectTo(dm_pos.inputMatrix)
-    # anim node が接続されているから、force=True にしないとエラーになる。
     cmds.connectAttr(dm_pos.outputTranslateX.name(), target.translateX.name(), force=True)
     cmds.connectAttr(dm_pos.outputTranslateY.name(), target.translateY.name(), force=True)
     cmds.connectAttr(dm_pos.outputTranslateZ.name(), target.translateZ.name(), force=True)
     # R
     mm_rot = cm.O(cmds.createNode("multMatrix", name=ctrl + "_rotConstraint_mm"))
     ctrl.matrixSum.connectTo(mm_rot.matrixIn[0])
-    main_ctrl.matrixSum.connectTo(mm_rot.matrixIn[1])
 
     compose_s_mat = cm.O(cmds.createNode("composeMatrix", name=ctrl_parent + "_preventShear_cm"))
     ctrl_parent.scale.connectTo(compose_s_mat.inputScale)
@@ -223,8 +230,7 @@ def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
     cmds.connectAttr(dm_rot.outputRotateY.name(), target.rotateY.name(), force=True)
     cmds.connectAttr(dm_rot.outputRotateZ.name(), target.rotateZ.name(), force=True)
     
-    # S
-    # 3つのコントローラのlocal scale を掛けるだけ
+    # 4つのコントローラのlocal scale を掛けるだけ
     md = cm.O(cmds.createNode("multiplyDivide"))
     ctrl.scale.connectTo(md.input1)
     ctrl_sdk.scale.connectTo(md.input2)
@@ -233,6 +239,12 @@ def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
     md.output.connectTo(md1.input1)
     main_ctrl.scale.connectTo(md1.input2)
 
-    md1.ox.connectTo(target.sx)
-    md1.oy.connectTo(target.sy)
-    md1.oz.connectTo(target.sz)
+    md2 = cm.O(cmds.createNode("multiplyDivide"))
+    md1.output.connectTo(md2.input1)
+    ctrl_parent.scale.connectTo(md2.input2)
+
+    md2.ox.connectTo(target.sx)
+    md2.oy.connectTo(target.sy)
+    md2.oz.connectTo(target.sz)
+
+    constrain_ctrl_dst_with_main_ctrl(ctrl, main_ctrl)

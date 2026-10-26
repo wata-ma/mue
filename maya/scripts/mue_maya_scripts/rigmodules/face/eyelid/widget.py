@@ -15,7 +15,7 @@ class Widget(qt.QtWidgets.QWidget):
         module_layout.addRow("Eyelid Joints", self.targets_eyelid_line_edit)
 
         self.targets_parent_line_edit = qt.QtWidgets.QLineEdit()
-        module_layout.addRow("Eyelid Parent Joint", self.targets_parent_line_edit)
+        module_layout.addRow("Parent Control", self.targets_parent_line_edit)
 
         gui_widget.build_module_base_layout(
             self,
