@@ -1,5 +1,4 @@
 import math
-from dataclasses import dataclass, fields
 
 import maya.cmds as cmds
 import maya.api.OpenMaya as om
@@ -11,7 +10,7 @@ from ... import utils as rig_module_utils
 from .... import control
 from .... import control_shape
 from ....validator import influence_skeleton as inf_sk_validator
-from ....rigutils import hierarchy, rig_skeleton, naming, attribute
+from ....rigutils import hierarchy, rig_skeleton, naming, attribute, matrix
 from ....rigutils.sdk import main as sdk
 from ....rigutils.sdk import settings as sdk_settings
 from ....riggimmicks import pick_walk
@@ -48,11 +47,11 @@ def main(
     targets_up_r = rig_skeleton.prepare_rig_joints(up_infs_right)
     targets_bottom_r = rig_skeleton.prepare_rig_joints(bottom_infs_right)
     target_jaw = rig_skeleton.prepare_rig_joint(inf_jaw)
-    parent_target = rig_skeleton.get_or_create_rig_joint(inf_parent)
+    target_parent = inf_parent
 
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
     cmds.matchTransform(setup_grp, inf_parent)
-    root_rig = hierarchy.find_top_parent(parent_target)
+    root_rig = hierarchy.find_top_parent(target_parent)
     cmds.parent(setup_grp, root_rig)
     #-----------------------------------------------------------
     # create controls
@@ -72,7 +71,7 @@ def main(
     ctrl_mouth_root = control.Control.createNode(
         name=RIG_MODULE + "_root_ctrl",
         world_matrix=cm.M.makeT(pos_root),
-        parent=parent_target,
+        parent=target_parent,
     )
 
     yz = (pos_left - pos_right).length()
@@ -108,7 +107,7 @@ def main(
     ctrl_jaw = control.Control.createNode(
         name=target_jaw.name() + "_ctrl",
         world_matrix=target_jaw.worldMatrix.get(),
-        parent=ctrl_mouth_root
+        parent=target_parent
     )
 
     ctrl_jaw_scale = (0.25, 0.25, 0.25)
@@ -130,7 +129,7 @@ def main(
     ctrl_main_corner_l = control.Control.createNode(
         name=RIG_MODULE + "_l_main_ctrl",
         world_matrix=cm.M.makeT(pos_left),
-        parent=ctrl_mouth_root,
+        parent=target_parent,
     )
     control_shape.apply_to_control(
         ctrl_main_corner_l,
@@ -143,7 +142,7 @@ def main(
     ctrl_main_corner_r = control.Control.createNode(
         name=RIG_MODULE + "_r_main_ctrl",
         world_matrix=cm.M.makeT(pos_right),
-        parent=ctrl_mouth_root,
+        parent=target_parent,
     )
     control_shape.apply_to_control(
         ctrl_main_corner_r,
@@ -159,7 +158,7 @@ def main(
     ctrl_main_up_top = control.Control.createNode(
         name=target_up_top.name() + "_main_ctrl",
         world_matrix=target_up_top.worldMatrix.get(),
-        parent=ctrl_mouth_root
+        parent=target_parent
     )
     control_shape.apply_to_control(
         ctrl_main_up_top,
@@ -172,7 +171,7 @@ def main(
     ctrl_main_bottom_top = control.Control.createNode(
         target_bottom_top.name() + "_main_ctrl",
         world_matrix=target_bottom_top.worldMatrix.get(),
-        parent=ctrl_mouth_root
+        parent=target_parent
     )
     control_shape.apply_to_control(
         ctrl_main_bottom_top,
@@ -184,7 +183,7 @@ def main(
 
     pick_walk.set_pick_walk(
         nodes=[ctrl_jaw,ctrl_main_corner_l,ctrl_main_corner_r,ctrl_main_up_top,ctrl_main_bottom_top],
-        parent=ctrl_mouth_root
+        parent=target_parent
     )
     #----------------------
     # tweak up, low, l, r
@@ -192,12 +191,12 @@ def main(
 
     ctrl_up_top = create_control_tweak_top(
         target_up_top,
-        ctrl_mouth_root,
+        target_parent,
         wt_jaw_def_value=0
     )
     ctrl_bottom_top = create_control_tweak_top(
         target_bottom_top,
-        ctrl_mouth_root,
+        target_parent,
         wt_jaw_def_value=1
     )
 
@@ -212,28 +211,28 @@ def main(
 
     ctrls_up_l = create_controls_tweak_side(
         targets_up_l,
-        ctrl_mouth_root,
+        target_parent,
         wt_jaw_def_values=jaw_weights_up,
         wt_corner_def_values=corner_weights_up
     )
 
     ctrls_bottom_l = create_controls_tweak_side(
         targets_bottom_l,
-        ctrl_mouth_root,
+        target_parent,
         wt_jaw_def_values=jaw_weights_bottom,
         wt_corner_def_values=corner_weights_bottom
     )
 
     ctrls_up_r = create_controls_tweak_side(
         targets_up_r,
-        ctrl_mouth_root,
+        target_parent,
         wt_jaw_def_values=jaw_weights_up,
         wt_corner_def_values=corner_weights_up
     )
 
     ctrls_bottom_r = create_controls_tweak_side(
         targets_bottom_r,
-        ctrl_mouth_root,
+        target_parent,
         wt_jaw_def_values=jaw_weights_bottom,
         wt_corner_def_values=corner_weights_bottom
     )
@@ -385,164 +384,174 @@ def main(
         ctrl_up_top,
         ctrl_sdk_up_top,
         ctrl_jaw,
-        ctrl_main_up_top)
-    
+        ctrl_main_up_top,
+        ctrl_mouth_root
+    )
+
     build_ctrl_tweak_top(
         ctrl_bottom_top,
         ctrl_sdk_bottom_top,
         ctrl_jaw,
-        ctrl_main_bottom_top)
+        ctrl_main_bottom_top,
+        ctrl_mouth_root
+    )
     
     build_ctrls_tweak_side(
         ctrls_up_l,
         ctrls_sdk_up_l,
         ctrl_jaw,
         ctrl_main_up_top,
-        ctrl_main_corner_l)
+        ctrl_main_corner_l,
+        ctrl_mouth_root
+    )
     
     build_ctrls_tweak_side(
         ctrls_bottom_l,
         ctrls_sdk_bottom_l,
         ctrl_jaw,
         ctrl_main_bottom_top,
-        ctrl_main_corner_l)
+        ctrl_main_corner_l,
+        ctrl_mouth_root
+    )
 
     build_ctrls_tweak_side(
         ctrls_up_r,
         ctrls_sdk_up_r,
         ctrl_jaw,
         ctrl_main_up_top,
-        ctrl_main_corner_r)
+        ctrl_main_corner_r,
+        ctrl_mouth_root
+    )
 
     build_ctrls_tweak_side(
         ctrls_bottom_r,
         ctrls_sdk_bottom_r,
         ctrl_jaw,
         ctrl_main_bottom_top,
-        ctrl_main_corner_r)
+        ctrl_main_corner_r,
+        ctrl_mouth_root
+    )
 
     # constrain top
     mat_jo_target_jaw = cm.E(target_jaw.jointOrient.get()).asM()
     constrain_target_top_S(
         ctrl_up_top,
-        ctrl_mouth_root,
+
         ctrl_main_up_top,
         ctrl_jaw,
         target_up_top,
         mat_jo_target_jaw,
-        parent_target
+        target_parent
     )
 
     constrain_target_top_S(
         ctrl_bottom_top,
-        ctrl_mouth_root,
+
         ctrl_main_bottom_top,
         ctrl_jaw,
         target_bottom_top,
         mat_jo_target_jaw,
-        parent_target
+        target_parent
     )
 
     constrain_target_R(
         ctrl_up_top,
-        ctrl_mouth_root,
-        target_up_top,
-        ctrl_root_mat_scale_inv_)
+        target_up_top
+    )
 
     constrain_target_R(
         ctrl_bottom_top,
-        ctrl_mouth_root,
-        target_bottom_top,
-        ctrl_root_mat_scale_inv_)
+        target_bottom_top
+    )
 
     constrain_target_T(
         ctrl_up_top,
-        ctrl_mouth_root,
+
         target_up_top)
 
     constrain_target_T(
         ctrl_bottom_top,
-        ctrl_mouth_root,
+
         target_bottom_top)
 
     # constrain
     constrain_targets_side_S(
         ctrls_up_l,
-        ctrl_mouth_root,
+
         ctrl_main_up_top,
         ctrl_main_corner_l,
         ctrl_jaw,
         targets_up_l,
         mat_jo_target_jaw,
-        parent_target
+        target_parent
     )
     
     constrain_targets_side_S(
         ctrls_bottom_l,
-        ctrl_mouth_root,
+
         ctrl_main_bottom_top,
         ctrl_main_corner_l,
         ctrl_jaw,
         targets_bottom_l,
         mat_jo_target_jaw,
-        parent_target
+        target_parent
     )
 
     constrain_targets_side_S(
         ctrls_up_r,
-        ctrl_mouth_root,
+
         ctrl_main_up_top,
         ctrl_main_corner_r,
         ctrl_jaw,
         targets_up_r,
         mat_jo_target_jaw,
-        parent_target
+        target_parent
     )
 
     constrain_targets_side_S(
         ctrls_bottom_r,
-        ctrl_mouth_root,
+
         ctrl_main_bottom_top,
         ctrl_main_corner_r,
         ctrl_jaw,
         targets_bottom_r,
         mat_jo_target_jaw,
-        parent_target
+        target_parent
     )
 
     constrain_targets_R(
         ctrls_up_l,
-        ctrl_mouth_root,
-        targets_up_l,
-        ctrl_root_mat_scale_inv_)
+
+        targets_up_l
+    )
 
     constrain_targets_R(
         ctrls_bottom_l,
-        ctrl_mouth_root,
-        targets_bottom_l,
-        ctrl_root_mat_scale_inv_)
+
+        targets_bottom_l
+    )
 
     constrain_targets_R(
         ctrls_up_r,
-        ctrl_mouth_root,
-        targets_up_r,
-        ctrl_root_mat_scale_inv_)
+
+        targets_up_r
+    )
 
     constrain_targets_R(
         ctrls_bottom_r,
-        ctrl_mouth_root,
-        targets_bottom_r,
-        ctrl_root_mat_scale_inv_)
 
-    constrain_targets_T(ctrls_up_l, ctrl_mouth_root, targets_up_l)
-    constrain_targets_T(ctrls_bottom_l, ctrl_mouth_root, targets_bottom_l)
-    constrain_targets_T(ctrls_up_r, ctrl_mouth_root, targets_up_r)
-    constrain_targets_T(ctrls_bottom_r, ctrl_mouth_root, targets_bottom_r)
+        targets_bottom_r
+    )
+
+    constrain_targets_T(ctrls_up_l, targets_up_l)
+    constrain_targets_T(ctrls_bottom_l, targets_bottom_l)
+    constrain_targets_T(ctrls_up_r, targets_up_r)
+    constrain_targets_T(ctrls_bottom_r, targets_bottom_r)
 
     # constrain jaw
-    constrain_jaw_S(ctrl_jaw, target_jaw, ctrl_mouth_root, parent_target)
-    constrain_target_R(ctrl_jaw, ctrl_mouth_root, target_jaw, ctrl_root_mat_scale_inv_)
-    constrain_target_T(ctrl_jaw, ctrl_mouth_root, target_jaw)
+    constrain_jaw_S(ctrl_jaw, target_jaw, target_parent)
+    constrain_target_R(ctrl_jaw, target_jaw)
+    constrain_target_T(ctrl_jaw, target_jaw)
     
     all_tweak_jaw_ctrls_ = \
         [ctrl_jaw] + \
@@ -580,7 +589,7 @@ def main(
         controls=all_tweak_jaw_ctrls,
         parent_control=parent_control,
         target=[target.name() for target in targets_all],
-        parent_target=parent_target,
+        parent_target=target_parent,
         end_control=ctrl_jaw,
         control_shape_name=tweak_ctrl_shape
     )
@@ -598,19 +607,13 @@ def world_offset_to_local(ctrl, offset):
     return tuple(vec)
 
 
-def constrain_jaw_S(ctrl, target, mouth_root_ctrl, target_parent):
+def constrain_jaw_S(ctrl, target, target_parent):
     md = cm.O(cmds.createNode("multiplyDivide"))
-    mouth_root_ctrl.scale.connectTo(md.input1)
-    ctrl.scale.connectTo(md.input2)
-    
-    md2 = cm.O(cmds.createNode("multiplyDivide"))
-    
-    md.output.connectTo(md2.input1)
-    target_parent.s.connectTo(md2.input2)
-
-    md2.ox.connectTo(target.sx)    
-    md2.oy.connectTo(target.sy)
-    md2.oz.connectTo(target.sz)
+    ctrl.scale.connectTo(md.input1)
+    target_parent.s.connectTo(md.input2)
+    md.ox.connectTo(target.sx)    
+    md.oy.connectTo(target.sy)
+    md.oz.connectTo(target.sz)
 
 
 
@@ -726,7 +729,11 @@ def _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak, ctrl_jaw):
 
 
 
-def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top):
+def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top, ctrl_mouth_root):
+    mm_root_tweak = cm.O(cmds.createNode("multMatrix"))
+    mm_root_tweak.matrixIn[0].set(matrix.offset_matrix(ctrl_tweak_top.dst, ctrl_mouth_root))
+    ctrl_mouth_root.matrixSum.connectTo(mm_root_tweak.matrixIn[1])
+    ctrl_tweak_top.offset.inverseMatrix.connectTo(mm_root_tweak.matrixIn[2])
     ####################################################################################################
     # T
     ####################################################################################################
@@ -736,10 +743,13 @@ def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top):
     # mult(sdk, lerp_mat_jaw_T)
     ####################################################################################################
     mm_result = cm.O(cmds.createNode("multMatrix", name=ctrl_tweak_top.name() + "_result_mm"))
+
     ctrl_sdk_top.matrix.connectTo(mm_result.matrixIn[0])
     lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
-    ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[2])
-    ctrl_tweak_top.offset.inverseMatrix.connectTo(mm_result.matrixIn[3])
+    ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[3])
+    mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[2])
+    ctrl_tweak_top.offset.inverseMatrix.connectTo(mm_result.matrixIn[4])
+
     dm_result = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_tweak_top.name() + "_result_dm"))
     mm_result.matrixSum.connectTo(dm_result.inputMatrix)
 
@@ -758,10 +768,11 @@ def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top):
     mm_result = cm.O(cmds.createNode("multMatrix", name=ctrl_tweak_top.name() + "_result_R_mm"))
     ctrl_sdk_top.matrix.connectTo(mm_result.matrixIn[0])
     lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
+
+    mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[2])
     # TODO: そのままつなぐとscale 成分が入っちゃうけどいい？
-    ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[2])
-    ctrl_tweak_top.offset.inverseMatrix.connectTo(mm_result.matrixIn[3])
-    
+    ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[3])
+    ctrl_tweak_top.offset.inverseMatrix.connectTo(mm_result.matrixIn[4])
     dm_result = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_tweak_top.name() + "_result_R_dm"))
     mm_result.matrixSum.connectTo(dm_result.inputMatrix)
 
@@ -769,8 +780,12 @@ def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top):
     dm_result.ory.connectTo(ctrl_tweak_top.dst.ry)
     dm_result.orz.connectTo(ctrl_tweak_top.dst.rz)
 
+    dm_result.osx.connectTo(ctrl_tweak_top.dst.sx)
+    dm_result.osy.connectTo(ctrl_tweak_top.dst.sy)
+    dm_result.osz.connectTo(ctrl_tweak_top.dst.sz)
 
-def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, ctrl_main_corner):
+
+def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, ctrl_main_corner, ctrl_mouth_root):
     """
     ctrls_side は(_up or low) and (_l or _r)\n
     TODO: 分かりにくい。どっちも含んでいるかどちらかだけ含んでいるか変数名で判断できない。
@@ -782,6 +797,11 @@ def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, 
     # top はcorner いらない、ctrl_l のcorner はctrl_corner_l, ctrl_r のcorner はctrl_corner_r
     # という違いがあるため。
     for ctrl_tweak, ctrl_sdk in zip(ctrls_side, ctrls_sdk_side):
+        mm_root_tweak = cm.O(cmds.createNode("multMatrix"))
+        mm_root_tweak.matrixIn[0].set(matrix.offset_matrix(ctrl_tweak.dst, ctrl_mouth_root))
+        ctrl_mouth_root.matrixSum.connectTo(mm_root_tweak.matrixIn[1])
+        ctrl_tweak.offset.inverseMatrix.connectTo(mm_root_tweak.matrixIn[2])
+
         lerp_mat_top_corner = _lerp_matrix_top_and_corner(ctrl_tweak, ctrl_main_top, ctrl_main_corner)
 
         ####################################################################################################
@@ -793,10 +813,12 @@ def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, 
         # mult(sdk, lerp_mat_jaw_T, lerp_mat_top_corner)
         ####################################################################################################
         mm_result = cm.O(cmds.createNode("multMatrix", name=ctrl_tweak.name() + "_result_mm"))
+        #mm_result.matrixIn[0].set(matrix.offset_matrix(ctrl_tweak.dst, ctrl_mouth_root))
+        #ctrl_mouth_root.matrix.connectTo(mm_result.matrixIn[1])
         ctrl_sdk.matrix.connectTo(mm_result.matrixIn[0])
         lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
         lerp_mat_top_corner.output.connectTo(mm_result.matrixIn[2])
-        
+        mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[3])
         dm_result = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_tweak.name() + "_result_dm"))
         mm_result.matrixSum.connectTo(dm_result.inputMatrix)
     
@@ -813,16 +835,24 @@ def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, 
         # mult(sdk, lerp_mat_jaw_R, lerp_mat_top_corner)
         ####################################################################################################
         mm_result = cm.O(cmds.createNode("multMatrix", name=ctrl_tweak.name() + "_result_R_mm"))
+        #mm_result.matrixIn[0].set(matrix.offset_matrix(ctrl_tweak.dst, ctrl_mouth_root))
+        #ctrl_mouth_root.matrix.connectTo(mm_result.matrixIn[1])
+
         ctrl_sdk.matrix.connectTo(mm_result.matrixIn[0])
         lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
         lerp_mat_top_corner.output.connectTo(mm_result.matrixIn[2])
-        
+        mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[3])
         dm_result = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_tweak.name() + "_result_R_dm"))
         mm_result.matrixSum.connectTo(dm_result.inputMatrix)
 
         dm_result.orx.connectTo(ctrl_tweak.dst.rx)
         dm_result.ory.connectTo(ctrl_tweak.dst.ry)
         dm_result.orz.connectTo(ctrl_tweak.dst.rz)
+
+        dm_result.osx.connectTo(ctrl_tweak.dst.sx)
+        dm_result.osy.connectTo(ctrl_tweak.dst.sy)
+        dm_result.osz.connectTo(ctrl_tweak.dst.sz)
+
 
 
 def _get_relative_matrix(child, parent):
@@ -855,7 +885,7 @@ def _get_matrix_R(tweak_ctrl, main_ctrl, mm_name):
     return mm_main
 
 
-def constrain_target_top_S(ctrl, ctrl_root, ctrl_main_top, jaw_ctrl, target, mat_joint_orient_jaw, parent_target):
+def constrain_target_top_S(ctrl, ctrl_main_top, jaw_ctrl, target, mat_joint_orient_jaw, parent_target):
     mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainS_mm"))
     # TODO: jaw_ctrl.scale がウェイト関係なく掛けられている
     mm.matrixIn[0].set(mat_joint_orient_jaw)
@@ -871,12 +901,8 @@ def constrain_target_top_S(ctrl, ctrl_root, ctrl_main_top, jaw_ctrl, target, mat
     md.output.connectTo(md1.input1)
     ctrl_main_top.scale.connectTo(md1.input2)
     
-    cons_scale = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_constrainS_md"))
-    md1.output.connectTo(cons_scale.input1)
-    ctrl_root.scale.connectTo(cons_scale.input2)
-
     md_parent = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_multiplyScaleParent_md"))
-    cons_scale.output.connectTo(md_parent.input1)
+    md1.output.connectTo(md_parent.input1)
     parent_target.s.connectTo(md_parent.input2)
 
     md_parent.ox.connectTo(target.sx)
@@ -884,7 +910,7 @@ def constrain_target_top_S(ctrl, ctrl_root, ctrl_main_top, jaw_ctrl, target, mat
     md_parent.oz.connectTo(target.sz)
 
 
-def constrain_target_side_S(ctrl, ctrl_root, ctrl_main_top, ctrl_main_corner, jaw_ctrl, target, mat_joint_orient_jaw, parent_target):
+def constrain_target_side_S(ctrl, ctrl_main_top, ctrl_main_corner, jaw_ctrl, target, mat_joint_orient_jaw, parent_target):
     mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainS_mm"))
     # TODO: jaw_ctrl.scale がウェイト関係なく掛けられている
     #       jaw_ctrl.scale がかかるtargets はbottom のみでいいのでは？
@@ -906,12 +932,8 @@ def constrain_target_side_S(ctrl, ctrl_root, ctrl_main_top, ctrl_main_corner, ja
     md.output.connectTo(md1.input1)
     lerp_scale_top_and_corner.output.connectTo(md1.input2)
 
-    cons_scale = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_constrainS_md"))
-    md1.output.connectTo(cons_scale.input1)
-    ctrl_root.scale.connectTo(cons_scale.input2)
-
     md_parent = cm.O(cmds.createNode("multiplyDivide", name=ctrl.name() + "_multiplyScaleParent_md"))
-    cons_scale.output.connectTo(md_parent.input1)
+    md1.output.connectTo(md_parent.input1)
     parent_target.s.connectTo(md_parent.input2)
 
     md_parent.ox.connectTo(target.sx)
@@ -921,7 +943,7 @@ def constrain_target_side_S(ctrl, ctrl_root, ctrl_main_top, ctrl_main_corner, ja
 
 def constrain_targets_side_S(
     controls,
-    ctrl_root,
+
     ctrl_main_top,
     ctrl_main_corner,
     jaw_ctrl,
@@ -932,7 +954,7 @@ def constrain_targets_side_S(
     for ctrl, target in zip(controls, targets):
         constrain_target_side_S(
             ctrl,
-            ctrl_root,
+
             ctrl_main_top,
             ctrl_main_corner,
             jaw_ctrl,
@@ -942,14 +964,13 @@ def constrain_targets_side_S(
         )
 
 
-def constrain_target_R(ctrl, ctrl_root, target, parent_scale_mat_inv):
+def constrain_target_R(ctrl, target):
     mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainR_mm"))
     ctrl.matrixSum.connectTo(mm.matrixIn[0])
-    ctrl_root.matrixSum.connectTo(mm.matrixIn[1])
-    
-    parent_scale_mat_inv.outputMatrix.connectTo(mm.matrixIn[2])
+
+
     target_jo_inv = cm.E(target.jointOrient.get()).asM().inverse()
-    mm.matrixIn[3].set(target_jo_inv)
+    mm.matrixIn[2].set(target_jo_inv)
     dm = cm.O(cmds.createNode("decomposeMatrix", name=ctrl.name() + "_constrainR_dm"))
     mm.matrixSum.connectTo(dm.inputMatrix)
     dm.orx.connectTo(target.rx)
@@ -958,26 +979,26 @@ def constrain_target_R(ctrl, ctrl_root, target, parent_scale_mat_inv):
     cmds.addAttr(dm, ln='MUE_Module_Mouth', at='message', hidden=True)
 
 
-def constrain_targets_R(controls, ctrl_root, targets, parent_scale_mat_inv):
+def constrain_targets_R(controls, targets):
     for ctrl, target in zip(controls, targets):
-        constrain_target_R(ctrl, ctrl_root, target, parent_scale_mat_inv)
+        constrain_target_R(ctrl, target)
 
 
-def constrain_target_T(ctrl, ctrl_root, target):
-    mm_t = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainT_mm"))
-    ctrl.matrixSum.connectTo(mm_t.matrixIn[0])
-    ctrl_root.matrixSum.connectTo(mm_t.matrixIn[1])
+def constrain_target_T(ctrl, target):
+
+
+
     dm_t = cm.O(cmds.createNode("decomposeMatrix", name=ctrl.name() + "_constrainT_dm"))
-    mm_t.matrixSum.connectTo(dm_t.inputMatrix)
+    ctrl.matrixSum.connectTo(dm_t.inputMatrix)
     dm_t.otx.connectTo(target.tx)
     dm_t.oty.connectTo(target.ty)
     dm_t.otz.connectTo(target.tz)
     cmds.addAttr(dm_t, ln='MUE_Module_Mouth', at='message', hidden=True)
 
 
-def constrain_targets_T(controls, ctrl_root, targets):
+def constrain_targets_T(controls, targets):
     for ctrl, target in zip(controls, targets):
-        constrain_target_T(ctrl, ctrl_root, target)
+        constrain_target_T(ctrl, target)
 
 
 def copy_weight_values_from_l_to_r(ctrls_tweak_l, naming):
