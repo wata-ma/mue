@@ -103,7 +103,8 @@ class Control(cm.nt.Transform):
         cmds.parent(ctrl, dst_node)
         cmds.parent(dst_node, offset_node)
         cmds.parent(offset_node, parent)
-
+        if cmds.nodeType(parent) == "transform":
+            parent.scale.connectTo(offset_node.inverseScale)
         # position
         offset_node.setT(world_matrix.asT(), ws=True)
         offset_node.setQ(world_matrix.asQ(), ws=True)
