@@ -25,7 +25,7 @@ def main(
     low_inf_top,
     low_infs_left,
     inf_jaw,
-    inf_parent
+    parent_control
 ):
     infs_root = rig_skeleton.validate_root_built(up_inf_top)
     up_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in up_infs_left]
@@ -47,12 +47,10 @@ def main(
     targets_up_r = rig_skeleton.prepare_rig_joints(up_infs_right)
     targets_low_r = rig_skeleton.prepare_rig_joints(low_infs_right)
     target_jaw = rig_skeleton.prepare_rig_joint(inf_jaw)
-    target_parent = inf_parent
-
 
     setup_grp = cm.O(cmds.createNode("transform", name="mouth_settings_grp"))
-    cmds.matchTransform(setup_grp, inf_parent)
-    root_rig = hierarchy.find_top_parent(target_parent)
+    cmds.matchTransform(setup_grp, parent_control)
+    root_rig = hierarchy.find_top_parent(parent_control)
     cmds.parent(setup_grp, root_rig)
     #-----------------------------------------------------------
     # create controls
@@ -72,7 +70,7 @@ def main(
     ctrl_mouth_root = control.Control.createNode(
         name=RIG_MODULE + "_root_ctrl",
         world_matrix=cm.M.makeT(pos_root),
-        parent=target_parent,
+        parent=parent_control,
     )
 
     yz = (pos_left - pos_right).length()
@@ -108,7 +106,7 @@ def main(
     ctrl_jaw = control.Control.createNode(
         name=target_jaw.name() + "_ctrl",
         world_matrix=target_jaw.worldMatrix.get(),
-        parent=target_parent
+        parent=parent_control
     )
 
     ctrl_jaw_scale = (0.25, 0.25, 0.25)
@@ -130,7 +128,7 @@ def main(
     ctrl_main_corner_l = control.Control.createNode(
         name=RIG_MODULE + "_l_main_ctrl",
         world_matrix=cm.M.makeT(pos_left),
-        parent=target_parent,
+        parent=parent_control,
     )
     control_shape.apply_to_control(
         ctrl_main_corner_l,
@@ -143,7 +141,7 @@ def main(
     ctrl_main_corner_r = control.Control.createNode(
         name=RIG_MODULE + "_r_main_ctrl",
         world_matrix=cm.M.makeT(pos_right),
-        parent=target_parent,
+        parent=parent_control,
     )
     control_shape.apply_to_control(
         ctrl_main_corner_r,
@@ -159,7 +157,7 @@ def main(
     ctrl_main_up_top = control.Control.createNode(
         name=target_up_top.name() + "_main_ctrl",
         world_matrix=target_up_top.worldMatrix.get(),
-        parent=target_parent
+        parent=parent_control
     )
     control_shape.apply_to_control(
         ctrl_main_up_top,
@@ -172,7 +170,7 @@ def main(
     ctrl_main_low_top = control.Control.createNode(
         target_low_top.name() + "_main_ctrl",
         world_matrix=target_low_top.worldMatrix.get(),
-        parent=target_parent
+        parent=parent_control
     )
     control_shape.apply_to_control(
         ctrl_main_low_top,
@@ -184,7 +182,7 @@ def main(
 
     pick_walk.set_pick_walk(
         nodes=[ctrl_jaw,ctrl_main_corner_l,ctrl_main_corner_r,ctrl_main_up_top,ctrl_main_low_top],
-        parent=target_parent
+        parent=parent_control
     )
     #----------------------
     # tweak up, low, l, r
@@ -192,12 +190,12 @@ def main(
 
     ctrl_up_top = create_control_tweak_top(
         target_up_top,
-        target_parent,
+        parent_control,
         wt_jaw_def_value=0
     )
     ctrl_low_top = create_control_tweak_top(
         target_low_top,
-        target_parent,
+        parent_control,
         wt_jaw_def_value=1
     )
 
@@ -212,28 +210,28 @@ def main(
 
     ctrls_up_l = create_controls_tweak_side(
         targets_up_l,
-        target_parent,
+        parent_control,
         wt_jaw_def_values=jaw_weights_up,
         wt_corner_def_values=corner_weights_up
     )
 
     ctrls_low_l = create_controls_tweak_side(
         targets_low_l,
-        target_parent,
+        parent_control,
         wt_jaw_def_values=jaw_weights_low,
         wt_corner_def_values=corner_weights_low
     )
 
     ctrls_up_r = create_controls_tweak_side(
         targets_up_r,
-        target_parent,
+        parent_control,
         wt_jaw_def_values=jaw_weights_up,
         wt_corner_def_values=corner_weights_up
     )
 
     ctrls_low_r = create_controls_tweak_side(
         targets_low_r,
-        target_parent,
+        parent_control,
         wt_jaw_def_values=jaw_weights_low,
         wt_corner_def_values=corner_weights_low
     )
@@ -438,14 +436,14 @@ def main(
     constrain_top_R(
         ctrl_up_top,
         target_up_top,
-        target_parent,
+        parent_control,
         dm_rot_up_top
     )
 
     constrain_top_R(
         ctrl_low_top,
         target_low_top,
-        target_parent,
+        parent_control,
         dm_rot_up_low
     )
 
@@ -465,7 +463,7 @@ def main(
 
         targets_up_l,
         dm_rot_up_l_ls,
-        target_parent
+        parent_control
     )
 
     constrain_targets_R(
@@ -473,7 +471,7 @@ def main(
 
         targets_low_l,
         dm_rot_low_l_ls,
-        target_parent
+        parent_control
     )
 
     constrain_targets_R(
@@ -481,7 +479,7 @@ def main(
 
         targets_up_r,
         dm_rot_up_r_ls,
-        target_parent
+        parent_control
     )
 
     constrain_targets_R(
@@ -489,7 +487,7 @@ def main(
 
         targets_low_r,
         dm_rot_low_r_ls,
-        target_parent
+        parent_control
     )
 
     constrain_targets_T(ctrls_up_l, targets_up_l)
@@ -498,7 +496,7 @@ def main(
     constrain_targets_T(ctrls_low_r, targets_low_r)
 
     # constrain jaw
-    constrain_jaw_S(ctrl_jaw, target_jaw, target_parent)
+    constrain_jaw_S(ctrl_jaw, target_jaw, parent_control)
     constrain_jaw_R(ctrl_jaw, target_jaw)
     constrain_target_T(ctrl_jaw, target_jaw)
     
@@ -538,7 +536,7 @@ def main(
         controls=all_tweak_jaw_ctrls,
         parent_control=parent_control,
         target=[target.name() for target in targets_all],
-        parent_target=target_parent,
+        parent_target=cmds.listRelatives(inf_jaw, parent=True)[0],
         end_control=ctrl_jaw,
         control_shape_name=tweak_ctrl_shape
     )
