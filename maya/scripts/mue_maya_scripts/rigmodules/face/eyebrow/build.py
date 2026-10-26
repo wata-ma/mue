@@ -121,7 +121,8 @@ def main(infs, parent_control):
             world_axis=True,
             sdk=True
         )
-        sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
+
+        constrain_ctrl_dst_with_main_ctrl(ctrl_, sdk_ctrl, main_ctrl)
         ctrl_constrain_target(main_ctrl, ctrl_, sdk_ctrl, target, parent_control)
         sdk.initialize_sdk(main_ctrl.up, sdk_ctrl, driver_type, t=True)
         sdk.initialize_sdk(main_ctrl.down, sdk_ctrl, driver_type, t=True)
@@ -172,32 +173,40 @@ def main(infs, parent_control):
     rig_module_utils.update_child_rig_parent_controls(child_targets, main_ctrl.name())
 
 
-def sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_dst):
-    sdk_ctrl.tx.connectTo(ctrl_dst.tx)
-    sdk_ctrl.ty.connectTo(ctrl_dst.ty)
-    sdk_ctrl.tz.connectTo(ctrl_dst.tz)
-    sdk_ctrl.rx.connectTo(ctrl_dst.rx)
-    sdk_ctrl.ry.connectTo(ctrl_dst.ry)
-    sdk_ctrl.rz.connectTo(ctrl_dst.rz)
-    sdk_ctrl.sx.connectTo(ctrl_dst.sx)
-    sdk_ctrl.sy.connectTo(ctrl_dst.sy)
-    sdk_ctrl.sz.connectTo(ctrl_dst.sz)
-
-
 def constrain_ctrl_dst_with_main_ctrl(
     ctrl,
+    sdk_ctrl,
     main_ctrl
 ):
     dst = ctrl.dst
-    offset_mat = matrix.offset_matrix(dst, main_ctrl)
+    offset_mat = offset_mat = (
+        dst.worldMatrix.get()
+        * main_ctrl.worldMatrix.get().inverse()
+    )
+    # POS
     mm = cm.O(cmds.createNode("multMatrix"))
     mm.matrixIn[0].set(offset_mat)
-    main_ctrl.matrixSum.connectTo(mm.matrixIn[1])
-    ctrl.offset.inverseMatrix.connectTo(mm.matrixIn[2])
+    cm_pos = cm.O(cmds.createNode("composeMatrix"))
+    sdk_ctrl.t.connectTo(cm_pos.inputTranslate)
+    cm_pos.plug("outputMatrix").connectTo(mm.matrixIn[1])
+
+    main_ctrl.matrixSum.connectTo(mm.matrixIn[2])
+
+    ctrl.offset.plug("inverseMatrix").connectTo(mm.matrixIn[3])
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.matrixSum.connectTo(dm.inputMatrix)
+    
     dm.ot.connectTo(dst.t)
+    # ROT
+    mm = cm.O(cmds.createNode("multMatrix"))
+    mm.matrixIn[0].set(offset_mat)
+    sdk_ctrl.matrix.connectTo(mm.matrixIn[1])
+    main_ctrl.plug("matrixSum").connectTo(mm.matrixIn[2])
+    ctrl.offset.plug("inverseMatrix").connectTo(mm.matrixIn[3])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.matrixSum.connectTo(dm.inputMatrix)
     dm.outputRotate.connectTo(dst.r)
+
     
 
 def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
@@ -248,5 +257,3 @@ def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
     md2.ox.connectTo(target.sx)
     md2.oy.connectTo(target.sy)
     md2.oz.connectTo(target.sz)
-
-    constrain_ctrl_dst_with_main_ctrl(ctrl, main_ctrl)
