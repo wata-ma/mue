@@ -22,18 +22,18 @@ MODULE_NAME = "mouth"
 def main(
     up_inf_top,
     up_infs_left,
-    bottom_inf_top,
-    bottom_infs_left,
+    low_inf_top,
+    low_infs_left,
     inf_jaw,
     inf_parent
 ):
     infs_root = rig_skeleton.validate_root_built(up_inf_top)
     up_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in up_infs_left]
-    bottom_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in bottom_infs_left]
+    low_infs_right = [cm.O(naming.swap_side(inf.name())) for inf in low_infs_left]
     mouth_infs = (
-    [inf_jaw, up_inf_top, bottom_inf_top]
-    + up_infs_left + bottom_infs_left
-    + up_infs_right + bottom_infs_right
+    [inf_jaw, up_inf_top, low_inf_top]
+    + up_infs_left + low_infs_left
+    + up_infs_right + low_infs_right
     )
     inf_sk_validator.validate_ssc(
         mouth_infs,
@@ -42,10 +42,10 @@ def main(
     inf_sk_validator.validate(mouth_infs, infs_root)
     target_up_top = rig_skeleton.prepare_rig_joint(up_inf_top)
     targets_up_l = rig_skeleton.prepare_rig_joints(up_infs_left)
-    target_bottom_top = rig_skeleton.prepare_rig_joint(bottom_inf_top)
-    targets_low_l = rig_skeleton.prepare_rig_joints(bottom_infs_left)
+    target_low_top = rig_skeleton.prepare_rig_joint(low_inf_top)
+    targets_low_l = rig_skeleton.prepare_rig_joints(low_infs_left)
     targets_up_r = rig_skeleton.prepare_rig_joints(up_infs_right)
-    targets_low_r = rig_skeleton.prepare_rig_joints(bottom_infs_right)
+    targets_low_r = rig_skeleton.prepare_rig_joints(low_infs_right)
     target_jaw = rig_skeleton.prepare_rig_joint(inf_jaw)
     target_parent = inf_parent
 
@@ -169,21 +169,21 @@ def main(
         world_axis=True
     )
 
-    ctrl_main_bottom_top = control.Control.createNode(
-        target_bottom_top.name() + "_main_ctrl",
-        world_matrix=target_bottom_top.worldMatrix.get(),
+    ctrl_main_low_top = control.Control.createNode(
+        target_low_top.name() + "_main_ctrl",
+        world_matrix=target_low_top.worldMatrix.get(),
         parent=target_parent
     )
     control_shape.apply_to_control(
-        ctrl_main_bottom_top,
+        ctrl_main_low_top,
         "arrow_y_pos",
-        offset=world_offset_to_local(ctrl_main_bottom_top, (0, -0.5, 0.5)),
+        offset=world_offset_to_local(ctrl_main_low_top, (0, -0.5, 0.5)),
         scale=main_ctrl_shape_scale,
         world_axis=True
     )
 
     pick_walk.set_pick_walk(
-        nodes=[ctrl_jaw,ctrl_main_corner_l,ctrl_main_corner_r,ctrl_main_up_top,ctrl_main_bottom_top],
+        nodes=[ctrl_jaw,ctrl_main_corner_l,ctrl_main_corner_r,ctrl_main_up_top,ctrl_main_low_top],
         parent=target_parent
     )
     #----------------------
@@ -195,8 +195,8 @@ def main(
         target_parent,
         wt_jaw_def_value=0
     )
-    ctrl_bottom_top = create_control_tweak_top(
-        target_bottom_top,
+    ctrl_low_top = create_control_tweak_top(
+        target_low_top,
         target_parent,
         wt_jaw_def_value=1
     )
@@ -204,11 +204,11 @@ def main(
     # (len(targets_up)+2) 端の分の +2
     # range(1, len(ctrls_up_l)+1) 最初が 0 になるから +1
     jaw_weights_up = [i/(len(targets_up_l)+2) for i in range(1, len(targets_up_l)+1)]
-    jaw_weights_bottom = [1 - wt for wt in jaw_weights_up]
+    jaw_weights_low = [1 - wt for wt in jaw_weights_up]
 
     corner_weights_up = [i/(len(targets_up_l)+1) for i in range(1, len(targets_up_l)+1)]
-    corner_weights_bottom = [1 - wt for wt in corner_weights_up]
-    corner_weights_bottom.reverse()
+    corner_weights_low = [1 - wt for wt in corner_weights_up]
+    corner_weights_low.reverse()
 
     ctrls_up_l = create_controls_tweak_side(
         targets_up_l,
@@ -220,8 +220,8 @@ def main(
     ctrls_low_l = create_controls_tweak_side(
         targets_low_l,
         target_parent,
-        wt_jaw_def_values=jaw_weights_bottom,
-        wt_corner_def_values=corner_weights_bottom
+        wt_jaw_def_values=jaw_weights_low,
+        wt_corner_def_values=corner_weights_low
     )
 
     ctrls_up_r = create_controls_tweak_side(
@@ -234,10 +234,10 @@ def main(
     ctrls_low_r = create_controls_tweak_side(
         targets_low_r,
         target_parent,
-        wt_jaw_def_values=jaw_weights_bottom,
-        wt_corner_def_values=corner_weights_bottom
+        wt_jaw_def_values=jaw_weights_low,
+        wt_corner_def_values=corner_weights_low
     )
-    all_tweak_controls = [ctrl_up_top] + ctrls_up_l + ctrls_up_r + [ctrl_bottom_top] + ctrls_low_l + ctrls_low_r
+    all_tweak_controls = [ctrl_up_top] + ctrls_up_l + ctrls_up_r + [ctrl_low_top] + ctrls_low_l + ctrls_low_r
     pick_walk.set_pick_walk(all_tweak_controls)
 
     tweak_ctrl_size = (0.1, 0.1, 0.1)
@@ -249,7 +249,7 @@ def main(
             scale=tweak_ctrl_size,
             offset=world_offset_to_local(ctrl, (0, 0.5, 0.5))
         )
-    for ctrl in [ctrl_bottom_top] + ctrls_low_l + ctrls_low_r:
+    for ctrl in [ctrl_low_top] + ctrls_low_l + ctrls_low_r:
         control_shape.apply_to_control(
             ctrl,
             tweak_ctrl_shape,
@@ -261,7 +261,7 @@ def main(
     #######################
     targets_all = \
         [target_up_top] + targets_up_l + targets_up_r + \
-        [target_bottom_top] + targets_low_l + targets_low_r
+        [target_low_top] + targets_low_l + targets_low_r
 
     ctrl_sdk_up_top = control.Control.createNode(
         name=target_up_top.name() + "_sdk_ctrl",
@@ -287,13 +287,13 @@ def main(
         for target in targets_up_r
     ]
 
-    ctrl_sdk_bottom_top = control.Control.createNode(
-        name=target_bottom_top.name() + "_sdk_ctrl",
-        world_matrix=target_bottom_top.worldMatrix.get(),
+    ctrl_sdk_low_top = control.Control.createNode(
+        name=target_low_top.name() + "_sdk_ctrl",
+        world_matrix=target_low_top.worldMatrix.get(),
         parent=setup_grp,
     )
 
-    ctrls_sdk_bottom_l = [
+    ctrls_sdk_low_l = [
         control.Control.createNode(
             name=target.name() + "_sdk_ctrl",
             world_matrix=target.worldMatrix.get(),
@@ -302,7 +302,7 @@ def main(
         for target in targets_low_l
     ]
 
-    ctrls_sdk_bottom_r = [
+    ctrls_sdk_low_r = [
         control.Control.createNode(
             name=target.name() + "_sdk_ctrl",
             world_matrix=target.worldMatrix.get(),
@@ -325,10 +325,10 @@ def main(
         )
 
 
-    ctrls_sdk_bottom = \
-            [ctrl_sdk_bottom_top] + ctrls_sdk_bottom_l + ctrls_sdk_bottom_r
+    ctrls_sdk_low = \
+            [ctrl_sdk_low_top] + ctrls_sdk_low_l + ctrls_sdk_low_r
 
-    for ctrl in ctrls_sdk_bottom:
+    for ctrl in ctrls_sdk_low:
         control_shape.apply_to_control(
             ctrl,
             "octagon_z",
@@ -339,7 +339,7 @@ def main(
         )
 
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-    for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_bottom:
+    for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_low:
         sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, t=True)
         sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, t=True)
         sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, t=True)
@@ -365,9 +365,9 @@ def main(
         [ctrl_main_corner_r] + \
         [ctrl_main_corner_l] + \
         [ctrl_main_up_top] + \
-        [ctrl_main_bottom_top] + \
+        [ctrl_main_low_top] + \
         [ctrl_up_top] + \
-        [ctrl_bottom_top] + \
+        [ctrl_low_top] + \
         ctrls_up_l + \
         ctrls_low_l + \
         ctrls_up_r + \
@@ -381,7 +381,7 @@ def main(
     ### build rig
     ############################################################
     # build controls
-    build_ctrl_tweak_top(
+    dm_rot_up_top = build_ctrl_tweak_top(
         ctrl_up_top,
         ctrl_sdk_up_top,
         ctrl_jaw,
@@ -389,11 +389,11 @@ def main(
         ctrl_mouth_root
     )
 
-    build_ctrl_tweak_top(
-        ctrl_bottom_top,
-        ctrl_sdk_bottom_top,
+    dm_rot_up_low = build_ctrl_tweak_top(
+        ctrl_low_top,
+        ctrl_sdk_low_top,
         ctrl_jaw,
-        ctrl_main_bottom_top,
+        ctrl_main_low_top,
         ctrl_mouth_root
     )
     
@@ -408,9 +408,9 @@ def main(
     
     dm_rot_low_l_ls = build_ctrls_tweak_side(
         ctrls_low_l,
-        ctrls_sdk_bottom_l,
+        ctrls_sdk_low_l,
         ctrl_jaw,
-        ctrl_main_bottom_top,
+        ctrl_main_low_top,
         ctrl_main_corner_l,
         ctrl_mouth_root
     )
@@ -426,27 +426,27 @@ def main(
 
     dm_rot_low_r_ls = build_ctrls_tweak_side(
         ctrls_low_r,
-        ctrls_sdk_bottom_r,
+        ctrls_sdk_low_r,
         ctrl_jaw,
-        ctrl_main_bottom_top,
+        ctrl_main_low_top,
         ctrl_main_corner_r,
         ctrl_mouth_root
     )
 
     # constrain top
-    mat_jo_target_jaw = cm.E(target_jaw.jointOrient.get()).asM()
-
 
     constrain_top_R(
         ctrl_up_top,
         target_up_top,
-        target_parent
+        target_parent,
+        dm_rot_up_top
     )
 
     constrain_top_R(
-        ctrl_bottom_top,
-        target_bottom_top,
-        target_parent
+        ctrl_low_top,
+        target_low_top,
+        target_parent,
+        dm_rot_up_low
     )
 
     constrain_target_T(
@@ -455,9 +455,9 @@ def main(
         target_up_top)
 
     constrain_target_T(
-        ctrl_bottom_top,
+        ctrl_low_top,
 
-        target_bottom_top)
+        target_low_top)
 
     # constrain
     constrain_targets_R(
@@ -505,7 +505,7 @@ def main(
     all_tweak_jaw_ctrls_ = \
         [ctrl_jaw] + \
         [ctrl_up_top] + \
-        [ctrl_bottom_top] + \
+        [ctrl_low_top] + \
         ctrls_up_l + \
         ctrls_low_l + \
         ctrls_up_r + \
@@ -514,7 +514,7 @@ def main(
     targets_all = \
         [target_jaw] + \
         [target_up_top] + \
-        [target_bottom_top] + \
+        [target_low_top] + \
         targets_up_l + \
         targets_low_l + \
         targets_up_r + \
@@ -728,10 +728,8 @@ def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top, 
     dm_result.orx.connectTo(ctrl_tweak_top.dst.rx)
     dm_result.ory.connectTo(ctrl_tweak_top.dst.ry)
     dm_result.orz.connectTo(ctrl_tweak_top.dst.rz)
-
-    dm_result.osx.connectTo(ctrl_tweak_top.dst.sx)
-    dm_result.osy.connectTo(ctrl_tweak_top.dst.sy)
-    dm_result.osz.connectTo(ctrl_tweak_top.dst.sz)
+    
+    return dm_result
 
 
 def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, ctrl_main_corner, ctrl_mouth_root):
@@ -841,8 +839,11 @@ def constrain_jaw_R(ctrl, target):
     dm.orz.connectTo(target.rz)
 
 
-def constrain_top_R(ctrl, target, parent_target):
-    mm = cm.O(cmds.createNode("multMatrix", name=ctrl.name() + "_constrainR_mm"))
+def constrain_top_R(ctrl, target, parent_target, dm_rot):
+    cm_scale = cm.O(cmds.createNode("composeMatrix"))
+    dm_rot.outputScale.connectTo(cm_scale.inputScale)
+    mm = cm.O(cmds.createNode("multMatrix"))
+    cm_scale.outputMatrix.connectTo(mm.matrixIn[0])
     ctrl.matrixSum.connectTo(mm.matrixIn[1])
 
 
@@ -915,10 +916,10 @@ def copy_weight_values_from_l_to_r(ctrls_tweak_l, naming):
         ctrl_r.wtCorner.set(ctrl_l.wtCorner.get())
 
 
-def set_weight_jaw_complement_value_to_bottom(ctrls_tweak_up):
+def set_weight_jaw_complement_value_to_low(ctrls_tweak_up):
     for ctrl_up in ctrls_tweak_up:
-        ctrl_bottom = cm.O(ctrl_up.name().replace("_up", "_bottom"))
-        ctrl_bottom.wtJaw.set(1 - ctrl_up.wtJaw.get())
+        ctrl_low = cm.O(ctrl_up.name().replace("_up", "_low"))
+        ctrl_low.wtJaw.set(1 - ctrl_up.wtJaw.get())
 
 
 def calc_root_ctrl_pos(pos_main_l, pos_main_r):
@@ -928,16 +929,16 @@ def calc_root_ctrl_pos(pos_main_l, pos_main_r):
     return cm.Vector(mx, my, mz)
 
 
-def calc_main_side_ctrl_pos(up, bottom, side = "Left" or "Right"):
+def calc_main_side_ctrl_pos(up, low, side = "Left" or "Right"):
     up_pos = cmds.xform(up, q=True, ws=True, t=True)
-    bottom_pos = cmds.xform(bottom, q=True, ws=True, t=True)
-    vx = bottom_pos[0] - up_pos[0]
-    vy = bottom_pos[1] - up_pos[1]
+    low_pos = cmds.xform(low, q=True, ws=True, t=True)
+    vx = low_pos[0] - up_pos[0]
+    vy = low_pos[1] - up_pos[1]
     length = math.sqrt(vx * vx + vy * vy)
     if math.isclose(length, 0):
         return cm.Vector(up_pos)
-    mx = (up_pos[0] + bottom_pos[0]) * 0.5
-    my = (up_pos[1] + bottom_pos[1]) * 0.5
+    mx = (up_pos[0] + low_pos[0]) * 0.5
+    my = (up_pos[1] + low_pos[1]) * 0.5
     nx = -vy / length
     ny =  vx / length
     h = length * math.sqrt(3) * 0.5
