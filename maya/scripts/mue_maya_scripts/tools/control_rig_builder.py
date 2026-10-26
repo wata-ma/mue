@@ -3,6 +3,7 @@ from ..gui import maya_window, qt
 from ..rigmodules.root import widget as widget_root
 from ..rigmodules.addcontrol import widget as widget_addctrl
 from ..rigmodules.spine import widget as widget_spine
+from ..rigmodules.head import widget as widget_head
 from ..rigmodules.clavicle import widget as widget_clavicle
 from ..rigmodules.arm import widget as widget_arm
 from ..rigmodules.hand import widget as widget_hand
@@ -50,6 +51,7 @@ class MainWindow(qt.QtWidgets.QMainWindow):
         #############################################
         BODY_MODULES = [
             ("Spine", widget_spine.Spine1Widget),
+            ("Head", widget_head.HeadWidget),
             ("Clavicle", widget_clavicle.ClavicleWidget),
             ("Arm", widget_arm.ArmWidget),
             ("Hand", widget_hand.HandWidget),

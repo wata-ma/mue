@@ -8,6 +8,7 @@ from mue_maya_scripts.dependencies import cymel as cm
 from .root import data as root_data
 from .addcontrol import data as addCtrl_data
 from .spine import data as spine_data
+from .head import data as head_data
 from .clavicle import data as clavicle_data
 from .arm import data as arm_data
 from .hand import data as hand_data
@@ -42,6 +43,10 @@ def main(
 
         elif rig_module == "spine":
             data = spine_data.create(target, scene_axis_is_y)
+            modules.append(data)
+
+        elif rig_module == "head":
+            data = head_data.create(target, scene_axis_is_y)
             modules.append(data)
 
         elif rig_module == "clavicle":
