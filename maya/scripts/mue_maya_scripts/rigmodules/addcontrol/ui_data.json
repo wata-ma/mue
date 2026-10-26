@@ -4,9 +4,9 @@
     "parent_target": "joint1",
     "curve_name": 8,
     "curve_size": [
-        23.0,
-        23.0,
-        23.0
+        20.0,
+        20.0,
+        20.0
     ],
     "curve_size_presets": 1
 }

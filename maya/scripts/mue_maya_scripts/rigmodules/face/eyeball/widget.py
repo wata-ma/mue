@@ -16,7 +16,7 @@ class Widget(qt.QtWidgets.QWidget):
         layout.addRow("Eyeball Influence", self.inf_eyeball_line_edit)
 
         self.inf_eyeball_parent_line_edit = qt.QtWidgets.QLineEdit()
-        layout.addRow("Parent Influence", self.inf_eyeball_parent_line_edit)
+        layout.addRow("Parent Control", self.inf_eyeball_parent_line_edit)
 
         self.primary_axis = gui_widget.EnumRadioButtons(
             XYZ,

@@ -1,8 +1,11 @@
+import maya.cmds as cmds
+
 from ....dependencies import cymel as cm
 
 from . import control as eyeball_control
 from .. import settings as eyeball_settings
 from ... import utils as rig_module_utils
+from .... import control
 from ....validator import influence_skeleton as inf_sk_validator
 from ....constants import XYZ
 from ....rigutils import hierarchy, rig_skeleton, naming, attribute
@@ -13,7 +16,7 @@ RIG_MODULE = "eyeball"
 
 def main(
     inf_eyeball,
-    inf_parent,
+    eyeball_ctrl_parent: control.Control,
     aim_axis: XYZ,
     aim_axis_is_negative: bool
 ):
@@ -21,7 +24,6 @@ def main(
     inf_sk_validator.validate_ssc([inf_eyeball], inf_root)
     inf_sk_validator.validate([inf_eyeball], inf_root)
     target_eyeball = rig_skeleton.prepare_rig_joint(inf_eyeball)
-    target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     
     if naming.is_left(target_eyeball.name()):
         module_name = "left_" + RIG_MODULE
@@ -32,9 +34,10 @@ def main(
     
     ctrl_root, ctrl_end = eyeball_control.create(
         target_eyeball,
-        target_parent,
+        eyeball_ctrl_parent,
         aim_axis,
-        aim_axis_is_negative)
+        aim_axis_is_negative
+    )
     pick_walk.set_pick_walk_chain([ctrl_root, ctrl_end])
     if aim_axis == XYZ.X:
         shape_axis_suffix = ""
@@ -53,26 +56,28 @@ def main(
         aim_axis_is_negative
     )
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
-    aim.build(ctrl_root, ctrl_end, target_eyeball, target_parent, ctrl_end.twist)
-    ctrl_root.sx.connectTo(target_eyeball.sx)
-    ctrl_root.sy.connectTo(target_eyeball.sy)
-    ctrl_root.sz.connectTo(target_eyeball.sz)
+    aim.build(ctrl_root, ctrl_end, target_eyeball, eyeball_ctrl_parent, ctrl_end.twist)
+    # Constrain scale.
+    md = cm.O(cmds.createNode("multiplyDivide"))
+    ctrl_root.s.connectTo(md.input1)
+    eyeball_ctrl_parent.s.connectTo(md.input2)
+    md.ox.connectTo(target_eyeball.sx)
+    md.oy.connectTo(target_eyeball.sy)
+    md.oz.connectTo(target_eyeball.sz)
 
     eyeball_control.lock_and_hide_unused_attributes(ctrl_root, ctrl_end)
 
     attribute.connect_transform_SRT(target_eyeball, inf_eyeball)
 
     settings = eyeball_settings.Settings()
-    parent_module_target = hierarchy.find_parent_with_attr(target_eyeball.name(), "rigModule")
-    parent_control = settings.get_parent_control(cm.O(parent_module_target))
     settings.set_data(
         target_eyeball,
         rig_module=RIG_MODULE,
         module_name=module_name,
         controls=[ctrl_root, ctrl_end],
-        parent_control=parent_control,
+        parent_control=eyeball_ctrl_parent.name(),
         target=target_eyeball,
-        parent_target=target_parent,
+        parent_target=cmds.listRelatives(target_eyeball, parent=True)[0],
         end_control=ctrl_end,
         control_shape_name=root_shape_name
     )
