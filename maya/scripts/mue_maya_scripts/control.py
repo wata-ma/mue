@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from maya import cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from .dependencies import cymel as cm
 
 
 # riggimmicks, rigmodules と同階層に置いているのは、
@@ -148,10 +148,34 @@ class Control(cm.nt.Transform):
         parent_has_rig_module_attr = cmds.attributeQuery("rigModule", node=parent.name(), exists=True)
         if parent_has_rig_module_attr:
             if parent.plug("rigModule").get() == "root":
-                print("a")
                 offset_node.segmentScaleCompensate.set(0)
-                print(offset_node.segmentScaleCompensate.get())
         return cls(ctrl)
+
+
+    def apply_dummy_space(self, other_ctrl, parent):
+        """parent がスケールした際、self の位置がずれるのを防ぐ。"""
+        ctrl = other_ctrl.name()
+        ctrl_root_dummy = cmds.createNode(
+            "joint",
+            name=self.name() + "_dummy"
+        )
+        cmds.matchTransform(ctrl_root_dummy, ctrl)
+        cmds.makeIdentity(ctrl_root_dummy, apply=True)
+        cmds.parent(ctrl_root_dummy, parent)
+
+        ctrl_parent_dummy = cmds.createNode(
+            "joint",
+            name=self.name() + "_parent_dummy"
+        )
+        cmds.matchTransform(ctrl_parent_dummy, parent)
+        cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
+        cmds.parent(self.offset, ctrl_parent_dummy)
+        parent_has_rig_module_attr = cmds.attributeQuery("rigModule", node=parent.name(), exists=True)
+        if parent_has_rig_module_attr:
+            ctrl_root_dummy = cm.O(ctrl_root_dummy)
+            if parent.plug("rigModule").get() == "root":
+                ctrl_root_dummy.segmentScaleCompensate.set(0)
+
     
     @property
     def dst(self):
