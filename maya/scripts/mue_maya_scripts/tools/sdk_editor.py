@@ -200,7 +200,6 @@ class _DriversListWidget(qt.QtWidgets.QWidget):
         title = qt.QtWidgets.QLabel("Driver Nodes")
         
         self.list_widget = qt.QtWidgets.QListWidget()
-        self.list_widget.itemClicked.connect(self.select_node)
         layout.addWidget(title)
         layout.addWidget(self.list_widget)
         load_driven_button.clicked.connect(self.load)
@@ -238,11 +237,6 @@ class _DriversListWidget(qt.QtWidgets.QWidget):
                 skipConversionNodes=True)[0]
             if driver_attr == attr:
                 return sdk_node
-    
-    def select_node(self):
-        driver_attr = self.list_widget.selectedItems()[0].text()
-        node_name = driver_attr.split(".")[0]
-        cmds.select(node_name)
 
 
 #------------------------------------------------------------------------------
