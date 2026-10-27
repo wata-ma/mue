@@ -2,8 +2,7 @@ import maya.cmds as cmds
 
 from ...dependencies import cymel as cm
 
-from ... import control
-from ... import control_shape
+from ... import control, control_shape
 from ...constants import PrimaryAxis, SecondaryAxis
 from ...rigutils import transform, joint_chain
 
@@ -29,6 +28,7 @@ def create_fk(
     end_ctrl.ty.setKeyable(False)
     end_ctrl.tz.setKeyable(False)
     return ctrls
+
 
 def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, control_shape_name):
     scale_multiplier = 0.8 * 1/2
@@ -84,23 +84,8 @@ def create_ik(
         world_matrix=cm.M.makeT(target_end.worldMatrix.get().asT()),
         parent=target_parent,
     )
-        
-    #----------------
-    # dummy space
-    #----------------
-    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_ik_eff.name() + "_dummy")
-    cmds.matchTransform(ctrl_root_dummy, target_root)
-    cmds.makeIdentity(ctrl_root_dummy, apply=True)
-    cmds.parent(ctrl_root_dummy, target_parent)
-
-    # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
-    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_ik_eff.name() + "_parent_dummy")
-    cmds.matchTransform(ctrl_parent_dummy, target_parent)
-    cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
-    cmds.parent(ctrl_ik_eff.offset, ctrl_parent_dummy)
-
+    ctrl_ik_eff.apply_dummy_space(target_root, target_parent)
     cmds.xform(ctrl_ik_eff.offset.name(), rotation=(0.0, 0.0, 0.0), worldSpace=True)
-
     #--------------------------------------------------------------------------------------------
     # foot control
     #--------------------------------------------------------------------------------------------
@@ -126,19 +111,7 @@ def create_ik(
         world_matrix=cm.M.makeT(target_pv_pos),
         parent=target_parent,
     )
-    #----------------
-    # dummy space
-    #----------------
-    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_ik_pv.name() + "_dummy")
-    cmds.matchTransform(ctrl_root_dummy, target_root)
-    cmds.makeIdentity(ctrl_root_dummy, apply=True)
-    cmds.parent(ctrl_root_dummy, target_parent)
-
-    # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
-    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_ik_pv.name() + "_parent_dummy")
-    cmds.matchTransform(ctrl_parent_dummy, target_parent)
-    cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
-    cmds.parent(ctrl_ik_pv.offset, ctrl_parent_dummy)
+    ctrl_ik_pv.apply_dummy_space(target_root, target_parent)
 
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
 

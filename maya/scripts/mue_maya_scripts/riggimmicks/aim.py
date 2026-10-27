@@ -3,8 +3,8 @@ import maya.cmds as cmds
 from mue_maya_scripts.dependencies import cymel as cm
 
 from ..constants import XYZ
-import mue_maya_scripts.rigutils.rotation as mue_rot
-import mue_maya_scripts.control as mue_ctrl
+from .. import control as mue_ctrl
+from ..rigutils import rotation as mue_rot
 
 
 def get_joint_orient_inverse_matrix(target):
@@ -22,24 +22,11 @@ def constrain_T(ctrl: mue_ctrl.Control, target):
     cmds.addAttr(dm, ln='MUE_Module_AddControl', at='message', hidden=True)
 
 
-def build(ctrl_root, ctrl_end, target_root, ctrl_parent, attr_twist: cm.Plug):
-    # ctrl_parent がスケールした際、
-    # ctrl_end の位置がずれるのを防ぐ。
-    ctrl_root_dummy = cmds.createNode(
-        "joint",
-        name=ctrl_root.name() + "_dummy"
+def build(ctrl_root, ctrl_end: mue_ctrl.Control, target_root, ctrl_parent, attr_twist: cm.Plug):
+    ctrl_end.apply_dummy_space(
+        ctrl_root,
+        ctrl_parent
     )
-    cmds.matchTransform(ctrl_root_dummy, ctrl_root)
-    cmds.makeIdentity(ctrl_root_dummy, apply=True)
-    cmds.parent(ctrl_root_dummy, ctrl_parent)
-
-    ctrl_parent_dummy = cmds.createNode(
-        "joint",
-        name=ctrl_root.name() + "_parent_dummy"
-    )
-    cmds.matchTransform(ctrl_parent_dummy, ctrl_parent)
-    cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
-    cmds.parent(ctrl_end.offset, ctrl_parent_dummy)
 
     # Aim vector
     attr_out_t_ctrl_end = (
