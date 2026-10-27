@@ -4,12 +4,11 @@ import maya.cmds as cmds
 
 from ...dependencies import cymel as cm
 
+from ... import control, control_shape
 from ...constants import PrimaryAxis, SecondaryAxis, XYZ
 from ...rigutils import joint_chain
 from ...rigutils import naming as mue_naming
 from ...rigutils import transform as mue_transform
-from ... import control as mue_ctrl
-from ... import control_shape as ctrl_shape
 
 
 def create_fk(
@@ -22,7 +21,7 @@ def create_fk(
     ball_rotate_axis: XYZ
 ):
     targets_leg_foot = [target_root, target_mid, target_end]
-    ctrls = mue_ctrl.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
+    ctrls = control.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
     mue_ball_target = _create_mue_ball_sdk_target(target_ball)
 
     ball_matrix = mue_ball_target.worldMatrix.get().asRM()
@@ -30,7 +29,7 @@ def create_fk(
         target_ball.worldMatrix.get().asT()
     )
 
-    ball_ctrl = mue_ctrl.Control.createNode(
+    ball_ctrl = control.Control.createNode(
         name=target_ball.name() + "_fk_ctrl",
         world_matrix=ball_matrix,
         parent=target_end
@@ -82,13 +81,13 @@ def apply_curves_to_fk(ctrl_root, ctrl_mid, ctrl_end, ctrl_ball, control_shape_n
     
     dist_up = mue_transform.get_distance(ctrl_root, ctrl_mid)
     scale_value = dist_up * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_root, control_shape_name, (scale_value, scale_value, scale_value))
+    control_shape.apply_to_control(ctrl_root, control_shape_name, (scale_value, scale_value, scale_value))
 
     dist_lw = mue_transform.get_distance(ctrl_mid, ctrl_end)
     scale_value = dist_lw * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_mid, control_shape_name, (scale_value, scale_value, scale_value))
-    ctrl_shape.apply_to_control(ctrl_end, control_shape_name, (scale_value, scale_value, scale_value))
-    ctrl_shape.apply_to_control(ctrl_ball, control_shape_name, (scale_value * 1/2, scale_value * 1/2, scale_value * 1/2))
+    control_shape.apply_to_control(ctrl_mid, control_shape_name, (scale_value, scale_value, scale_value))
+    control_shape.apply_to_control(ctrl_end, control_shape_name, (scale_value, scale_value, scale_value))
+    control_shape.apply_to_control(ctrl_ball, control_shape_name, (scale_value * 1/2, scale_value * 1/2, scale_value * 1/2))
 
 
 def create_ik(
@@ -110,7 +109,7 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # root, mid control
     #--------------------------------------------------------------------------------------------
-    ctrl_root_ik = mue_ctrl.Control.createNode(
+    ctrl_root_ik = control.Control.createNode(
         name=target_root.name() + "_ik_ctrl",
         world_matrix=target_root.worldMatrix.get(),
         parent=target_parent,
@@ -118,7 +117,7 @@ def create_ik(
         rotation_target=target_root
     )
     
-    ctrl_mid_ik = mue_ctrl.Control.createNode(
+    ctrl_mid_ik = control.Control.createNode(
         name=target_mid.name() + "_ik_ctrl",
         world_matrix=target_mid.worldMatrix.get(),
         parent=target_mid
@@ -127,32 +126,17 @@ def create_ik(
     #--------------------------------------------------------------------------------------------
     # effector control
     #--------------------------------------------------------------------------------------------
-    ctrl_ik_eff = mue_ctrl.Control.createNode(
+    ctrl_ik_eff = control.Control.createNode(
         name=module_name + "_eff_ik_ctrl",
         world_matrix=cm.M.makeT(target_end.worldMatrix.get().asT()),
         parent=target_parent
     )
-    
-    #----------------
-    # dummy space
-    #----------------
-    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_ik_eff.name() + "_dummy")
-    cmds.matchTransform(ctrl_root_dummy, target_root)
-    cmds.makeIdentity(ctrl_root_dummy, apply=True)
-    cmds.parent(ctrl_root_dummy, target_parent)
-
-    # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
-    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_ik_eff.name() + "_parent_dummy")
-    cmds.matchTransform(ctrl_parent_dummy, target_parent)
-    cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
-    cmds.parent(ctrl_ik_eff.offset, ctrl_parent_dummy)
-
+    ctrl_ik_eff.apply_dummy_space(target_root, target_parent)
     cmds.xform(ctrl_ik_eff.offset.name(), rotation=(0.0, 0.0, 0.0), worldSpace=True)
-
     #--------------------------------------------------------------------------------------------
     # foot control
     #--------------------------------------------------------------------------------------------
-    ctrl_ik_end = mue_ctrl.Control.createNode(
+    ctrl_ik_end = control.Control.createNode(
         name=target_end.name() + "_ik_ctrl",
         world_matrix=target_end.worldMatrix.get(),
         parent=ctrl_ik_eff,
@@ -162,7 +146,6 @@ def create_ik(
     ctrl_ik_end.uniformScale.connectTo(ctrl_ik_end.sx)
     ctrl_ik_end.uniformScale.connectTo(ctrl_ik_end.sy)
     ctrl_ik_end.uniformScale.connectTo(ctrl_ik_end.sz)
- 
     #--------------------------------------------------------------------------------------------
     # pole vector control
     #--------------------------------------------------------------------------------------------
@@ -173,27 +156,15 @@ def create_ik(
         primary_axis,
         secondary_axis
     )
-
-    ctrl_ik_pv = mue_ctrl.Control.createNode(
+    ctrl_ik_pv = control.Control.createNode(
         name=module_name + "_pv_ik_ctrl",
         world_matrix=cm.M.makeT(target_pv_pos),
         parent=target_parent
     )
-    #----------------
-    # dummy space
-    #----------------
-    ctrl_root_dummy = cmds.createNode("joint", name=ctrl_ik_pv.name() + "_dummy")
-    cmds.matchTransform(ctrl_root_dummy, target_root)
-    cmds.makeIdentity(ctrl_root_dummy, apply=True)
-    cmds.parent(ctrl_root_dummy, target_parent)
-
-    # ctrl_parent_dummy はctrl_parent と同じ位置、ctrl_root_dummy の子
-    ctrl_parent_dummy = cmds.createNode("joint", name=ctrl_ik_pv.name() + "_parent_dummy")
-    cmds.matchTransform(ctrl_parent_dummy, target_parent)
-    cmds.parent(ctrl_parent_dummy, ctrl_root_dummy)
-    cmds.parent(ctrl_ik_pv.offset, ctrl_parent_dummy)
+    ctrl_ik_pv.apply_dummy_space(target_root, target_parent)
 
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
+
 
 def create_sdk_driver_control(target_toe, target_parent):
     if mue_naming.is_left(target_toe.name()):
@@ -203,7 +174,7 @@ def create_sdk_driver_control(target_toe, target_parent):
     else:
         name = "foot_driver_ctrl"
 
-    sdk_driver_ctrl = mue_ctrl.Control.createNode(
+    sdk_driver_ctrl = control.Control.createNode(
         name=name,
         world_matrix=cm.M.makeT(target_toe.worldMatrix.get().asT()),
         parent=target_parent
@@ -262,7 +233,7 @@ def create_ik_foot_sdk(
     heel_matrix = mue_toe_target.worldMatrix.get().asRM()
     heel_matrix.setTranslation(target_heel.worldMatrix.get().asT())
 
-    ctrl_heel = mue_ctrl.Control.createNode(
+    ctrl_heel = control.Control.createNode(
         name=module_name + "_heel_sdk_ik_ctrl",
         world_matrix=heel_matrix,
         parent=ctrl_foot
@@ -274,7 +245,7 @@ def create_ik_foot_sdk(
     toe_matrix = mue_toe_target.worldMatrix.get().asRM()
     toe_matrix.setTranslation(target_toe.worldMatrix.get().asT())
 
-    ctrl_toe = mue_ctrl.Control.createNode(
+    ctrl_toe = control.Control.createNode(
         name=module_name + "_toe_sdk_ik_ctrl",
         world_matrix=toe_matrix,
         parent=ctrl_heel
@@ -289,7 +260,7 @@ def create_ik_foot_sdk(
         target_ball.worldMatrix.get().asT()
     )
 
-    ctrl_ball = mue_ctrl.Control.createNode(
+    ctrl_ball = control.Control.createNode(
         name=target_ball.name() + "_sdk_ik_ctrl",
         world_matrix=ball_matrix,
         parent=ctrl_toe
@@ -375,7 +346,7 @@ def _aim_x_at_target_on_xz_plane(node, target):
     node.r.set((math.radians(-90), angle_y, 0.0))
 
 def create_ik_ball(target_ball):
-    ball_ctrl = mue_ctrl.Control.createNode(
+    ball_ctrl = control.Control.createNode(
         name=target_ball.name() + "_ik_ctrl",
         world_matrix=target_ball.worldMatrix.get(),
         parent=target_ball
@@ -396,21 +367,21 @@ def apply_curves_to_ik(ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl
     
     dist_up = mue_transform.get_distance(ctrl_root_ik, ctrl_mid_ik)
     scale_value = dist_up * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_root_ik, "cuboid_tall", (scale_value, scale_value, scale_value))
+    control_shape.apply_to_control(ctrl_root_ik, "cuboid_tall", (scale_value, scale_value, scale_value))
 
     dist_lw = mue_transform.get_distance(ctrl_mid_ik, ctrl_ik_eff)
     scale_value = dist_lw * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_mid_ik, "cuboid_tall", (scale_value, scale_value, scale_value))
+    control_shape.apply_to_control(ctrl_mid_ik, "cuboid_tall", (scale_value, scale_value, scale_value))
     
-    ctrl_shape.apply_to_control(ctrl_ik_eff, "ik_effector", (scale_value, scale_value, scale_value))
+    control_shape.apply_to_control(ctrl_ik_eff, "ik_effector", (scale_value, scale_value, scale_value))
 
     tz = ctrl_ik_pv.getMatrix(ws=True).asT().z
     epsilon = 1e-6
     if tz > epsilon:
-        ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, -scale_value * 1/2))
+        control_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, -scale_value * 1/2))
     else:
-        ctrl_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, scale_value * 1/2))
-    ctrl_shape.apply_to_control(ctrl_ik_end, "square", (scale_value, scale_value, scale_value))
+        control_shape.apply_to_control(ctrl_ik_pv, "pole_vector", (scale_value  * 1/2, scale_value * 1/2, scale_value * 1/2))
+    control_shape.apply_to_control(ctrl_ik_end, "square", (scale_value, scale_value, scale_value))
 
 
 def apply_curves_to_ik_foot_sdk(ctrl_ball, ctrl_toe, ctrl_heel):
@@ -418,20 +389,20 @@ def apply_curves_to_ik_foot_sdk(ctrl_ball, ctrl_toe, ctrl_heel):
     
     dist_up = mue_transform.get_distance(ctrl_ball, ctrl_toe)
     scale_value = dist_up * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_ball, "cube", (scale_value, scale_value, scale_value), sdk=True)
-    ctrl_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value), sdk=True)
-    ctrl_shape.apply_to_control(ctrl_heel, "cube", (scale_value, scale_value, scale_value), sdk=True)
+    control_shape.apply_to_control(ctrl_ball, "cube", (scale_value, scale_value, scale_value), sdk=True)
+    control_shape.apply_to_control(ctrl_toe, "cube", (scale_value, scale_value, scale_value), sdk=True)
+    control_shape.apply_to_control(ctrl_heel, "cube", (scale_value, scale_value, scale_value), sdk=True)
 
     
 def apply_curves_to_ik_sdk_driver(sdk_driver_ctrl, ctrl_ik_ball):
     offset = mue_transform.get_distance(sdk_driver_ctrl, ctrl_ik_ball)
-    ctrl_shape.apply_to_control(sdk_driver_ctrl, "square_y", scale=(1, 1, 2), offset=[0, 0, offset])
+    control_shape.apply_to_control(sdk_driver_ctrl, "square_y", scale=(1, 1, 2), offset=[0, 0, offset])
 
 def apply_curves_to_ik_ball(ctrl_ik_ball, ctrl_ik_toe):
     scale_multiplier = 0.5
     dist_up = mue_transform.get_distance(ctrl_ik_ball, ctrl_ik_toe)
     scale_value = dist_up * scale_multiplier
-    ctrl_shape.apply_to_control(ctrl_ik_ball, "square", (scale_value, scale_value, scale_value))
+    control_shape.apply_to_control(ctrl_ik_ball, "square", (scale_value, scale_value, scale_value))
 
 def limit_transform_mid_fk(
     ctrl_fk_mid,
