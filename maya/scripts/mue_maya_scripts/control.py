@@ -145,6 +145,12 @@ class Control(cm.nt.Transform):
             ctrl.rotatePivot.lock()
             ctrl.scalePivot.lock()
         # D キーを押したときにピボットを動かせなくなるからロックはしない。
+        parent_has_rig_module_attr = cmds.attributeQuery("rigModule", node=parent.name(), exists=True)
+        if parent_has_rig_module_attr:
+            if parent.plug("rigModule").get() == "root":
+                print("a")
+                offset_node.segmentScaleCompensate.set(0)
+                print(offset_node.segmentScaleCompensate.get())
         return cls(ctrl)
     
     @property
