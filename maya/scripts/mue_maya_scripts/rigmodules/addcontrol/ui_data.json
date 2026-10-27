@@ -1,7 +1,7 @@
 {
     "module_name": "head",
-    "target": "head_inf",
-    "parent_target": "joint1",
+    "target": "upperBody",
+    "parent_target": "hips",
     "curve_name": 8,
     "curve_size": [
         20.0,
