@@ -4,7 +4,7 @@ from maya import cmds
 
 from mue_maya_scripts.dependencies import cymel as cm
 
-from ..rigutils import joint, rotation
+from ..rigutils import rotation
 
 
 def build(target, bend_joint_name, connect_to_t=True, connect_to_s=True):
@@ -13,10 +13,9 @@ def build(target, bend_joint_name, connect_to_t=True, connect_to_s=True):
         target_bend = cm.O(bend_joint_name)
     else:
         target_bend = cm.O(cmds.createNode("joint", name=bend_joint_name))
-        cmds.matchTransform(target_bend, target)
+        cmds.matchTransform(target_bend, target, position=True, rotation=True)
         cmds.makeIdentity(target_bend, apply=True)
-        joint.set_joint_orient(target_bend.name(), target.jointOrient.get())
-        target_bend.setParent(cmds.listRelatives(target, parent=True)[0])
+        cmds.parent(target_bend, cmds.listRelatives(target, parent=True)[0])
     settings = Settings()
     try:
         settings.add_attr(target_bend)
