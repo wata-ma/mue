@@ -32,7 +32,7 @@ class DecomposedRotation:
     def __init__(self, decompose_rotation):
         self.decompose_rotation = decompose_rotation
 
-    
+
     def to_bend(self, dst_bend):
         cr = cm.O(cmds.createNode("composeRotate"))
         self.decompose_rotation.outBendV.connectTo(cr.bendV)
@@ -41,13 +41,12 @@ class DecomposedRotation:
         cr.ory.connectTo(dst_bend.ry)
         cr.orz.connectTo(dst_bend.rz)
         return cr.outRotate
-    
 
-    def to_twists(self, dst_twists: list,):
+
+    def to_twists(self, dst_twists: list, start, end, reverse_order=False):
         cr = cm.O(cmds.createNode("composeRotate"))
         self.decompose_rotation.outRoll.connectTo(cr.roll)
-        setup_twist_distribution(cr.outRotate, dst_twists)
-        #cmds.setAttr(twistComposer + ".reverseOrder", 1)
+        setup_twist_distribution(cr.outRotate, dst_twists, start, end, reverse_order)
 
 
     def to_half_bend(
@@ -80,22 +79,60 @@ class DecomposedRotation:
             self.decompose_rotation.outRoll.connectTo(cr.roll)
 
 
-def setup_twist_distribution(rotateAttr, destTransforms):
-    # destTransforms の数でウェイトを割り振っている。
-    # 位置ではない。
+def setup_twist_distribution(
+    rotate_attr,
+    dest_transforms,
+    start_transform,
+    end_transform,
+    reverse_order=False
+):
+    """Twist Jointの位置に応じて回転を分配する。"""
 
-    numTransforms = len(destTransforms)
+    def get_position(node):
+        return om.MVector(
+            cmds.xform(
+                str(node),
+                query=True,
+                worldSpace=True,
+                translation=True,
+            )
+        )
 
-    i = 1
-    for dstNode in destTransforms:
-        pairBlend = cm.O(cmds.createNode("pairBlend"))
-        rotateAttr.connectTo(pairBlend.inRotate1)
-        attribute.connect_attr_xyz(pairBlend.name() + ".outRotate", dstNode.name() + ".rotate")
+    start_pos = get_position(start_transform)
+    end_pos = get_position(end_transform)
 
-        pairBlend.weight.set(
-            (numTransforms + 1 - i)/(numTransforms + 1))
-        pairBlend.rotInterpolation.set(1)
-        i += 1
+    axis = end_pos - start_pos
+    length_sq = axis * axis
+
+    if length_sq < 1e-12:
+        raise ValueError("Start and End positions are identical.")
+
+    # 接続前にすべてのウェイトを計算する。
+    weights = []
+
+    for dst in dest_transforms:
+        pos = get_position(dst)
+
+        t = ((pos - start_pos) * axis) / length_sq
+        t = max(0.0, min(1.0, t))
+
+        weights.append(1.0 - t)
+
+    # Twistの分配
+    for dst, weight in zip(dest_transforms, weights):
+        pair_blend = cm.O(cmds.createNode("pairBlend"))
+        if reverse_order:
+            rotate_attr.connectTo(pair_blend.inRotate2)
+        else:
+            rotate_attr.connectTo(pair_blend.inRotate1)
+
+        attribute.connect_attr_xyz(
+            pair_blend.name() + ".outRotate",
+            dst.name() + ".rotate",
+        )
+
+        pair_blend.weight.set(weight)
+        pair_blend.rotInterpolation.set(1)
 
 
 def halve_rotation(srcRotAttrs, dstNode):

@@ -533,6 +533,9 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
         sl = cmds.ls(selection=True)
         self.src_target_line_edit.setText(sl[0])
         self.end_src_target_line_edit.setText(sl[1])
+        if len(sl) == 2:
+            self.twist_joints_parent_line_edit.setText(sl[1])
+            return
         self.twist_joints_parent_line_edit.setText(sl[2])
 
     def on_build_clicked(self):
@@ -542,10 +545,18 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
                 
         num_twist_jnt = self.num_twist_jnt_spinbox.value()
         reverse_order = self.reverse_order_box.isChecked()
-        twist_joints_ = twist_joints.create(
-            src_target,
-            end_src_target,
-            num_twist_jnt,
-            parent,
-            reverse_order)
-        twist_joints.build(src_target, twist_joints_)
+        if reverse_order:
+            twist_joints_ = twist_joints.create_for_reverse_order(
+                src_target,
+                end_src_target,
+                num_twist_jnt,
+                parent
+            )
+        else:
+            twist_joints_ = twist_joints.create(
+                src_target,
+                end_src_target,
+                num_twist_jnt,
+                parent
+            )
+        twist_joints.build(src_target, twist_joints_, start=src_target, end=end_src_target, reverse_order=reverse_order)

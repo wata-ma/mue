@@ -8,17 +8,18 @@ from mue_maya_scripts.dependencies import cymel as cm
 from ..rigutils import rotation
 
 
-def build(src, twist_joints):
+def build(src, twist_joints, start, end, reverse_order=False):
     dr = rotation.decompose(src)
-    dr.to_twists(twist_joints)
+    dr.to_twists(twist_joints, start, end, reverse_order=reverse_order)
 
 
-def create(src, src_end, num_twist_joints, parent, reverse_order=False):
+def create(
+    src,
+    src_end,
+    num_twist_joints,
+    parent
+):
     """
-     reverse_order=True のとき、src から src_end にかけて twist_1, 2, 3... と配置される。
-     src = hand, src_end = lowerArm のとき、
-     hand から twist_1, 2, 3, lowerArm となる。
-
     Args:
         src (_type_): _description_
         src_end (_type_): _description_
@@ -35,20 +36,49 @@ def create(src, src_end, num_twist_joints, parent, reverse_order=False):
     
     _distributeTransformsBetween(src.name(), src_end.name(), twist_joints)
 
-    
-    if reverse_order:
-        for twist in twist_joints:
-            cmds.matchTransform(twist, src ,position=False, rotation=True)
-            cmds.makeIdentity(twist, apply=True)
-        settings = Settings()
-        twist_joints = twist_joints[::-1]
-        settings.add_attr(twist_joints[0])
-        settings.set_attr(twist_joints, src)
-        return twist_joints
     [jnt.jointOrient.set((0, 0, 0)) for jnt in twist_joints]
     [jnt.segmentScaleCompensate.set(0) for jnt in twist_joints]
 
     settings = Settings()
+    settings.add_attr(twist_joints)
+    settings.set_attr(twist_joints, src)
+    return twist_joints
+
+
+def create_for_reverse_order(
+    src,
+    src_end,
+    num_twist_joints,
+    parent,
+):
+    """
+     reverse_order=True のとき、src から src_end にかけて twist_1, 2, 3... と配置される。
+     src = hand, src_end = lowerArm のとき、
+     hand から twist_1, 2, 3, lowerArm となる。
+
+    Args:
+        src (_type_): _description_
+        src_end (_type_): _description_
+        num_twist_joints (_type_): _description_
+        parent (_type_): _description_
+        reverse_order (bool, optional): _description_. Defaults to False.
+
+    Returns:
+        _type_: _description_
+    """
+    twist_root_jnt = cm.O(cmds.createNode("joint", name=src.name() + "_root_twist"))
+    num_ls = [f"{num:02}" for num in range(1, num_twist_joints + 1)]
+    twist_joints = [cm.O(cmds.createNode("joint", name=src.name() + "_" + num + "_twist")) for num in num_ls]
+    twist_joints = [twist_root_jnt] + twist_joints
+    cmds.parent(twist_joints, parent)
+
+    _place_twist_joints_for_reverse_order(src.name(), src_end.name(), twist_joints)
+
+    for twist in twist_joints:
+        cmds.matchTransform(twist, src ,position=False, rotation=True)
+        cmds.makeIdentity(twist, apply=True)
+    settings = Settings()
+    twist_joints = twist_joints[::-1]
     settings.add_attr(twist_joints)
     settings.set_attr(twist_joints, src)
     return twist_joints
@@ -72,6 +102,32 @@ def _distributeTransformsBetween(from_node, to_node, twist_joints):
             translation=(posVec.x, posVec.y, posVec.z),
             worldSpace=True)
         i += 1
+
+
+def _place_twist_joints_for_reverse_order(
+    start,
+    end,
+    twist_joints,
+):
+    start_pos = om2.MVector(
+        cmds.xform(start, query=True, worldSpace=True, translation=True)
+    )
+    end_pos = om2.MVector(
+        cmds.xform(end, query=True, worldSpace=True, translation=True)
+    )
+
+    start_to_end = end_pos - start_pos
+    num_nodes = len(twist_joints)
+
+    for i, node in enumerate(twist_joints):
+        pos = start_pos + start_to_end * (i / num_nodes)
+
+        cmds.xform(
+            node,
+            translation=(pos.x, pos.y, pos.z),
+            worldSpace=True,
+        )
+
 
 @dataclass
 class Settings:
