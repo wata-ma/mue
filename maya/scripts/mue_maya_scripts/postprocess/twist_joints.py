@@ -9,7 +9,11 @@ from ..rigutils import rotation
 
 
 def build(src, twist_joints, start, end, reverse_order=False):
-    dr = rotation.decompose(src)
+    if reverse_order:
+        axis_orient = cm.E(src.jointOrient.get()).asM().inverse().asE()
+    else:
+        axis_orient = None
+    dr = rotation.decompose(src, axis_orient)
     dr.to_twists(twist_joints, start, end, reverse_order=reverse_order)
 
 
@@ -25,16 +29,17 @@ def create(
         src_end (_type_): _description_
         num_twist_joints (_type_): _description_
         parent (_type_): _description_
-        reverse_order (bool, optional): _description_. Defaults to False.
 
     Returns:
         _type_: _description_
     """
+    twist_end_jnt = cm.O(cmds.createNode("joint", name=src.name() + "_end_twist"))
     num_ls = [f"{num:02}" for num in range(1, num_twist_joints + 1)]
     twist_joints = [cm.O(cmds.createNode("joint", name=src.name() + "_" + num + "_twist")) for num in num_ls]
+    twist_joints = twist_joints + [twist_end_jnt]
     cmds.parent(twist_joints, parent)
     
-    _distributeTransformsBetween(src.name(), src_end.name(), twist_joints)
+    _place_twist_joints(src.name(), src_end.name(), twist_joints)
 
     [jnt.jointOrient.set((0, 0, 0)) for jnt in twist_joints]
     [jnt.segmentScaleCompensate.set(0) for jnt in twist_joints]
@@ -75,8 +80,10 @@ def create_for_reverse_order(
     _place_twist_joints_for_reverse_order(src.name(), src_end.name(), twist_joints)
 
     for twist in twist_joints:
-        cmds.matchTransform(twist, src ,position=False, rotation=True)
+        cmds.matchTransform(twist, src_end, position=False, rotation=True)
         cmds.makeIdentity(twist, apply=True)
+        twist.segmentScaleCompensate.set(0)
+
     settings = Settings()
     twist_joints = twist_joints[::-1]
     settings.add_attr(twist_joints)
@@ -84,24 +91,29 @@ def create_for_reverse_order(
     return twist_joints
 
 
-def _distributeTransformsBetween(from_node, to_node, twist_joints):
-    srcWorldPos = cmds.xform(from_node, translation=True, query=True, worldSpace=True)
-    srcVec = om2.MVector(srcWorldPos)
+def _place_twist_joints(
+    start,
+    end,
+    twist_joints,
+):
+    start_pos = om2.MVector(
+        cmds.xform(start, query=True, worldSpace=True, translation=True)
+    )
+    end_pos = om2.MVector(
+        cmds.xform(end, query=True, worldSpace=True, translation=True)
+    )
 
-    dstWorldPos = cmds.xform(to_node, translation=True, query=True, worldSpace=True)
-    dstVec = om2.MVector(dstWorldPos)
-    
-    numNodes = len(twist_joints)
-    i = 1
-    
-    srcToDstVec = (dstVec - srcVec) 
-    for node_ in twist_joints:
-        posVec = srcVec + srcToDstVec * i/(numNodes + 1)
+    start_to_end = end_pos - start_pos
+    num_nodes = len(twist_joints)
+
+    for i, node in enumerate(twist_joints[::-1]):
+        pos = start_pos + start_to_end * (1-i / num_nodes)
+
         cmds.xform(
-            node_,
-            translation=(posVec.x, posVec.y, posVec.z),
-            worldSpace=True)
-        i += 1
+            node,
+            translation=(pos.x, pos.y, pos.z),
+            worldSpace=True,
+        )
 
 
 def _place_twist_joints_for_reverse_order(

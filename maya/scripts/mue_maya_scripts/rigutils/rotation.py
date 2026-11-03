@@ -19,12 +19,14 @@ def _get_world_axes(node):
     return [x, y, z]
 
 
-def decompose(src):
+def decompose(src, axis_orient=None):
     dr_name = src.name()+"_decomposeRotate"
-    if cmds.objExists(dr_name):
+    if cmds.objExists(dr_name) and axis_orient is None:
         return DecomposedRotation(cm.O(dr_name))
     dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
     src.r.connectTo(dr.rotate)
+    if axis_orient:
+        dr.axisOrient.set(axis_orient)
     return DecomposedRotation(dr)
 
 
