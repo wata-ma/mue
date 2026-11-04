@@ -37,18 +37,27 @@ def create(
 def apply_sdk_control(
     aux_jnt,
     aux_jnt_offset,
-    aux_jnt_parent
+    driver_node
 ):
     sdk_grp = _get_or_create_sdk_grp()
+    driver_node_parent = cmds.listRelatives(driver_node, parent=True)[0]
+    sdk_parent_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_parent_space"))
+    cmds.matchTransform(sdk_parent_space, driver_node_parent)
+    cmds.parent(sdk_parent_space, sdk_grp)
+    #cmds.makeIdentity(sdk_parent_space, apply=True)
+    
+
     sdk_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_space"))
-    cmds.matchTransform(sdk_space, aux_jnt_parent, pos=True, rot=True)
+    cmds.matchTransform(sdk_space, aux_jnt, pos=True, rot=True)
+    cmds.parent(sdk_space, sdk_parent_space)
     cmds.makeIdentity(sdk_space, apply=True)
-    cmds.parent(sdk_space, sdk_grp)
+
     sdk_ctrl = control.Control.createNode(
         name=aux_jnt.name() + "_sdk_ctrl",
         world_matrix=aux_jnt.wm.get(),
         parent=sdk_space
     )
+    
     control_shape.apply_to_control(
         sdk_ctrl,
         "cube",
@@ -91,17 +100,17 @@ def apply_sdk_control(
     sdk_ctrl.offset.sz.connectTo(aux_jnt_offset.sz)
 
 
-    aux_jnt_parent.tx.connectTo(sdk_space.tx)
-    aux_jnt_parent.ty.connectTo(sdk_space.ty)
-    aux_jnt_parent.tz.connectTo(sdk_space.tz)
+    driver_node.tx.connectTo(sdk_space.tx)
+    driver_node.ty.connectTo(sdk_space.ty)
+    driver_node.tz.connectTo(sdk_space.tz)
 
-    aux_jnt_parent.rx.connectTo(sdk_space.rx)
-    aux_jnt_parent.ry.connectTo(sdk_space.ry)
-    aux_jnt_parent.rz.connectTo(sdk_space.rz)
+    driver_node.rx.connectTo(sdk_space.rx)
+    driver_node.ry.connectTo(sdk_space.ry)
+    driver_node.rz.connectTo(sdk_space.rz)
 
-    aux_jnt_parent.sx.connectTo(sdk_space.sx)
-    aux_jnt_parent.sy.connectTo(sdk_space.sy)
-    aux_jnt_parent.sz.connectTo(sdk_space.sz)
+    driver_node.sx.connectTo(sdk_space.sx)
+    driver_node.sy.connectTo(sdk_space.sy)
+    driver_node.sz.connectTo(sdk_space.sz)
     return sdk_ctrl
 
 

@@ -42,10 +42,9 @@ def build(
     elif driver_rz:
         driver_attr = driver_node.rz
 
-    sdk_driver = sdk.initialize_sdk(
+    sdk_driver = sdk.initialize_sdk_for_one_axis_rot(
         driver_attr,
         sdk_ctrl.dst,
-        sdk_settings.DriverType.ONE_AXIS_ROT,
         driven_s,
         driven_r,
         driven_t

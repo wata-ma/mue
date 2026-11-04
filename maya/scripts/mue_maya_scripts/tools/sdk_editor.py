@@ -333,7 +333,7 @@ class _SdkKeysWidget(qt.QtWidgets.QWidget):
             key_t = cmds.getAttr(key.child(0))
             key_vec = cmds.getAttr(key.child(1))[0]
 
-            key_t_text = f"{key_t:g}"
+            key_t_text = "0" if abs(key_t) < 1e-8 else f"{key_t:g}"
             key_vec_text = ", ".join(
                 f"{value:g}" for value in key_vec
             )
@@ -394,6 +394,8 @@ class _SdkKeysWidget(qt.QtWidgets.QWidget):
 
 def insert_sdk_key(sdk_node, driver_value, key_vector):
     """driver_valueに応じた位置へSDKキーを挿入する。"""
+    if abs(driver_value) < 1e-8:
+        driver_value = 0.0
     sdk_node = cm.O(sdk_node)
     # 既存キーを取得
     keys = []
