@@ -40,8 +40,9 @@ def apply_sdk_control(
     aux_jnt_parent
 ):
     sdk_grp = _get_or_create_sdk_grp()
-    sdk_space = cm.O(cmds.createNode("transform", name=aux_jnt.name() + "_sdk_space"))
+    sdk_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_space"))
     cmds.matchTransform(sdk_space, aux_jnt_parent, pos=True, rot=True)
+    cmds.makeIdentity(sdk_space, apply=True)
     cmds.parent(sdk_space, sdk_grp)
     sdk_ctrl = control.Control.createNode(
         name=aux_jnt.name() + "_sdk_ctrl",
@@ -59,17 +60,23 @@ def apply_sdk_control(
     cmds.delete(loc)
     control_shape.set_shapes_color(control_shape.OverrideColor.PURPLE, cm.O(loc_shape))
 
-    sdk_ctrl.tx.connectTo(aux_jnt.tx)
-    sdk_ctrl.ty.connectTo(aux_jnt.ty)
-    sdk_ctrl.tz.connectTo(aux_jnt.tz)
+    mm = cm.O(cmds.createNode("multMatrix"))
+    sdk_ctrl.m.connectTo(mm.i[0])
+    sdk_ctrl.dst.m.connectTo(mm.i[1])
+    #aux_jnt_offset.im.connectTo(mm.i[2])
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    mm.o.connectTo(dm.inputMatrix)
+    dm.otx.connectTo(aux_jnt.tx)
+    dm.oty.connectTo(aux_jnt.ty)
+    dm.otz.connectTo(aux_jnt.tz)
 
-    sdk_ctrl.rx.connectTo(aux_jnt.rx)
-    sdk_ctrl.ry.connectTo(aux_jnt.ry)
-    sdk_ctrl.rz.connectTo(aux_jnt.rz)
+    dm.orx.connectTo(aux_jnt.rx)
+    dm.ory.connectTo(aux_jnt.ry)
+    dm.orz.connectTo(aux_jnt.rz)
 
-    sdk_ctrl.sx.connectTo(aux_jnt.sx)
-    sdk_ctrl.sy.connectTo(aux_jnt.sy)
-    sdk_ctrl.sz.connectTo(aux_jnt.sz)
+    dm.osx.connectTo(aux_jnt.sx)
+    dm.osy.connectTo(aux_jnt.sy)
+    dm.osz.connectTo(aux_jnt.sz)
 
     sdk_ctrl.offset.tx.connectTo(aux_jnt_offset.tx)
     sdk_ctrl.offset.ty.connectTo(aux_jnt_offset.ty)
@@ -82,6 +89,19 @@ def apply_sdk_control(
     sdk_ctrl.offset.sx.connectTo(aux_jnt_offset.sx)
     sdk_ctrl.offset.sy.connectTo(aux_jnt_offset.sy)
     sdk_ctrl.offset.sz.connectTo(aux_jnt_offset.sz)
+
+
+    aux_jnt_parent.tx.connectTo(sdk_space.tx)
+    aux_jnt_parent.ty.connectTo(sdk_space.ty)
+    aux_jnt_parent.tz.connectTo(sdk_space.tz)
+
+    aux_jnt_parent.rx.connectTo(sdk_space.rx)
+    aux_jnt_parent.ry.connectTo(sdk_space.ry)
+    aux_jnt_parent.rz.connectTo(sdk_space.rz)
+
+    aux_jnt_parent.sx.connectTo(sdk_space.sx)
+    aux_jnt_parent.sy.connectTo(sdk_space.sy)
+    aux_jnt_parent.sz.connectTo(sdk_space.sz)
     return sdk_ctrl
 
 
