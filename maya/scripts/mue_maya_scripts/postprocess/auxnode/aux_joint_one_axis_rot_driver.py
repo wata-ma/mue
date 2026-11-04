@@ -17,7 +17,8 @@ def build(
     create_helper_node,
     driven_s,
     driven_r,
-    driven_t):
+    driven_t
+):
 
     # TODO: raise error if helper node already exists and create helper node box is checked.
     if create_helper_node:
@@ -26,14 +27,15 @@ def build(
             None,
             False,
             driver_ry,
-            driver_rz)        
+            driver_rz
+        )        
 
     if cmds.objExists(aux_name):
         aux = cm.O(aux_name)
+        sdk_ctrl = cm.O(aux_name + "_sdk_ctrl")
     else:
-        aux = aux_joint.create(
-            aux_name,
-            parent)
+        aux = aux_joint.create(aux_name, parent)
+        sdk_ctrl = aux_joint.apply_sdk_control(aux, cm.O(aux_name+"_offset"), parent)
 
     if driver_ry:
         driver_attr = driver_node.ry
@@ -42,7 +44,7 @@ def build(
 
     sdk_driver = sdk.initialize_sdk(
         driver_attr,
-        aux,
+        sdk_ctrl.dst,
         sdk_settings.DriverType.ONE_AXIS_ROT,
         driven_s,
         driven_r,
