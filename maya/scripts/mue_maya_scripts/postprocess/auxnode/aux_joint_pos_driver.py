@@ -29,10 +29,10 @@ def build(
 
     if cmds.objExists(aux_name):
         aux = cm.O(aux_name)
+        sdk_ctrl = cm.O(aux_name + "_sdk_ctrl")
     else:
-        aux = aux_joint.create(
-            aux_name,
-            parent)
+        aux = aux_joint.create(aux_name, parent)
+        sdk_ctrl = aux_joint.apply_sdk_control(aux, cm.O(aux_name+"_offset"), parent)
 
     if driver_rx:
         driver_attr = driver_node.tx
@@ -43,7 +43,7 @@ def build(
 
     sdk_driver = sdk.initialize_sdk(
         driver_attr,
-        aux,
+        sdk_ctrl.dst,
         sdk_settings.DriverType.POSITION,
         driven_s,
         driven_r,

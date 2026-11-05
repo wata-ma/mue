@@ -29,18 +29,17 @@ def build(
 
     if cmds.objExists(aux_name):
         aux = cm.O(aux_name)
-
-        
+        sdk_ctrl = cm.O(aux_name + "_sdk_ctrl")
     else:
-        aux = aux_joint.create(
-            aux_name,
-            parent)
+        aux = aux_joint.create(aux_name, parent)
+        sdk_ctrl = aux_joint.apply_sdk_control(aux, cm.O(aux_name+"_offset"), parent)
+
     if driven_s and not driven_r and not driven_t: 
-        sdk.initialize_bend_scale_driven(sdk_driver, aux)
+        sdk.initialize_bend_scale_driven(sdk_driver, sdk_ctrl.dst)
         return
     if driven_r and not driven_s and not driven_t:
-        sdk.initialize_bend_rot_driven(sdk_driver, aux)
+        sdk.initialize_bend_rot_driven(sdk_driver, sdk_ctrl.dst)
         return
     if driven_t and not driven_s and not driven_r:
-        sdk.initialize_bend_pos_driven(sdk_driver, aux)
+        sdk.initialize_bend_pos_driven(sdk_driver, sdk_ctrl.dst)
         return
