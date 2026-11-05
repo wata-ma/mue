@@ -1,7 +1,8 @@
 import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
+from .. import control
 from ..rigutils.sdk import mirror
 from ..gui import maya_window, qt
 from ..gui import widget as gui_widget
@@ -123,8 +124,8 @@ class _MainWidget(qt.QtWidgets.QWidget):
         is_r = attr_widget.rotate_is_checked()
         is_s = attr_widget.scale_is_checked()
         key_t_value = cmds.getAttr(self.driver_widget.list_widget.selectedItems()[0].text())
-        sdk_ctrl_mat = sdk_ctrl.m.get()
-        sdk_ctrl_dst_mat = sdk_ctrl.dst.m.get()
+        sdk_ctrl_mat = sdk_ctrl.plug("matrix").get()
+        sdk_ctrl_dst_mat = sdk_ctrl.dst.plug("matrix").get()
         offset_space_mat = sdk_ctrl_mat * sdk_ctrl_dst_mat
 
         if is_t:
@@ -173,7 +174,7 @@ class _SdkControlWidget(qt.QtWidgets.QWidget):
 
 
     def get_sdk_ctrl(self):
-        return cm.O(self.driven_node_line_edit.text())
+        return control.Control(self.driven_node_line_edit.text())
 
 
 #------------------------------------------------------------------------------
