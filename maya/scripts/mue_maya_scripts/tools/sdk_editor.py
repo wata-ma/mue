@@ -7,6 +7,8 @@ from ..rigutils.sdk import mirror
 from ..gui import maya_window, qt
 from ..gui import widget as gui_widget
 from ..rigutils.sdk import main as sdk
+from ..rigutils.sdk import settings as sdk_settings
+from ..postprocess.auxnode import sdk_node
 
 
         
@@ -19,7 +21,7 @@ class _MainWindow(qt.QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(_MainWindow, self).__init__(parent, *args, **kwargs)
         self.setWindowTitle("MUE SDK Editor")
-        self.resize(800, 800)
+        self.resize(800, 900)
 
         main_tabs = qt.QtWidgets.QTabWidget()
         self.setCentralWidget(main_tabs)
@@ -94,8 +96,17 @@ class _MainWidget(qt.QtWidgets.QWidget):
             padding-left: 6px;
         }
         """)
-        self.driver_widget = _DriversListWidget(sdk_ctrl_widget, sdk_ctrl_attr_widget, self.load_sdk_ctrl_btn)
+        self.driver_widget = _DriversListWidget(
+            sdk_ctrl_widget, sdk_ctrl_attr_widget, self.load_sdk_ctrl_btn
+        )
         self.driver_widget.setFixedWidth(300)
+        sdk_ctrl_attr_widget.button_group.buttonClicked.connect(
+            self.driver_widget.load
+        )
+
+        self.add_sdk_widget = _AddSdkNodeWidget(
+            sdk_ctrl_widget, sdk_ctrl_attr_widget, self.driver_widget
+        )
 
         self.keys_widget = _SdkKeysWidget(self.driver_widget)
         self.driver_widget.list_widget.itemSelectionChanged.connect(
@@ -111,7 +122,8 @@ class _MainWidget(qt.QtWidgets.QWidget):
         main_layout.addWidget(driven_label, 2, 0, 1, 2)
         main_layout.addWidget(self.driver_widget, 3, 0)
         main_layout.addWidget(self.keys_widget, 3, 1)
-        main_layout.addWidget(btn_widget, 4, 0, 1, 2)
+        main_layout.addWidget(self.add_sdk_widget, 4, 0, 1, 2)
+        main_layout.addWidget(btn_widget, 5, 0, 1, 2)
 
 
     def on_key_clicked(self):
@@ -215,6 +227,105 @@ class _SdkControlAttrWidget(qt.QtWidgets.QWidget):
         return self.button_group.checkedId() == 2
 
 
+class _AddSdkNodeWidget(qt.QtWidgets.QWidget):
+    """既存のSDKコントローラへSDKノードを追加する。"""
+
+    def __init__(self, sdk_ctrl_widget, sdk_ctrl_attr_widget,
+                 driver_widget, parent=None):
+        super(_AddSdkNodeWidget, self).__init__(parent)
+        self.sdk_ctrl_widget = sdk_ctrl_widget
+        self.sdk_ctrl_attr_widget = sdk_ctrl_attr_widget
+        self.driver_widget = driver_widget
+
+        form_layout = qt.QtWidgets.QFormLayout(self)
+
+        driver_layout = qt.QtWidgets.QHBoxLayout()
+        self.driver_node_line_edit = qt.QtWidgets.QLineEdit()
+        driver_layout.addWidget(self.driver_node_line_edit)
+        set_driver_btn = qt.QtWidgets.QPushButton("Set Driver")
+        set_driver_btn.clicked.connect(self.on_set_driver_clicked)
+        driver_layout.addWidget(set_driver_btn)
+        form_layout.addRow("New Driver Node", driver_layout)
+
+        self.driver_type_combo = qt.QtWidgets.QComboBox()
+        self.driver_type_combo.addItems((
+            "One Axis", "Three Axis", "Position"
+        ))
+        form_layout.addRow("Driver Type", self.driver_type_combo)
+
+        self.axis_combo = qt.QtWidgets.QComboBox()
+        form_layout.addRow("Driver Axis", self.axis_combo)
+        self.driver_type_combo.currentIndexChanged.connect(
+            self._update_axes
+        )
+        self._update_axes()
+
+        add_button = qt.QtWidgets.QPushButton("Add SDK Node")
+        add_button.clicked.connect(
+            gui_widget.UndoCallback(self.on_add_clicked)
+        )
+        form_layout.addRow(add_button)
+
+    def _update_axes(self, *_):
+        previous = self.axis_combo.currentText()
+        self.axis_combo.clear()
+        if self.driver_type_combo.currentIndex() == 2:
+            self.axis_combo.addItems(("X", "Y", "Z"))
+        else:
+            self.axis_combo.addItems(("Y", "Z"))
+        index = self.axis_combo.findText(previous)
+        if index >= 0:
+            self.axis_combo.setCurrentIndex(index)
+
+    def on_set_driver_clicked(self):
+        selection = cmds.ls(selection=True) or []
+        if len(selection) != 1:
+            raise ValueError("Select one driver node.")
+        sdk_node.validate_driver_node(selection[0])
+        self.driver_node_line_edit.setText(selection[0])
+
+    def on_add_clicked(self):
+        ctrl_name = self.sdk_ctrl_widget.driven_node_line_edit.text().strip()
+        driven_name = ctrl_name + "_dst"
+        if not ctrl_name or not cmds.objExists(driven_name):
+            raise ValueError("Load an existing SDK control first.")
+
+        driver_name = self.driver_node_line_edit.text().strip()
+        sdk_node.validate_driver_node(driver_name)
+        driver_type = (
+            sdk_settings.DriverType.ONE_AXIS_ROT,
+            sdk_settings.DriverType.THREE_AXIS_ROT,
+            sdk_settings.DriverType.POSITION,
+        )[self.driver_type_combo.currentIndex()]
+        driven_attr = (
+            "t" if self.sdk_ctrl_attr_widget.translate_is_checked()
+            else "r" if self.sdk_ctrl_attr_widget.rotate_is_checked()
+            else "s"
+        )
+        new_sdk = sdk_node.add_sdk_node(
+            cm.O(driver_name),
+            cm.O(driven_name),
+            driver_type,
+            self.axis_combo.currentText().lower(),
+            driven_attr,
+        )
+
+        self.driver_widget.load()
+        sources = cmds.listConnections(
+            new_sdk.name() + ".inputT",
+            source=True,
+            destination=False,
+            plugs=True,
+            skipConversionNodes=True,
+        ) or []
+        if sources:
+            for index in range(self.driver_widget.list_widget.count()):
+                item = self.driver_widget.list_widget.item(index)
+                if item.text() == sources[0]:
+                    self.driver_widget.list_widget.setCurrentItem(item)
+                    break
+
+
 #------------------------------------------------------------------------------
 # SDK nodes (左下)
 #------------------------------------------------------------------------------
@@ -243,17 +354,25 @@ class _DriversListWidget(qt.QtWidgets.QWidget):
         t = self.sdk_ctrl_attr_widget.translate_is_checked()
         r = self.sdk_ctrl_attr_widget.rotate_is_checked()
         s = self.sdk_ctrl_attr_widget.scale_is_checked()
-        sdk_nodes = sdk.get_sdk_nodes(cm.O(self.sdk_ctrl_widget.driven_node()), t, r, s)
-        driver_nodes = [
-            cmds.listConnections(
-                sdk_node + ".inputT",
+        self.list_widget.clear()
+        ctrl_name = self.sdk_ctrl_widget.driven_node_line_edit.text().strip()
+        driven_name = ctrl_name + "_dst"
+        if not ctrl_name or not cmds.objExists(driven_name):
+            return
+        sdk_nodes = sdk.get_sdk_nodes(
+            cm.O(driven_name), t, r, s
+        ) or []
+        driver_nodes = []
+        for node in sdk_nodes:
+            plugs = cmds.listConnections(
+                node + ".inputT",
                 s=True,
                 d=False,
                 plugs=True,
-                skipConversionNodes=True)[0]
-            for sdk_node in sdk_nodes]
-            
-        self.list_widget.clear()
+                skipConversionNodes=True,
+            ) or []
+            if plugs:
+                driver_nodes.append(plugs[0])
         self.list_widget.addItems(driver_nodes)
 
 
