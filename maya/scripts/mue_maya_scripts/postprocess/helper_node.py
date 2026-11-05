@@ -12,13 +12,8 @@ def build_half_rot_joint(srcNode, half_rot_joint=None, rx=False, ry=False, rz=Fa
     # one axis rot
     if sum((rx, ry, rz)) != 1:
         raise ValueError("Exactly one rotation axis must be enabled: rx, ry, or rz.")
-    pb = cm.O(cmds.createNode("pairBlend"))
-    pb.rotInterpolation.set(1)
-    pb.weight.set(0.5)
-    srcNode.rotate.connectTo(pb.inRotate1)
     if half_rot_joint:
-        return
-
+        return half_rot_joint
     if rx:
         suffix = "_half_rx"
         src_plug, dst_plug = "outRotateX", "rx"
@@ -28,7 +23,17 @@ def build_half_rot_joint(srcNode, half_rot_joint=None, rx=False, ry=False, rz=Fa
     elif rz:
         suffix = "_half_rz"
         src_plug, dst_plug = "outRotateZ", "rz"
-    half_rot_joint = cm.O(cmds.createNode("joint", name=srcNode.name() + suffix))
+
+    name = srcNode.name() + suffix
+    if cmds.objExists(name):
+        return cm.O(name)
+
+    pb = cm.O(cmds.createNode("pairBlend"))
+    pb.rotInterpolation.set(1)
+    pb.weight.set(0.5)
+    srcNode.rotate.connectTo(pb.inRotate1)
+
+    half_rot_joint = cm.O(cmds.createNode("joint", name=name))
     cmds.matchTransform(half_rot_joint, srcNode)
     cmds.makeIdentity(half_rot_joint, apply=True)
     cmds.parent(half_rot_joint, cmds.listRelatives(srcNode, parent=True)[0])
