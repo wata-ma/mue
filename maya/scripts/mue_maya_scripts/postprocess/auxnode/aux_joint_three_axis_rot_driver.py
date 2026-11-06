@@ -36,7 +36,7 @@ def build(
     return sdk_node.add(
         driver_node=driver_node,
         driven_node=sdk_ctrl.dst,
-        driver_type=sdk_settings.DriverType.ONE_AXIS_ROT,
+        driver_type=sdk_settings.DriverType.THREE_AXIS_ROT,
         axis=axis,
         s=driven_s,
         r=driven_r,
