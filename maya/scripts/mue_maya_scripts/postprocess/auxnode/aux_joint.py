@@ -17,9 +17,7 @@ def create(
     """
     aux_jnt = cm.nt.Joint(name=name)
     aux_jnt_offset = cm.nt.Joint(name=name + "_offset")
-    aux_jnt_dst = cm.nt.Joint(name=name + "_dst")
-    aux_jnt.setParent(aux_jnt_dst)
-    aux_jnt_dst.setParent(aux_jnt_offset)
+    aux_jnt.setParent(aux_jnt_offset)
     aux_jnt_offset.setParent(parent)
     cmds.makeIdentity(aux_jnt_offset)
 
