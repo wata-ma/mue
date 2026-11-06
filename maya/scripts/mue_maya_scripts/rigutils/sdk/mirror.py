@@ -1,77 +1,340 @@
+
 import maya.cmds as cmds
 
 from mue_maya_scripts.dependencies import cymel as cm
+
 from .. import naming
 from . import main as sdk
+from . import settings as sdk_settings
 
 
 def _get_sdk(driven, channel):
-    """_summary_
-
-    Args:
-        driven (_type_): _description_
-        channel (str): t or r or s
-
-    Raises:
-        ValueError: _description_
-
-    Returns:
-        _type_: _description_
-    """
-    nodes = sdk.get_sdk_nodes(
+    return sdk.get_sdk_nodes(
         cm.O(driven),
         driven_attr_t=channel == "t",
         driven_attr_r=channel == "r",
         driven_attr_s=channel == "s",
     ) or []
-    return nodes
 
 
-def _mirror_keys(source_driven, target_driven, channel, key_sign, value_signs):
-    """_summary_
+def _get_source_plug(destination):
+    sources = cmds.listConnections(
+        destination,
+        source=True,
+        destination=False,
+        plugs=True,
+    ) or []
 
-    Args:
-        source_driven (_type_): _description_
-        target_driven (_type_): _description_
-        channel (str): t or r or s
-        key_sign (_type_): _description_
-        value_signs (_type_): _description_
-    """
-    source_sdk_ls = _get_sdk(source_driven, channel)
-    target_sdk_ls = _get_sdk(target_driven, channel)
-    value_attr = "keyRotate" if channel == "r" else "keyVector"
-    for source_sdk, target_sdk in zip(source_sdk_ls, target_sdk_ls):
-        keys = []
-        for i in cmds.getAttr(f"{source_sdk}.keys", multiIndices=True) or []:
-            base = f"{source_sdk}.keys[{i}]"
-            key_t = cmds.getAttr(f"{base}.keyT") * key_sign
-            values = cmds.getAttr(f"{base}.{value_attr}")[0]
-            values = tuple(v * sign for v, sign in zip(values, value_signs))
-            keys.append((key_t, values))
+    if len(sources) != 1:
+        raise ValueError(
+            f"Expected one source connection: {destination}"
+        )
 
-        keys.sort(key=lambda item: item[0])
-        
-        # コピー先に古いキーが残らないよう、すべて削除してからコピーする。
-        for i in cmds.getAttr(f"{target_sdk}.keys", multiIndices=True) or []:
-            cmds.removeMultiInstance(f"{target_sdk}.keys[{i}]", b=True)
+    return sources[0]
 
-        target = cm.O(target_sdk)
-        for i, (key_t, values) in enumerate(keys):
-            sdk.set_key_value(target, i, key_t, values)
+
+def _split_plug(plug):
+    return plug.rsplit(".", 1)
+
+
+def _swap_plug_side(plug):
+    node, attr = _split_plug(plug)
+    return f"{naming.swap_side(node)}.{attr}"
+
+
+def _get_driver_signature(sdk_node):
+    """SDKのDriverを特定するための情報を取得する。"""
+    driver_type = cmds.getAttr(f"{sdk_node}.driverType")
+    driven_attr = cmds.getAttr(f"{sdk_node}.drivenAttr")
+
+    source_plug = _get_source_plug(f"{sdk_node}.inputT")
+    source_node, source_attr = _split_plug(source_plug)
+
+    bend_output = ""
+    axis_orient = ()
+
+    # Position Driver
+    if (
+        driver_type == sdk_settings.DriverType.POSITION.value
+        and cmds.nodeType(source_node) == "decomposeMatrix"
+    ):
+        if not source_attr.startswith("outputTranslate"):
+            raise ValueError(
+                f"Unexpected position driver output: {source_plug}"
+            )
+
+        # decomposeMatrix -> multMatrix -> Driver
+        mm_plug = _get_source_plug(
+            f"{source_node}.inputMatrix"
+        )
+        mm_node, _ = _split_plug(mm_plug)
+
+        if cmds.nodeType(mm_node) != "multMatrix":
+            raise ValueError(
+                f"Unexpected position driver matrix: {mm_node}"
+            )
+
+        matrix_plug = _get_source_plug(
+            f"{mm_node}.matrixIn[0]"
+        )
+        driver_node, _ = _split_plug(matrix_plug)
+
+        axis = source_attr[-1].lower()
+        if axis not in "xyz":
+            raise ValueError(
+                f"Invalid position driver axis: {source_attr}"
+            )
+
+        source_plug = f"{driver_node}.t{axis}"
+
+    # One Axis / Three Axis Rotation Driver
+    elif cmds.nodeType(source_node) == "mue_bendDriver":
+        bend_output = source_attr
+
+        if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT.value:
+            if bend_output == "outBendH":
+                driver_attr = "ry"
+            elif bend_output == "outBendV":
+                driver_attr = "rz"
+            else:
+                raise ValueError(
+                    f"Unexpected bend output: {source_plug}"
+                )
+
+            source_plug = _get_source_plug(
+                f"{source_node}.{driver_attr}"
+            )
+
+        elif driver_type == sdk_settings.DriverType.THREE_AXIS_ROT.value:
+            source_plug = _get_source_plug(
+                f"{source_node}.r"
+            )
+
+            axis_orient = tuple(
+                round(float(value), 6)
+                for value in cmds.getAttr(
+                    f"{source_node}.axisOrient"
+                )[0]
+            )
+
+        else:
+            raise ValueError(
+                f"Unexpected driver type: {driver_type}"
+            )
+
+    return (
+        driver_type,
+        driven_attr,
+        source_plug,
+        bend_output,
+        axis_orient,
+    )
+
+
+def _get_mirrored_signature(signature):
+    driver_type, driven_attr, source_plug, bend_output, axis_orient = (
+        signature
+    )
+
+    return (
+        driver_type,
+        driven_attr,
+        _swap_plug_side(source_plug),
+        bend_output,
+        axis_orient,
+    )
+
+
+def _match_sdk_nodes(source_driven, target_driven):
+    """左右のSDKノードを接続情報に基づいて対応付ける。"""
+    pairs = []
+
+    for channel in ("t", "r", "s"):
+        source_nodes = _get_sdk(source_driven, channel)
+        target_nodes = _get_sdk(target_driven, channel)
+
+        target_map = {}
+
+        for target_sdk in target_nodes:
+            signature = _get_driver_signature(target_sdk)
+
+            if signature[1] != channel:
+                raise ValueError(
+                    f"Invalid driven attribute: {target_sdk}"
+                )
+
+            if signature in target_map:
+                raise ValueError(
+                    f"Duplicate SDK settings: {target_sdk}"
+                )
+
+            target_map[signature] = target_sdk
+
+        matched = set()
+
+        for source_sdk in source_nodes:
+            source_signature = _get_driver_signature(source_sdk)
+
+            if source_signature[1] != channel:
+                raise ValueError(
+                    f"Invalid driven attribute: {source_sdk}"
+                )
+
+            target_signature = _get_mirrored_signature(
+                source_signature
+            )
+
+            if target_signature not in target_map:
+                raise ValueError(
+                    f"Matching SDK does not exist: {source_sdk}"
+                )
+
+            if target_signature in matched:
+                raise ValueError(
+                    f"Duplicate source SDK settings: {source_sdk}"
+                )
+
+            matched.add(target_signature)
+
+            pairs.append((
+                source_sdk,
+                target_map[target_signature],
+                channel,
+            ))
+
+        if len(matched) != len(target_map):
+            raise ValueError(
+                f"Unmatched SDK exists: {target_driven}.{channel}"
+            )
+
+    return pairs
+
+
+def _get_key_t_sign(driver_type, behavior):
+    """Driver Typeとミラー方式からKey Tの符号を取得する。"""
+    if behavior:
+        if driver_type in (
+            sdk_settings.DriverType.ONE_AXIS_ROT.value,
+            sdk_settings.DriverType.THREE_AXIS_ROT.value,
+        ):
+            sing = 1
+        if driver_type == sdk_settings.DriverType.POSITION.value:
+            sing = -1
+    return sing
+
+
+def _get_value_signs(channel, behavior):
+    """Driven Attributeとミラー方式から符号を取得する。"""
+    if behavior:
+        if channel == "t":
+            return (-1, -1, -1)
+        if channel == "r":
+            return (1, 1, 1)
+        if channel == "s":
+            return (1, 1, 1)
+
+    if channel == "t":
+        return (1, 1, -1)
+
+    return (-1, -1, 1)
+
+
+def _get_mirrored_keys(source_sdk, channel, behavior):
+    """SDKキーを取得し、ミラー後の値を計算する。"""
+    driver_type = cmds.getAttr(f"{source_sdk}.driverType")
+
+    key_sign = _get_key_t_sign(driver_type, behavior)
+    value_signs = _get_value_signs(channel, behavior)
+
+    value_attr = (
+        "keyRotate" if channel == "r" else "keyVector"
+    )
+
+    keys = []
+
+    indices = cmds.getAttr(
+        f"{source_sdk}.keys",
+        multiIndices=True,
+    ) or []
+
+    for index in indices:
+        base = f"{source_sdk}.keys[{index}]"
+
+        key_t = cmds.getAttr(
+            f"{base}.keyT"
+        ) * key_sign
+
+        values = cmds.getAttr(
+            f"{base}.{value_attr}"
+        )[0]
+
+        values = tuple(
+            value * sign
+            for value, sign in zip(values, value_signs)
+        )
+
+        keys.append((key_t, values))
+
+    keys.sort(key=lambda item: item[0])
+
+    return keys
+
+
+def _set_mirrored_keys(target_sdk, keys):
+    """既存キーを削除し、ミラーしたキーを設定する。"""
+    indices = cmds.getAttr(
+        f"{target_sdk}.keys",
+        multiIndices=True,
+    ) or []
+
+    for index in indices:
+        cmds.removeMultiInstance(
+            f"{target_sdk}.keys[{index}]",
+            b=True,
+        )
+
+    target = cm.O(target_sdk)
+
+    for index, (key_t, values) in enumerate(keys):
+        sdk.set_key_value(
+            target,
+            index,
+            key_t,
+            values,
+        )
 
 
 def mirror_driven_sdk(source_driven, behavior=True):
+    source_driven = str(source_driven)
     target_driven = naming.swap_side(source_driven)
+
     if target_driven == source_driven:
-        raise ValueError(f"No side token: {source_driven}.")
-    if behavior:
-        t_value_sign = (-1, -1, -1)
-        r_value_sign = (1, 1, 1)
-        r_key_sign = 1
-    else:
-        t_value_sign = (1, 1, -1)
-        r_value_sign = (-1, -1, 1)
-        r_key_sign = -1
-    _mirror_keys(source_driven, target_driven, "t", 1, t_value_sign)
-    _mirror_keys(source_driven, target_driven, "r", r_key_sign, r_value_sign)
-    _mirror_keys(source_driven, target_driven, "s", 1, (1, 1, 1))
+        raise ValueError(
+            f"No side token: {source_driven}."
+        )
+
+    if not cmds.objExists(target_driven):
+        raise ValueError(
+            f"Target node does not exist: {target_driven}"
+        )
+
+    # キーを変更する前に、すべてのSDKの対応を検証する。
+    pairs = _match_sdk_nodes(
+        source_driven,
+        target_driven,
+    )
+
+    # すべてのキーを先に計算する。
+    jobs = []
+
+    for source_sdk, target_sdk, channel in pairs:
+        keys = _get_mirrored_keys(
+            source_sdk,
+            channel,
+            behavior,
+        )
+        jobs.append((target_sdk, keys))
+
+    # 検証と計算が終わってから書き込む。
+    for target_sdk, keys in jobs:
+        _set_mirrored_keys(target_sdk, keys)
