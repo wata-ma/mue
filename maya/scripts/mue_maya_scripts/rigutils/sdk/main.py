@@ -269,12 +269,25 @@ def _initialize_sdk_vector_driven(
     if scale_driven:
         sdk_suffix = "_sdk_scale_"
         driven_attr = "s"
+        driver_attr = driver_attr
     elif translate_driven:
         sdk_suffix = "_sdk_pos_"
         driven_attr = "t"
-
+        mm = cm.O(cmds.createNode("multMatrix"))
+        dm = cm.O(cmds.createNode("decomposeMatrix", name=driver_attr.name().replace(".", "_")))
+        driver_node = driver_attr.node()
+        driver_node.matrix.connectTo(mm.matrixIn[0])
+        mm.matrixIn[1].set(driver_node.inverseMatrix.get())
+        mm.matrixSum.connectTo(dm.inputMatrix)
+        driver_attr_name = "outputTranslate" + driver_attr.attrName().replace(".t", "").capitalize()
+        driver_attr = dm.plug(driver_attr_name)
     sdk_name = driven_node.name() + sdk_suffix + driver_type.value + "_" + driver_attr.name().replace(".", "_")
     sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=sdk_name))
+    if scale_driven:
+        set_key_value(sdk_node, 0, key_t=0, key_value=(1, 1, 1))
+        set_key_value(sdk_node, 1, key_t=1, key_value=(1, 1, 1))
+    driver_attr.connectTo(sdk_node.inputT)
+    _connect_to_aux(sdk_node, driven_node, driven_s=scale_driven, driven_t=translate_driven)
 
     settings = sdk_settings.Settings()
     settings.add_attr(sdk_node)
@@ -282,15 +295,9 @@ def _initialize_sdk_vector_driven(
         sdk_node,
         driver_type,
         driven_node,
-        driven_attr)
-    if scale_driven:
-        set_key_value(sdk_node, 0, key_t=0, key_value=(1, 1, 1))
-        set_key_value(sdk_node, 1, key_t=1, key_value=(1, 1, 1))
-
-    driver_attr.connectTo(sdk_node.inputT)
-    _connect_to_aux(sdk_node, driven_node, driven_s=scale_driven, driven_t=translate_driven)
+        driven_attr
+    )
     return sdk_node
-
 
 
 def _connect_to_aux(sdk_node, aux, driven_t=False, driven_r=False, driven_s=False):
