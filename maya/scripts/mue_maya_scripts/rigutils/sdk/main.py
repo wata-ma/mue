@@ -168,6 +168,20 @@ def _one_axis_rot_to_bend(driver_attr):
     elif ".rz" in driver_attr.name():
         in_rot_attr = "rz"
         out_bend_attr = "outBendV"
+    # 既存のmue_bendDriverを検索
+    bend_nodes = cmds.listConnections(
+        driver_attr.name(),
+        source=False,
+        destination=True,
+        type="mue_bendDriver"
+    ) or []
+
+    for node in bend_nodes:
+        if cmds.isConnected(
+            driver_attr.name(),
+            f"{node}.{in_rot_attr}"
+        ):
+            return cm.O(node).plug(out_bend_attr)
     bend_driver = cm.O(cmds.createNode("mue_bendDriver", name=driver_attr.name().replace(".", "_")))
     driver_attr.connectTo(bend_driver.plug(in_rot_attr))
     return bend_driver.plug(out_bend_attr)
@@ -334,24 +348,53 @@ def _connect_to_aux(sdk_node, aux, driven_t=False, driven_r=False, driven_s=Fals
 # Three axis
 #################################################################################
 def initialize_bend_driver(src_node, ry=False, rz=False) -> cm.Plug:
-    """_summary_
+    if ry == rz:
+        raise ValueError("Select either ry or rz.")
 
-    Args:
-        src_node (cm.nt.Transform): _ドライバノード_
-        ry (bool, optional): _ドライバアトリビュートが rotateY かどうか_. Defaults to False.
-        rz (bool, optional): _ドライバアトリビュートが rotateZ かどうか_. Defaults to False.
-
-    Returns:
-        cm.Plug: _description_
-    """
-    bend_driver = cm.O(cmds.createNode("mue_bendDriver", name=src_node.name() + "_benddriver"))
-    src_node.r.connectTo(bend_driver.r)
-    if rz:
-        bend_driver.axisOrient.setu((0, 0, 90))
-        return bend_driver.outBendV
     if ry:
-        bend_driver.axisOrient.setu((0, 90, 0))
-        return bend_driver.outBendH
+        axis_orient = (0, 90, 0)
+        out_attr = "outBendH"
+    else:
+        axis_orient = (0, 0, 90)
+        out_attr = "outBendV"
+
+    # 既存のmue_bendDriverを検索
+    bend_nodes = cmds.listConnections(
+        src_node.r.name(),
+        source=False,
+        destination=True,
+        type="mue_bendDriver"
+    ) or []
+
+    for node in bend_nodes:
+        bend_driver = cm.O(node)
+
+        if not cmds.isConnected(
+            src_node.r.name(),
+            bend_driver.r.name()
+        ):
+            continue
+
+        current_orient = cmds.getAttr(bend_driver + ".axisOrient")[0]
+
+        if all(
+            math.isclose(a, b, abs_tol=1e-5)
+            for a, b in zip(current_orient, axis_orient)
+        ):
+            return bend_driver.plug(out_attr)
+
+    # 存在しなければ新規作成
+    bend_driver = cm.O(
+        cmds.createNode(
+            "mue_bendDriver",
+            name=src_node.name() + "_3axisrotdriver"
+        )
+    )
+
+    src_node.r.connectTo(bend_driver.r)
+    cmds.setAttr(bend_driver + ".axisOrient", *axis_orient)
+
+    return bend_driver.plug(out_attr)
 
 
 def initialize_bend_scale_driven(bend_driver_out_bend, aux_joint):
