@@ -18,6 +18,9 @@ def build(
     driven_r,
     driven_t
 ):
+    if not any((driven_s, driven_r, driven_t)):
+        raise ValueError("Select at least one driven attribute.")
+
     sdk_driver = sdk.initialize_bend_driver(driver_node, driver_ry, driver_rz)      
 
     if cmds.objExists(aux_name):
@@ -27,12 +30,30 @@ def build(
         aux = aux_joint.create(aux_name, parent)
         sdk_ctrl = aux_joint.apply_sdk_control(aux, cm.O(aux_name+"_offset"), parent)
 
-    if driven_s and not driven_r and not driven_t: 
-        sdk.initialize_bend_scale_driven(sdk_driver, sdk_ctrl.dst)
-        return
-    if driven_r and not driven_s and not driven_t:
-        sdk.initialize_bend_rot_driven(sdk_driver, sdk_ctrl.dst)
-        return
-    if driven_t and not driven_s and not driven_r:
-        sdk.initialize_bend_pos_driven(sdk_driver, sdk_ctrl.dst)
-        return
+    sdk_nodes = []
+
+    if driven_t:
+        sdk_nodes.append(
+            sdk.initialize_bend_pos_driven(
+                sdk_driver,
+                sdk_ctrl.dst
+            )
+        )
+
+    if driven_r:
+        sdk_nodes.append(
+            sdk.initialize_bend_rot_driven(
+                sdk_driver,
+                sdk_ctrl.dst
+            )
+        )
+
+    if driven_s:
+        sdk_nodes.append(
+            sdk.initialize_bend_scale_driven(
+                sdk_driver,
+                sdk_ctrl.dst
+            )
+        )
+
+    return sdk_nodes[0] if len(sdk_nodes) == 1 else sdk_nodes

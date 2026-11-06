@@ -289,21 +289,17 @@ class _PositionWidget(qt.QtWidgets.QWidget):
         
         main_layout.addRow("Driver Pos Axis", layout_radio)
 
-        #################################################################################################################
+        #----------------------------------------------------------------------
         # Driven Attribute
-        #################################################################################################################
-        self.button_group_driven = qt.QtWidgets.QButtonGroup(self)
+        #----------------------------------------------------------------------
+        self.btn_t = qt.QtWidgets.QCheckBox("Translate")
+        self.btn_r = qt.QtWidgets.QCheckBox("Rotate")
+        self.btn_s = qt.QtWidgets.QCheckBox("Scale")
 
-        self.btn_t = qt.QtWidgets.QRadioButton("Translate")
-        self.button_group_driven.addButton(self.btn_t, 0)
-        self.btn_r = qt.QtWidgets.QRadioButton("Rotate")
-        self.button_group_driven.addButton(self.btn_r, 1)
-        self.btn_s = qt.QtWidgets.QRadioButton("Scale")
-        self.button_group_driven.addButton(self.btn_s, 2)
+        self.btn_t.setChecked(True)
 
         layout_radio = qt.QtWidgets.QHBoxLayout()
         layout_radio.addWidget(self.btn_t)
-        self.btn_t.setChecked(True)
         layout_radio.addWidget(self.btn_r)
         layout_radio.addWidget(self.btn_s)
 
@@ -397,24 +393,20 @@ class _ThreeAxisWidget(qt.QtWidgets.QWidget):
 
         form_layout.addRow("Driver Rotation Axis", layout_radio)
 
-        #################################################################################################################
+        #----------------------------------------------------------------------
         # Driven Attribute
-        #################################################################################################################
-        self.button_group_driven = qt.QtWidgets.QButtonGroup(self)
+        #----------------------------------------------------------------------
+        self.btn_t = qt.QtWidgets.QCheckBox("Translate")
+        self.btn_r = qt.QtWidgets.QCheckBox("Rotate")
+        self.btn_s = qt.QtWidgets.QCheckBox("Scale")
 
-        self.btn_t = qt.QtWidgets.QRadioButton("Translate")
-        self.button_group_driven.addButton(self.btn_t, 0)
-        self.btn_r = qt.QtWidgets.QRadioButton("Rotate")
-        self.button_group_driven.addButton(self.btn_r, 1)
-        self.btn_s = qt.QtWidgets.QRadioButton("Scale")
-        self.button_group_driven.addButton(self.btn_s, 2)
+        self.btn_t.setChecked(True)
 
         layout_radio = qt.QtWidgets.QHBoxLayout()
         layout_radio.addWidget(self.btn_t)
-        self.btn_t.setChecked(True)
         layout_radio.addWidget(self.btn_r)
         layout_radio.addWidget(self.btn_s)
-        
+
         form_layout.addRow("Driven Attribute", layout_radio)
 
         gui_widget.build_module_base_layout(
@@ -501,20 +493,19 @@ class _OneAxisWidget(qt.QtWidgets.QWidget):
         #----------------------------------------------------------------------
         # Driven Attribute
         #----------------------------------------------------------------------
-        self.button_group_driven = qt.QtWidgets.QButtonGroup(self)
-        self.btn_t = qt.QtWidgets.QRadioButton("Translate")
-        self.button_group_driven.addButton(self.btn_t, 0)
-        self.btn_r = qt.QtWidgets.QRadioButton("Rotate")
-        self.button_group_driven.addButton(self.btn_r, 1)
-        self.btn_s = qt.QtWidgets.QRadioButton("Scale")
-        self.button_group_driven.addButton(self.btn_s, 2)
+        self.btn_t = qt.QtWidgets.QCheckBox("Translate")
+        self.btn_r = qt.QtWidgets.QCheckBox("Rotate")
+        self.btn_s = qt.QtWidgets.QCheckBox("Scale")
+
+        self.btn_t.setChecked(True)
 
         layout_radio = qt.QtWidgets.QHBoxLayout()
         layout_radio.addWidget(self.btn_t)
-        self.btn_t.setChecked(True)
         layout_radio.addWidget(self.btn_r)
         layout_radio.addWidget(self.btn_s)
+
         main_layout.addRow("Driven Attribute", layout_radio)
+
         gui_widget.build_module_base_layout(
             self,
             main_layout,
