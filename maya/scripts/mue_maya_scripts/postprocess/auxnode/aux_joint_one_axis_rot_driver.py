@@ -14,22 +14,10 @@ def build(
     driver_rz,
     aux_name,
     parent,
-    create_helper_node,
     driven_s,
     driven_r,
     driven_t
-):
-
-    # TODO: raise error if helper node already exists and create helper node box is checked.
-    if create_helper_node:
-        parent = helper_node.build_half_rot_joint(
-            driver_node,
-            None,
-            False,
-            driver_ry,
-            driver_rz
-        )        
-
+):   
     if cmds.objExists(aux_name):
         aux = cm.O(aux_name)
         sdk_ctrl = cm.O(aux_name + "_sdk_ctrl")

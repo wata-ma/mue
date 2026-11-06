@@ -15,17 +15,10 @@ def build(
     driver_rz,
     aux_name,
     parent,
-    create_helper_node,
     driven_s,
     driven_r,
-    driven_t):
-
-    # TODO: raise error if helper node already exists and create helper node box is checked.
-    if create_helper_node:
-        parent = helper_node.build_half_bend_joint_if_not_exists(
-            driver_node,
-            parent,
-            False)        
+    driven_t
+): 
 
     if cmds.objExists(aux_name):
         aux = cm.O(aux_name)
