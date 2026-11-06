@@ -12,9 +12,8 @@ def create(
 ):
     """
     MEMO:
-    driven_node に sdkDriven 属性を追加する必要はない。
-    エクスポート時にはジョイントの接続からSDKノードを収集し、
-    SDKノードに保存された drivenNode 属性から駆動対象を取得する。
+    1つのDriven Nodeに複数のSDKノードが接続される場合があるため、
+    SDKの設定情報はDriven Nodeではなく、各SDKノードに保持する。
     """
     aux_jnt = cm.nt.Joint(name=name)
     aux_jnt_offset = cm.nt.Joint(name=name + "_offset")
