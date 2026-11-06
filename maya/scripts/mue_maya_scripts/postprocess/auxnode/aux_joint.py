@@ -8,6 +8,7 @@ from ...rigutils import naming
 
 def create(
     name,
+    driver_node,
     parent
 ):
     """
@@ -17,9 +18,10 @@ def create(
     """
     aux_jnt = cm.nt.Joint(name=name)
     aux_jnt_offset = cm.nt.Joint(name=name + "_offset")
-    aux_jnt.setParent(aux_jnt_offset)
-    aux_jnt_offset.setParent(parent)
-    cmds.makeIdentity(aux_jnt_offset)
+    cmds.parent(aux_jnt, aux_jnt_offset)
+    cmds.parent(aux_jnt_offset, parent)
+    cmds.matchTransform(aux_jnt_offset, driver_node, pos=True, rot=True)
+    cmds.makeIdentity(aux_jnt_offset, apply=True)
 
     if naming.is_right(aux_jnt.name()):
         if cmds.objExists(naming.swap_side(aux_jnt.name())):
@@ -30,9 +32,8 @@ def create(
             aux_jnt_offset.t.set((0, 0, 0))
 
     else:
-        aux_jnt_offset.t.set((0, 0, 0))
+        pass
 
-    aux_jnt_offset.jo.set((0, 0, 0))
     aux_jnt_offset.drawStyle.set(2)
     return aux_jnt
 
@@ -51,7 +52,7 @@ def apply_sdk_control(
     
 
     sdk_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_space"))
-    cmds.matchTransform(sdk_space, aux_jnt, pos=True, rot=True)
+    cmds.matchTransform(sdk_space, driver_node, pos=True, rot=True)
     cmds.parent(sdk_space, sdk_parent_space)
     cmds.makeIdentity(sdk_space, apply=True)
 

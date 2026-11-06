@@ -21,7 +21,7 @@ def build(
         aux = cm.O(aux_name)
         sdk_ctrl = cm.O(aux_name + "_sdk_ctrl")
     else:
-        aux = aux_joint.create(aux_name, parent)
+        aux = aux_joint.create(aux_name, driver_node, parent)
         sdk_ctrl = aux_joint.apply_sdk_control(aux, cm.O(aux_name+"_offset"), parent)
 
     axis = (
