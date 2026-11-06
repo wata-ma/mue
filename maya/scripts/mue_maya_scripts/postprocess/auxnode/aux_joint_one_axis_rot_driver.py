@@ -16,7 +16,8 @@ def build(
     driven_s,
     driven_r,
     driven_t
-):   
+):
+    sdk_node.validate_driver_node(driver_node)
     if cmds.objExists(aux_name):
         aux = cm.O(aux_name)
         sdk_ctrl = cm.O(aux_name + "_sdk_ctrl")

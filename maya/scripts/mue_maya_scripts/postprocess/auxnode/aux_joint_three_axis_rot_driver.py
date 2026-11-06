@@ -17,6 +17,7 @@ def build(
     driven_r,
     driven_t
 ):
+    sdk_node.validate_driver_node(driver_node)
     if not any((driven_s, driven_r, driven_t)):
         raise ValueError("Select at least one driven attribute.")
 

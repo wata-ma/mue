@@ -18,7 +18,7 @@ def add(
     t=False
 ):
     """既存のDriven NodeにSDKノードを追加する。"""
-
+    validate_driver_node(driver_node)
     if not any((s, r, t)):
         raise ValueError(
             "Select at least one driven attribute."
@@ -240,3 +240,26 @@ def _find_existing_mapping(
             return sdk_node
 
     return None
+
+
+def validate_driver_node(driver_node):
+    driver_name = (
+        driver_node.name()
+        if hasattr(driver_node, "name")
+        else str(driver_node)
+    )
+
+    if not cmds.objExists(driver_name):
+        raise ValueError(
+            f'Driver node "{driver_name}" does not exist.'
+        )
+
+    if cmds.attributeQuery(
+        "postprocess",
+        node=driver_name,
+        exists=True
+    ):
+        raise ValueError(
+            "Bend joints, twist joints, and helper nodes "
+            "cannot be used as SDK drivers."
+        )
