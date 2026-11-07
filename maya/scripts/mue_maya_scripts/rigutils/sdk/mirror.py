@@ -8,6 +8,11 @@ from . import main as sdk
 from . import settings as sdk_settings
 
 
+# TODO: 
+#    _get_key_t_sign(), _get_value_signs()
+#    primary axis の時の処理
+
+
 def _get_sdk(driven, channel):
     return sdk.get_sdk_nodes(
         cm.O(driven),
