@@ -5,6 +5,7 @@ from ..dependencies import cymel as cm
 from .. import control
 from ..gui import maya_window, qt
 from ..gui import widget as gui_widget
+from ..rigutils import naming
 from ..rigutils.sdk import mirror as mirror_sdk
 from ..rigutils.sdk import main as sdk
 from ..rigutils.sdk import settings as sdk_settings
@@ -56,6 +57,10 @@ class _MainWidget(qt.QtWidgets.QWidget):
             self.load_sdk_ctrl_btn
         )
 
+        self.mirror_widget = _MirrorWidget(
+            self.sdk_ctrl_widget
+        )
+
         self.add_sdk_widget = _AddSdkWidget(
             self.sdk_ctrl_widget
         )
@@ -66,12 +71,13 @@ class _MainWidget(qt.QtWidgets.QWidget):
         )
 
         self.tabs.addTab(
-            self.add_sdk_widget,
-            "Add SDK"
+            self.mirror_widget,
+            "Mirror"
         )
 
-        self.tabs.currentChanged.connect(
-            self.on_tab_changed
+        self.tabs.addTab(
+            self.add_sdk_widget,
+            "Add SDK"
         )
 
         main_layout.addWidget(self.tabs)
@@ -79,6 +85,73 @@ class _MainWidget(qt.QtWidgets.QWidget):
     def on_tab_changed(self, index):
         if index == 0:
             self.edit_keys_widget.refresh()
+
+
+class _MirrorWidget(qt.QtWidgets.QWidget):
+
+    def __init__(self, sdk_ctrl_widget, parent=None):
+        super().__init__(parent)
+
+        self.sdk_ctrl_widget = sdk_ctrl_widget
+
+        main_layout = qt.QtWidgets.QVBoxLayout(self)
+
+        # --------------------------------------------------
+        # Mirror Offset
+        # --------------------------------------------------
+
+        offset_group = qt.QtWidgets.QGroupBox("Control Offset")
+        offset_layout = qt.QtWidgets.QVBoxLayout(offset_group)
+
+        self.mirror_offset_btn = qt.QtWidgets.QPushButton(
+            "Mirror Offset"
+        )
+
+        self.mirror_offset_btn.clicked.connect(
+            gui_widget.UndoCallback(self.on_mirror_offset_clicked)
+        )
+
+        offset_layout.addWidget(self.mirror_offset_btn)
+
+        # --------------------------------------------------
+        # Mirror Keys
+        # --------------------------------------------------
+
+        keys_group = qt.QtWidgets.QGroupBox("SDK Keys")
+        keys_layout = qt.QtWidgets.QVBoxLayout(keys_group)
+
+        self.behavior_checkbox = qt.QtWidgets.QCheckBox("Behavior")
+        self.behavior_checkbox.setChecked(True)
+
+        self.mirror_keys_btn = qt.QtWidgets.QPushButton(
+            "Mirror Keys"
+        )
+
+        self.mirror_keys_btn.clicked.connect(
+            gui_widget.UndoCallback(self.on_mirror_keys_clicked)
+        )
+
+        keys_layout.addWidget(self.behavior_checkbox)
+        keys_layout.addWidget(self.mirror_keys_btn)
+
+
+        # --------------------------------------------------
+        # Main Layout
+        # --------------------------------------------------
+        main_layout.addWidget(offset_group)
+        main_layout.addWidget(keys_group)
+        main_layout.addStretch()
+
+    def on_mirror_keys_clicked(self):
+        mirror_sdk.mirror_driven_sdk(
+            self.sdk_ctrl_widget.driven_node(),
+            behavior=self.behavior_checkbox.isChecked()
+        )
+
+    def on_mirror_offset_clicked(self):
+        mirror_sdk.mirror_sdk_control_offset(
+            self.sdk_ctrl_widget.get_sdk_ctrl()
+        )
 
 
 class _EditKeysWidget(qt.QtWidgets.QWidget):
@@ -124,19 +197,8 @@ class _EditKeysWidget(qt.QtWidgets.QWidget):
             gui_widget.UndoCallback(self.on_key_clicked)
         )
 
-        self.behavior_checkbox = qt.QtWidgets.QCheckBox("Behavior")
-        self.behavior_checkbox.setChecked(True)
-
-        self.mirror_btn = qt.QtWidgets.QPushButton("Mirror SDK")
-
-        self.mirror_btn.clicked.connect(
-            gui_widget.UndoCallback(self.on_mirror_clicked)
-        )
-
         button_layout = qt.QtWidgets.QHBoxLayout()
         button_layout.addWidget(self.key_btn)
-        button_layout.addWidget(self.behavior_checkbox)
-        button_layout.addWidget(self.mirror_btn)
 
         # Main Layout
         main_layout.addWidget(
@@ -608,6 +670,9 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
             "Driven Attribute",
             driven_layout
         )
+        self.add_both_sides = qt.QtWidgets.QCheckBox()
+        self.add_both_sides.setChecked(True)
+        form_layout.addRow("Add SDK To Both Sides", self.add_both_sides)
 
         # Add SDK
         self.add_button = qt.QtWidgets.QPushButton("Add SDK")
@@ -684,7 +749,7 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
         if not any((driven_t, driven_r, driven_s)):
             raise ValueError("Select at least one driven attribute.")
 
-        return sdk_node.add(
+        sdk_node.add(
             driver_node=driver_node,
             driven_node=sdk_ctrl.dst,
             driver_type=driver_type,
@@ -693,3 +758,15 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
             r=driven_r,
             s=driven_s
         )
+        if self.add_both_sides.isChecked():
+            opp_driver_name = naming.swap_side(driver_name)
+            opp_dst_name = naming.swap_side(sdk_ctrl.dst.name())
+            sdk_node.add(
+                driver_node=cm.O(opp_driver_name),
+                driven_node=cm.O(opp_dst_name),
+                driver_type=driver_type,
+                axis=axis,
+                t=driven_t,
+                r=driven_r,
+                s=driven_s
+            )
