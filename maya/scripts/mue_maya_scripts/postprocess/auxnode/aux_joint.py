@@ -49,12 +49,22 @@ def apply_sdk_control(
         "joint",
         name=aux_jnt.name() + "_sdk_parent_space"
     ))
-
     if aux_jnt_parent_parent:
         aux_jnt_parent_parent = cm.O(aux_jnt_parent_parent[0])
         cmds.matchTransform(sdk_parent_space, aux_jnt_parent_parent)
 
-    cmds.parent(sdk_parent_space, sdk_grp)
+    sdk_root_space = cm.O(cmds.createNode(
+        "joint",
+        name=aux_jnt.name() + "_sdk_root_space"
+    ))
+    aux_jnt_root_space = cmds.listRelatives(aux_jnt_parent_parent, parent=True) or []
+    if aux_jnt_root_space:
+        aux_jnt_root_space = cm.O(aux_jnt_root_space[0])
+        cmds.matchTransform(sdk_root_space, aux_jnt_root_space)
+
+    cmds.parent(sdk_root_space, sdk_grp)
+    cmds.makeIdentity(sdk_root_space, apply=True)
+    cmds.parent(sdk_parent_space, sdk_root_space)
     cmds.makeIdentity(sdk_parent_space, apply=True)
 
     sdk_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_space"))
