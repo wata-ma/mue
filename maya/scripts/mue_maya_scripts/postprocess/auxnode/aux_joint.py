@@ -25,11 +25,10 @@ def create(
 
     if naming.is_right(aux_jnt.name()):
         if cmds.objExists(naming.swap_side(aux_jnt.name())):
-            offset_opp = naming.swap_side(aux_jnt.name())
-            x, y, z = cmds.xform(offset_opp, q=True, ws=True, t=True)
-            cmds.xform(aux_jnt_offset, ws=True, t=(-x, y, z))
-        else:
-            aux_jnt_offset.t.set((0, 0, 0))
+            opp_aux_jnt = cm.O(naming.swap_side(aux_jnt.name()))
+            mirrored_mat = opp_aux_jnt.worldMatrix.get().mirror()
+            aux_jnt.setT(mirrored_mat.asT(), ws=True)
+            aux_jnt.setQ(mirrored_mat.asQ(), ws=True)
 
     else:
         pass
@@ -41,27 +40,57 @@ def create(
 def apply_sdk_control(
     aux_jnt,
     aux_jnt_offset,
-    driver_node
+    parent
 ):
     sdk_grp = _get_or_create_sdk_grp()
-    driver_node_parent = cmds.listRelatives(driver_node, parent=True)[0]
+    aux_jnt_parent_parent = cm.O(cmds.listRelatives(parent, parent=True)[0])
+
     sdk_parent_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_parent_space"))
-    cmds.matchTransform(sdk_parent_space, driver_node_parent)
+    cmds.matchTransform(sdk_parent_space, aux_jnt_parent_parent)
     cmds.parent(sdk_parent_space, sdk_grp)
-    #cmds.makeIdentity(sdk_parent_space, apply=True)
-    
+    cmds.makeIdentity(sdk_parent_space, apply=True)
 
     sdk_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_space"))
-    cmds.matchTransform(sdk_space, driver_node, pos=True, rot=True)
+    cmds.matchTransform(sdk_space, parent)
     cmds.parent(sdk_space, sdk_parent_space)
     cmds.makeIdentity(sdk_space, apply=True)
+
+    parent.tx.connectTo(sdk_space.tx)
+    parent.ty.connectTo(sdk_space.ty)
+    parent.tz.connectTo(sdk_space.tz)
+    parent.rx.connectTo(sdk_space.rx)
+    parent.ry.connectTo(sdk_space.ry)
+    parent.rz.connectTo(sdk_space.rz)
+    parent.sx.connectTo(sdk_space.sx)
+    parent.sy.connectTo(sdk_space.sy)
+    parent.sz.connectTo(sdk_space.sz)
+
+    aux_jnt_parent_parent.tx.connectTo(sdk_parent_space.tx)
+    aux_jnt_parent_parent.ty.connectTo(sdk_parent_space.ty)
+    aux_jnt_parent_parent.tz.connectTo(sdk_parent_space.tz)
+    aux_jnt_parent_parent.rx.connectTo(sdk_parent_space.rx)
+    aux_jnt_parent_parent.ry.connectTo(sdk_parent_space.ry)
+    aux_jnt_parent_parent.rz.connectTo(sdk_parent_space.rz)
+    aux_jnt_parent_parent.sx.connectTo(sdk_parent_space.sx)
+    aux_jnt_parent_parent.sy.connectTo(sdk_parent_space.sy)
+    aux_jnt_parent_parent.sz.connectTo(sdk_parent_space.sz)
 
     sdk_ctrl = control.Control.createNode(
         name=aux_jnt.name() + "_sdk_ctrl",
         world_matrix=aux_jnt.wm.get(),
         parent=sdk_space
     )
-    
+
+    if naming.is_right(sdk_ctrl.name()):
+        if cmds.objExists(naming.swap_side(sdk_ctrl.name())):
+            opp_sdk_ctrl = control.Control(naming.swap_side(sdk_ctrl.name()))
+            mirrored_mat = opp_sdk_ctrl.worldMatrix.get().mirror()
+            sdk_ctrl.setQ(mirrored_mat.asQ(), ws=True)
+            sdk_ctrl.offset.r.set(sdk_ctrl.offset.jointOrient.get())
+            sdk_ctrl.offset.jointOrient.set((0, 0, 0))
+            # sdk_ctrl.offset.rotateに値を入れてsdk_ctrlの初期値を決めるため、
+            # sdk_ctrl.offsetにはjointOrientではなく、rotateに値を入れる。
+
     control_shape.apply_to_control(
         sdk_ctrl,
         "cube",
@@ -76,17 +105,14 @@ def apply_sdk_control(
     mm = cm.O(cmds.createNode("multMatrix"))
     sdk_ctrl.m.connectTo(mm.i[0])
     sdk_ctrl.dst.m.connectTo(mm.i[1])
-    #aux_jnt_offset.im.connectTo(mm.i[2])
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.o.connectTo(dm.inputMatrix)
     dm.otx.connectTo(aux_jnt.tx)
     dm.oty.connectTo(aux_jnt.ty)
     dm.otz.connectTo(aux_jnt.tz)
-
     dm.orx.connectTo(aux_jnt.rx)
     dm.ory.connectTo(aux_jnt.ry)
     dm.orz.connectTo(aux_jnt.rz)
-
     dm.osx.connectTo(aux_jnt.sx)
     dm.osy.connectTo(aux_jnt.sy)
     dm.osz.connectTo(aux_jnt.sz)
@@ -94,27 +120,13 @@ def apply_sdk_control(
     sdk_ctrl.offset.tx.connectTo(aux_jnt_offset.tx)
     sdk_ctrl.offset.ty.connectTo(aux_jnt_offset.ty)
     sdk_ctrl.offset.tz.connectTo(aux_jnt_offset.tz)
-
     sdk_ctrl.offset.rx.connectTo(aux_jnt_offset.rx)
     sdk_ctrl.offset.ry.connectTo(aux_jnt_offset.ry)
     sdk_ctrl.offset.rz.connectTo(aux_jnt_offset.rz)
-
     sdk_ctrl.offset.sx.connectTo(aux_jnt_offset.sx)
     sdk_ctrl.offset.sy.connectTo(aux_jnt_offset.sy)
     sdk_ctrl.offset.sz.connectTo(aux_jnt_offset.sz)
 
-
-    driver_node.tx.connectTo(sdk_space.tx)
-    driver_node.ty.connectTo(sdk_space.ty)
-    driver_node.tz.connectTo(sdk_space.tz)
-
-    driver_node.rx.connectTo(sdk_space.rx)
-    driver_node.ry.connectTo(sdk_space.ry)
-    driver_node.rz.connectTo(sdk_space.rz)
-
-    driver_node.sx.connectTo(sdk_space.sx)
-    driver_node.sy.connectTo(sdk_space.sy)
-    driver_node.sz.connectTo(sdk_space.sz)
     return sdk_ctrl
 
 
