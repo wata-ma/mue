@@ -3,14 +3,39 @@ import maya.cmds as cmds
 
 from mue_maya_scripts.dependencies import cymel as cm
 
-from .. import naming
 from . import main as sdk
 from . import settings as sdk_settings
+from .. import naming
+from ... import control
 
 
-# TODO: 
-#    _get_key_t_sign(), _get_value_signs()
-#    primary axis の時の処理
+def mirror_sdk_control_offset(source_ctrl):
+    """SDK ControlのOffsetの位置・回転を反対側にミラーする。"""
+    source_name = str(source_ctrl)
+    target_name = naming.swap_side(source_name)
+
+    if target_name == source_name:
+        raise ValueError(
+            f"No side token: {source_name}."
+        )
+
+    if not cmds.objExists(target_name):
+        raise ValueError(
+            f"Target SDK Control does not exist: {target_name}"
+        )
+
+    source_ctrl = control.Control(source_name)
+    target_ctrl = control.Control(target_name)
+
+    source_offset = source_ctrl.offset
+    target_offset = target_ctrl.offset
+
+    mirrored_mat = source_offset.worldMatrix.get().mirror()
+
+    target_offset.setT(mirrored_mat.asT(), ws=True)
+    target_offset.setQ(mirrored_mat.asQ(), ws=True)
+    target_offset.r.set(target_offset.jointOrient.get())
+    target_offset.jointOrient.set((0, 0, 0))
 
 
 def _get_driver_axis(signature):
