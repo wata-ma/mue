@@ -198,78 +198,58 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
 # Set driven key builder
 # -----------------------------------------------------------------------------
 class _SdkBuilderWidget(qt.QtWidgets.QWidget):
+
     def __init__(self, parent=None, *args, **kwargs):
-        super(_SdkBuilderWidget, self).__init__(parent, *args, **kwargs)
+        super(_SdkBuilderWidget, self).__init__(
+            parent, *args, **kwargs
+        )
 
         # --------------------------------------------------
-        # 切り替えるWidget
+        # Stacked Widget
         # --------------------------------------------------
 
-        self.widget_pos = _PositionWidget()
         self.widget_one_axis = _OneAxisWidget()
         self.widget_three_axis = _ThreeAxisWidget()
+        self.widget_pos = _PositionWidget()
 
         self.stacked_widget = qt.QtWidgets.QStackedWidget()
         self.stacked_widget.addWidget(self.widget_one_axis)
         self.stacked_widget.addWidget(self.widget_three_axis)
         self.stacked_widget.addWidget(self.widget_pos)
+
         # --------------------------------------------------
-        # 切り替えボタン
+        # Driver Type
         # --------------------------------------------------
 
-        self.one_axis_button = qt.QtWidgets.QPushButton("One Axis")
-        self.three_axis_button = qt.QtWidgets.QPushButton("Three Axis")
-        self.pos_button = qt.QtWidgets.QPushButton("Position")
+        self.driver_type_combo = qt.QtWidgets.QComboBox()
+        self.driver_type_combo.addItems([
+            "Rotation (One Axis)",
+            "Rotation (Three Axes)",
+            "Position",
+        ])
 
-        self.one_axis_button.setCheckable(True)
-        self.three_axis_button.setCheckable(True)
-        self.pos_button.setCheckable(True)
-
-        self.button_group = qt.QtWidgets.QButtonGroup(self)
-        self.button_group.setExclusive(True)
-        self.button_group.addButton(self.one_axis_button)
-        self.button_group.addButton(self.three_axis_button)
-        self.button_group.addButton(self.pos_button)
-
-        self.one_axis_button.clicked.connect(
-            lambda: self.stacked_widget.setCurrentWidget(
-                self.widget_one_axis
-            )
+        self.driver_type_combo.currentIndexChanged.connect(
+            self.stacked_widget.setCurrentIndex
         )
-
-        self.three_axis_button.clicked.connect(
-            lambda: self.stacked_widget.setCurrentWidget(
-                self.widget_three_axis
-            )
-        )
-        self.pos_button.clicked.connect(
-            lambda: self.stacked_widget.setCurrentWidget(
-                self.widget_pos
-            )
-        )
-
-        # --------------------------------------------------
-        # ボタン
-        # --------------------------------------------------
-
-        button_layout = qt.QtWidgets.QVBoxLayout()
-        button_layout.addWidget(self.one_axis_button)
-        button_layout.addWidget(self.three_axis_button)
-        button_layout.addWidget(self.pos_button)
-        button_layout.addStretch()
 
         # --------------------------------------------------
         # Main Layout
         # --------------------------------------------------
 
-        main_layout = qt.QtWidgets.QHBoxLayout(self)
+        main_layout = qt.QtWidgets.QVBoxLayout(self)
 
-        main_layout.addLayout(button_layout)
-        main_layout.addWidget(self.stacked_widget, 1)
+        form_layout = qt.QtWidgets.QFormLayout()
+        form_layout.addRow(
+            "Driver Type",
+            self.driver_type_combo
+        )
+
+        main_layout.addLayout(form_layout)
+        main_layout.addWidget(self.stacked_widget)
 
         # 初期状態
-        self.one_axis_button.setChecked(True)
-        self.stacked_widget.setCurrentWidget(self.widget_one_axis)
+        self.driver_type_combo.setCurrentIndex(0)
+        self.stacked_widget.setCurrentIndex(0)
 
 
 class _PositionWidget(qt.QtWidgets.QWidget):
