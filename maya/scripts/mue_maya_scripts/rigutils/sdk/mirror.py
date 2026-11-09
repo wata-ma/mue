@@ -34,8 +34,6 @@ def mirror_sdk_control_offset(source_ctrl):
 
     target_offset.setT(mirrored_mat.asT(), ws=True)
     target_offset.setQ(mirrored_mat.asQ(), ws=True)
-    target_offset.r.set(target_offset.jointOrient.get())
-    target_offset.jointOrient.set((0, 0, 0))
 
 
 def _get_driver_axis(signature):
