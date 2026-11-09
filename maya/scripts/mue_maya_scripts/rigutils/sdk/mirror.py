@@ -13,6 +13,57 @@ from . import settings as sdk_settings
 #    primary axis の時の処理
 
 
+def _get_driver_axis(signature):
+    """SDKのDriver Axisを取得する。"""
+    driver_type, _, source_plug, bend_output, _ = signature
+
+    if driver_type == sdk_settings.DriverType.POSITION.value:
+        attr = source_plug.rsplit(".", 1)[1].lower()
+
+        axis_map = {
+            "tx": "x",
+            "ty": "y",
+            "tz": "z",
+            "translatex": "x",
+            "translatey": "y",
+            "translatez": "z",
+        }
+
+        if attr not in axis_map:
+            raise ValueError(
+                f"Invalid position driver axis: {source_plug}"
+            )
+
+        return axis_map[attr]
+
+    if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT.value:
+        axis_map = {
+            "outBendH": "y",
+            "outBendV": "z",
+        }
+
+    elif driver_type == sdk_settings.DriverType.THREE_AXIS_ROT.value:
+        axis_map = {
+            "outBendH": "h",
+            "outBendV": "v",
+        }
+
+    elif driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE.value:
+        return None
+
+    else:
+        raise ValueError(
+            f"Unsupported driver type: {driver_type}"
+        )
+
+    if bend_output not in axis_map:
+        raise ValueError(
+            f"Invalid bend driver axis: {bend_output}"
+        )
+
+    return axis_map[bend_output]
+
+
 def _get_sdk(driven, channel):
     return sdk.get_sdk_nodes(
         cm.O(driven),
@@ -201,10 +252,13 @@ def _match_sdk_nodes(source_driven, target_driven):
 
             matched.add(target_signature)
 
+            driver_axis = _get_driver_axis(source_signature)
+
             pairs.append((
                 source_sdk,
                 target_map[target_signature],
                 channel,
+                driver_axis,
             ))
 
         if len(matched) != len(target_map):
@@ -215,17 +269,40 @@ def _match_sdk_nodes(source_driven, target_driven):
     return pairs
 
 
-def _get_key_t_sign(driver_type, behavior):
-    """Driver Typeとミラー方式からKey Tの符号を取得する。"""
+def _get_key_t_sign(driver_type, behavior, driver_axis):
+    """Driver Type、Driver Axis、ミラー方式からKey Tの符号を取得する。"""
     if behavior:
         if driver_type in (
             sdk_settings.DriverType.ONE_AXIS_ROT.value,
             sdk_settings.DriverType.THREE_AXIS_ROT.value,
+            sdk_settings.DriverType.ADD_ATTR_DOUBLE.value,
         ):
-            sing = 1
+            return 1
+
         if driver_type == sdk_settings.DriverType.POSITION.value:
-            sing = -1
-    return sing
+            return -1
+
+    else:
+        if driver_type in (
+            sdk_settings.DriverType.ONE_AXIS_ROT.value,
+            sdk_settings.DriverType.THREE_AXIS_ROT.value,
+        ):
+            return -1
+
+        if driver_type == sdk_settings.DriverType.POSITION.value:
+            if driver_axis in ("x", "y"):
+                return 1
+            if driver_axis == "z":
+                return -1
+
+        if driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE.value:
+            return 1
+
+    raise ValueError(
+        f"Unsupported mirror settings: "
+        f"{driver_type}, {driver_axis}, behavior={behavior}"
+    )
+
 
 
 def _get_value_signs(channel, behavior):
@@ -239,16 +316,18 @@ def _get_value_signs(channel, behavior):
             return (1, 1, 1)
 
     if channel == "t":
-        return (1, 1, -1)
+        return (-1, 1, 1)
+    if channel == "r":
+        return (1, -1, -1)
+    if channel == "s":
+        return (1, 1, 1)
 
-    return (-1, -1, 1)
 
-
-def _get_mirrored_keys(source_sdk, channel, behavior):
+def _get_mirrored_keys(source_sdk, channel, behavior, driver_axis):
     """SDKキーを取得し、ミラー後の値を計算する。"""
     driver_type = cmds.getAttr(f"{source_sdk}.driverType")
 
-    key_sign = _get_key_t_sign(driver_type, behavior)
+    key_sign = _get_key_t_sign(driver_type, behavior, driver_axis)
     value_signs = _get_value_signs(channel, behavior)
 
     value_attr = (
@@ -332,11 +411,12 @@ def mirror_driven_sdk(source_driven, behavior=True):
     # すべてのキーを先に計算する。
     jobs = []
 
-    for source_sdk, target_sdk, channel in pairs:
+    for source_sdk, target_sdk, channel, driver_axis in pairs:
         keys = _get_mirrored_keys(
             source_sdk,
             channel,
             behavior,
+            driver_axis,
         )
         jobs.append((target_sdk, keys))
 

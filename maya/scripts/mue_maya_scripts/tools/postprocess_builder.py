@@ -316,9 +316,13 @@ class _PositionWidget(qt.QtWidgets.QWidget):
 
 
     def on_set_clicked(self):
-        driver, parent = cm.selection()
-        self.driver_node_line_edit.setText(driver.name())
-        self.parent_line_edit.setText(parent.name())
+        sl = cm.selection()
+        if len(sl) == 1:    
+            self.driver_node_line_edit.setText(sl[0].name())
+            self.parent_line_edit.setText(sl[0].name())
+            return
+        self.driver_node_line_edit.setText(sl[0].name())
+        self.parent_line_edit.setText(sl[1].name())
 
 
     def on_build_clicked(self):
