@@ -18,22 +18,22 @@ class _MainWindow(qt.QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(_MainWindow, self).__init__(parent, *args, **kwargs)
         self.setWindowTitle("MUE Postprocess Builder")
-        self.resize(800, 100)
+        self.resize(450, 400)
 
         main_tabs = qt.QtWidgets.QTabWidget()
         self.setCentralWidget(main_tabs)
 
         helper_node_builder_widget = _HelperNodeBuilderWidget()
-        main_tabs.addTab(helper_node_builder_widget, "Helper Node Builder")
+        main_tabs.addTab(helper_node_builder_widget, "Helper Node")
 
         sdk_builder_widget = _SdkBuilderWidget()
-        main_tabs.addTab(sdk_builder_widget, "SDK Builder")
+        main_tabs.addTab(sdk_builder_widget, "Set Driven Key")
 
         bend_joint_builder_widget = _BendJointBuilderWidget()
-        main_tabs.addTab(bend_joint_builder_widget, "Bend Joint Builder")
+        main_tabs.addTab(bend_joint_builder_widget, "Bend Joint")
 
         twist_joint_builder_widget = _TwistJointBuilderWidget()
-        main_tabs.addTab(twist_joint_builder_widget, "Twist Joint Builder")
+        main_tabs.addTab(twist_joint_builder_widget, "Twist Joint")
 
 
 class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
