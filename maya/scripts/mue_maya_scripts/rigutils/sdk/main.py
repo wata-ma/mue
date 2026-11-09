@@ -42,6 +42,18 @@ def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_
     if cmds.nodeType(src_nodes[0]) == plugin_sdk:
         return src_nodes
 
+
+def get_driver_axis(sdk_node):
+    settings = sdk_settings.Settings()
+    driver_type = sdk_node.plug(settings.driverType).get()
+
+    if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT.value:
+        return sdk_node.inputT.source().attrName().replace(".r", "")
+    if driver_type == sdk_settings.DriverType.POSITION.value:
+        return sdk_node.inputT.source().attrName().replace(".ot", "").lower()
+    return sdk_node.plug("inputT").source().longName().replace("outBend", "").lower()
+
+
 #-----------------------------------------------------------------------------
 # One Axis Rot Driver
 #-----------------------------------------------------------------------------
@@ -203,6 +215,17 @@ def initialize_sdk(
         )
 
     sdk_nodes = []
+    if driver_type == sdk_settings.DriverType.POSITION:
+        mm = cm.O(cmds.createNode("multMatrix"))
+        dm = cm.O(cmds.createNode("decomposeMatrix", name=driver_attr.name().replace(".", "_")))
+        driver_node = driver_attr.node()
+        driver_node.matrix.connectTo(mm.matrixIn[0])
+        mm.matrixIn[1].set(driver_node.inverseMatrix.get())
+        mm.matrixSum.connectTo(dm.inputMatrix)
+        driver_attr_name = "outputTranslate" + driver_attr.attrName().replace(".t", "").capitalize()
+        driver_attr = dm.plug(driver_attr_name)
+    else:
+        driver_attr = driver_attr
 
     if t:
         sdk_nodes.append(
@@ -273,14 +296,6 @@ def _initialize_sdk_vector_driven(
     elif translate_driven:
         sdk_suffix = "_sdk_pos_"
         driven_attr = "t"
-        mm = cm.O(cmds.createNode("multMatrix"))
-        dm = cm.O(cmds.createNode("decomposeMatrix", name=driver_attr.name().replace(".", "_")))
-        driver_node = driver_attr.node()
-        driver_node.matrix.connectTo(mm.matrixIn[0])
-        mm.matrixIn[1].set(driver_node.inverseMatrix.get())
-        mm.matrixSum.connectTo(dm.inputMatrix)
-        driver_attr_name = "outputTranslate" + driver_attr.attrName().replace(".t", "").capitalize()
-        driver_attr = dm.plug(driver_attr_name)
     sdk_name = driven_node.name() + sdk_suffix + driver_type.value + "_" + driver_attr.name().replace(".", "_")
     sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=sdk_name))
     if scale_driven:
