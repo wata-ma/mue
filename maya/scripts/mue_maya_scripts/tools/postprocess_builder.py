@@ -2,6 +2,7 @@ import maya.cmds as cmds
 
 from ..dependencies import cymel as cm
 
+from ..rigutils import naming
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
 from ..postprocess import bend_joint, twist_joints, helper_node
@@ -95,6 +96,10 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
         )
         self.update_widgets()
 
+        self.build_both_sides = qt.QtWidgets.QCheckBox()
+        self.build_both_sides.setChecked(True)
+        form_layout.addRow("Build Both Sides", self.build_both_sides)
+
         gui_widget.build_module_base_layout(
             self,
             form_layout,
@@ -134,7 +139,8 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
         self.parent_line_edit.setText(parent)
 
     def on_build_clicked(self):
-        driver_node = cm.O(self.driver_node_line_edit.text())
+        driver_node_name = self.driver_node_line_edit.text()
+        driver_node = cm.O(driver_node_name)
 
         one_axis = self.driver_type_combo.currentIndex() == 0
 
@@ -150,19 +156,36 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
                     f'Helper node "{helper_name}" already exists.'
                 )
 
-            return helper_node.build_half_rot_joint(
+            helper_node.build_half_rot_joint(
                 driver_node,
                 ry=ry,
                 rz=rz
             )
 
-        parent = cm.O(self.parent_line_edit.text())
-
-        return helper_node.build_half_bend_joint_if_not_exists(
+            if self.build_both_sides.isChecked():
+                opp_driver_node_name = naming.swap_side(driver_node_name)
+                helper_node.build_half_rot_joint(
+                    cm.O(opp_driver_node_name),
+                    ry=ry,
+                    rz=rz
+                )
+            return
+        parent_name = self.parent_line_edit.text()
+        parent = cm.O(parent_name)
+        helper_node.build_half_bend_joint_if_not_exists(
             driver_node,
             parent,
             self.twist_box.isChecked()
         )
+        if self.build_both_sides.isChecked():
+            opp_driver_node_name = naming.swap_side(driver_node_name)
+            opp_parent_name = naming.swap_side(parent_name)
+            helper_node.build_half_bend_joint_if_not_exists(
+                cm.O(opp_driver_node_name),
+                cm.O(opp_parent_name),
+                self.twist_box.isChecked()
+            )
+        return
 
     def on_swap_side_clicked(self):
         gui_widget.swap_side_lineedits((
