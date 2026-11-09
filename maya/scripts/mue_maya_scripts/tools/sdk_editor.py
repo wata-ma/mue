@@ -497,7 +497,8 @@ class _SdkKeysWidget(qt.QtWidgets.QWidget):
 
             key_t_text = "0" if abs(key_t) < 1e-8 else f"{key_t:g}"
             key_vec_text = ", ".join(
-                f"{value:g}" for value in key_vec
+                "0" if abs(value) < 1e-8 else f"{value:g}"
+                for value in key_vec
             )
 
             self.table.setItem(
