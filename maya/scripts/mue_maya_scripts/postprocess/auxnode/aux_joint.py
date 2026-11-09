@@ -43,10 +43,17 @@ def apply_sdk_control(
     parent
 ):
     sdk_grp = _get_or_create_sdk_grp()
-    aux_jnt_parent_parent = cm.O(cmds.listRelatives(parent, parent=True)[0])
+    aux_jnt_parent_parent = cmds.listRelatives(parent, parent=True) or []
 
-    sdk_parent_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_parent_space"))
-    cmds.matchTransform(sdk_parent_space, aux_jnt_parent_parent)
+    sdk_parent_space = cm.O(cmds.createNode(
+        "joint",
+        name=aux_jnt.name() + "_sdk_parent_space"
+    ))
+
+    if aux_jnt_parent_parent:
+        aux_jnt_parent_parent = cm.O(aux_jnt_parent_parent[0])
+        cmds.matchTransform(sdk_parent_space, aux_jnt_parent_parent)
+
     cmds.parent(sdk_parent_space, sdk_grp)
     cmds.makeIdentity(sdk_parent_space, apply=True)
 
@@ -65,15 +72,16 @@ def apply_sdk_control(
     parent.sy.connectTo(sdk_space.sy)
     parent.sz.connectTo(sdk_space.sz)
 
-    aux_jnt_parent_parent.tx.connectTo(sdk_parent_space.tx)
-    aux_jnt_parent_parent.ty.connectTo(sdk_parent_space.ty)
-    aux_jnt_parent_parent.tz.connectTo(sdk_parent_space.tz)
-    aux_jnt_parent_parent.rx.connectTo(sdk_parent_space.rx)
-    aux_jnt_parent_parent.ry.connectTo(sdk_parent_space.ry)
-    aux_jnt_parent_parent.rz.connectTo(sdk_parent_space.rz)
-    aux_jnt_parent_parent.sx.connectTo(sdk_parent_space.sx)
-    aux_jnt_parent_parent.sy.connectTo(sdk_parent_space.sy)
-    aux_jnt_parent_parent.sz.connectTo(sdk_parent_space.sz)
+    if aux_jnt_parent_parent:
+        aux_jnt_parent_parent.tx.connectTo(sdk_parent_space.tx)
+        aux_jnt_parent_parent.ty.connectTo(sdk_parent_space.ty)
+        aux_jnt_parent_parent.tz.connectTo(sdk_parent_space.tz)
+        aux_jnt_parent_parent.rx.connectTo(sdk_parent_space.rx)
+        aux_jnt_parent_parent.ry.connectTo(sdk_parent_space.ry)
+        aux_jnt_parent_parent.rz.connectTo(sdk_parent_space.rz)
+        aux_jnt_parent_parent.sx.connectTo(sdk_parent_space.sx)
+        aux_jnt_parent_parent.sy.connectTo(sdk_parent_space.sy)
+        aux_jnt_parent_parent.sz.connectTo(sdk_parent_space.sz)
 
     sdk_ctrl = control.Control.createNode(
         name=aux_jnt.name() + "_sdk_ctrl",
