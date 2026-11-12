@@ -2,7 +2,7 @@ import re
 
 
 def swap_side(node_name: str):
-    side_token = _find_side_token(node_name)
+    side_token = find_side_token(node_name)
 
     if side_token is None:
         return node_name
@@ -35,7 +35,7 @@ def swap_side(node_name: str):
 
 
 def is_left(node_name: str):
-    side_token = _find_side_token(node_name)
+    side_token = find_side_token(node_name)
 
     if side_token is None:
         return False
@@ -46,7 +46,7 @@ def is_left(node_name: str):
 
 
 def is_right(node_name: str):
-    side_token = _find_side_token(node_name)
+    side_token = find_side_token(node_name)
 
     if side_token is None:
         return False
@@ -56,7 +56,7 @@ def is_right(node_name: str):
     return token in {"r", "R", "right", "Right"}
 
 
-def _find_side_token(node_name: str):
+def find_side_token(node_name: str):
     _SIDE_WORD_PATTERN = re.compile(r"left|right|Left|Right")
     matches = []
 
