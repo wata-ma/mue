@@ -332,9 +332,9 @@ def _get_value_signs(channel, behavior):
     """Driven Attributeとミラー方式から符号を取得する。"""
     if behavior:
         if channel == "t":
-            return (-1, -1, -1)
+            return (-1, 1, 1)
         if channel == "r":
-            return (1, 1, 1)
+            return (1, -1, 1)
         if channel == "s":
             return (1, 1, 1)
 
