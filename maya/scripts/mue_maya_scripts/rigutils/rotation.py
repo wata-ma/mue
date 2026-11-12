@@ -27,6 +27,15 @@ def is_equal_list(list1, list2):
         )
 
 
+def mapping_axis_to_axis_orient(axis: XYZ):
+    if axis == XYZ.X:
+        return [0, 0, 0]
+    elif axis == XYZ.Y:
+        return [0, 0, 90]
+    elif axis == XYZ.Z:
+        return [0, -90, 0]
+
+
 def decompose(src_node, axis_orient=None):
     """_summary_
 
@@ -69,8 +78,15 @@ class DecomposedRotation:
         return cr.outRotate
 
 
-    def to_twists(self, dst_twists: list, start, end, reverse_order=False):
+    def to_twists(
+        self,
+        dst_twists: list,
+        start,
+        end,
+        axis_orient,
+        reverse_order=False):
         cr = cm.O(cmds.createNode("composeRotate"))
+        cmds.setAttr(cr.name() + ".axisOrient", *axis_orient)
         self.decompose_rotation.outRoll.connectTo(cr.roll)
         setup_twist_distribution(cr.outRotate, dst_twists, start, end, reverse_order)
 
