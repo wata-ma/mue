@@ -19,14 +19,38 @@ def _get_world_axes(node):
     return [x, y, z]
 
 
-def decompose(src, axis_orient=None):
-    dr_name = src.name()+"_decomposeRotate"
-    if cmds.objExists(dr_name) and axis_orient is None:
-        return DecomposedRotation(cm.O(dr_name))
+def is_equal_list(list1, list2):
+    return (
+        len(list1) == len(list2)
+        ) and all(
+        math.isclose(a, b, rel_tol=1e-3) for a, b in zip(list1, list2)
+        )
+
+
+def decompose(src_node, axis_orient=None):
+    """_summary_
+
+    Args:
+        src_node (_cm.Transform_): _description_
+        axis_orient (_type_, optional): _degrees_.
+
+    Returns:
+        _type_: _description_
+    """
+    dr_name = src_node.name()+"_decomposeRotate"
+    if cmds.objExists(dr_name):
+        dr = cm.O(dr_name)
+        src_plug = dr.rotate.source()    # driver.r etc...
+        is_same_src = src_plug == src_node.r
+        if is_same_src and axis_orient is None and is_equal_list(dr.axisOrient.get(), [0, 0, 0]):
+            return DecomposedRotation(cm.O(dr_name))
+        is_same_axis_orient = is_equal_list(cm.E(dr.axisOrient.get()).asD(), axis_orient)
+        if is_same_src and is_same_axis_orient:
+            return DecomposedRotation(cm.O(dr_name))
     dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
-    src.r.connectTo(dr.rotate)
+    src_node.r.connectTo(dr.rotate)
     if axis_orient:
-        dr.axisOrient.set(axis_orient)
+        cmds.setAttr(dr.name() + ".axisOrient", *axis_orient)
     return DecomposedRotation(dr)
 
 
