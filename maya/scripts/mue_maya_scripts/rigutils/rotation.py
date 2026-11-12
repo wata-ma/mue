@@ -35,9 +35,26 @@ def mapping_axis_to_axis_orient(axis: XYZ):
     elif axis == XYZ.Z:
         return [0, -90, 0]
 
+    raise ValueError(f"Unsupported twist axis: {axis}")
+
+
+def mapping_reverse_axis_to_axis_orient(axis: XYZ):
+    if axis == XYZ.X:
+        return (0, 180, 0)
+    elif axis == XYZ.Y:
+        return (0, 0, -90)
+    elif axis == XYZ.Z:
+        return (0, 90, 0)
+
+    raise ValueError(f"Unsupported twist axis: {axis}")
+
 
 def decompose(src_node, axis_orient=None):
-    """_summary_
+    """_src_node.r->decomposeRotate.r_
+
+    後々axis_orientをセットするから引数として与える必要は無いと思うが、
+
+    使いまわしの判定で重要になるかもしれないので今は残しておく。
 
     Args:
         src_node (_cm.Transform_): _description_
@@ -52,10 +69,10 @@ def decompose(src_node, axis_orient=None):
         src_plug = dr.rotate.source()    # driver.r etc...
         is_same_src = src_plug == src_node.r
         if is_same_src and axis_orient is None and is_equal_list(dr.axisOrient.get(), [0, 0, 0]):
-            return DecomposedRotation(cm.O(dr_name))
+            return DecomposedRotation(dr)
         is_same_axis_orient = is_equal_list(cm.E(dr.axisOrient.get()).asD(), axis_orient)
         if is_same_src and is_same_axis_orient:
-            return DecomposedRotation(cm.O(dr_name))
+            return DecomposedRotation(dr)
     dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
     src_node.r.connectTo(dr.rotate)
     if axis_orient:
@@ -65,8 +82,44 @@ def decompose(src_node, axis_orient=None):
 
 class DecomposedRotation:
     def __init__(self, decompose_rotation):
+        """_summary_
+
+        Args:
+            decompose_rotation (_cm.O_): _decomposeRotate node_
+        """
         self.decompose_rotation = decompose_rotation
 
+
+    @property
+    def axisOrient(self):
+        return self.decompose_rotation.plug("axisOrient")
+
+
+    def compose(
+        self,
+        bend_v=True,
+        bend_h=True,
+        twist=True
+    ):
+        """_summary_
+
+        Args:
+            bend_v (bool, optional): _description_. Defaults to True.
+            bend_h (bool, optional): _description_. Defaults to True.
+            twist (bool, optional): _description_. Defaults to True.
+
+        Returns:
+            composeRotate: (_cm.O_)
+        """
+
+        cr = cm.O(cmds.createNode("composeRotate"))
+        if bend_h:
+            self.decompose_rotation.outBendV.connectTo(cr.bendV)
+        if bend_v:
+            self.decompose_rotation.outBendH.connectTo(cr.bendH)
+        if twist:
+            self.decompose_rotation.outRoll.connectTo(cr.roll)
+        return cr
 
     def to_bend(self, dst_bend):
         cr = cm.O(cmds.createNode("composeRotate"))
@@ -84,7 +137,8 @@ class DecomposedRotation:
         start,
         end,
         axis_orient,
-        reverse_order=False):
+        reverse_order=False
+    ):
         cr = cm.O(cmds.createNode("composeRotate"))
         cmds.setAttr(cr.name() + ".axisOrient", *axis_orient)
         self.decompose_rotation.outRoll.connectTo(cr.roll)

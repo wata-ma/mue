@@ -2,6 +2,7 @@ import maya.cmds as cmds
 
 from ..dependencies import cymel as cm
 
+from ..constants import XYZ
 from ..rigutils import naming
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
@@ -594,6 +595,19 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
         self.num_twist_jnt_spinbox.setValue(1)
         form_layout.addRow("Num Twist Joints", self.num_twist_jnt_spinbox)
 
+        self.driver_twist_axis = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.X,
+        )
+        form_layout.addRow("Driver Twist Axis", self.driver_twist_axis)
+
+
+        self.twist_jnt_twist_axis = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.X,
+        )
+        form_layout.addRow("Twist Jnt Twist Axis", self.twist_jnt_twist_axis)
+
         self.reverse_order_box = qt.QtWidgets.QCheckBox()
         form_layout.addRow("Reverse Order",self.reverse_order_box)    
 
@@ -635,4 +649,14 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
                 num_twist_jnt,
                 parent
             )
-        twist_joints.build(src_target, twist_joints_, start=src_target, end=end_src_target, reverse_order=reverse_order)
+        driver_twist_axis = self.driver_twist_axis.value()
+        twist_jnt_twist_axis = self.twist_jnt_twist_axis.value()
+        twist_joints.build(
+            src_target,
+            twist_joints_,
+            start=src_target,
+            end=end_src_target,
+            driver_twist_axis=driver_twist_axis,
+            twist_jnt_twist_axis=twist_jnt_twist_axis,
+            reverse_order=reverse_order
+        )
