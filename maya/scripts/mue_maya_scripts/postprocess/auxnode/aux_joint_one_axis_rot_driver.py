@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
 
 from . import aux_joint
 from . import sdk_node, aux_joint
@@ -9,8 +9,8 @@ from ...rigutils.sdk import settings as sdk_settings
 
 def build(
     driver_node,
-    driver_ry,
-    driver_rz,
+    driver_axis,
+    twist_axis,
     aux_name,
     parent,
     driven_s,
@@ -25,17 +25,12 @@ def build(
         aux = aux_joint.create(aux_name, driver_node, parent)
         sdk_ctrl = aux_joint.apply_sdk_control(aux, cm.O(aux_name+"_offset"), parent)
 
-    axis = (
-        "y" if driver_ry
-        else "z" if driver_rz
-        else None
-    )
-
     return sdk_node.add(
         driver_node=driver_node,
         driven_node=sdk_ctrl.dst,
         driver_type=sdk_settings.DriverType.ONE_AXIS_ROT,
-        axis=axis,
+        driver_rot_axis=driver_axis,
+        driver_twist_axis=twist_axis,
         s=driven_s,
         r=driven_r,
         t=driven_t

@@ -232,13 +232,13 @@ def main(
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
 
     sdk_node_ball = sdk.initialize_sdk(
-        ctrl_sdk_driver.ballRoll, ctrl_ik_ball_sdk, driver_type, r=True
+        ctrl_sdk_driver.ballRoll, ctrl_ik_ball_sdk, driver_type, driven_attr_is_rotate=True
     )
     sdk_node_toe = sdk.initialize_sdk(
-        ctrl_sdk_driver.toeRoll, ctrl_ik_toe_sdk, driver_type, r=True
+        ctrl_sdk_driver.toeRoll, ctrl_ik_toe_sdk, driver_type, driven_attr_is_rotate=True
     )
     sdk_node_heel = sdk.initialize_sdk(
-        ctrl_sdk_driver.heelRoll, ctrl_ik_heel_sdk, driver_type, r=True
+        ctrl_sdk_driver.heelRoll, ctrl_ik_heel_sdk, driver_type, driven_attr_is_rotate=True
     )
 
     key_value_positive = (0, 60, 0)

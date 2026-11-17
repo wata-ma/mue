@@ -260,28 +260,14 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
         # --------------------------------------------------
         # Driver Axis
         # --------------------------------------------------
+        self.driver_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Driver Axis", self.driver_axis)
 
-        self.axis_group = qt.QtWidgets.QButtonGroup(self)
-
-        self.btn_x_axis = qt.QtWidgets.QRadioButton("X")
-        self.btn_y_axis = qt.QtWidgets.QRadioButton("Y")
-        self.btn_z_axis = qt.QtWidgets.QRadioButton("Z")
-
-        self.axis_group.addButton(self.btn_x_axis)
-        self.axis_group.addButton(self.btn_y_axis)
-        self.axis_group.addButton(self.btn_z_axis)
-
-        self.btn_y_axis.setChecked(True)
-
-        axis_layout = qt.QtWidgets.QHBoxLayout()
-        axis_layout.addWidget(self.btn_x_axis)
-        axis_layout.addWidget(self.btn_y_axis)
-        axis_layout.addWidget(self.btn_z_axis)
-
-        self.axis_label = qt.QtWidgets.QLabel(
-            "Driver Rotation Axis"
-        )
-        form_layout.addRow(self.axis_label, axis_layout)
+        # --------------------------------------------------
+        # Twist Axis
+        # --------------------------------------------------
+        self.twist_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Twist Axis", self.twist_axis)
 
         # --------------------------------------------------
         # Driven Attribute
@@ -328,58 +314,6 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             "Set Driver And Parent"
         )
 
-        # --------------------------------------------------
-        # Driver Type Switching
-        # --------------------------------------------------
-
-        self._rotation_axis = "y"
-        self._position_axis = "x"
-        self._current_mode = 0
-
-        self.driver_type_combo.currentIndexChanged.connect(
-            self.on_driver_type_changed
-        )
-        self.on_driver_type_changed(0)
-
-    def _get_driver_axis(self):
-        if self.btn_x_axis.isChecked():
-            return "x"
-        if self.btn_y_axis.isChecked():
-            return "y"
-        return "z"
-
-    def on_driver_type_changed(self, index):
-        axis = self._get_driver_axis()
-
-        if self._current_mode == 2:
-            self._position_axis = axis
-        else:
-            self._rotation_axis = axis
-
-        is_position = index == 2
-
-        self.axis_label.setText(
-            "Driver Position Axis"
-            if is_position
-            else "Driver Rotation Axis"
-        )
-
-        self.btn_x_axis.setVisible(is_position)
-
-        axis = (
-            self._position_axis
-            if is_position
-            else self._rotation_axis
-        )
-
-        buttons = {
-            "x": self.btn_x_axis,
-            "y": self.btn_y_axis,
-            "z": self.btn_z_axis,
-        }
-        buttons[axis].setChecked(True)
-
-        self._current_mode = index
 
     # --------------------------------------------------
     # Set
@@ -421,10 +355,11 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             "driver_name": self.driver_node_line_edit.text().strip(),
             "aux_name": self.aux_joint_name_line_edit.text().strip(),
             "parent_name": self.parent_line_edit.text().strip(),
-            "axis": self._get_driver_axis(),
+            "driver_axis": self.driver_axis.value(),
             "driven_t": self.btn_t.isChecked(),
             "driven_r": self.btn_r.isChecked(),
             "driven_s": self.btn_s.isChecked(),
+            "twist_axis": self.twist_axis.value()
         }
 
     def _get_mirrored_settings(self, settings):
@@ -478,13 +413,13 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
     # --------------------------------------------------
 
     def _build(self, settings):
-        axis = settings["axis"]
+
         driver_type = settings["driver_type"]
 
         kwargs = {
             "driver_node": cm.O(settings["driver_name"]),
-            "driver_ry": axis == "y",
-            "driver_rz": axis == "z",
+            "driver_axis": settings["driver_axis"],
+            "twist_axis":  settings["twist_axis"],
             "aux_name": settings["aux_name"],
             "parent": cm.O(settings["parent_name"]),
             "driven_s": settings["driven_s"],
@@ -503,7 +438,6 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             )
 
         if driver_type == 2:
-            kwargs["driver_rx"] = axis == "x"
 
             return aux_joint_pos_driver.build(
                 **kwargs

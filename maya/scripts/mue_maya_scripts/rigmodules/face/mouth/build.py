@@ -338,24 +338,24 @@ def main(
 
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_low:
-        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, t=True)
-        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, t=True)
-        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, t=True)
-        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, t=True)
-        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, t=True)
+        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, driven_attr_is_translate=True)
+        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, driven_attr_is_translate=True)
+        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, driven_attr_is_translate=True)
+        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, driven_attr_is_translate=True)
+        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, driven_attr_is_translate=True)
 
-        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, r=True)
-        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, r=True)
-        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, r=True)
-        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, r=True)
-        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, r=True)
+        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
+        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
+        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
+        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
+        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
 
         
-        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, s=True)
-        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, s=True)
-        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, s=True)
-        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, s=True)
-        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, s=True)
+        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, driven_attr_is_scale=True)
+        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, driven_attr_is_scale=True)
+        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, driven_attr_is_scale=True)
+        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, driven_attr_is_scale=True)
+        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, driven_attr_is_scale=True)
     
     
     all_ctrls = \

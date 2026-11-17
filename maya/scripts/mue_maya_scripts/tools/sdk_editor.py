@@ -3,6 +3,7 @@ import maya.cmds as cmds
 from ..dependencies import cymel as cm
 
 from .. import control
+from ..constants import XYZ
 from ..gui import maya_window, qt
 from ..gui import widget as gui_widget
 from ..rigutils import naming
@@ -657,6 +658,9 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
 
         self.update_driver_axis()
 
+        # Twist Axis
+        self.twist_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+
         # Driven Attribute
         self.btn_t = qt.QtWidgets.QCheckBox("Translate")
         self.btn_r = qt.QtWidgets.QCheckBox("Rotate")
@@ -741,6 +745,8 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
 
         # Driver Axis
         axis = self.driver_axis_combo.currentText().lower()
+        # Twist Axis
+        twist_axis = self.twist_axis.value()
 
         # Driven Attribute
         driven_t = self.btn_t.isChecked()
@@ -754,7 +760,8 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
             driver_node=driver_node,
             driven_node=sdk_ctrl.dst,
             driver_type=driver_type,
-            axis=axis,
+            driver_rot_axis=axis,
+            driver_twist_axis=twist_axis,
             t=driven_t,
             r=driven_r,
             s=driven_s
@@ -766,7 +773,8 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
                 driver_node=cm.O(opp_driver_name),
                 driven_node=cm.O(opp_dst_name),
                 driver_type=driver_type,
-                axis=axis,
+                driver_rot_axis=axis,
+                driver_twist_axis=twist_axis,
                 t=driven_t,
                 r=driven_r,
                 s=driven_s
