@@ -85,6 +85,9 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
 
         form_layout.addRow("Rotation Axis", axis_layout)
 
+        self.twist_axis_btns = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Twist Axis", self.twist_axis_btns)
+
         # Twist
         self.twist_box = qt.QtWidgets.QCheckBox()
         self.twist_box.setChecked(True)
@@ -115,7 +118,7 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
 
         self.btn_y_axis.setEnabled(one_axis)
         self.btn_z_axis.setEnabled(one_axis)
-
+        self.twist_axis_btns.setEnabled(not one_axis)
         self.parent_line_edit.setEnabled(not one_axis)
         self.twist_box.setEnabled(not one_axis)
 
@@ -176,7 +179,8 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
         helper_node.build_half_bend_joint_if_not_exists(
             driver_node,
             parent,
-            self.twist_box.isChecked()
+            self.twist_box.isChecked(),
+            self.twist_axis_btns.value()
         )
         if self.build_both_sides.isChecked():
             opp_driver_node_name = naming.swap_side(driver_node_name)
@@ -184,7 +188,8 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
             helper_node.build_half_bend_joint_if_not_exists(
                 cm.O(opp_driver_node_name),
                 cm.O(opp_parent_name),
-                self.twist_box.isChecked()
+                self.twist_box.isChecked(),
+                self.twist_axis_btns.value()
             )
         return
 
@@ -544,11 +549,15 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
 
         self.connect_to_t = qt.QtWidgets.QCheckBox()
         form_layout.addRow("Connect To Bend Joint Pos", self.connect_to_t)
-
+        self.connect_to_t.setChecked(True)
         self.connect_to_s = qt.QtWidgets.QCheckBox()
         form_layout.addRow("Connect To Bend Joint Scale", self.connect_to_s)
+        self.connect_to_s.setChecked(True)
+        self.twist_axis_btns = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Twist Axis", self.twist_axis_btns)
 
         gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
+
 
     def on_set_clicked(self):
         sl = cmds.ls(selection=True)
@@ -560,7 +569,8 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
         target_name, bend_target_name = sl
         self.target_line_edit.setText(target_name)
         self.bend_line_edit.setText(bend_target_name)
-                
+
+
     def on_build_clicked(self):
         text_target = self.target_line_edit.text()
         target = cm.nt.Joint(text_target)
@@ -568,7 +578,9 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
             target,
             self.bend_line_edit.text(),
             self.connect_to_t.isChecked(),
-            self.connect_to_s.isChecked())
+            self.connect_to_s.isChecked(),
+            self.twist_axis_btns.value()
+        )
 
 
 # -----------------------------------------------------------------------------

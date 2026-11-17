@@ -2,36 +2,50 @@ from dataclasses import dataclass, fields
 
 from maya import cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
+from ..constants import XYZ
 from ..rigutils import rotation
 
 
-def build(target, bend_joint_name, connect_to_t=True, connect_to_s=True):
-    dr = rotation.decompose(target)
-    if cmds.objExists(bend_joint_name):
-        target_bend = cm.O(bend_joint_name)
+def build(
+    src_jnt,
+    bend_jnt_name,
+    connect_to_t=True,
+    connect_to_s=True,
+    twist_axis=XYZ.X
+):
+    if cmds.objExists(bend_jnt_name):
+        bend_jnt = cm.O(bend_jnt_name)
     else:
-        target_bend = cm.O(cmds.createNode("joint", name=bend_joint_name))
-        cmds.matchTransform(target_bend, target, position=True, rotation=True)
-        cmds.makeIdentity(target_bend, apply=True)
-        cmds.parent(target_bend, cmds.listRelatives(target, parent=True)[0])
-    settings = Settings()
-    try:
-        settings.add_attr(target_bend)
-    except:
-        print("Settings attributes are already added to " + bend_joint_name + ".")
-    settings.set_attr(target_bend, target)
-    dr.to_bend(target_bend)
+        bend_jnt = cm.O(cmds.createNode("joint", name=bend_jnt_name))
+        cmds.matchTransform(bend_jnt, src_jnt, position=True, rotation=True)
+        cmds.makeIdentity(bend_jnt, apply=True)
+        cmds.parent(bend_jnt, cmds.listRelatives(src_jnt, parent=True)[0])
+    dr_name = src_jnt.name() + "_bend"
+    dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
+    src_jnt.r.connectTo(dr.rotate)
+
+    cr = cm.O(cmds.createNode("composeRotate"))
+    dr.outBendV.connectTo(cr.bendV)
+    dr.outBendH.connectTo(cr.bendH)
+    cr.orx.connectTo(bend_jnt.rx)
+    cr.ory.connectTo(bend_jnt.ry)
+    cr.orz.connectTo(bend_jnt.rz)
+
     if connect_to_t:
-        target.tx.connectTo(target_bend.tx)
-        target.ty.connectTo(target_bend.ty)
-        target.tz.connectTo(target_bend.tz)
+        src_jnt.tx.connectTo(bend_jnt.tx)
+        src_jnt.ty.connectTo(bend_jnt.ty)
+        src_jnt.tz.connectTo(bend_jnt.tz)
     if connect_to_s:
-        target.sx.connectTo(target_bend.sx)
-        target.sy.connectTo(target_bend.sy)
-        target.sz.connectTo(target_bend.sz)
-    return target_bend
+        src_jnt.sx.connectTo(bend_jnt.sx)
+        src_jnt.sy.connectTo(bend_jnt.sy)
+        src_jnt.sz.connectTo(bend_jnt.sz)
+
+    settings = Settings()
+    settings.add_attr(bend_jnt)
+    settings.set_attr(bend_jnt, src_jnt)
+    return bend_jnt
 
 
 @dataclass
