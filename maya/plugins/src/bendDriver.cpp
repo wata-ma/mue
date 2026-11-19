@@ -3,6 +3,7 @@
 #include <maya/MTypeId.h>
 #include <maya/MDataBlock.h>
 #include <maya/MDataHandle.h>
+#include <maya/MFnEnumAttribute.h>
 #include <maya/MFnUnitAttribute.h>
 #include <maya/MFnNumericAttribute.h>
 #include <maya/MAngle.h>
@@ -12,6 +13,7 @@
 
 #include "bendDriver.h"
 
+MObject BendDriver::bendMode;
 MObject BendDriver::rotate;
 MObject BendDriver::rotateX;
 MObject BendDriver::rotateY;
@@ -34,6 +36,13 @@ void* BendDriver::creator()
 
 MStatus BendDriver::initialize()
 {
+
+{    // bend mode
+    MFnEnumAttribute enumAttr;
+    bendMode = enumAttr.create("bendMode", "bm", 0);
+    enumAttr.addField("Full Rotation", 0);
+    enumAttr.addField("Swing Only", 1);
+}
 
 {	// create
     MFnUnitAttribute inAttr_rotate;
@@ -59,6 +68,8 @@ MStatus BendDriver::initialize()
 	outAttr.setStorable(false);}
 
 {	// add
+    addAttribute(bendMode);
+
     addAttribute(rotate);
 	addAttribute(rotateX);
 	addAttribute(rotateY);
@@ -73,6 +84,9 @@ MStatus BendDriver::initialize()
 	addAttribute(outBendV);}
 
 {	// affects
+    attributeAffects(bendMode, outBendH);
+    attributeAffects(bendMode, outBendV);
+
     attributeAffects(rotate, outBendH);
 	attributeAffects(rotate, outBendV);
 	attributeAffects(rotateX, outBendH);
@@ -123,21 +137,47 @@ MStatus BendDriver::compute(const MPlug& plug, MDataBlock& data)
     MQuaternion q_corrected =
         q_axisOrient * q_rotate * q_axisOrient.inverse();
 
-    double bendH;
-    double bendV;
-    // Full Rotation
+    short mode = data.inputValue(bendMode).asShort();
 
-    // Bend Only
-    MQuaternion q_twist(q_corrected.x, 0.0, 0.0, q_corrected.w);
-    MQuaternion inv_q_twist = q_twist.inverse();
-    MQuaternion q_bend = inv_q_twist * q_corrected;
-    MVector axis;
-    double angle;
+    MQuaternion q_bend = q_corrected;
+    q_bend.normalizeIt();
+
+    // Swing Only
+    if (mode == 1)
+    {
+        double len = std::hypot(q_bend.x, q_bend.w);
+
+        if (len > 1e-10)
+        {
+            MQuaternion q_twist(
+                q_bend.x / len,
+                0.0,
+                0.0,
+                q_bend.w / len
+            );
+
+            q_bend = q_twist.inverse() * q_bend;
+            q_bend.normalizeIt();
+        }
+    }
+
+    // Quaternion の符号を統一
+    if (q_bend.w < 0.0)
+    {
+        q_bend = -q_bend;
+    }
+
+    // Axis-Angle
+    MVector axis(0.0, 1.0, 0.0);
+    double angle = 0.0;
+
     q_bend.getAxisAngle(axis, angle);
-    constexpr double radToDeg = 180.0 / 3.14159265358979323846;
 
-    bendH = (angle * axis.y) * radToDeg;
-    bendV = (angle * axis.z) * radToDeg;
+    constexpr double radToDeg =
+        180.0 / 3.14159265358979323846;
+
+    double bendH = angle * axis.y * radToDeg;
+    double bendV = angle * axis.z * radToDeg;
 
     // Output
     if (plug == outBendV)

@@ -13,6 +13,8 @@ public:
 
 public:
 	static MTypeId id;
+
+	static MObject bendMode;
 	// input
 	static MObject rotate;
 	static MObject rotateX;
