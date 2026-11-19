@@ -1,3 +1,4 @@
+#include <cmath>
 #include <algorithm>
 #include <maya/MTypeId.h>
 #include <maya/MDataBlock.h>
@@ -94,64 +95,62 @@ MStatus BendDriver::initialize()
 
 MStatus BendDriver::compute(const MPlug& plug, MDataBlock& data)
 {
-	if (plug == outBendH && plug == outBendV)
-	{
-		return MStatus::kUnknownParameter;
-	}
-    
+    if (plug != outBendH && plug != outBendV)
+    {
+        return MStatus::kUnknownParameter;
+    }
+
     MStatus status;
-    // get
-    // rotate
-    MDataHandle hRx = data.inputValue(rotateX, &status);
-    double rx = hRx.asAngle().asRadians();
 
-    MDataHandle hRy = data.inputValue(rotateY, &status);
-    double ry = hRy.asAngle().asRadians();
+    // Rotate
+    double rx = data.inputValue(rotateX, &status).asAngle().asRadians();
+    double ry = data.inputValue(rotateY, &status).asAngle().asRadians();
+    double rz = data.inputValue(rotateZ, &status).asAngle().asRadians();
 
-    MDataHandle hRz = data.inputValue(rotateZ, &status);
-    double rz = hRz.asAngle().asRadians();
+    // Axis Orient
+    double aox = data.inputValue(axisOrientX, &status).asAngle().asRadians();
+    double aoy = data.inputValue(axisOrientY, &status).asAngle().asRadians();
+    double aoz = data.inputValue(axisOrientZ, &status).asAngle().asRadians();
 
-    // axisOrient
-    MDataHandle h_axisOrientX = data.inputValue(axisOrientX, &status);
-    double value_axisOrientX = h_axisOrientX.asAngle().asRadians();
-
-    MDataHandle h_axisOrientY = data.inputValue(axisOrientY, &status);
-    double value_axisOrientY = h_axisOrientY.asAngle().asRadians();
-
-    MDataHandle h_axisOrientZ = data.inputValue(axisOrientZ, &status);
-    double value_axisOrientZ = h_axisOrientZ.asAngle().asRadians();
-
+    // Euler to Quaternion
     MEulerRotation euler_rotate(rx, ry, rz, MEulerRotation::kXYZ);
     MQuaternion q_rotate = euler_rotate.asQuaternion();
 
-    MEulerRotation euler_axisOrient(value_axisOrientX, value_axisOrientY, value_axisOrientZ);
-    MQuaternion q_axisOrient = euler_axisOrient.asQuaternion();
+    MEulerRotation e_axisOrient(aox, aoy, aoz, MEulerRotation::kXYZ);
+    MQuaternion q_axisOrient = e_axisOrient.asQuaternion();
 
-    // compute
-    MQuaternion qInv_axisOrient = q_axisOrient.inverse();
-    MQuaternion qRelative_axisOrient = qInv_axisOrient * q_rotate;
+    // Apply Axis Orient
+    MQuaternion q_corrected =
+        q_axisOrient * q_rotate * q_axisOrient.inverse();
 
-    MVector xAxis(1.0, 0.0, 0.0);
-    MVector xAxisRotated = xAxis.rotateBy(qRelative_axisOrient);
-    MVector xAxisAdjusted = xAxisRotated.rotateBy(q_axisOrient);
+    double bendH;
+    double bendV;
+    // Full Rotation
 
-	double x = xAxisAdjusted.x;
-	double y = xAxisAdjusted.y;
-	double z = xAxisAdjusted.z;
-	double bendV = atan2(y, x + 1) * 2 * (180.0 / 3.14159265359);
-	double bendH = atan2(-z, x + 1) * 2 * (180.0 / 3.14159265359);
+    // Bend Only
+    MQuaternion q_twist(q_corrected.x, 0.0, 0.0, q_corrected.w);
+    MQuaternion inv_q_twist = q_twist.inverse();
+    MQuaternion q_bend = inv_q_twist * q_corrected;
+    MVector axis;
+    double angle;
+    q_bend.getAxisAngle(axis, angle);
+    constexpr double radToDeg = 180.0 / 3.14159265358979323846;
 
-   // output
-	if (plug == outBendV)
-	{
-		MDataHandle outH_bendV = data.outputValue(outBendV);
-		outH_bendV.setDouble(bendV);
-	}
-	else if (plug == outBendH)
-	{
-		MDataHandle outH_bendH = data.outputValue(outBendH);
-		outH_bendH.setDouble(bendH);
+    bendH = (angle * axis.y) * radToDeg;
+    bendV = (angle * axis.z) * radToDeg;
+
+    // Output
+    if (plug == outBendV)
+    {
+        MDataHandle outHandle = data.outputValue(outBendV);
+        outHandle.setDouble(bendV);
     }
-	data.setClean(plug);
-	return MStatus::kSuccess;
+    else if (plug == outBendH)
+    {
+        MDataHandle outHandle = data.outputValue(outBendH);
+        outHandle.setDouble(bendH);
+    }
+
+    data.setClean(plug);
+    return MS::kSuccess;
 }
