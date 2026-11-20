@@ -634,32 +634,25 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
         # Driver Type
         self.driver_type_combo = qt.QtWidgets.QComboBox()
         self.driver_type_combo.addItems([
-            "One Axis",
-            "Three Axis",
+            "One Axis Rot",
+            "Three Axis Rot",
             "Position"
         ])
-
         form_layout.addRow(
             "Driver Type",
             self.driver_type_combo
         )
 
         # Driver Axis
-        self.driver_axis_combo = qt.QtWidgets.QComboBox()
-
+        self.driver_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.Y)
         form_layout.addRow(
             "Driver Axis",
-            self.driver_axis_combo
+            self.driver_axis
         )
-
-        self.driver_type_combo.currentIndexChanged.connect(
-            self.update_driver_axis
-        )
-
-        self.update_driver_axis()
 
         # Twist Axis
         self.twist_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Twist Axis", self.twist_axis)
 
         # Driven Attribute
         self.btn_t = qt.QtWidgets.QCheckBox("Translate")
@@ -687,21 +680,6 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
         )
 
         form_layout.addRow(self.add_button)
-
-    def update_driver_axis(self, *_):
-        current_axis = self.driver_axis_combo.currentText()
-
-        self.driver_axis_combo.clear()
-
-        if self.driver_type_combo.currentIndex() == 2:
-            self.driver_axis_combo.addItems(["X", "Y", "Z"])
-        else:
-            self.driver_axis_combo.addItems(["Y", "Z"])
-
-        index = self.driver_axis_combo.findText(current_axis)
-
-        if index >= 0:
-            self.driver_axis_combo.setCurrentIndex(index)
 
     def on_set_driver_clicked(self):
         selection = cmds.ls(selection=True) or []
@@ -743,11 +721,6 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
             self.driver_type_combo.currentIndex()
         ]
 
-        # Driver Axis
-        axis = self.driver_axis_combo.currentText().lower()
-        # Twist Axis
-        twist_axis = self.twist_axis.value()
-
         # Driven Attribute
         driven_t = self.btn_t.isChecked()
         driven_r = self.btn_r.isChecked()
@@ -760,8 +733,8 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
             driver_node=driver_node,
             driven_node=sdk_ctrl.dst,
             driver_type=driver_type,
-            driver_rot_axis=axis,
-            driver_twist_axis=twist_axis,
+            driver_rot_axis=self.driver_axis.value(),
+            driver_twist_axis=self.twist_axis.value(),
             t=driven_t,
             r=driven_r,
             s=driven_s
@@ -773,8 +746,8 @@ class _AddSdkWidget(qt.QtWidgets.QWidget):
                 driver_node=cm.O(opp_driver_name),
                 driven_node=cm.O(opp_dst_name),
                 driver_type=driver_type,
-                driver_rot_axis=axis,
-                driver_twist_axis=twist_axis,
+                driver_rot_axis=self.driver_axis.value(),
+                driver_twist_axis=self.twist_axis.value(),
                 t=driven_t,
                 r=driven_r,
                 s=driven_s
