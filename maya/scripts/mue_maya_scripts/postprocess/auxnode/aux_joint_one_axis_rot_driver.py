@@ -2,16 +2,15 @@ import maya.cmds as cmds
 
 from ...dependencies import cymel as cm
 
-from . import aux_joint
 from . import sdk_node, aux_joint
 from ...rigutils.sdk import settings as sdk_settings
-
+from ...constants import XYZ
 
 def build(
     driver_node,
-    driver_axis,
-    twist_axis,
-    aux_name,
+    driver_axis: XYZ,
+    twist_axis: XYZ,
+    aux_name: str,
     parent,
     driven_s,
     driven_r,

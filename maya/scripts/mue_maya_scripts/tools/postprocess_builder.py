@@ -176,7 +176,7 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
             return
         parent_name = self.parent_line_edit.text()
         parent = cm.O(parent_name)
-        helper_node.build_half_bend_joint_if_not_exists(
+        helper_node.build_half_bend_joint(
             driver_node,
             parent,
             self.twist_box.isChecked(),
@@ -185,7 +185,7 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
         if self.build_both_sides.isChecked():
             opp_driver_node_name = naming.swap_side(driver_node_name)
             opp_parent_name = naming.swap_side(parent_name)
-            helper_node.build_half_bend_joint_if_not_exists(
+            helper_node.build_half_bend_joint(
                 cm.O(opp_driver_node_name),
                 cm.O(opp_parent_name),
                 self.twist_box.isChecked(),

@@ -2,14 +2,19 @@ from dataclasses import dataclass, fields
 
 import maya.cmds as cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
-from ..constants import XYZ
 from ..rigutils import rotation
 from ..rigutils.sdk import settings as sdk_settings
 
 
-def build_half_rot_joint(srcNode, half_rot_joint=None, rx=False, ry=False, rz=False):
+def build_half_rot_joint(
+    srcNode,
+    half_rot_joint=None,
+    rx=False,
+    ry=False,
+    rz=False
+):
     # one axis rot
     if sum((rx, ry, rz)) != 1:
         raise ValueError("Exactly one rotation axis must be enabled: rx, ry, or rz.")
@@ -53,7 +58,7 @@ def build_half_rot_joint(srcNode, half_rot_joint=None, rx=False, ry=False, rz=Fa
     return half_rot_joint
 
 
-def build_half_bend_joint_if_not_exists(
+def build_half_bend_joint(
     driver_node,
     parent,
     twist=False,
@@ -82,9 +87,22 @@ def build_half_bend_joint_if_not_exists(
     axis_orient = rotation.mapping_axis_to_axis_orient(twist_axis)
     cmds.setAttr(dr.axisOrient.name(), *axis_orient)
 
-    cr = halve_bend(dr, half_bend_joint, twist)
+    # ----------------------------------------------------------------
+    # Connect To Helper Node
+    # ----------------------------------------------------------------
+    cr = _halve_bend(dr, half_bend_joint, twist)
     cmds.setAttr(cr.axisOrient.name(), *axis_orient)
 
+    driver_node.tx.connectTo(half_bend_joint.tx)
+    driver_node.ty.connectTo(half_bend_joint.ty)
+    driver_node.tz.connectTo(half_bend_joint.tz)
+    driver_node.sx.connectTo(half_bend_joint.sx)
+    driver_node.sy.connectTo(half_bend_joint.sy)
+    driver_node.sz.connectTo(half_bend_joint.sz)
+
+    # ----------------------------------------------------------------
+    # Settings
+    # ----------------------------------------------------------------
     helper_node_settings_ = Settings()
     helper_node_settings_.add_attr(half_bend_joint)
     helper_node_settings_.set_attr(
@@ -93,11 +111,10 @@ def build_half_bend_joint_if_not_exists(
         driver_node,
         twist
     )
-        
     return half_bend_joint
 
 
-def halve_bend(
+def _halve_bend(
     decompose_rotate: rotation.DecomposedRotation,
     dst_bend: str = None,
     twist=False,
