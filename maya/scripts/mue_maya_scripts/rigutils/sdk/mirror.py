@@ -1,4 +1,5 @@
 from dataclasses import dataclass, fields, replace
+from typing import Optional
 
 import maya.cmds as cmds
 
@@ -19,7 +20,7 @@ class SDKMatchKey:
     source_plug: str
     bend_output: str
     axis_orient: tuple
-
+    bend_mode: Optional[int]
 
 def mirror_sdk_control_offset(source_ctrl: control.Control):
     """SDK ControlのOffsetの位置・回転を反対側にミラーする。"""
@@ -125,6 +126,7 @@ def _get_sdk_match_key(sdk_node):
     source_node, source_attr = _split_plug(source_plug)
     bend_output = ""
     axis_orient = ()
+    bend_mode = None
     # Position Driver
     if (
         driver_type == sdk_settings.DriverType.POSITION.value
@@ -156,6 +158,8 @@ def _get_sdk_match_key(sdk_node):
     # One Axis / Three Axis Rotation Driver
     elif cmds.nodeType(source_node) == "mue_bendDriver":
         bend_output = source_attr
+        bend_mode = cmds.getAttr(f"{source_node}.bendMode")
+
         if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT.value:
             if bend_output == "outBendH":
                 driver_attr = "ry"
@@ -165,19 +169,23 @@ def _get_sdk_match_key(sdk_node):
                 raise ValueError(
                     f"Unexpected bend output: {source_plug}"
                 )
+
             source_plug = _get_source_plug(
                 f"{source_node}.{driver_attr}"
             )
+
         elif driver_type == sdk_settings.DriverType.THREE_AXIS_ROT.value:
             source_plug = _get_source_plug(
                 f"{source_node}.r"
             )
+
             axis_orient = tuple(
                 round(float(value), 6)
                 for value in cmds.getAttr(
                     f"{source_node}.axisOrient"
                 )[0]
             )
+
         else:
             raise ValueError(
                 f"Unexpected driver type: {driver_type}"
@@ -188,6 +196,7 @@ def _get_sdk_match_key(sdk_node):
         source_plug=source_plug,
         bend_output=bend_output,
         axis_orient=axis_orient,
+        bend_mode=bend_mode,
     )
 
 
