@@ -29,7 +29,7 @@ def build(
         sdk_ctrl = aux_joint.apply_sdk_control(aux, cm.O(aux_name+"_offset"), parent)
 
 
-    return sdk_node.add(
+    sdk_nodes = sdk_node.add(
         driver_node=driver_node,
         driven_node=sdk_ctrl.dst,
         driver_type=sdk_settings.DriverType.THREE_AXIS_ROT,
@@ -39,3 +39,23 @@ def build(
         r=driven_r,
         t=driven_t
     )
+    if parent.hasAttr("helperNode"):
+        if parent.driverType.get() == "threeAxisRot":
+            if parent.twist.get():
+                bend_mode = 0
+            if not parent.twist.get():
+                bend_mode = 1
+        else:
+            bend_mode = 0
+    else:
+        bend_mode = 0
+    for sdk_node_ in sdk_nodes:
+        nodes = cmds.listConnections(
+            f"{sdk_node_}.inputT",
+            source=True,
+            destination=False,
+            type="mue_bendDriver",
+            skipConversionNodes=True
+        ) or []
+        if nodes:
+            cm.O(nodes[0]).bendMode.set(bend_mode)
