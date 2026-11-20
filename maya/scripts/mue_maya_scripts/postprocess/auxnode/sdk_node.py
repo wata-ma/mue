@@ -19,7 +19,24 @@ def add(
     r=False,
     t=False
 ):
-    """既存のDriven NodeにSDKノードを追加する。"""
+    """_Add SDK node to the existing driven node._
+
+    Args:
+        driver_node (_type_): _description_
+        driven_node (_type_): _description_
+        driver_type (_type_): _description_
+        driver_rot_axis (XYZ): _description_
+        driver_twist_axis (XYZ): _description_
+        s (bool, optional): _description_. Defaults to False.
+        r (bool, optional): _description_. Defaults to False.
+        t (bool, optional): _description_. Defaults to False.
+
+    Raises:
+        ValueError: _description_
+
+    Returns:
+        list[cm.O]: _mue_sdkVector, mue_sdkRotate_
+    """
     validate_driver_node(driver_node)
 
     if not any((s, r, t)):
@@ -69,9 +86,9 @@ def add(
                 f"SDK Node: {existing_sdk}"
             )
 
-    if driver_type == sdk_settings.DriverType.POSITION:
+    if driver_type == sdk_settings.DriverType.POSITION or driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE:
         if axis not in ("x", "y", "z"):
-            raise ValueError("Invalid position driver axis.")
+            raise ValueError("Invalid driver axis.")
 
         driver_attr = driver_node.plug("t" + axis)
 
@@ -134,9 +151,7 @@ def add(
             )
 
         return (
-            sdk_nodes[0]
-            if len(sdk_nodes) == 1
-            else sdk_nodes
+            sdk_nodes
         )
 
     raise ValueError(f"Unsupported driver type: {driver_type}")
