@@ -224,6 +224,65 @@ def _get_mirrored_signature(signature):
     )
 
 
+
+_SIGNATURE_FIELDS = (
+    "driver_type",
+    "driven_attr",
+    "source_plug",
+    "bend_output",
+    "axis_orient",
+)
+
+
+def _format_sdk_match_error(
+    source_sdk,
+    source_signature,
+    expected_signature,
+    target_map,
+):
+    """SDKの対応付けに失敗した原因を表示する。"""
+    lines = [
+        "=== SDK Match Failed ===",
+        f"Source SDK: {source_sdk}",
+        f"Source signature: {source_signature}",
+        f"Expected target: {expected_signature}",
+    ]
+
+    candidates = []
+
+    for target_signature, target_sdk in target_map.items():
+        differences = []
+
+        for name, expected, actual in zip(
+            _SIGNATURE_FIELDS,
+            expected_signature,
+            target_signature,
+        ):
+            if expected != actual:
+                differences.append(
+                    f"  {name}: "
+                    f"expected={expected!r}, actual={actual!r}"
+                )
+
+        candidates.append((
+            len(differences),
+            str(target_sdk),
+            differences,
+        ))
+
+    # 一致している項目が多いSDKから表示する。
+    candidates.sort(key=lambda item: item[0])
+
+    if not candidates:
+        lines.append("No target SDK candidates found.")
+
+    for _, target_sdk, differences in candidates:
+        lines.append(f"\nTarget SDK: {target_sdk}")
+        lines.extend(differences)
+
+    return "\n".join(lines)
+
+
 def _match_sdk_nodes(source_driven, target_driven):
     """左右のSDKノードを接続情報に基づいて対応付ける。"""
     pairs = []
@@ -265,7 +324,12 @@ def _match_sdk_nodes(source_driven, target_driven):
 
             if target_signature not in target_map:
                 raise ValueError(
-                    f"Matching SDK does not exist: {source_sdk}"
+                    _format_sdk_match_error(
+                        source_sdk,
+                        source_signature,
+                        target_signature,
+                        target_map,
+                    )
                 )
 
             if target_signature in matched:
@@ -284,10 +348,17 @@ def _match_sdk_nodes(source_driven, target_driven):
                 driver_axis,
             ))
 
-        if len(matched) != len(target_map):
-            raise ValueError(
-                f"Unmatched SDK exists: {target_driven}.{channel}"
-            )
+        unmatched = [
+        target_sdk
+        for signature, target_sdk in target_map.items()
+        if signature not in matched
+    ]
+
+    if unmatched:
+        raise ValueError(
+            "Unmatched target SDKs:\n"
+            + "\n".join(f"  {node}" for node in unmatched)
+        )
 
     return pairs
 
