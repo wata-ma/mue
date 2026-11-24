@@ -18,6 +18,12 @@ def build(
 
     今のところlegfoot / legrevfoot / armのroot_targetでしか使えない。
 
+    TODO:
+
+    mid_targetへのauto_deform適用に対応する際は、
+
+    ボーンの長さの変化を考慮したIK/FKマッチング処理を検討する。
+
     Args:
         target (_cm.O_): _description_
         driver_axis (_constants.XYZ_, optional): _description_. Defaults to XYZ.Y.
@@ -161,33 +167,3 @@ def _connect_translate(choice, offset_attr, target):
             target.plug("translate" + axis),
             force=True,
         )
-
-
-from contextlib import contextmanager
-
-
-@contextmanager
-def suspend(targets):
-    states = []
-
-    try:
-        for target in targets:
-            target = cm.O(target)
-
-            if not cmds.attributeQuery(
-                "autoDeformEnabled",
-                node=target.name(),
-                exists=True,
-            ):
-                continue
-
-            plug = target.plug("autoDeformEnabled")
-
-            states.append((plug, plug.get()))
-            plug.set(False)
-
-        yield
-
-    finally:
-        for plug, state in reversed(states):
-            plug.set(state)

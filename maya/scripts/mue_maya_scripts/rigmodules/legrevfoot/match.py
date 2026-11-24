@@ -98,7 +98,7 @@ def fk_to_ik(ctrl_fk):
     )
 
 
-def ik_to_fk(ctrl_ik):
+def ik_to_ik(ctrl_ik):
     module_target = cm.O(ctrl_ik.plug("moduleTarget").get())
 
     targets = _get_nodes(module_target, "target")
