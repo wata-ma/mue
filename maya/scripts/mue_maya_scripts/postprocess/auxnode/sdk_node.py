@@ -4,6 +4,7 @@ import maya.cmds as cmds
 
 from ...dependencies import cymel as cm
 
+from ...constants import XYZ
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
 
@@ -12,18 +13,38 @@ def add(
     driver_node,
     driven_node,
     driver_type,
-    axis,
+    driver_rot_axis: XYZ,
+    driver_twist_axis: XYZ,
     s=False,
     r=False,
     t=False
 ):
-    """既存のDriven NodeにSDKノードを追加する。"""
+    """_Add SDK node to the existing driven node._
+
+    Args:
+        driver_node (_type_): _description_
+        driven_node (_type_): _description_
+        driver_type (_type_): _description_
+        driver_rot_axis (XYZ): _description_
+        driver_twist_axis (XYZ): _description_
+        s (bool, optional): _description_. Defaults to False.
+        r (bool, optional): _description_. Defaults to False.
+        t (bool, optional): _description_. Defaults to False.
+
+    Raises:
+        ValueError: _description_
+
+    Returns:
+        list[cm.O]: _mue_sdkVector, mue_sdkRotate_
+    """
     validate_driver_node(driver_node)
+
     if not any((s, r, t)):
         raise ValueError(
             "Select at least one driven attribute."
         )
-    axis = axis.lower()
+
+    axis = driver_rot_axis.name.lower()
 
     if driver_type == sdk_settings.DriverType.POSITION:
         if axis not in ("x", "y", "z"):
@@ -32,7 +53,7 @@ def add(
         sdk_settings.DriverType.ONE_AXIS_ROT,
         sdk_settings.DriverType.THREE_AXIS_ROT
     ):
-        if axis not in ("y", "z"):
+        if axis not in ("x", "y", "z"):
             raise ValueError("Invalid rotation driver axis.")
     else:
         raise ValueError(f"Unsupported driver type: {driver_type}")
@@ -65,9 +86,9 @@ def add(
                 f"SDK Node: {existing_sdk}"
             )
 
-    if driver_type == sdk_settings.DriverType.POSITION:
+    if driver_type == sdk_settings.DriverType.POSITION or driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE:
         if axis not in ("x", "y", "z"):
-            raise ValueError("Invalid position driver axis.")
+            raise ValueError("Invalid driver axis.")
 
         driver_attr = driver_node.plug("t" + axis)
 
@@ -75,19 +96,21 @@ def add(
             driver_attr,
             driven_node,
             driver_type,
-            s=s,
-            r=r,
-            t=t
+            driven_attr_is_scale=s,
+            driven_attr_is_rotate=r,
+            driven_attr_is_translate=t
         )
 
-    if axis not in ("y", "z"):
+    if axis not in ("x", "y", "z"):
         raise ValueError("Invalid rotation driver axis.")
 
     if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT:
         driver_attr = driver_node.plug("r" + axis)
 
         return sdk.initialize_sdk_for_one_axis_rot(
-            driver_attr,
+            driver_node,
+            driver_rot_axis,
+            driver_twist_axis,
             driven_node,
             s=s,
             r=r,
@@ -97,8 +120,8 @@ def add(
     if driver_type == sdk_settings.DriverType.THREE_AXIS_ROT:
         driver_input = sdk.initialize_bend_driver(
             driver_node,
-            ry=axis == "y",
-            rz=axis == "z"
+            driver_axis=driver_rot_axis,
+            twist_axis=driver_twist_axis
         )
 
         sdk_nodes = []
@@ -128,9 +151,7 @@ def add(
             )
 
         return (
-            sdk_nodes[0]
-            if len(sdk_nodes) == 1
-            else sdk_nodes
+            sdk_nodes
         )
 
     raise ValueError(f"Unsupported driver type: {driver_type}")

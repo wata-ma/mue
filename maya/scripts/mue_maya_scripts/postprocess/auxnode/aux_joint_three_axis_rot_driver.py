@@ -3,14 +3,14 @@ import maya.cmds as cmds
 from ...dependencies import cymel as cm
 
 from . import sdk_node, aux_joint
-from ...rigutils.sdk import main as sdk
+from ...constants import XYZ
 from ...rigutils.sdk import settings as sdk_settings
 
 
 def build(
     driver_node,
-    driver_ry,
-    driver_rz,
+    driver_axis: XYZ,
+    twist_axis: XYZ,
     aux_name,
     parent,
     driven_s,
@@ -28,18 +28,34 @@ def build(
         aux = aux_joint.create(aux_name, driver_node, parent)
         sdk_ctrl = aux_joint.apply_sdk_control(aux, cm.O(aux_name+"_offset"), parent)
 
-    axis = (
-        "y" if driver_ry
-        else "z" if driver_rz
-        else None
-    )
 
-    return sdk_node.add(
+    sdk_nodes = sdk_node.add(
         driver_node=driver_node,
         driven_node=sdk_ctrl.dst,
         driver_type=sdk_settings.DriverType.THREE_AXIS_ROT,
-        axis=axis,
+        driver_rot_axis=driver_axis,
+        driver_twist_axis=twist_axis,
         s=driven_s,
         r=driven_r,
         t=driven_t
     )
+    if parent.hasAttr("helperNode"):
+        if parent.driverType.get() == "threeAxisRot":
+            if parent.twist.get():
+                bend_mode = 0
+            if not parent.twist.get():
+                bend_mode = 1
+        else:
+            bend_mode = 0
+    else:
+        bend_mode = 0
+    for sdk_node_ in sdk_nodes:
+        nodes = cmds.listConnections(
+            f"{sdk_node_}.inputT",
+            source=True,
+            destination=False,
+            type="mue_bendDriver",
+            skipConversionNodes=True
+        ) or []
+        if nodes:
+            cm.O(nodes[0]).bendMode.set(bend_mode)

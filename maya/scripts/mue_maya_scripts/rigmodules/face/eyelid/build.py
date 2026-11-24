@@ -107,17 +107,17 @@ def main(
 
 
         driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, t=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, t=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, t=True)
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, driven_attr_is_translate=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, driven_attr_is_translate=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, driven_attr_is_translate=True)
 
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, r=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, r=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, r=True)
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, driven_attr_is_rotate=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, driven_attr_is_rotate=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, driven_attr_is_rotate=True)
 
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, s=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, s=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, s=True)
+        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, driven_attr_is_scale=True)
+        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, driven_attr_is_scale=True)
+        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, driven_attr_is_scale=True)
         rev.outputX.connectTo(ctrl_.visibility)
     pick_walk.set_pick_walk(all_tweak_controls, main_ctrl)
     main_ctrl.editSDK.connectTo(rev.inputX)

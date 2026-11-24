@@ -3,9 +3,11 @@ import math
 import maya.cmds as cmds
 from maya.api import OpenMaya as om
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
 
 from . import settings as sdk_settings
+from .. import rotation
+from ...constants import XYZ
 
 
 def set_key_value(sdk_node, index, key_t, key_value):
@@ -54,28 +56,108 @@ def get_driver_axis(sdk_node):
     return sdk_node.plug("inputT").source().longName().replace("outBend", "").lower()
 
 
+def build(
+    driver_node,
+    driven_node,
+    driver_type: sdk_settings.DriverType,
+    driver_rot_axis: XYZ,
+    driver_twist_axis: XYZ,
+    s: bool,
+    r: bool,
+    t: bool,
+    driver_attr: cm.Plug = None
+):
+    if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT:
+        return initialize_sdk_for_one_axis_rot(
+            driver_node,
+            driver_rot_axis,
+            driver_twist_axis,
+            driven_node,
+            s,
+            r,
+            t)
+    if driver_type == sdk_settings.DriverType.THREE_AXIS_ROT:
+        out_attr = initialize_bend_driver(
+            driver_node,
+            driver_rot_axis,
+            driver_twist_axis
+        )
+        sdk_nodes = []
+        if s:
+            sdk_node = initialize_bend_scale_driven(
+                out_attr,
+                driven_node
+            )
+            sdk_nodes.append(sdk_node)
+        elif r:
+            sdk_node = initialize_bend_rot_driven(
+                out_attr,
+                driven_node
+            )
+            sdk_nodes.append(sdk_node)
+        elif t:
+            sdk_node = initialize_bend_pos_driven(
+                out_attr,
+                driven_node
+            )
+            sdk_nodes.append(sdk_node)
+        return sdk_nodes
+
+    if driver_type == sdk_settings.DriverType.POSITION or driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE:
+        return initialize_sdk(
+            driver_attr,
+            driven_node,
+            driver_type,
+            s,
+            r,
+            t
+        )
+
+
 #-----------------------------------------------------------------------------
 # One Axis Rot Driver
 #-----------------------------------------------------------------------------
 def initialize_sdk_for_one_axis_rot(
-    driver_attr: cm.Plug,
+    driver_node,
+    driver_rot_axis: XYZ,
+    driver_twist_axis: XYZ,
     aux,
     s=False,
     r=False,
     t=False
 ):
+    """_summary_
+
+    Args:
+        driver_node (_type_): _description_
+        driver_rot_axis (XYZ): _description_
+        driver_twist_axis (XYZ): _description_
+        aux (_type_): _description_
+        s (bool, optional): _description_. Defaults to False.
+        r (bool, optional): _description_. Defaults to False.
+        t (bool, optional): _description_. Defaults to False.
+
+    Raises:
+        ValueError: _description_
+
+    Returns:
+        list[cm.O]: _mue_sdkVector, mue_sdkRotate_
+    """
     if not any((s, r, t)):
         raise ValueError(
             "At least one of s, r, or t must be True."
         )
-
-    driver_input = _one_axis_rot_to_bend(driver_attr)
+    driver_attr = driver_node.plug("r" + driver_rot_axis.name.lower())
+    driver_input = _one_axis_rot_to_bend(driver_attr, driver_node, driver_rot_axis, driver_twist_axis)
     sdk_nodes = []
 
     if t:
         sdk_nodes.append(
             _init_one_axis_driver_vector_driven(
                 driver_attr,
+                driver_node,
+                driver_rot_axis,
+                driver_twist_axis,
                 aux,
                 translate_driven=True,
                 driver_input=driver_input
@@ -86,6 +168,9 @@ def initialize_sdk_for_one_axis_rot(
         sdk_nodes.append(
             _init_one_axis_driver_rot_driven(
                 driver_attr,
+                driver_node,
+                driver_rot_axis,
+                driver_twist_axis,
                 aux,
                 driver_input=driver_input
             )
@@ -95,20 +180,43 @@ def initialize_sdk_for_one_axis_rot(
         sdk_nodes.append(
             _init_one_axis_driver_vector_driven(
                 driver_attr,
+                driver_node,
+                driver_rot_axis,
+                driver_twist_axis,
                 aux,
                 scale_driven=True,
                 driver_input=driver_input
             )
         )
 
-    return sdk_nodes[0] if len(sdk_nodes) == 1 else sdk_nodes
+    return sdk_nodes
 
 
 def _init_one_axis_driver_rot_driven(
     driver_attr,
+    driver_node,
+    driver_rot_axis,
+    driver_twist_axis,
     aux,
     driver_input=None
 ):
+    """_summary_
+
+    Args:
+        driver_attr (_type_): _description_
+        driver_node (_type_): _description_
+        driver_rot_axis (_type_): _description_
+        driver_twist_axis (_type_): _description_
+        aux (_type_): _description_
+        driver_input (_type_, optional): _description_. Defaults to None.
+
+    Raises:
+        ValueError: _description_
+
+    Returns:
+        _cm.O_: _mue_sdkVector_
+    """
+
     sdk_name = aux.name() + "_sdk_rot_" + sdk_settings.DriverType.ONE_AXIS_ROT.value + "_" + driver_attr.name().replace(".", "_")
     if cmds.objExists(sdk_name):
         raise ValueError(
@@ -119,7 +227,7 @@ def _init_one_axis_driver_rot_driven(
     sdk_node = cm.O(cmds.createNode("mue_sdkRotate", name=sdk_name))
 
     if driver_input is None:
-        driver_input = _one_axis_rot_to_bend(driver_attr)
+        driver_input = _one_axis_rot_to_bend(driver_attr, driver_node, driver_rot_axis, driver_twist_axis)
 
     driver_input.connectTo(sdk_node.inputT)
 
@@ -137,11 +245,29 @@ def _init_one_axis_driver_rot_driven(
 
 def _init_one_axis_driver_vector_driven(
     driver_attr,
+    driver_node,
+    driver_rot_axis,
+    driver_twist_axis,
     driven_node,
     scale_driven=False,
     translate_driven=False,
     driver_input=None
 ):
+    """_summary_
+
+    Args:
+        driver_attr (_type_): _description_
+        driver_node (_type_): _description_
+        driver_rot_axis (_type_): _description_
+        driver_twist_axis (_type_): _description_
+        driven_node (_type_): _description_
+        scale_driven (bool, optional): _description_. Defaults to False.
+        translate_driven (bool, optional): _description_. Defaults to False.
+        driver_input (_type_, optional): _description_. Defaults to None.
+
+    Returns:
+        _cm.O_: _mue_sdkVector_
+    """
 
     if scale_driven:
         sdk_suffix = "_sdk_scale_"
@@ -154,7 +280,7 @@ def _init_one_axis_driver_vector_driven(
     sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=sdk_name))
 
     if driver_input is None:
-        driver_input = _one_axis_rot_to_bend(driver_attr)
+        driver_input = _one_axis_rot_to_bend(driver_attr, driver_node, driver_rot_axis, driver_twist_axis)
 
     driver_input.connectTo(sdk_node.inputT)
     _connect_to_aux(sdk_node, driven_node, driven_s=scale_driven, driven_t=translate_driven)
@@ -173,30 +299,33 @@ def _init_one_axis_driver_vector_driven(
     return sdk_node
 
 
-def _one_axis_rot_to_bend(driver_attr):
-    if ".ry" in driver_attr.name():
-        in_rot_attr = "ry"
-        out_bend_attr = "outBendH"
-    elif ".rz" in driver_attr.name():
-        in_rot_attr = "rz"
-        out_bend_attr = "outBendV"
-    # 既存のmue_bendDriverを検索
-    bend_nodes = cmds.listConnections(
-        driver_attr.name(),
-        source=False,
-        destination=True,
-        type="mue_bendDriver"
-    ) or []
+def _one_axis_rot_to_bend(
+    driver_attr: cm.Plug,
+    driver_node,
+    driver_rot_axis: XYZ,
+    twist_axis: XYZ
+):
+    if twist_axis == XYZ.X:
+        if driver_rot_axis == XYZ.Y:
+            out_attr = "outBendH"
+        if driver_rot_axis == XYZ.Z:
+            out_attr = "outBendV"
+    if twist_axis == XYZ.Y:
+        if driver_rot_axis == XYZ.Z:
+            out_attr = "outBendH"
+        if driver_rot_axis == XYZ.X:
+            out_attr = "outBendV"
+    if twist_axis == XYZ.Z:
+        if driver_rot_axis == XYZ.Y:
+            out_attr = "outBendH"
+        if driver_rot_axis == XYZ.X:
+            out_attr = "outBendV"
 
-    for node in bend_nodes:
-        if cmds.isConnected(
-            driver_attr.name(),
-            f"{node}.{in_rot_attr}"
-        ):
-            return cm.O(node).plug(out_bend_attr)
     bend_driver = cm.O(cmds.createNode("mue_bendDriver", name=driver_attr.name().replace(".", "_")))
-    driver_attr.connectTo(bend_driver.plug(in_rot_attr))
-    return bend_driver.plug(out_bend_attr)
+    driver_node.r.connectTo(bend_driver.r)
+    axis_orient = rotation.mapping_axis_to_axis_orient(twist_axis)
+    cmds.setAttr(bend_driver + ".axisOrient", *axis_orient)
+    return bend_driver.plug(out_attr)
 
 #################################################################################
 # Position Driver Or Add Attr Double
@@ -205,15 +334,23 @@ def initialize_sdk(
     driver_attr: cm.Plug,
     aux,
     driver_type: sdk_settings.DriverType,
-    s=False,
-    r=False,
-    t=False
+    driven_attr_is_scale=False,
+    driven_attr_is_rotate=False,
+    driven_attr_is_translate=False
 ):
-    if not any((s, r, t)):
-        raise ValueError(
-            "At least one of s, r, or t must be True."
-        )
+    """_SDK For Position Driver Or Add Attr Double Driver_
 
+    Args:
+        driver_attr (cm.Plug): _description_
+        aux (_type_): _description_
+        driver_type (sdk_settings.DriverType): _description_
+        driven_attr_is_scale (bool, optional): _description_. Defaults to False.
+        driven_attr_is_rotate (bool, optional): _description_. Defaults to False.
+        driven_attr_is_translate (bool, optional): _description_. Defaults to False.
+
+    Returns:
+        list[cm.O]: _mue_sdkVector, mue_sdkRotate_
+    """
     sdk_nodes = []
     if driver_type == sdk_settings.DriverType.POSITION:
         mm = cm.O(cmds.createNode("multMatrix"))
@@ -227,7 +364,7 @@ def initialize_sdk(
     else:
         driver_attr = driver_attr
 
-    if t:
+    if driven_attr_is_translate:
         sdk_nodes.append(
             _initialize_sdk_vector_driven(
                 driver_attr,
@@ -237,7 +374,7 @@ def initialize_sdk(
             )
         )
 
-    if r:
+    if driven_attr_is_rotate:
         sdk_nodes.append(
             _initialize_sdk_rot_driven(
                 driver_attr,
@@ -246,7 +383,7 @@ def initialize_sdk(
             )
         )
 
-    if s:
+    if driven_attr_is_scale:
         sdk_nodes.append(
             _initialize_sdk_vector_driven(
                 driver_attr,
@@ -256,10 +393,23 @@ def initialize_sdk(
             )
         )
 
-    return sdk_nodes[0] if len(sdk_nodes) == 1 else sdk_nodes
+    return sdk_nodes
 
 
 def _initialize_sdk_rot_driven(driver_attr, aux, driver_type: sdk_settings.DriverType):
+    """_summary_
+
+    Args:
+        driver_attr (_type_): _description_
+        aux (_type_): _description_
+        driver_type (sdk_settings.DriverType): _description_
+
+    Raises:
+        ValueError: _description_
+
+    Returns:
+        _cm.O_: _mue_sdkRotate_
+    """
     sdk_name = aux.name() + "_sdk_rot_" + driver_type.value + "_" + driver_attr.name().replace(".", "_")
     if cmds.objExists(sdk_name):
         raise ValueError(
@@ -288,6 +438,18 @@ def _initialize_sdk_vector_driven(
     scale_driven=False,
     translate_driven=False
 ):
+    """_summary_
+
+    Args:
+        driver_attr (_type_): _description_
+        driven_node (_type_): _description_
+        driver_type (sdk_settings.DriverType): _description_
+        scale_driven (bool, optional): _description_. Defaults to False.
+        translate_driven (bool, optional): _description_. Defaults to False.
+
+    Returns:
+        _cm.O_: _mue_sdkVector_
+    """
 
     if scale_driven:
         sdk_suffix = "_sdk_scale_"
@@ -369,43 +531,28 @@ def _connect_to_aux(sdk_node, aux, driven_t=False, driven_r=False, driven_s=Fals
 #################################################################################
 # Three axis
 #################################################################################
-def initialize_bend_driver(src_node, ry=False, rz=False) -> cm.Plug:
-    if ry == rz:
-        raise ValueError("Select either ry or rz.")
+def initialize_bend_driver(
+    src_node,
+    driver_axis: XYZ,
+    twist_axis: XYZ
+) -> cm.Plug:
+    if twist_axis == XYZ.X:
+        if driver_axis == XYZ.Y:
+            out_attr = "outBendH"
+        if driver_axis == XYZ.Z:
+            out_attr = "outBendV"
+    elif twist_axis == XYZ.Y:
+        if driver_axis == XYZ.Z:
+            out_attr = "outBendH"
+        if driver_axis == XYZ.X:
+            out_attr = "outBendV"
+    elif twist_axis == XYZ.Z:
+        if driver_axis == XYZ.Y:
+            out_attr = "outBendH"
+        if driver_axis == XYZ.X:
+            out_attr = "outBendV"
 
-    if ry:
-        axis_orient = (0, 90, 0)
-        out_attr = "outBendH"
-    else:
-        axis_orient = (0, 0, 90)
-        out_attr = "outBendV"
 
-    # 既存のmue_bendDriverを検索
-    bend_nodes = cmds.listConnections(
-        src_node.r.name(),
-        source=False,
-        destination=True,
-        type="mue_bendDriver"
-    ) or []
-
-    for node in bend_nodes:
-        bend_driver = cm.O(node)
-
-        if not cmds.isConnected(
-            src_node.r.name(),
-            bend_driver.r.name()
-        ):
-            continue
-
-        current_orient = cmds.getAttr(bend_driver + ".axisOrient")[0]
-
-        if all(
-            math.isclose(a, b, abs_tol=1e-5)
-            for a, b in zip(current_orient, axis_orient)
-        ):
-            return bend_driver.plug(out_attr)
-
-    # 存在しなければ新規作成
     bend_driver = cm.O(
         cmds.createNode(
             "mue_bendDriver",
@@ -414,12 +561,22 @@ def initialize_bend_driver(src_node, ry=False, rz=False) -> cm.Plug:
     )
 
     src_node.r.connectTo(bend_driver.r)
+    axis_orient = rotation.mapping_axis_to_axis_orient(twist_axis)
     cmds.setAttr(bend_driver + ".axisOrient", *axis_orient)
 
     return bend_driver.plug(out_attr)
 
 
 def initialize_bend_scale_driven(bend_driver_out_bend, aux_joint):
+    """_summary_
+
+    Args:
+        bend_driver_out_bend (_type_): _description_
+        aux_joint (_type_): _description_
+
+    Returns:
+        _cm.O_: _mue_sdkVector_
+    """
     mue_sdk_name = aux_joint.name() + "_sdk_scale"
     sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
     set_key_value(sdk_node, 0, 0, (1, 1, 1))
@@ -439,6 +596,15 @@ def initialize_bend_scale_driven(bend_driver_out_bend, aux_joint):
 
 
 def initialize_bend_pos_driven(bend_driver_out_bend, aux_joint):
+    """_summary_
+
+    Args:
+        bend_driver_out_bend (_type_): _description_
+        aux_joint (_type_): _description_
+
+    Returns:
+        _cm.O_: _mue_sdkVector_
+    """
     mue_sdk_name = aux_joint.name() + "_sdk_pos"
     mue_sdk = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
     bend_driver_out_bend.connectTo(mue_sdk.inputT)
@@ -457,6 +623,15 @@ def initialize_bend_pos_driven(bend_driver_out_bend, aux_joint):
 
 
 def initialize_bend_rot_driven(bend_driver_out_bend, aux_joint):
+    """_summary_
+
+    Args:
+        bend_driver_out_bend (_type_): _description_
+        aux_joint (_type_): _description_
+
+    Returns:
+        _cm.O_: _mue_sdkRotate_
+    """
     mue_sdk_name = aux_joint.name() + "_sdk_rotate"
     mue_sdk = cm.O(cmds.createNode("mue_sdkRotate", name=mue_sdk_name))
     bend_driver_out_bend.connectTo(mue_sdk.inputT)

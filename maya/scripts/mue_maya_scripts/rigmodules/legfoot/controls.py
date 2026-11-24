@@ -12,7 +12,7 @@ def create_fk(
     target_mid,
     target_end,
     target_parent
-):
+)->list[control.Control]:
     targets_leg_foot = [target_root, target_mid, target_end]
     ctrls = control.create_controller_chain(targets_leg_foot, "_fk_ctrl", target_parent)
     # Foot
@@ -51,7 +51,7 @@ def create_ik(
     primary_axis,
     secondary_axis,
     module_name
-):
+)->list[control.Control]:
     """
     return [ctrl_root_ik, ctrl_mid_ik, ctrl_ik_eff, ctrl_ik_end, ctrl_ik_pv]
     """

@@ -2,6 +2,7 @@ import maya.cmds as cmds
 
 from ..dependencies import cymel as cm
 
+from ..constants import XYZ
 from ..rigutils import naming
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
@@ -84,6 +85,9 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
 
         form_layout.addRow("Rotation Axis", axis_layout)
 
+        self.twist_axis_btns = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Twist Axis", self.twist_axis_btns)
+
         # Twist
         self.twist_box = qt.QtWidgets.QCheckBox()
         self.twist_box.setChecked(True)
@@ -114,7 +118,7 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
 
         self.btn_y_axis.setEnabled(one_axis)
         self.btn_z_axis.setEnabled(one_axis)
-
+        self.twist_axis_btns.setEnabled(not one_axis)
         self.parent_line_edit.setEnabled(not one_axis)
         self.twist_box.setEnabled(not one_axis)
 
@@ -172,18 +176,20 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
             return
         parent_name = self.parent_line_edit.text()
         parent = cm.O(parent_name)
-        helper_node.build_half_bend_joint_if_not_exists(
+        helper_node.build_half_bend_joint(
             driver_node,
             parent,
-            self.twist_box.isChecked()
+            self.twist_box.isChecked(),
+            self.twist_axis_btns.value()
         )
         if self.build_both_sides.isChecked():
             opp_driver_node_name = naming.swap_side(driver_node_name)
             opp_parent_name = naming.swap_side(parent_name)
-            helper_node.build_half_bend_joint_if_not_exists(
+            helper_node.build_half_bend_joint(
                 cm.O(opp_driver_node_name),
                 cm.O(opp_parent_name),
-                self.twist_box.isChecked()
+                self.twist_box.isChecked(),
+                self.twist_axis_btns.value()
             )
         return
 
@@ -254,28 +260,14 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
         # --------------------------------------------------
         # Driver Axis
         # --------------------------------------------------
+        self.driver_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Driver Axis", self.driver_axis)
 
-        self.axis_group = qt.QtWidgets.QButtonGroup(self)
-
-        self.btn_x_axis = qt.QtWidgets.QRadioButton("X")
-        self.btn_y_axis = qt.QtWidgets.QRadioButton("Y")
-        self.btn_z_axis = qt.QtWidgets.QRadioButton("Z")
-
-        self.axis_group.addButton(self.btn_x_axis)
-        self.axis_group.addButton(self.btn_y_axis)
-        self.axis_group.addButton(self.btn_z_axis)
-
-        self.btn_y_axis.setChecked(True)
-
-        axis_layout = qt.QtWidgets.QHBoxLayout()
-        axis_layout.addWidget(self.btn_x_axis)
-        axis_layout.addWidget(self.btn_y_axis)
-        axis_layout.addWidget(self.btn_z_axis)
-
-        self.axis_label = qt.QtWidgets.QLabel(
-            "Driver Rotation Axis"
-        )
-        form_layout.addRow(self.axis_label, axis_layout)
+        # --------------------------------------------------
+        # Twist Axis
+        # --------------------------------------------------
+        self.twist_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Twist Axis", self.twist_axis)
 
         # --------------------------------------------------
         # Driven Attribute
@@ -322,58 +314,6 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             "Set Driver And Parent"
         )
 
-        # --------------------------------------------------
-        # Driver Type Switching
-        # --------------------------------------------------
-
-        self._rotation_axis = "y"
-        self._position_axis = "x"
-        self._current_mode = 0
-
-        self.driver_type_combo.currentIndexChanged.connect(
-            self.on_driver_type_changed
-        )
-        self.on_driver_type_changed(0)
-
-    def _get_driver_axis(self):
-        if self.btn_x_axis.isChecked():
-            return "x"
-        if self.btn_y_axis.isChecked():
-            return "y"
-        return "z"
-
-    def on_driver_type_changed(self, index):
-        axis = self._get_driver_axis()
-
-        if self._current_mode == 2:
-            self._position_axis = axis
-        else:
-            self._rotation_axis = axis
-
-        is_position = index == 2
-
-        self.axis_label.setText(
-            "Driver Position Axis"
-            if is_position
-            else "Driver Rotation Axis"
-        )
-
-        self.btn_x_axis.setVisible(is_position)
-
-        axis = (
-            self._position_axis
-            if is_position
-            else self._rotation_axis
-        )
-
-        buttons = {
-            "x": self.btn_x_axis,
-            "y": self.btn_y_axis,
-            "z": self.btn_z_axis,
-        }
-        buttons[axis].setChecked(True)
-
-        self._current_mode = index
 
     # --------------------------------------------------
     # Set
@@ -415,10 +355,11 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             "driver_name": self.driver_node_line_edit.text().strip(),
             "aux_name": self.aux_joint_name_line_edit.text().strip(),
             "parent_name": self.parent_line_edit.text().strip(),
-            "axis": self._get_driver_axis(),
+            "driver_axis": self.driver_axis.value(),
             "driven_t": self.btn_t.isChecked(),
             "driven_r": self.btn_r.isChecked(),
             "driven_s": self.btn_s.isChecked(),
+            "twist_axis": self.twist_axis.value()
         }
 
     def _get_mirrored_settings(self, settings):
@@ -472,13 +413,13 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
     # --------------------------------------------------
 
     def _build(self, settings):
-        axis = settings["axis"]
+
         driver_type = settings["driver_type"]
 
         kwargs = {
             "driver_node": cm.O(settings["driver_name"]),
-            "driver_ry": axis == "y",
-            "driver_rz": axis == "z",
+            "driver_axis": settings["driver_axis"],
+            "twist_axis":  settings["twist_axis"],
             "aux_name": settings["aux_name"],
             "parent": cm.O(settings["parent_name"]),
             "driven_s": settings["driven_s"],
@@ -497,7 +438,6 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             )
 
         if driver_type == 2:
-            kwargs["driver_rx"] = axis == "x"
 
             return aux_joint_pos_driver.build(
                 **kwargs
@@ -543,11 +483,15 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
 
         self.connect_to_t = qt.QtWidgets.QCheckBox()
         form_layout.addRow("Connect To Bend Joint Pos", self.connect_to_t)
-
+        self.connect_to_t.setChecked(True)
         self.connect_to_s = qt.QtWidgets.QCheckBox()
         form_layout.addRow("Connect To Bend Joint Scale", self.connect_to_s)
+        self.connect_to_s.setChecked(True)
+        self.twist_axis_btns = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
+        form_layout.addRow("Twist Axis", self.twist_axis_btns)
 
         gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
+
 
     def on_set_clicked(self):
         sl = cmds.ls(selection=True)
@@ -559,7 +503,8 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
         target_name, bend_target_name = sl
         self.target_line_edit.setText(target_name)
         self.bend_line_edit.setText(bend_target_name)
-                
+
+
     def on_build_clicked(self):
         text_target = self.target_line_edit.text()
         target = cm.nt.Joint(text_target)
@@ -567,7 +512,9 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
             target,
             self.bend_line_edit.text(),
             self.connect_to_t.isChecked(),
-            self.connect_to_s.isChecked())
+            self.connect_to_s.isChecked(),
+            self.twist_axis_btns.value()
+        )
 
 
 # -----------------------------------------------------------------------------
@@ -593,6 +540,19 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
         self.num_twist_jnt_spinbox.setMaximum(100)
         self.num_twist_jnt_spinbox.setValue(1)
         form_layout.addRow("Num Twist Joints", self.num_twist_jnt_spinbox)
+
+        self.driver_twist_axis = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.X,
+        )
+        form_layout.addRow("Driver Twist Axis", self.driver_twist_axis)
+
+
+        self.twist_jnt_twist_axis = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.X,
+        )
+        form_layout.addRow("Twist Jnt Twist Axis", self.twist_jnt_twist_axis)
 
         self.reverse_order_box = qt.QtWidgets.QCheckBox()
         form_layout.addRow("Reverse Order",self.reverse_order_box)    
@@ -635,4 +595,14 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
                 num_twist_jnt,
                 parent
             )
-        twist_joints.build(src_target, twist_joints_, start=src_target, end=end_src_target, reverse_order=reverse_order)
+        driver_twist_axis = self.driver_twist_axis.value()
+        twist_jnt_twist_axis = self.twist_jnt_twist_axis.value()
+        twist_joints.build(
+            src_target,
+            twist_joints_,
+            start=src_target,
+            end=end_src_target,
+            driver_twist_axis=driver_twist_axis,
+            twist_jnt_twist_axis=twist_jnt_twist_axis,
+            reverse_order=reverse_order
+        )

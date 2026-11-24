@@ -9,6 +9,97 @@ from . import transform, attribute
 from ..constants import XYZ
 
 
+import maya.cmds as cmds
+import maya.api.OpenMaya as om
+
+
+import math
+
+import maya.cmds as cmds
+import maya.api.OpenMaya as om
+
+
+import math
+
+import maya.cmds as cmds
+import maya.api.OpenMaya as om
+
+from ..constants import XYZ
+
+
+def get_twist_axis_sign(
+    start,
+    end,
+    joint,
+    twist_axis: XYZ,
+    max_angle_degrees=15.0,
+) -> int:
+    """
+    ボーン方向を基準に、Twist Axis の符号を判定する。
+
+    Args:
+        start (str): ボーンの開始ジョイント
+        end (str): ボーンの終了ジョイント
+        joint (str): 判定対象のジョイント
+        twist_axis (XYZ): ツイスト軸
+        max_angle_degrees (float): ボーン方向との許容角度（度）
+
+    Returns:
+        int: +1 または -1
+    """
+    if not isinstance(twist_axis, XYZ):
+        raise TypeError(f"twist_axis must be XYZ: {twist_axis}")
+
+    if not 0 <= max_angle_degrees < 90:
+        raise ValueError(
+            "max_angle_degrees must be between 0 and 90 (exclusive)."
+        )
+
+    start_pos = om.MVector(
+        *cmds.xform(start, q=True, ws=True, t=True)
+    )
+    end_pos = om.MVector(
+        *cmds.xform(end, q=True, ws=True, t=True)
+    )
+
+    bone_dir = end_pos - start_pos
+
+    if bone_dir.length() < 1e-8:
+        raise ValueError("Start and end positions are identical.")
+
+    bone_dir.normalize()
+
+    world_matrix = cmds.xform(
+        joint, q=True, ws=True, m=True
+    )
+
+    axis_index = twist_axis.value * 4
+
+    axis_dir = om.MVector(
+        *world_matrix[axis_index:axis_index + 3]
+    )
+
+    if axis_dir.length() < 1e-8:
+        raise ValueError(f"Invalid axis on joint: {joint}")
+
+    axis_dir.normalize()
+
+    dot = bone_dir * axis_dir
+
+    angle = math.degrees(
+        math.acos(max(-1.0, min(1.0, abs(dot))))
+    )
+
+    if angle > max_angle_degrees:
+        raise ValueError(
+            f"Twist axis is not aligned with bone direction: "
+            f"{joint}.{twist_axis.name} "
+            f"(angle={angle:.2f}°, max={max_angle_degrees:.2f}°)"
+        )
+
+    return 1 if dot > 0 else -1
+
+
 def _get_world_axes(node):
     m = om.MMatrix(cmds.xform(node, q=True, ws=True, matrix=True))
 
@@ -19,21 +110,160 @@ def _get_world_axes(node):
     return [x, y, z]
 
 
-def decompose(src, axis_orient=None):
-    dr_name = src.name()+"_decomposeRotate"
-    if cmds.objExists(dr_name) and axis_orient is None:
-        return DecomposedRotation(cm.O(dr_name))
+def is_equal_list(list1, list2):
+    return (
+        len(list1) == len(list2)
+        ) and all(
+        math.isclose(a, b, rel_tol=1e-3) for a, b in zip(list1, list2)
+        )
+
+
+def mapping_axis_to_axis_orient(axis: XYZ):
+    if axis == XYZ.X:
+        return [0, 0, 0]
+    elif axis == XYZ.Y:
+        return [0, 0, 90]
+    elif axis == XYZ.Z:
+        return [0, -90, 0]
+
+    raise ValueError(f"Unsupported twist axis: {axis}")
+
+
+def mapping_reverse_axis_to_axis_orient(axis: XYZ):
+    if axis == XYZ.X:
+        return (0, 180, 0)
+    elif axis == XYZ.Y:
+        return (0, 0, -90)
+    elif axis == XYZ.Z:
+        return (0, 90, 0)
+
+    raise ValueError(f"Unsupported twist axis: {axis}")
+
+
+def decompose(src_node, twist_axis: XYZ):
+    """_src_node.r->decomposeRotate.r_
+
+    後々axis_orientをセットするから引数として与える必要は無いと思うが、
+
+    使いまわしの判定で重要になるかもしれないので今は残しておく。
+
+    Args:
+        src_node (_cm.Transform_): _description_
+        axis_orient (_type_, optional): _degrees_.
+
+    Returns:
+        _type_: _description_
+    """
+    dr_name = src_node.name() + "_decomposeRotate"
     dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
-    src.r.connectTo(dr.rotate)
-    if axis_orient:
-        dr.axisOrient.set(axis_orient)
-    return DecomposedRotation(dr)
+    src_node.r.connectTo(dr.rotate)
+    return  dr
+
+
+
+def setup_driver_axis_orient(
+    decompose_rotate,
+    driven_joints,
+    driver_twist_axis: XYZ
+):
+    """_summary_
+
+    Args:
+        decompose_rotate (_cm.O_): _decomposeRotate node_
+        compose_rotate (_cm.O_): _composeRotate node_
+    """
+    # addAttr decompose rotate
+    attr_name_driver = "reverseTwistDriver"
+    root_twist_joint = driven_joints[0]
+    root_twist_joint.addAttr(longName=attr_name_driver, type="bool", keyable=True)
+    cmds.setAttr(root_twist_joint.plug(attr_name_driver).name(), e=True, channelBox=True)
+    if len(driven_joints) > 1:
+        for twist_joint in driven_joints[1:]:
+            cmds.addAttr(twist_joint, longName=attr_name_driver, proxy=root_twist_joint.plug(attr_name_driver).name())
+            cmds.setAttr(twist_joint.plug(attr_name_driver).name(), e=True, channelBox=True)
+    reverse_twist_decompose_rot = root_twist_joint.plug(attr_name_driver)
+
+    # driver
+    decompose_rot_axis_orient = mapping_axis_to_axis_orient(driver_twist_axis)
+    decompose_rot_rev_axis_orient = mapping_reverse_axis_to_axis_orient(driver_twist_axis)
+    choice_decompose_rot_axis_orient = cm.O(cmds.createNode("mue_choiceTransform"))
+    reverse_twist_decompose_rot.connectTo(choice_decompose_rot_axis_orient.selector)
+    cmds.setAttr(choice_decompose_rot_axis_orient.rotate[0].name(), *decompose_rot_axis_orient)
+    cmds.setAttr(choice_decompose_rot_axis_orient.rotate[1].name(), *decompose_rot_rev_axis_orient)
+    choice_decompose_rot_axis_orient.outRotate.connectTo(decompose_rotate.axisOrient)
+
+
+def setup_driven_axis_orient(
+    driven_joints,
+    compose_rotate,
+    twist_axis: XYZ
+):
+    """_summary_
+
+    Args:
+        decompose_rotate (_cm.O_): _decomposeRotate node_
+        compose_rotate (_cm.O_): _composeRotate node_
+    """
+    # addAttr compose rotate
+    root_twist_joint = driven_joints[0]
+    attr_name_driven = "reverseTwistDriven"
+    root_twist_joint.addAttr(longName=attr_name_driven, type="bool", keyable=True)
+    cmds.setAttr(root_twist_joint.plug(attr_name_driven).name(), e=True, channelBox=True)
+    for twist_joint in driven_joints[1:]:
+        cmds.addAttr(twist_joint, longName=attr_name_driven, proxy=root_twist_joint.plug(attr_name_driven).name())
+        cmds.setAttr(twist_joint.plug(attr_name_driven).name(), e=True, channelBox=True)
+    reverse_twist_compose_rot = root_twist_joint.plug(attr_name_driven)
+
+    # twist
+    compose_rot_axis_orient = mapping_axis_to_axis_orient(twist_axis)
+    compose_rot_rev_axis_orient = mapping_reverse_axis_to_axis_orient(twist_axis)
+    choice_compose_rot_axis_orient = cm.O(cmds.createNode("mue_choiceTransform"))
+    reverse_twist_compose_rot.connectTo(choice_compose_rot_axis_orient.selector)
+    cmds.setAttr(choice_compose_rot_axis_orient.rotate[0].name(), *compose_rot_axis_orient)
+    cmds.setAttr(choice_compose_rot_axis_orient.rotate[1].name(), *compose_rot_rev_axis_orient)
+    choice_compose_rot_axis_orient.outRotate.connectTo(compose_rotate.axisOrient)
 
 
 class DecomposedRotation:
     def __init__(self, decompose_rotation):
+        """_summary_
+
+        Args:
+            decompose_rotation (_cm.O_): _decomposeRotate node_
+        """
         self.decompose_rotation = decompose_rotation
 
+
+    @property
+    def axisOrient(self):
+        return self.decompose_rotation.plug("axisOrient")
+
+
+    def compose(
+        self,
+        bend_v=True,
+        bend_h=True,
+        twist=True
+    ):
+        """_summary_
+
+        Args:
+            bend_v (bool, optional): _description_. Defaults to True.
+            bend_h (bool, optional): _description_. Defaults to True.
+            twist (bool, optional): _description_. Defaults to True.
+
+        Returns:
+            composeRotate: (_cm.O_)
+        """
+
+        cr = cm.O(cmds.createNode("composeRotate"))
+        if bend_h:
+            self.decompose_rotation.outBendV.connectTo(cr.bendV)
+        if bend_v:
+            self.decompose_rotation.outBendH.connectTo(cr.bendH)
+        if twist:
+            self.decompose_rotation.outRoll.connectTo(cr.roll)
+        return cr
 
     def to_bend(self, dst_bend):
         cr = cm.O(cmds.createNode("composeRotate"))
@@ -45,16 +275,11 @@ class DecomposedRotation:
         return cr.outRotate
 
 
-    def to_twists(self, dst_twists: list, start, end, reverse_order=False):
-        cr = cm.O(cmds.createNode("composeRotate"))
-        self.decompose_rotation.outRoll.connectTo(cr.roll)
-        setup_twist_distribution(cr.outRotate, dst_twists, start, end, reverse_order)
-
-
     def to_half_bend(
         self,
         dst_bend: str = None,
-        twist=False):
+        twist=False
+    ):
         """回転から曲げ回転を半分にした値を抽出する
         主に首、肩、上腕、大腿
         Args:
@@ -79,6 +304,77 @@ class DecomposedRotation:
 
         if twist:
             self.decompose_rotation.outRoll.connectTo(cr.roll)
+
+
+    def setup_driver_axis_orient(
+        self,
+        driven_joints,
+        driver_twist_axis: XYZ
+    ):
+        """_summary_
+
+        Args:
+            decompose_rotate (_cm.O_): _decomposeRotate node_
+            compose_rotate (_cm.O_): _composeRotate node_
+        """
+        # addAttr decompose rotate
+        attr_name_driver = "reverseTwistDriver"
+        root_twist_joint = driven_joints[0]
+        root_twist_joint.addAttr(longName=attr_name_driver, type="bool", keyable=True)
+        cmds.setAttr(root_twist_joint.plug(attr_name_driver).name(), e=True, channelBox=True)
+        if len(driven_joints) < 1:
+            for twist_joint in driven_joints[1:]:
+                cmds.addAttr(twist_joint, longName=attr_name_driver, proxy=root_twist_joint.plug(attr_name_driver).name())
+                cmds.setAttr(twist_joint.plug(attr_name_driver).name(), e=True, channelBox=True)
+        reverse_twist_decompose_rot = root_twist_joint.plug(attr_name_driver)
+
+        # driver
+        decompose_rot_axis_orient = mapping_axis_to_axis_orient(driver_twist_axis)
+        decompose_rot_rev_axis_orient = mapping_reverse_axis_to_axis_orient(driver_twist_axis)
+        choice_decompose_rot_axis_orient = cm.O(cmds.createNode("mue_choiceTransform"))
+        reverse_twist_decompose_rot.connectTo(choice_decompose_rot_axis_orient.selector)
+        cmds.setAttr(choice_decompose_rot_axis_orient.rotate[0].name(), *decompose_rot_axis_orient)
+        cmds.setAttr(choice_decompose_rot_axis_orient.rotate[1].name(), *decompose_rot_rev_axis_orient)
+        choice_decompose_rot_axis_orient.outRotate.connectTo(self.axisOrient)
+
+
+class TwistRotation:
+    def __init__(self, compose_rotation):
+        self.compose_rotation = compose_rotation
+
+
+    @property
+    def axisOrient(self):
+        return self.compose_rotation.plug("axisOrient")
+
+    def setup_axis_orient(
+        twist_joints,
+        compose_rotate,
+        twist_joint_twist_axis: XYZ
+    ):
+        """_summary_
+
+        Args:
+            compose_rotate (_cm.O_): _composeRotate node_
+        """
+        # addAttr compose rotate
+        root_twist_joint = twist_joints[0]
+        attr_name_driven = "reverseTwistDriven"
+        root_twist_joint.addAttr(longName=attr_name_driven, type="bool", keyable=True)
+        cmds.setAttr(root_twist_joint.plug(attr_name_driven).name(), e=True, channelBox=True)
+        for twist_joint in twist_joints[1:]:
+            cmds.addAttr(twist_joint, longName=attr_name_driven, proxy=root_twist_joint.plug(attr_name_driven).name())
+            cmds.setAttr(twist_joint.plug(attr_name_driven).name(), e=True, channelBox=True)
+        reverse_twist_compose_rot = root_twist_joint.plug(attr_name_driven)
+
+        # twist
+        compose_rot_axis_orient = rotation.mapping_axis_to_axis_orient(twist_joint_twist_axis)
+        compose_rot_rev_axis_orient = rotation.mapping_reverse_axis_to_axis_orient(twist_joint_twist_axis)
+        choice_compose_rot_axis_orient = cm.O(cmds.createNode("mue_choiceTransform"))
+        reverse_twist_compose_rot.connectTo(choice_compose_rot_axis_orient.selector)
+        cmds.setAttr(choice_compose_rot_axis_orient.rotate[0].name(), *compose_rot_axis_orient)
+        cmds.setAttr(choice_compose_rot_axis_orient.rotate[1].name(), *compose_rot_rev_axis_orient)
+        choice_compose_rot_axis_orient.outRotate.connectTo(compose_rotate.axisOrient)
 
 
 def setup_twist_distribution(

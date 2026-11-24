@@ -9,10 +9,12 @@ from ... import control_shape
 from ...validator import influence_skeleton as inf_sk_validator
 from ...validator import leg_foot as leg_foot_validator
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
+from ...postprocess.auxnode import sdk_node
+from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...rigutils import naming, joint_chain, hierarchy, matrix, rig_skeleton, attribute
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
-from ...riggimmicks import constraint, fkChain, switchStretchyLockIkTwoBone, switchIkFkTwoBone, pick_walk
+from ...riggimmicks import constraint, fkChain, switchStretchyLockIkTwoBone, switchIkFkTwoBone, pick_walk, auto_deform
 
 
 def main(
@@ -137,8 +139,6 @@ def main(
     targets_ik = _duplicate_joint_chain(targets, "_ik")
     ik_target_root = targets_ik[0]
     ik_target_mid = targets_ik[1]
-    ik_target_end = targets_ik[2]
-    ik_target_ball = targets_ik[3]
     cmds.parent(ik_target_root, setup_grp)
 
     # Create ik controls.
@@ -232,14 +232,14 @@ def main(
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
 
     sdk_node_ball = sdk.initialize_sdk(
-        ctrl_sdk_driver.ballRoll, ctrl_ik_ball_sdk, driver_type, r=True
-    )
+        ctrl_sdk_driver.ballRoll, ctrl_ik_ball_sdk, driver_type, driven_attr_is_rotate=True
+    )[0]
     sdk_node_toe = sdk.initialize_sdk(
-        ctrl_sdk_driver.toeRoll, ctrl_ik_toe_sdk, driver_type, r=True
-    )
+        ctrl_sdk_driver.toeRoll, ctrl_ik_toe_sdk, driver_type, driven_attr_is_rotate=True
+    )[0]
     sdk_node_heel = sdk.initialize_sdk(
-        ctrl_sdk_driver.heelRoll, ctrl_ik_heel_sdk, driver_type, r=True
-    )
+        ctrl_sdk_driver.heelRoll, ctrl_ik_heel_sdk, driver_type, driven_attr_is_rotate=True
+    )[0]
 
     key_value_positive = (0, 60, 0)
     key_value_negative = (0, -60, 0)
@@ -277,6 +277,37 @@ def main(
         ctrl=ctrl_ik_ball,
         target=ball_target.name(),
         shape_sources=shape_sources,
+    )
+    if secondary_axis ==  SecondaryAxis.POSITIVE_Y or secondary_axis == SecondaryAxis.NEGATIVE_Y:
+        driver_axis = XYZ.Z
+    elif secondary_axis ==  SecondaryAxis.POSITIVE_Z or secondary_axis == SecondaryAxis.NEGATIVE_Z:
+        driver_axis = XYZ.Y
+
+    ctrl_ik_root.addAttr(
+        longName="editSDK",
+        type="bool",
+        keyable=False,
+        channelBox=True,
+    )
+
+    fk_ctrl_root.addAttr(
+        longName="editSDK",
+        proxy=ctrl_ik_root.editSDK,
+        keyable=False,
+        channelBox=True
+    )
+
+    sdk_ctrl = auto_deform.build(
+        target=root_target.name(),
+        driver_axis=driver_axis,
+    )
+    ctrl_ik_root.editSDK.connectTo(sdk_ctrl.v)
+
+    control_shape.apply_to_control(
+        sdk_ctrl,
+        "cube",
+        scale=control_shape.get_scale(ctrl_ik_root, "cuboid_tall"),
+        sdk=True,
     )
 
     # -------------------------------------------------------------------------

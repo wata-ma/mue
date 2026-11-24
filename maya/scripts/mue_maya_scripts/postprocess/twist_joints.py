@@ -3,18 +3,116 @@ from dataclasses import dataclass, fields
 import maya.cmds as cmds
 import maya.api.OpenMaya as om2
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ..dependencies import cymel as cm
 
-from ..rigutils import rotation
+from ..rigutils import rotation, attribute
+from ..constants import XYZ
 
 
-def build(src, twist_joints, start, end, reverse_order=False):
-    if reverse_order:
-        axis_orient = cm.E(src.jointOrient.get()).asM().inverse().asE()
-    else:
-        axis_orient = None
-    dr = rotation.decompose(src, axis_orient)
-    dr.to_twists(twist_joints, start, end, reverse_order=reverse_order)
+def build(
+    src_jnt,
+    twist_joints,
+    start,
+    end,
+    driver_twist_axis: XYZ,
+    twist_jnt_twist_axis: XYZ,
+    reverse_order=False
+):
+    dr_name = src_jnt.name() + "_twist"
+    dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
+    src_jnt.r.connectTo(dr.rotate)
+    cr = cm.O(cmds.createNode("composeRotate"))
+    dr.outRoll.connectTo(cr.roll)
+
+    _setup_twist_distribution(
+        cr.outRotate,
+        twist_joints,
+        start,
+        end,
+        reverse_order
+    )
+    driver_twist_axis_sign = rotation.get_twist_axis_sign(
+        start,
+        end,
+        src_jnt,
+        driver_twist_axis,
+        80
+    )
+        
+    if driver_twist_axis_sign == 1:
+        driver_axis_orient = rotation.mapping_axis_to_axis_orient(driver_twist_axis)
+    elif driver_twist_axis_sign == -1:
+        driver_axis_orient = rotation.mapping_reverse_axis_to_axis_orient(driver_twist_axis)
+    cmds.setAttr(dr.axisOrient.name(), *driver_axis_orient)
+
+    driven_twist_axis_sign = rotation.get_twist_axis_sign(
+        start,
+        end,
+        twist_joints[0],
+        twist_jnt_twist_axis,
+        80
+    )
+    if driven_twist_axis_sign == 1:
+        driven_axis_orient = rotation.mapping_axis_to_axis_orient(twist_jnt_twist_axis)
+    elif driven_twist_axis_sign == -1:
+        driven_axis_orient = rotation.mapping_reverse_axis_to_axis_orient(twist_jnt_twist_axis)
+    cmds.setAttr(cr.axisOrient.name(), *driven_axis_orient)
+
+    
+def _setup_twist_distribution(
+    rotate_attr,
+    dest_transforms,
+    start_transform,
+    end_transform,
+    reverse_order=False
+):
+    """Twist Jointの位置に応じて回転を分配する。"""
+
+    def get_position(node):
+        return om2.MVector(
+            cmds.xform(
+                str(node),
+                query=True,
+                worldSpace=True,
+                translation=True,
+            )
+        )
+
+    start_pos = get_position(start_transform)
+    end_pos = get_position(end_transform)
+
+    axis = end_pos - start_pos
+    length_sq = axis * axis
+
+    if length_sq < 1e-4:
+        raise ValueError("Start and End positions are identical.")
+
+    # 接続前にすべてのウェイトを計算する。
+    weights = []
+
+    for dst in dest_transforms:
+        pos = get_position(dst)
+
+        t = ((pos - start_pos) * axis) / length_sq
+        t = max(0.0, min(1.0, t))
+
+        weights.append(1.0 - t)
+
+    # Twistの分配
+    for dst, weight in zip(dest_transforms, weights):
+        pair_blend = cm.O(cmds.createNode("pairBlend"))
+        if reverse_order:
+            rotate_attr.connectTo(pair_blend.inRotate2)
+        else:
+            rotate_attr.connectTo(pair_blend.inRotate1)
+
+        attribute.connect_attr_xyz(
+            pair_blend.name() + ".outRotate",
+            dst.name() + ".rotate",
+        )
+
+        pair_blend.weight.set(weight)
+        pair_blend.rotInterpolation.set(1)
 
 
 def create(
