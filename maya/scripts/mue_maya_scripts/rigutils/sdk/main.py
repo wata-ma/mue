@@ -56,6 +56,64 @@ def get_driver_axis(sdk_node):
     return sdk_node.plug("inputT").source().longName().replace("outBend", "").lower()
 
 
+def build(
+    driver_node,
+    driven_node,
+    driver_type: sdk_settings.DriverType,
+    driver_rot_axis: XYZ,
+    driver_twist_axis: XYZ,
+    s: bool,
+    r: bool,
+    t: bool,
+    driver_attr: cm.Plug = None
+):
+    if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT:
+        return initialize_sdk_for_one_axis_rot(
+            driver_node,
+            driver_rot_axis,
+            driver_twist_axis,
+            driven_node,
+            s,
+            r,
+            t)
+    if driver_type == sdk_settings.DriverType.THREE_AXIS_ROT:
+        out_attr = initialize_bend_driver(
+            driver_node,
+            driver_rot_axis,
+            driver_twist_axis
+        )
+        sdk_nodes = []
+        if s:
+            sdk_node = initialize_bend_scale_driven(
+                out_attr,
+                driven_node
+            )
+            sdk_nodes.append(sdk_node)
+        elif r:
+            sdk_node = initialize_bend_rot_driven(
+                out_attr,
+                driven_node
+            )
+            sdk_nodes.append(sdk_node)
+        elif t:
+            sdk_node = initialize_bend_pos_driven(
+                out_attr,
+                driven_node
+            )
+            sdk_nodes.append(sdk_node)
+        return sdk_nodes
+
+    if driver_type == sdk_settings.DriverType.POSITION or driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE:
+        return initialize_sdk(
+            driver_attr,
+            driven_node,
+            driver_type,
+            s,
+            r,
+            t
+        )
+
+
 #-----------------------------------------------------------------------------
 # One Axis Rot Driver
 #-----------------------------------------------------------------------------
