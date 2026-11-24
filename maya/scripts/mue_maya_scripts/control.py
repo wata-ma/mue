@@ -149,6 +149,7 @@ class Control(cm.nt.Transform):
         if parent_has_rig_module_attr:
             if parent.plug("rigModule").get() == "root":
                 offset_node.segmentScaleCompensate.set(0)
+        ctrl.hideOnPlayback.set(1)
         return cls(ctrl)
 
 
