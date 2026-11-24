@@ -41,15 +41,19 @@ def mirror_joint(left_jnt_ls: list, negAxis_, search="L_", replace="R_"):
         cmds.makeIdentity(right_jnt, apply=True)
 
 
-def set_label_to_joints(joints: list):
+def set_label(joint: str):
+    # Maya のフルパスが来る可能性に備え、ベース名のみを扱う
+    base_name = joint.split("|")[-1]
+    side = naming.find_side_token(base_name)
+    if side:
+        other_type = base_name.replace(side, "")
+        cmds.setAttr(joint + ".type", 18)
+        cmds.setAttr(joint + ".otherType", other_type, type="string")
+
+
+def set_label_to_joints(joints: list[str]):
     for joint in joints:
-        # Maya のフルパスが来る可能性に備え、ベース名のみを扱う
-        base_name = joint.split("|")[-1]
-        side = naming.find_side_token(base_name)
-        if side:
-            other_type = base_name.replace(side, "")
-            cmds.setAttr(joint + ".type", 18)
-            cmds.setAttr(joint + ".otherType", other_type, type="string")
+        set_label(joint)
 
 
 def reset_joint_orient(joint):
