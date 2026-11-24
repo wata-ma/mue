@@ -4,6 +4,7 @@ from pathlib import Path
 from collections import OrderedDict
 
 import maya.cmds as cmds
+import maya.api.OpenMaya as om
 
 from .dependencies import cymel as cm
 
@@ -344,30 +345,89 @@ def apply_to_control(
     return shape
 
 
-def duplicate_and_mirror_shape(ctrl_left: str, ctrl_right):
-    # わざわざ新たなノードを作るのは、transformLimits がセットされた状態で複製されると、
-    # makeIdentity する際、シェイプが正しくミラーされない。
+def duplicate_and_mirror_shape(
+    ctrl_left: str,
+    ctrl_right,
+    source_shape=None,
+):
+    ctrl_left = str(ctrl_left)
+    ctrl_right = str(ctrl_right)
 
-    ctrl_left_dup = cm.O(cmds.createNode("transform", name=ctrl_left + "DUP"))
-    cmds.matchTransform(ctrl_left_dup, ctrl_left)
-    ctrl_left_dup_shape = _duplicate_shape(ctrl_left)
-    cmds.parent(ctrl_left_dup_shape, ctrl_left_dup, s=True, r=True)
-    ctrl_left_dup_shape = cm.nt.Shape(cmds.listRelatives(ctrl_left_dup, shapes=True, children=True)[0])
+    if source_shape is None:
+        source_shape = cmds.listRelatives(
+            ctrl_left,
+            shapes=True,
+            noIntermediate=True,
+            type="nurbsCurve",
+            fullPath=True,
+        )[0]
 
-    cvs = cmds.ls(ctrl_left_dup_shape.name() + ".cv[*]", fl=True)
-    for cv in cvs:
-        x, y, z = cmds.xform(cv, q=True, ws=True, t=True)
-        cmds.xform(cv, ws=True, t=(-x, y, z))
+    # Get DAG paths
+    left_path = (
+        om.MSelectionList()
+        .add(ctrl_left)
+        .getDagPath(0)
+    )
 
-    ctrl_left_dup.setParent(ctrl_right)
-    cmds.makeIdentity(ctrl_left_dup, apply=True)
-    cmds.makeIdentity(ctrl_left_dup)
-    ctrl_left_dup_shape.setParent(ctrl_right, r=True)
-    result_nurbs_curve = naming.swap_side(ctrl_left_dup_shape.name()).replace("DUPShape", "")
-    
-    cmds.delete(ctrl_left_dup)
-    
-    return cm.O(ctrl_left_dup_shape.rename(result_nurbs_curve))
+    right_path = (
+        om.MSelectionList()
+        .add(ctrl_right)
+        .getDagPath(0)
+    )
+
+    source_path = (
+        om.MSelectionList()
+        .add(str(source_shape))
+        .getDagPath(0)
+    )
+
+    # Matrices
+    left_matrix = left_path.inclusiveMatrix()
+    right_inverse_matrix = right_path.inclusiveMatrixInverse()
+
+    # Source curve
+    source_fn = om.MFnNurbsCurve(source_path)
+    source_points = source_fn.cvPositions(om.MSpace.kObject)
+
+    # Mirror CV positions
+    mirrored_points = om.MPointArray()
+
+    for point in source_points:
+        # Local -> World
+        point = point * left_matrix
+
+        # Mirror X
+        point.x = -point.x
+
+        # World -> Right Local
+        point = point * right_inverse_matrix
+
+        mirrored_points.append(point)
+
+    # Copy curve
+    right_fn = om.MFnNurbsCurve()
+    right_fn.copy(
+        source_path.node(),
+        right_path.node(),
+    )
+
+    # Apply mirrored CV positions
+    right_fn.setCVPositions(
+        mirrored_points,
+        om.MSpace.kObject,
+    )
+    right_fn.updateCurve()
+
+    # Finalize
+    shape = right_fn.fullPathName()
+    cmds.setAttr(shape + ".intermediateObject", False)
+
+    shape = cmds.rename(
+        shape,
+        ctrl_right.rsplit("|", 1)[-1] + "Shape",
+    )
+
+    return cm.O(shape)
 
 
 def _duplicate_shape(transform_curve: str, suffix="DUPShape"):
