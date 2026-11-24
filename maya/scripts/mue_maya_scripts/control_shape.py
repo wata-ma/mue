@@ -262,7 +262,21 @@ def apply_to_control(
     world_axis=False,
     mirror_from_left=True,
     sdk=False
-) -> cm.nt.Shape:
+):
+    """_summary_
+
+    Args:
+        ctrl (control.Control): _description_
+        curve_name (_type_): _description_
+        scale (tuple, optional): _description_. Defaults to (1.0, 1.0, 1.0).
+        offset (tuple, optional): _description_. Defaults to (0, 0, 0).
+        world_axis (bool, optional): _description_. Defaults to False.
+        mirror_from_left (bool, optional): _description_. Defaults to True.
+        sdk (bool, optional): _description_. Defaults to False.
+
+    Returns:
+        _cm.nt.Shape_: _description_
+    """
 
     ctrl_name = ctrl.name()
     shape = None
