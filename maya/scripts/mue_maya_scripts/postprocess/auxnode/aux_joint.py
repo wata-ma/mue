@@ -3,7 +3,7 @@ import maya.cmds as cmds
 from ...dependencies import cymel as cm
 
 from ... import control, control_shape
-from ...rigutils import naming
+from ...rigutils import naming, joint
 
 
 def create(
@@ -34,6 +34,7 @@ def create(
         pass
 
     aux_jnt_offset.drawStyle.set(2)
+    joint.set_label(aux_jnt.name())
     return aux_jnt
 
 
