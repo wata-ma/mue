@@ -32,6 +32,11 @@ def main(infs, inf_parent):
     root_rig = hierarchy.find_top_parent(parent_target)
     cmds.parent(setup_grp, root_rig)
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
+    setup_grp.v.set(False)
+    setup_grp.v.setKeyable(False)
+    setup_grp.v.setChannelBox(False)
+    setup_grp.v.lock(True)
+
     # ------------------------------------------------------------------
     # Setup ik(Ik chain rot -> Fk ctrl dst rot)
     # ------------------------------------------------------------------
