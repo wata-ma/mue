@@ -22,6 +22,12 @@ def fk_to_ik(ctrl_fk):
     ik_ctrls = _get_nodes(module_target, "ikControl")
 
     target_root, target_mid, target_end, _ = targets
+
+    auto_deform = target_root.autoDeformEnabled
+    enabled = auto_deform.get()
+
+    auto_deform.set(False)
+
     ctrl_ik_root, ctrl_ik_mid, ctrl_ik_foot = ik_ctrls
 
     ctrl_ik_pv = cm.O(module_target.pvControl.get())
@@ -96,7 +102,7 @@ def fk_to_ik(ctrl_fk):
         fk_scales,
         end_fk_world,
     )
-
+    auto_deform.set(enabled)
 
 def ik_to_ik(ctrl_ik):
     module_target = cm.O(ctrl_ik.plug("moduleTarget").get())
@@ -327,11 +333,6 @@ def _match_stretch_and_end_transform(
             end_fk_world,
         ):
             return True
-
-    cmds.warning(
-        "Stretch and end transform matching did not converge."
-    )
-
     return False
 
 
