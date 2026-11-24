@@ -296,6 +296,18 @@ def main(
         keyable=False,
         channelBox=True
     )
+    for target, inf in zip(targets, infs):
+        attribute.connect_transform_SRT(target, inf)
+
+    switchIkFkTwoBone.build(
+        controls_ik + [ctrl_ik_ball],
+        controls_fk,
+        targets_ik,
+        targets_fk,
+        targets
+    )
+    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
+    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
 
     sdk_ctrl = auto_deform.build(
         target=root_target.name(),
@@ -313,19 +325,6 @@ def main(
     # -------------------------------------------------------------------------
     # Finalize
     # -------------------------------------------------------------------------
-    for target, inf in zip(targets, infs):
-        attribute.connect_transform_SRT(target, inf)
-
-    switchIkFkTwoBone.build(
-        controls_ik + [ctrl_ik_ball],
-        controls_fk,
-        targets_ik,
-        targets_fk,
-        targets
-    )
-    rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
-    rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
-
     settings = legrevfoot_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(
         root_target.name(), "rigModule"
