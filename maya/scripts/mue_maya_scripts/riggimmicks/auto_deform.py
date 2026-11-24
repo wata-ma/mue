@@ -1,3 +1,4 @@
+
 import maya.cmds as cmds
 
 from ..dependencies import cymel as cm
@@ -12,47 +13,93 @@ def build(
     driver_axis=XYZ.Y,
 ):
     """
-    股関節のデフォームは、補助骨だけできれいにするのは難しかったから、
+    回転に応じてジョイントの位置を補正するSDKを作成する。
+    """
+    ctrl, _ = build_with_offset(
+        target=target,
+        driver_axis=driver_axis,
+    )
 
-    回転しつつ移動できるSet Driven Keyシステムを作った。
+    return ctrl
 
-    今のところlegfoot / legrevfoot / armのroot_targetでしか使えない。
 
-    TODO:
-
-    mid_targetへのauto_deform適用に対応する際は、
-
-    ボーンの長さの変化を考慮したIK/FKマッチング処理を検討する。
+def build_with_offset(
+    target,
+    driver_axis=XYZ.Y,
+    driver_node=None,
+    base_ik_translate=None,
+):
+    """
+    Auto Deformを構築し、コントローラと移動補正量を返す。
 
     Args:
-        target (_cm.O_): _description_
-        driver_axis (_constants.XYZ_, optional): _description_. Defaults to XYZ.Y.
+        target:
+            補正対象のジョイント。
 
+        driver_axis:
+            SDKのドライバー軸。
+
+        driver_node:
+            補正前の回転を保持するノード。
+            Noneの場合はtargetを使用する。
+
+        base_ik_translate:
+            補正前のIK RootのTranslate Plug。
+            補正後のIKジョイントからTranslateを取得すると
+            移動補正が二重に加算されるため、必要に応じて指定する。
+
+    Returns:
+        tuple:
+            SDK Control, Enabled Translate Offset Plug
     """
     target = cm.O(target)
-    parent = cm.O(cmds.listRelatives(target, parent=True)[0])
+
+    parent = cm.O(
+        cmds.listRelatives(
+            target,
+            parent=True,
+        )[0]
+    )
 
     choice = _get_choice_transform(target)
 
+    # IKジョイントに補正を適用する場合は、
+    # Choice Transformに補正前の移動量を入力する。
+    if base_ik_translate is not None:
+        base_ik_translate.connectTo(
+            choice.translate[0],
+            force=True,
+        )
+
     ctrl = _create_control(target, parent)
 
-    _connect_rotation(choice, ctrl.dst)
+    if driver_node is None:
+        driver_node = target
+        _connect_rotation(choice, ctrl.dst)
+    else:
+        driver_node = cm.O(driver_node)
+        driver_node.r.connectTo(ctrl.dst.r)
 
     sdk.build(
-        target,
+        driver_node,
         ctrl.dst,
         sdk_settings.DriverType.THREE_AXIS_ROT,
         driver_axis,
         XYZ.X,
         s=False,
         r=False,
-        t=True
-    )[0]
+        t=True,
+    )
 
     offset_attr = _get_translate_offset(ctrl)
 
-    _connect_translate(choice, offset_attr, target)
-    return ctrl
+    enabled_offset_attr = _connect_translate(
+        choice,
+        offset_attr,
+        target,
+    )
+
+    return ctrl, enabled_offset_attr
 
 
 def _get_choice_transform(target):
@@ -75,17 +122,23 @@ def _get_choice_transform(target):
 def _create_control(target, parent):
     ctrl = control.Control.createNode(
         name=target.name() + "_sdk_ctrl",
-        world_matrix=cm.Matrix(target.worldMatrix.get()),
+        world_matrix=cm.Matrix(
+            target.worldMatrix.get()
+        ),
         parent=parent,
     )
 
     # Translation専用コントローラ
-    for attr in ("rx", "ry", "rz", "sx", "sy", "sz"):
+    for attr in (
+        "rx", "ry", "rz",
+        "sx", "sy", "sz",
+    ):
         cmds.setAttr(
             ctrl.plug(attr).name(),
             lock=True,
             keyable=False,
         )
+
     return ctrl
 
 
@@ -98,35 +151,50 @@ def _connect_rotation(choice, dst):
 
 def _get_translate_offset(ctrl):
     # Control Matrix * Destination Matrix
-    mm = cm.O(cmds.createNode("multMatrix"))
+    mm = cm.O(
+        cmds.createNode("multMatrix")
+    )
 
     ctrl.matrix.connectTo(mm.matrixIn[0])
     ctrl.dst.matrix.connectTo(mm.matrixIn[1])
 
     # Translationの抽出
-    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    dm = cm.O(
+        cmds.createNode("decomposeMatrix")
+    )
 
     mm.matrixSum.connectTo(dm.inputMatrix)
 
     # 初期ローカル軸から親座標系への変換
-    jo_cm = cm.O(cmds.createNode("composeMatrix"))
+    jo_cm = cm.O(
+        cmds.createNode("composeMatrix")
+    )
 
     ctrl.offset.jointOrient.connectTo(
         jo_cm.inputRotate
     )
 
-    vp = cm.O(cmds.createNode("vectorProduct"))
+    vp = cm.O(
+        cmds.createNode("vectorProduct")
+    )
 
     vp.operation.set(3)
     vp.normalizeOutput.set(False)
 
     dm.outputTranslate.connectTo(vp.input1)
-    jo_cm.outputMatrix.connectTo(vp.matrix)
+
+    jo_cm.outputMatrix.connectTo(
+        vp.matrix
+    )
 
     return vp.output
 
 
-def _connect_translate(choice, offset_attr, target):
+def _connect_translate(
+    choice,
+    offset_attr,
+    target,
+):
     attr_name = "autoDeformEnabled"
 
     target.addAttr(
@@ -138,14 +206,21 @@ def _connect_translate(choice, offset_attr, target):
 
     enabled_attr = target.plug(attr_name)
 
-    # Enable / Disable auto deform
+    # Enable / Disable Auto Deform
     choice_deform = cm.O(
-        cmds.createNode("mue_choiceTransform")
+        cmds.createNode(
+            "mue_choiceTransform",
+            name=target.name() + "_autoDeformChoice",
+        )
     )
 
-    enabled_attr.connectTo(choice_deform.selector)
+    enabled_attr.connectTo(
+        choice_deform.selector
+    )
 
-    choice_deform.translate[0].set((0, 0, 0))
+    choice_deform.translate[0].set(
+        (0, 0, 0)
+    )
 
     offset_attr.connectTo(
         choice_deform.translate[1]
@@ -159,11 +234,19 @@ def _connect_translate(choice, offset_attr, target):
         )
     )
 
-    choice.outTranslate.connectTo(add_vector.input1)
-    choice_deform.outTranslate.connectTo(add_vector.input2)
+    choice.outTranslate.connectTo(
+        add_vector.input1
+    )
+
+    choice_deform.outTranslate.connectTo(
+        add_vector.input2
+    )
 
     for axis in "XYZ":
         add_vector.plug("output" + axis).connectTo(
             target.plug("translate" + axis),
             force=True,
         )
+
+    # 補正後のIK計算にも使用する。
+    return choice_deform.outTranslate
