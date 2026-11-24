@@ -572,6 +572,10 @@ def main(
         offset_attr=offset_attr,
         target_root=ik_target_root,
         target_mid=ik_target_mid,
+        ctrl_ik_root=ctrl_ik_root,
+        ctrl_ik_mid=ctrl_ik_mid,
+        ctrl_ik_eff=ctrl_ik_eff,
+        ctrl_ik_pv=ctrl_ik_pv,
     )
 
     ctrl_ik_root.editSDK.connectTo(
@@ -722,11 +726,16 @@ def _create_auto_deform_driver(
     return driver
 
 
+
 def _create_corrected_ik(
     base_ik,
     offset_attr,
     target_root,
     target_mid,
+    ctrl_ik_root,
+    ctrl_ik_mid,
+    ctrl_ik_eff,
+    ctrl_ik_pv,
 ):
     """
     Auto Deformによる位置補正を考慮した
@@ -735,13 +744,9 @@ def _create_corrected_ik(
     補正前のIK SolverはSDKドライバーとして残し、
     補正後のIK Solverの出力をIK Jointに接続する。
 
-    TODO:
-        Auto StretchとPV Lockの距離計算を
-        補正後のRoot Positionに対応させる。
+    Stretchの計算は補正前と補正後で分離する。
     """
-    base_translate = (
-        base_ik.translateRoot.source()
-    )
+    base_translate = base_ik.translateRoot.source()
 
     # -------------------------------------------------------------------------
     # Corrected Root Position
@@ -749,20 +754,12 @@ def _create_corrected_ik(
     add_vector = cm.O(
         cmds.createNode(
             "math_AddVector",
-            name=(
-                target_root.name()
-                + "_addAutoDeform"
-            ),
+            name=target_root.name() + "_addAutoDeform",
         )
     )
 
-    base_translate.connectTo(
-        add_vector.input1
-    )
-
-    offset_attr.connectTo(
-        add_vector.input2
-    )
+    base_translate.connectTo(add_vector.input1)
+    offset_attr.connectTo(add_vector.input2)
 
     # -------------------------------------------------------------------------
     # Corrected IK Solver
@@ -770,10 +767,7 @@ def _create_corrected_ik(
     corrected_ik = cm.O(
         cmds.createNode(
             "mue_ikTwoBone",
-            name=(
-                target_root.name()
-                + "_correctedIK"
-            ),
+            name=target_root.name() + "_correctedIK",
         )
     )
 
@@ -789,16 +783,30 @@ def _create_corrected_ik(
         corrected_ik.translateRoot
     )
 
-    # 補正前のIK Solverと同じ入力を使用する。
+    # EffectorとPole Vectorは共通。
+    # ボーン長は補正後のStretchから計算する。
     for attr in (
         "translateEff",
         "translatePv",
-        "lengthUp",
-        "lengthLow",
     ):
         base_ik.plug(attr).source().connectTo(
             corrected_ik.plug(attr)
         )
+
+    # -------------------------------------------------------------------------
+    # Corrected Stretch
+    # -------------------------------------------------------------------------
+    _connect_corrected_stretch(
+        base_ik=base_ik,
+        corrected_ik=corrected_ik,
+        corrected_root_translate=add_vector.output,
+        target_root=target_root,
+        target_mid=target_mid,
+        ctrl_ik_root=ctrl_ik_root,
+        ctrl_ik_mid=ctrl_ik_mid,
+        ctrl_ik_eff=ctrl_ik_eff,
+        ctrl_ik_pv=ctrl_ik_pv,
+    )
 
     # -------------------------------------------------------------------------
     # Root Translation
@@ -817,31 +825,19 @@ def _create_corrected_ik(
     # Root / Mid Rotation
     # -------------------------------------------------------------------------
     for rotate_attr, target in (
-        (
-            corrected_ik.rotateRoot,
-            target_root,
-        ),
-        (
-            corrected_ik.rotateMid,
-            target_mid,
-        ),
+        (corrected_ik.rotateRoot, target_root),
+        (corrected_ik.rotateMid, target_mid),
     ):
-        mm = (
-            multiply_ik_rot_mat_and_target_jo_inv_mat(
-                rotate_attr,
-                target,
-            )
+        mm = multiply_ik_rot_mat_and_target_jo_inv_mat(
+            rotate_attr,
+            target,
         )
 
         dm = cm.O(
-            cmds.createNode(
-                "decomposeMatrix"
-            )
+            cmds.createNode("decomposeMatrix")
         )
 
-        mm.matrixSum.connectTo(
-            dm.inputMatrix
-        )
+        mm.matrixSum.connectTo(dm.inputMatrix)
 
         for axis in "XYZ":
             dm.plug(
@@ -854,6 +850,183 @@ def _create_corrected_ik(
             )
 
     return corrected_ik
+
+
+
+def _connect_corrected_stretch(
+    base_ik,
+    corrected_ik,
+    corrected_root_translate,
+    target_root,
+    target_mid,
+    ctrl_ik_root,
+    ctrl_ik_mid,
+    ctrl_ik_eff,
+    ctrl_ik_pv,
+):
+    """
+    補正前と補正後のStretch計算を分離する。
+
+    Base IK:
+        補正前のRoot Positionから計算したボーン長。
+
+    Corrected IK:
+        補正後のRoot Positionから計算したボーン長。
+
+    TODO:
+        PV Lock時の距離計算を補正後のRootに対応させる。
+    """
+
+    # -------------------------------------------------------------------------
+    # Base Stretch
+    # -------------------------------------------------------------------------
+    base_scale_up = target_root.sx.source()
+    base_scale_low = target_mid.sx.source()
+
+    base_len_up = base_ik.lengthUp.source().node()
+    base_len_low = base_ik.lengthLow.source().node()
+
+    default_up_length = base_len_up.input2.get()
+    default_low_length = base_len_low.input2.get()
+
+    default_full_length = (
+        default_up_length
+        + default_low_length
+    )
+
+    # Base IKのボーン長を最終的なJoint Scaleから分離する。
+    base_scale_up.connectTo(
+        base_len_up.input1,
+        force=True,
+    )
+
+    base_scale_low.connectTo(
+        base_len_low.input1,
+        force=True,
+    )
+
+    # -------------------------------------------------------------------------
+    # Corrected Root to Effector Distance
+    # -------------------------------------------------------------------------
+    distance = cm.O(
+        cmds.createNode(
+            "distanceBetween",
+            name=target_root.name() + "_correctedRootToEff",
+        )
+    )
+
+    corrected_root_translate.connectTo(
+        distance.point1
+    )
+
+    base_ik.translateEff.source().connectTo(
+        distance.point2
+    )
+
+    # -------------------------------------------------------------------------
+    # Corrected Auto Stretch
+    # -------------------------------------------------------------------------
+    stretch_up, stretch_low = (
+        switchStretchyLockIkTwoBone.compute_stretchy_value(
+            ctrl_ik_eff.stretch,
+            ctrl_ik_root.stretchUp,
+            ctrl_ik_mid.stretchLow,
+            distance,
+            default_full_length,
+        )
+    )
+
+    # -------------------------------------------------------------------------
+    # PV Lock
+    # -------------------------------------------------------------------------
+    # 現時点ではPV Lockが有効な場合、
+    # 補正前のScaleを使用する。
+    # PV Lockの補正対応は次の段階で行う。
+    choice = cm.O(
+        cmds.createNode(
+            "mue_choiceTransform",
+            name=target_root.name() + "_correctedStretchChoice",
+        )
+    )
+
+    ctrl_ik_pv.plug("lock").connectTo(
+        choice.selector
+    )
+
+    # PV Lock OFF
+    stretch_up.connectTo(
+        choice.scale[0].scaleX
+    )
+
+    stretch_low.connectTo(
+        choice.scale[0].scaleY
+    )
+
+    # PV Lock ON
+    base_scale_up.connectTo(
+        choice.scale[1].scaleX
+    )
+
+    base_scale_low.connectTo(
+        choice.scale[1].scaleY
+    )
+
+    corrected_scale_up = choice.outScaleX
+    corrected_scale_low = choice.outScaleY
+
+    # -------------------------------------------------------------------------
+    # Corrected Bone Length
+    # -------------------------------------------------------------------------
+    len_up = cm.O(
+        cmds.createNode(
+            "math_Multiply",
+            name=target_root.name() + "_correctedLength",
+        )
+    )
+
+    corrected_scale_up.connectTo(
+        len_up.input1
+    )
+
+    len_up.input2.set(
+        default_up_length
+    )
+
+    len_up.output.connectTo(
+        corrected_ik.lengthUp
+    )
+
+    len_low = cm.O(
+        cmds.createNode(
+            "math_Multiply",
+            name=target_mid.name() + "_correctedLength",
+        )
+    )
+
+    corrected_scale_low.connectTo(
+        len_low.input1
+    )
+
+    len_low.input2.set(
+        default_low_length
+    )
+
+    len_low.output.connectTo(
+        corrected_ik.lengthLow
+    )
+
+    # -------------------------------------------------------------------------
+    # Final Joint Scale
+    # -------------------------------------------------------------------------
+    corrected_scale_up.connectTo(
+        target_root.sx,
+        force=True,
+    )
+
+    corrected_scale_low.connectTo(
+        target_mid.sx,
+        force=True,
+    )
 
 
 # =============================================================================
