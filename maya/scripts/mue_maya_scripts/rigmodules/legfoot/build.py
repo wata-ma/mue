@@ -1,6 +1,6 @@
 from maya import cmds
 
-from mue_maya_scripts.dependencies import cymel as cm
+from ...dependencies import cymel as cm
 
 from . import controls as legfoot_controls
 from . import settings as legfoot_settings
@@ -8,14 +8,15 @@ from .. import utils as rig_module_utils
 from ... import control, control_shape
 from ...validator import influence_skeleton as inf_sk_validator
 from ...validator import leg_foot as leg_foot_validator
-from ...constants import PrimaryAxis, SecondaryAxis
+from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...rigutils import naming, joint_chain, hierarchy, rig_skeleton, attribute
 from ...riggimmicks import (
         switchIkFkTwoBone,
         switchStretchyLockIkTwoBone,
         constraint,
         fkChain,
-        pick_walk
+        pick_walk,
+        auto_deform
     )
 
 
@@ -95,6 +96,7 @@ def main(
     fkChain.constrain_R(fk_ctrl_root, fk_target_root, attr_out_cm)
     constraint.constrain_T(fk_ctrl_root, fk_target_root)
 
+
     # Mid
     attr_out_cm = fkChain.attr_out_scale_mat_target_parent(fk_target_root)
     constraint.constrain_S(fk_ctrl_mid, fk_target_mid, fk_target_root)
@@ -138,7 +140,7 @@ def main(
         secondary_axis,
         module_name
     )
-    ctrl_ik_root = controls_ik[0]
+    ik_ctrl_root = controls_ik[0]
     ctrl_ik_mid = controls_ik[1]
     ctrl_ik_eff = controls_ik[2]
     ctrl_ik_end = controls_ik[3]
@@ -151,22 +153,22 @@ def main(
 
     ctrls_ik_all = controls_ik
 
-    ctrl_ik_root.addAttr(
+    ik_ctrl_root.addAttr(
         longName="moduleTarget", type="string", keyable=True
     )
     for ctrl in ctrls_ik_all[1:] + controls_fk:
         cmds.addAttr(
             ctrl,
             longName="moduleTarget",
-            proxy=ctrl_ik_root.name() + ".moduleTarget"
+            proxy=ik_ctrl_root.name() + ".moduleTarget"
         )
-    ctrl_ik_root.plug("moduleTarget").set(ball_target)
+    ik_ctrl_root.plug("moduleTarget").set(ball_target)
 
     legfoot_controls.apply_curves_to_ik(
         *controls_ik, ball_target
     )
 
-    legfoot_controls.lock_unused_attr_root_ik(ctrl_ik_root)
+    legfoot_controls.lock_unused_attr_root_ik(ik_ctrl_root)
     legfoot_controls.lock_unused_attr_mid_ik(ctrl_ik_mid)
     legfoot_controls.lock_unused_attr_eff_ik(ctrl_ik_eff)
     legfoot_controls.lock_unused_attr_end_ik(ctrl_ik_end)
@@ -177,7 +179,7 @@ def main(
         root_ik_jnt=ik_target_root,
         mid_ik_jnt=ik_target_mid,
         end_ik_jnt=ik_target_end,
-        ctrl_root_ik=ctrl_ik_root,
+        ctrl_root_ik=ik_ctrl_root,
         ctrl_mid_ik=ctrl_ik_mid,
         ctrl_ik_eff=ctrl_ik_eff,
         ctrl_ik_end=ctrl_ik_end,
@@ -212,18 +214,51 @@ def main(
         shape_sources=shape_sources,
     )
 
-    # -------------------------------------------------------------------------
-    # Finalize
-    # -------------------------------------------------------------------------
-    for target, inf in zip(targets, infs):
-        attribute.connect_transform_SRT(target, inf)
-
     switchIkFkTwoBone.build(
         controls_ik, controls_fk, targets_ik, targets_fk, targets
     )
+
+    if secondary_axis ==  SecondaryAxis.POSITIVE_Y or secondary_axis == SecondaryAxis.NEGATIVE_Y:
+        driver_axis = XYZ.Z
+    elif secondary_axis ==  SecondaryAxis.POSITIVE_Z or secondary_axis == SecondaryAxis.NEGATIVE_Z:
+        driver_axis = XYZ.Y
+
+    ik_ctrl_root.addAttr(
+        longName="editSDK",
+        type="bool",
+        keyable=False,
+        channelBox=True,
+    )
+
+    fk_ctrl_root.addAttr(
+        longName="editSDK",
+        proxy=ik_ctrl_root.editSDK,
+        keyable=False,
+        channelBox=True
+    )
+
+    sdk_ctrl = auto_deform.build(
+        target=root_target.name(),
+        driver_axis=driver_axis,
+    )
+    ik_ctrl_root.editSDK.connectTo(sdk_ctrl.v)
+
+    control_shape.apply_to_control(
+        sdk_ctrl,
+        "cube",
+        scale=control_shape.get_scale(ik_ctrl_root, "cuboid_tall"),
+        sdk=True,
+    )
+
+
     rig_module_utils.lock_and_hide_setup_SRT_attrs(setup_grp)
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
+    for target, inf in zip(targets, infs):
+        attribute.connect_transform_SRT(target, inf)
 
+    # -------------------------------------------------------------------------
+    # Finalize
+    # -------------------------------------------------------------------------
     settings = legfoot_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(
         root_target.name(), "rigModule"
@@ -236,7 +271,7 @@ def main(
         module_name=module_name,
         fk_controls=[ctrl.name() for ctrl in controls_fk],
         ik_controls=[
-            ctrl_ik_root.name(),
+            ik_ctrl_root.name(),
             ctrl_ik_mid.name(),
             ctrl_ik_end.name()
         ],
