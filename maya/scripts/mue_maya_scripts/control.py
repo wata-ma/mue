@@ -254,61 +254,6 @@ def create_controls_root(**kwargs):
 cm.nt.registerNodeClass(ControlRoot, 'transform')
 
 
-class ControlSDK(cm.nt.Transform):
-    @staticmethod
-    def _verifyNode(mfn, name):
-        return mfn.hasAttribute('mueControlSDKTag')
-
-    @classmethod
-    def createNode(cls, name, target, parent, **kwargs):
-        # create
-        nodename = super(ControlSDK, cls).createNode(**kwargs)
-        ctrl = cm.O(cmds.rename(nodename, name))
-        dst_node = cm.O(cmds.createNode("joint", name=ctrl + "_dst"))        
-        offset_node = cm.O(cmds.createNode("joint", name=ctrl + "_offset"))        
-        offset_node.drawStyle.set(2)
-
-        # hierarchy
-        cmds.parent(ctrl, dst_node)
-        cmds.parent(dst_node, offset_node)
-        cmds.parent(offset_node, parent)
-
-        # position
-        cmds.matchTransform(offset_node, target)
-        cmds.makeIdentity(offset_node, apply=True)
-
-        # add attr
-        cmds.addAttr(ctrl, ln='mueControlSDKTag', at='message', hidden=True)
-        cmds.addAttr(ctrl, ln='matrixSum', dt='matrix', keyable=False)
-        cmds.addAttr(ctrl, ln='matrixSumInverse', dt='matrix', keyable=False)
-        # connect
-        mm = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSum"))
-        ctrl.matrix.connectTo(mm.matrixIn[0])
-        dst_node.matrix.connectTo(mm.matrixIn[1])
-        offset_node.matrix.connectTo(mm.matrixIn[2])
-        mm.matrixSum.connectTo(ctrl.matrixSum)
-        
-        mm_inv = cm.O(cmds.createNode("multMatrix", name=ctrl + "_matrixSumInverse"))
-        offset_node.inverseMatrix.connectTo(mm_inv.matrixIn[0])
-        dst_node.inverseMatrix.connectTo(mm_inv.inverseMatrixIn[1])
-        ctrl.inverseMatrix.connectTo(mm_inv.inverseMatrixIn[2])
-        mm_inv.matrixSum.connectTo(ctrl.matrixSumInverse)
-        
-        
-        return cls(ctrl)
-    
-    @property
-    def dst(self):
-        return cm.O(cmds.listRelatives(self, parent=True)[0])
-    
-    @property
-    def offset(self):
-        return cm.O(cmds.listRelatives(self.dst, parent=True)[0])
-
-
-cm.nt.registerNodeClass(ControlSDK, 'transform')
-
-
 def create_controller_chain(jnt_ls, suffix, parent):
     ctrl_chain = []
 
