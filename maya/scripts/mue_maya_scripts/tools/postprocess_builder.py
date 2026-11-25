@@ -349,42 +349,7 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
     # Build Settings
     # --------------------------------------------------
 
-    def _get_build_settings(self):
-        return {
-            "driver_type": self.driver_type_combo.currentIndex(),
-            "driver_name": self.driver_node_line_edit.text().strip(),
-            "aux_name": self.aux_joint_name_line_edit.text().strip(),
-            "parent_name": self.parent_line_edit.text().strip(),
-            "driver_axis": self.driver_axis.value(),
-            "driven_t": self.btn_t.isChecked(),
-            "driven_r": self.btn_r.isChecked(),
-            "driven_s": self.btn_s.isChecked(),
-            "twist_axis": self.twist_axis.value()
-        }
-
-    def _get_mirrored_settings(self, settings):
-        mirrored = settings.copy()
-
-        for key in ("driver_name", "aux_name", "parent_name"):
-            mirrored[key] = naming.swap_side(settings[key])
-
-        if mirrored["driver_name"] == settings["driver_name"]:
-            raise ValueError(
-                "Cannot determine the opposite driver node."
-            )
-
-        if mirrored["aux_name"] == settings["aux_name"]:
-            raise ValueError(
-                "Cannot determine the opposite aux joint name."
-            )
-
-        return mirrored
-
-    def _validate_build_settings(self, settings):
-        driver_name = settings["driver_name"]
-        parent_name = settings["parent_name"]
-        aux_name = settings["aux_name"]
-
+    def _validate_build(self, driver_name, aux_name, parent_name):
         if not aux_name:
             raise ValueError("Enter an aux joint name.")
 
@@ -398,9 +363,9 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
                 )
 
         if not any((
-            settings["driven_t"],
-            settings["driven_r"],
-            settings["driven_s"],
+            self.btn_t.isChecked(),
+            self.btn_r.isChecked(),
+            self.btn_s.isChecked(),
         )):
             raise ValueError(
                 "Select at least one driven attribute."
@@ -408,64 +373,71 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
 
         sdk_node.validate_driver_node(cm.O(driver_name))
 
-    # --------------------------------------------------
-    # Build
-    # --------------------------------------------------
 
-    def _build(self, settings):
-
-        driver_type = settings["driver_type"]
-
-        kwargs = {
-            "driver_node": cm.O(settings["driver_name"]),
-            "driver_axis": settings["driver_axis"],
-            "twist_axis":  settings["twist_axis"],
-            "aux_name": settings["aux_name"],
-            "parent": cm.O(settings["parent_name"]),
-            "driven_s": settings["driven_s"],
-            "driven_r": settings["driven_r"],
-            "driven_t": settings["driven_t"],
-        }
+    def _build(self, driver_name, aux_name, parent_name):
+        driver_type = self.driver_type_combo.currentIndex()
 
         if driver_type == 0:
-            return aux_joint_one_axis_rot_driver.build(
-                **kwargs
+            build = aux_joint_one_axis_rot_driver.build
+        elif driver_type == 1:
+            build = aux_joint_three_axis_rot_driver.build
+        elif driver_type == 2:
+            build = aux_joint_pos_driver.build
+        else:
+            raise ValueError(
+                f"Unsupported driver type: {driver_type}"
             )
 
-        if driver_type == 1:
-            return aux_joint_three_axis_rot_driver.build(
-                **kwargs
-            )
-
-        if driver_type == 2:
-
-            return aux_joint_pos_driver.build(
-                **kwargs
-            )
-
-        raise ValueError(
-            f"Unsupported driver type: {driver_type}"
+        return build(
+            driver_node=cm.O(driver_name),
+            driver_axis=self.driver_axis.value(),
+            twist_axis=self.twist_axis.value(),
+            aux_name=aux_name,
+            parent=cm.O(parent_name),
+            driven_s=self.btn_s.isChecked(),
+            driven_r=self.btn_r.isChecked(),
+            driven_t=self.btn_t.isChecked(),
         )
 
+
     def on_build_clicked(self):
-        settings = self._get_build_settings()
-        build_settings = [settings]
+        driver_name = self.driver_node_line_edit.text().strip()
+        aux_name = self.aux_joint_name_line_edit.text().strip()
+        parent_name = self.parent_line_edit.text().strip()
+
+        targets = [(driver_name, aux_name, parent_name)]
 
         if self.build_both_sides.isChecked():
-            mirrored = self._get_mirrored_settings(settings)
+            opp_driver_name = naming.swap_side(driver_name)
+            opp_aux_name = naming.swap_side(aux_name)
+            opp_parent_name = naming.swap_side(parent_name)
 
-            # 右側のAux Jointは左側を基準にミラーする。
-            if naming.is_right(settings["aux_name"]):
-                build_settings = [mirrored, settings]
-            else:
-                build_settings = [settings, mirrored]
+            if opp_driver_name == driver_name:
+                raise ValueError(
+                    "Cannot determine the opposite driver node."
+                )
 
-        # ビルド前に両側を検証する。
-        for item in build_settings:
-            self._validate_build_settings(item)
+            if opp_aux_name == aux_name:
+                raise ValueError(
+                    "Cannot determine the opposite aux joint name."
+                )
 
-        for item in build_settings:
-            self._build(item)
+            targets.append((
+                opp_driver_name,
+                opp_aux_name,
+                opp_parent_name,
+            ))
+
+            # 左側のAux Jointを先にビルドする。
+            if naming.is_right(aux_name):
+                targets.reverse()
+
+        # ビルド前に全ターゲットを検証する。
+        for driver, aux, parent in targets:
+            self._validate_build(driver, aux, parent)
+
+        for driver, aux, parent in targets:
+            self._build(driver, aux, parent)
 
 
 # -----------------------------------------------------------------------------

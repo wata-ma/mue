@@ -12,8 +12,125 @@ from . import rotation
 
 from .. constants import XYZ
 
+
+def get_mirror_flip_axis(
+    matrix,
+    primary_axis: XYZ = XYZ.X,
+    mirror_axis: XYZ = XYZ.X,
+    tolerance: float = 1e-6,
+) -> XYZ:
+    """
+    Primary Axis Mirrorで反転するローカル軸を取得する。
+
+    Primary Axis以外の軸のうち、
+    ミラー平面の法線に最も平行な軸を選択する。
+
+    同程度の場合は Z > Y > X の順に優先する。
+    """
+    rotation_matrix = cm.Matrix(matrix).asRM()
+
+    candidates = [
+        axis
+        for axis in (XYZ.Z, XYZ.Y, XYZ.X)
+        if axis != primary_axis
+    ]
+
+    alignments = {
+        axis: abs(
+            rotation_matrix.getElem(
+                axis.value,
+                mirror_axis.value,
+            )
+        )
+        for axis in candidates
+    }
+
+    max_alignment = max(alignments.values())
+
+    return next(
+        axis
+        for axis in candidates
+        if max_alignment - alignments[axis] <= tolerance
+    )
+
+
+def get_mirror_axis_signs(
+    matrix,
+    behavior: bool = True,
+    primary_axis: XYZ = XYZ.X,
+    mirror_axis: XYZ = XYZ.X,
+) -> tuple[int, int, int]:
+    """
+    鏡映後のローカル軸に適用する符号を取得する。
+    """
+    if behavior:
+        return (-1, -1, -1)
+
+    flip_axis = get_mirror_flip_axis(
+        matrix,
+        primary_axis=primary_axis,
+        mirror_axis=mirror_axis,
+    )
+
+    return tuple(
+        -1 if axis == flip_axis else 1
+        for axis in XYZ
+    )
+
+
+def mirror_matrix(
+    matrix,
+    behavior: bool = True,
+    primary_axis: XYZ = XYZ.X,
+    mirror_axis: XYZ = XYZ.X,
+    reference_matrix=None,
+):
+    """
+    Behavior Mirror / Primary Axis Mirrorを行う。
+
+    Args:
+        matrix:
+            ミラー対象のWorld Matrix。
+        behavior:
+            True: Behavior Mirror
+            False: Primary Axis Mirror
+        primary_axis:
+            Primary Axis Mirrorで維持するローカル軸。
+        mirror_axis:
+            ミラー平面の法線となるワールド軸。
+        reference_matrix:
+            反転軸の判定に使用する初期World Matrix。
+            Noneの場合はmatrixを使用する。
+
+    Return:
+        cm.Matrix
+    """
+    matrix = cm.Matrix(matrix)
+
+    if reference_matrix is None:
+        reference_matrix = matrix
+
+    local_signs = get_mirror_axis_signs(
+        reference_matrix,
+        behavior=behavior,
+        primary_axis=primary_axis,
+        mirror_axis=mirror_axis,
+    )
+
+    world_signs = tuple(
+        -1 if axis == mirror_axis else 1
+        for axis in XYZ
+    )
+
+    local_flip_matrix = cm.Matrix.makeS(local_signs)
+    reflection_matrix = cm.Matrix.makeS(world_signs)
+
+    return local_flip_matrix * matrix * reflection_matrix
+
+
 def get_world_pos(node):
     return cm.Matrix(node.worldMatrix.get()).asT()
+
 
 def get_world_axis(node, axis: XYZ):
     matrix = cm.M(
@@ -33,15 +150,6 @@ def get_world_axis(node, axis: XYZ):
     world_axis = local_axes[axis.value].xform3(rotation_matrix)
 
     return world_axis.normal()
-
-
-def mirror_pos(target, target_opposite, target_parent):
-
-    target_opposite_mat = cm.Matrix(target_opposite.worldMatrix.get())
-    target_mat = target_opposite_mat.mirror()
-    target_parent_mat = cm.Matrix(target_parent.worldInverseMatrix.get())
-    target_pos = (target_mat * target_parent_mat).asT()
-    target.t.set(target_pos)
 
 
 def a_to_b_vector(node_a, node_b):
@@ -113,21 +221,6 @@ def delete(transform: str):
         else:
             cmds.parent(child, world=True)
     cmds.delete(transform)
-
-
-def mirror_transform(target, name):
-    duplicate(target, name)
-    matrix = cmds.getAttr(name + ".matrix")
-    cmMatrix = cm.Matrix(matrix)
-    cmMirroredMatrix = cmMatrix.mirror()
-    cmVector = cmMirroredMatrix.asTranslation()
-    x = cmVector.x
-    y = cmVector.y
-    z = cmVector.z
-    cmds.setAttr(name + ".translateX", x)
-    cmds.setAttr(name + ".translateY", y)
-    cmds.setAttr(name + ".translateZ", z)
-    # TODO mirror rotate
 
 
 def freeze_transform(transform: str, translate=True, rotate=True, scale=True):

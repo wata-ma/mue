@@ -4,14 +4,10 @@ from maya import cmds
 import maya.api.OpenMaya as om
 
 from ...dependencies import cymel as cm
-
 from ...constants import PrimaryAxis, SecondaryAxis
 from ...rigutils import joint_chain
 
 
-# =============================================================================
-# IK / FK Switch
-# =============================================================================
 def fk_to_ik(ctrl_fk):
     module_target = cm.O(ctrl_fk.plug("moduleTarget").get())
 
@@ -20,12 +16,6 @@ def fk_to_ik(ctrl_fk):
     ik_ctrls = _get_nodes(module_target, "ikControl")
 
     target_root, target_mid, target_end = targets
-
-    auto_deform = target_root.autoDeformEnabled
-    enabled = auto_deform.get()
-
-    auto_deform.set(False)
-
     ctrl_ik_root, ctrl_ik_mid, ctrl_ik_end = ik_ctrls
 
     ctrl_ik_pv = cm.O(module_target.pvControl.get())
@@ -34,14 +24,19 @@ def fk_to_ik(ctrl_fk):
     if not ctrl_ik_root.plug("fk").get():
         raise ValueError("fk_to_ik() requires FK mode.")
 
-    # Store FK pose
-    end_fk_world = cm.Matrix(target_end.worldMatrix.get())
-
+    # Store the final FK pose with auto_deform in its current state.
+    # Do not disable auto_deform: its offset depends on the base IK/FK rotation.
+    fk_worlds = [
+        cm.Matrix(target.worldMatrix.get())
+        for target in targets
+    ]
     fk_scales = [
         cm.Vector(target.s.get())
         for target in targets
     ]
+    end_fk_world = fk_worlds[2]
 
+    # Initial guess: the uncorrected FK root control position.
     root_pos = fk_ctrls[0].getT(ws=True)
 
     primary_axis = PrimaryAxis(
@@ -51,6 +46,7 @@ def fk_to_ik(ctrl_fk):
         int(module_target.secondaryAxis.get())
     )
 
+    # Determine the bend plane from the final FK pose.
     pv_pos = joint_chain.calculate_pole_vector_position(
         target_root,
         target_mid,
@@ -85,15 +81,18 @@ def fk_to_ik(ctrl_fk):
         fk_scales,
     )
 
-    # Match stretch and end transform
-    _match_stretch_and_end_transform(
+    # Solve the coupled root offset, stretch and end transform.
+    converged = _match_stretch_and_end_transform(
         targets,
         ik_ctrls,
         ctrl_ik_eff,
         fk_scales,
-        end_fk_world,
+        fk_worlds,
     )
-    auto_deform.set(enabled)
+
+    if not converged:
+        _warn_match_error("FK to IK", targets, fk_worlds, fk_scales)
+
 
 def ik_to_fk(ctrl_ik):
     module_target = cm.O(ctrl_ik.plug("moduleTarget").get())
@@ -110,29 +109,32 @@ def ik_to_fk(ctrl_ik):
     if ctrl_fk_root.plug("fk").get():
         raise ValueError("ik_to_fk() requires IK mode.")
 
-    # Store IK pose
-    root_world = cm.Matrix(target_root.worldMatrix.get())
-    end_world = cm.Matrix(target_end.worldMatrix.get())
+    # Store the final corrected IK pose, not the Base IK rotation.
+    ik_worlds = [
+        cm.Matrix(target.worldMatrix.get())
+        for target in targets
+    ]
+    root_world = ik_worlds[0]
+    end_world = ik_worlds[2]
 
-    root_scale, mid_scale, end_scale = [
+    ik_scales = [
         cm.Vector(target.s.get())
         for target in targets
     ]
+    root_scale, mid_scale, end_scale = ik_scales
 
     mid_rotate = cm.Vector(target_mid.r.get())
     mid_rotate_order = target_mid.ro.get()
 
-    # Root
+    # Root: initial guess from the uncorrected IK control.
     ctrl_fk_root.setT(
         ctrl_ik_root.getT(ws=True),
         ws=True,
     )
-
     ctrl_fk_root.setQ(
         root_world.asQ(),
         ws=True,
     )
-
     ctrl_fk_root.s.set(root_scale)
 
     # Mid
@@ -148,21 +150,33 @@ def ik_to_fk(ctrl_ik):
         mid_scale.z / root_scale.z,
     ])
 
-    # End
-    ctrl_fk_end.setQ(
-        end_world.asQ(),
-        ws=True,
-    )
-
+    # End (ordinary foot / wrist has independent scale channels).
+    ctrl_fk_end.setQ(end_world.asQ(), ws=True)
     ctrl_fk_end.s.set(end_scale)
 
-    # Switch to FK
+    # Switch to FK with auto_deform unchanged.
     ctrl_fk_root.plug("fk").set(True)
 
+    # The SDK now evaluates using the FK rotation. Correct the root position
+    # against the saved final IK pose rather than reusing the IK base offset.
+    # FK controls below the root are parented to the final target joints.
+    # Match the end world rotation again after the switch.
+    for _ in range(5):
+        _match_root_position(
+            ctrl_fk_root,
+            target_root,
+            root_world,
+        )
+        ctrl_fk_end.setQ(
+            end_world.asQ(),
+            ws=True,
+        )
+        if _is_match_converged(targets, ik_scales, ik_worlds):
+            break
+    else:
+        _warn_match_error("IK to FK", targets, ik_worlds, ik_scales)
 
-# =============================================================================
-# FK to IK
-# =============================================================================
+
 def _prepare_ik(
     ctrl_root,
     ctrl_mid,
@@ -189,50 +203,42 @@ def _prepare_ik(
     ctrl_pv.setT(pv_pos, ws=True)
 
 
-def _match_scale(
-    fk_ctrls,
-    ik_ctrls,
-    fk_scales,
-):
+def _match_scale(fk_ctrls, ik_ctrls, fk_scales):
     """Match scale channels other than limb stretch."""
-
-    ctrl_ik_end = ik_ctrls[2]
-
-    # Root / Mid scale YZ
-    for ctrl_fk, ctrl_ik in zip(
-        fk_ctrls[:2],
-        ik_ctrls[:2],
-    ):
+    for ctrl_fk, ctrl_ik in zip(fk_ctrls[:2], ik_ctrls[:2]):
         ctrl_ik.sy.set(ctrl_fk.sy.get())
         ctrl_ik.sz.set(ctrl_fk.sz.get())
-
-    # End scale
-    ctrl_ik_end.s.set(fk_scales[2])
+    ik_ctrls[2].s.set(fk_scales[2])
 
 
-# =============================================================================
-# Iterative Matching
-# =============================================================================
 def _match_stretch_and_end_transform(
     targets,
     ik_ctrls,
     ctrl_ik_eff,
     fk_scales,
-    end_fk_world,
-    max_iterations=20,
+    fk_worlds,
+    max_iterations=50,
 ):
     """
-    Match stretch and end transform iteratively.
+    Match the corrected root, stretch and end transform iteratively.
 
-    The auto stretch multiplier depends on the effector
-    position, while the end transform depends on the
-    resulting limb lengths.
+    The SDK offset depends on the Base IK rotation. That rotation depends
+    on the uncorrected root, effector, pole vector and base limb lengths.
+    Adjust controls against the final target pose without feeding the final
+    rotation back into the SDK graph.
     """
-
-    target_end = targets[2]
-    ctrl_ik_end = ik_ctrls[2]
+    target_root, _, target_end = targets
+    ctrl_ik_root, _, ctrl_ik_end = ik_ctrls
+    root_fk_world = fk_worlds[0]
+    end_fk_world = fk_worlds[2]
 
     for _ in range(max_iterations):
+        _match_root_position(
+            ctrl_ik_root,
+            target_root,
+            root_fk_world,
+        )
+
         _match_stretch(
             targets,
             ik_ctrls,
@@ -249,10 +255,32 @@ def _match_stretch_and_end_transform(
         if _is_match_converged(
             targets,
             fk_scales,
-            end_fk_world,
+            fk_worlds,
         ):
             return True
+
     return False
+
+
+def _match_root_position(
+    ctrl_root,
+    target_root,
+    desired_root_world,
+    tolerance=1e-5,
+):
+    """Correct the control translation using the final root position error."""
+
+    current_pos = target_root.worldMatrix.get().asT()
+    desired_pos = desired_root_world.asT()
+    delta = desired_pos - current_pos
+
+    if delta.length() <= tolerance:
+        return
+
+    ctrl_root.setT(
+        cm.Vector(ctrl_root.getT(ws=True)) + delta,
+        ws=True,
+    )
 
 
 def _match_stretch(
@@ -260,7 +288,7 @@ def _match_stretch(
     ik_ctrls,
     fk_scales,
 ):
-    """Correct manual stretch using the current IK scale."""
+    """Correct manual stretch using the current corrected IK scale."""
 
     attr_names = ("stretchUp", "stretchLow")
     stretch_values = []
@@ -351,10 +379,7 @@ def _match_end_rotation(
     target_ik_q = target_end.worldMatrix.get().asQ()
     ctrl_ik_q = ctrl_ik_end.worldMatrix.get().asQ()
 
-    rotation_offset = (
-        target_ik_q
-        * ctrl_ik_q.inverse()
-    )
+    rotation_offset = target_ik_q * ctrl_ik_q.inverse()
 
     desired_ctrl_q = (
         rotation_offset.inverse()
@@ -367,48 +392,75 @@ def _match_end_rotation(
     )
 
 
-# =============================================================================
-# Convergence
-# =============================================================================
 def _is_match_converged(
     targets,
-    fk_scales,
-    end_fk_world,
+    desired_scales,
+    desired_worlds,
     scale_tolerance=1e-6,
     position_tolerance=1e-5,
     rotation_tolerance=1e-6,
 ):
-    """Check whether stretch and end transform have converged."""
+    """Check final root/mid/end positions, limb stretch and end rotation."""
 
-    # Stretch
-    for target, fk_scale in zip(
+    for target, desired_scale in zip(
         targets[:2],
-        fk_scales[:2],
+        desired_scales[:2],
     ):
-        scale_error = abs(
-            target.sx.get() - fk_scale.x
-        )
+        scale_error = abs(target.sx.get() - desired_scale.x)
 
         if scale_error >= scale_tolerance:
             return False
 
+    for target, desired_world in zip(
+        targets[:3],
+        desired_worlds[:3],
+    ):
+        current_world = target.worldMatrix.get()
+        position_error = (
+            current_world.asT() - desired_world.asT()
+        ).length()
+
+        if position_error >= position_tolerance:
+            return False
+
     end_world = targets[2].worldMatrix.get()
-
-    # Position
-    position_error = (
-        end_world.asT() - end_fk_world.asT()
-    ).length()
-
-    if position_error >= position_tolerance:
-        return False
-
-    # Rotation
     rotation_error = _get_rotation_error(
         end_world.asQ(),
-        end_fk_world.asQ(),
+        desired_worlds[2].asQ(),
     )
 
     return rotation_error < rotation_tolerance
+
+
+def _warn_match_error(mode, targets, desired_worlds, desired_scales):
+    """Report residual errors when the iterative match does not converge."""
+    errors = []
+
+    for label, target, desired_world, desired_scale in zip(
+        ("root", "mid", "end"),
+        targets,
+        desired_worlds,
+        desired_scales,
+    ):
+        current_world = target.worldMatrix.get()
+        position_error = (
+            current_world.asT() - desired_world.asT()
+        ).length()
+        rotation_error = _get_rotation_error(
+            current_world.asQ(),
+            desired_world.asQ(),
+        )
+        scale_error = abs(target.sx.get() - desired_scale.x)
+
+        errors.append(
+            f"{label}: position={position_error:.8g}, "
+            f"rotation={rotation_error:.8g}, "
+            f"scaleX={scale_error:.8g}"
+        )
+
+    cmds.warning(
+        f"{mode} match did not converge: " + "; ".join(errors)
+    )
 
 
 def _get_rotation_error(q1, q2):
@@ -424,9 +476,6 @@ def _get_rotation_error(q1, q2):
     return 1.0 - min(dot, 1.0)
 
 
-# =============================================================================
-# IK to FK
-# =============================================================================
 def _set_mid_rotation(
     ctrl_fk_mid,
     target_rotation,
@@ -469,9 +518,6 @@ def _set_mid_rotation(
     ctrl_fk_mid.plug("r" + axis).set(angle)
 
 
-# =============================================================================
-# Utilities
-# =============================================================================
 def _get_nodes(module_target, attr_name):
     node_names = module_target.plug(attr_name).get().split(",")
 

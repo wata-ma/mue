@@ -3,7 +3,7 @@ import maya.cmds as cmds
 from ...dependencies import cymel as cm
 
 from ... import control, control_shape
-from ...rigutils import naming, joint
+from ...rigutils import joint
 
 
 def create(
@@ -18,23 +18,22 @@ def create(
     """
     aux_jnt = cm.nt.Joint(name=name)
     aux_jnt_offset = cm.nt.Joint(name=name + "_offset")
+
     cmds.parent(aux_jnt, aux_jnt_offset)
     cmds.parent(aux_jnt_offset, parent)
-    cmds.matchTransform(aux_jnt_offset, driver_node, pos=True, rot=True)
+
+    cmds.matchTransform(
+        aux_jnt_offset,
+        driver_node,
+        pos=True,
+        rot=True
+    )
+
     cmds.makeIdentity(aux_jnt_offset, apply=True)
-
-    if naming.is_right(aux_jnt.name()):
-        if cmds.objExists(naming.swap_side(aux_jnt.name())):
-            opp_aux_jnt = cm.O(naming.swap_side(aux_jnt.name()))
-            mirrored_mat = opp_aux_jnt.worldMatrix.get().mirror()
-            aux_jnt.setT(mirrored_mat.asT(), ws=True)
-            aux_jnt.setQ(mirrored_mat.asQ(), ws=True)
-
-    else:
-        pass
 
     aux_jnt_offset.drawStyle.set(2)
     joint.set_label(aux_jnt.name())
+
     return aux_jnt
 
 
@@ -100,15 +99,15 @@ def apply_sdk_control(
         parent=sdk_space
     )
 
-    if naming.is_right(sdk_ctrl.name()):
-        if cmds.objExists(naming.swap_side(sdk_ctrl.name())):
-            opp_sdk_ctrl = control.Control(naming.swap_side(sdk_ctrl.name()))
-            mirrored_mat = opp_sdk_ctrl.worldMatrix.get().mirror()
-            sdk_ctrl.setQ(mirrored_mat.asQ(), ws=True)
-            sdk_ctrl.offset.r.set(sdk_ctrl.offset.jointOrient.get())
-            sdk_ctrl.offset.jointOrient.set((0, 0, 0))
-            # sdk_ctrl.offset.rotateに値を入れてsdk_ctrlの初期値を決めるため、
-            # sdk_ctrl.offsetにはjointOrientではなく、rotateに値を入れる。
+    offset = sdk_ctrl.offset
+    offset_mat = offset.worldMatrix.get()
+
+    # 初期回転をjointOrientではなくrotateに保持する。
+    offset.jointOrient.set((0, 0, 0))
+    offset.setT(offset_mat.asT(), ws=True)
+    offset.setQ(offset_mat.asQ(), ws=True)
+
+    aux_jnt_offset.jointOrient.set((0, 0, 0))
 
     control_shape.apply_to_control(
         sdk_ctrl,

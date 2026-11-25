@@ -98,18 +98,57 @@ class _MirrorWidget(qt.QtWidgets.QWidget):
         main_layout = qt.QtWidgets.QVBoxLayout(self)
 
         # --------------------------------------------------
+        # Mirror Settings
+        # --------------------------------------------------
+
+        self.behavior_checkbox = qt.QtWidgets.QCheckBox(
+            "Behavior"
+        )
+        self.behavior_checkbox.setChecked(True)
+
+        self.primary_axis = gui_widget.EnumRadioButtons(
+            XYZ, XYZ.X
+        )
+
+        primary_axis_label = qt.QtWidgets.QLabel(
+            "Primary Axis"
+        )
+
+        primary_axis_layout = qt.QtWidgets.QHBoxLayout()
+        primary_axis_layout.addWidget(primary_axis_label)
+        primary_axis_layout.addWidget(self.primary_axis)
+        primary_axis_layout.addStretch()
+
+        primary_axis_widget = qt.QtWidgets.QWidget()
+        primary_axis_widget.setLayout(primary_axis_layout)
+
+        primary_axis_widget.setEnabled(False)
+
+        self.behavior_checkbox.toggled.connect(
+            lambda checked: primary_axis_widget.setEnabled(
+                not checked
+            )
+        )
+
+        # --------------------------------------------------
         # Mirror Offset
         # --------------------------------------------------
 
-        offset_group = qt.QtWidgets.QGroupBox("Control Offset")
-        offset_layout = qt.QtWidgets.QVBoxLayout(offset_group)
+        offset_group = qt.QtWidgets.QGroupBox(
+            "Control Offset"
+        )
+        offset_layout = qt.QtWidgets.QVBoxLayout(
+            offset_group
+        )
 
         self.mirror_offset_btn = qt.QtWidgets.QPushButton(
             "Mirror Offset"
         )
 
         self.mirror_offset_btn.clicked.connect(
-            gui_widget.UndoCallback(self.on_mirror_offset_clicked)
+            gui_widget.UndoCallback(
+                self.on_mirror_offset_clicked
+            )
         )
 
         offset_layout.addWidget(self.mirror_offset_btn)
@@ -118,40 +157,46 @@ class _MirrorWidget(qt.QtWidgets.QWidget):
         # Mirror Keys
         # --------------------------------------------------
 
-        keys_group = qt.QtWidgets.QGroupBox("SDK Keys")
-        keys_layout = qt.QtWidgets.QVBoxLayout(keys_group)
-
-        self.behavior_checkbox = qt.QtWidgets.QCheckBox("Behavior")
-        self.behavior_checkbox.setChecked(True)
+        keys_group = qt.QtWidgets.QGroupBox(
+            "SDK Keys"
+        )
+        keys_layout = qt.QtWidgets.QVBoxLayout(
+            keys_group
+        )
 
         self.mirror_keys_btn = qt.QtWidgets.QPushButton(
             "Mirror Keys"
         )
 
         self.mirror_keys_btn.clicked.connect(
-            gui_widget.UndoCallback(self.on_mirror_keys_clicked)
+            gui_widget.UndoCallback(
+                self.on_mirror_keys_clicked
+            )
         )
 
-        keys_layout.addWidget(self.behavior_checkbox)
         keys_layout.addWidget(self.mirror_keys_btn)
-
 
         # --------------------------------------------------
         # Main Layout
         # --------------------------------------------------
+
+        main_layout.addWidget(self.behavior_checkbox)
+        main_layout.addWidget(primary_axis_widget)
         main_layout.addWidget(offset_group)
         main_layout.addWidget(keys_group)
         main_layout.addStretch()
+
+    def on_mirror_offset_clicked(self):
+        mirror_sdk.mirror_sdk_control_offset(
+            self.sdk_ctrl_widget.get_sdk_ctrl(),
+            behavior=self.behavior_checkbox.isChecked(),
+            primary_axis=self.primary_axis.value(),
+        )
 
     def on_mirror_keys_clicked(self):
         mirror_sdk.mirror_driven_sdk(
             self.sdk_ctrl_widget.driven_node(),
             behavior=self.behavior_checkbox.isChecked()
-        )
-
-    def on_mirror_offset_clicked(self):
-        mirror_sdk.mirror_sdk_control_offset(
-            self.sdk_ctrl_widget.get_sdk_ctrl()
         )
 
 
