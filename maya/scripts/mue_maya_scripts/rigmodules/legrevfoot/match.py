@@ -251,29 +251,41 @@ def _prepare_ik(
 def _match_ball_roll(module_target, ctrl_fk_ball):
     """Match the FK ball rotation using the reverse foot SDK."""
 
-    ctrl_sdk_driver = cm.O(module_target.sdkDriverControl.get())
+    ctrl_sdk_driver = cm.O(
+        module_target.sdkDriverControl.get()
+    )
 
-    ctrl_sdk_driver.plug("toeRoll").set(0.0)
-    ctrl_sdk_driver.plug("heelRoll").set(0.0)
+    ctrl_sdk_driver.toeRoll.set(0.0)
+    ctrl_sdk_driver.heelRoll.set(0.0)
 
     sdk_node = _get_ball_sdk_node(module_target)
-
-    ball_rotate_axis = XYZ(
-        int(module_target.ballRotateAxis.get())
-    )
 
     _extend_key_range(
         sdk_node,
         ctrl_fk_ball,
-        ball_rotate_axis,
     )
+    print("=== Ball Roll SDK ===")
+    print("FK Rotation:", cmds.getAttr(ctrl_fk_ball.ry.name()))
 
+    indices = cmds.getAttr(
+        f"{sdk_node}.keys",
+        multiIndices=True,
+    ) or []
+
+    for i in indices:
+        key = f"{sdk_node}.keys[{i}]"
+
+        print(
+            "Index:", i,
+            "Key T:", cmds.getAttr(f"{key}.keyT"),
+            "Key R:", cmds.getAttr(f"{key}.keyRotate")[0],
+        )
     ball_roll = sdk.calc_input_t_from_out_rot(
         sdk_node,
         ctrl_fk_ball,
     )
 
-    ctrl_sdk_driver.plug("ballRoll").set(ball_roll)
+    ctrl_sdk_driver.ballRoll.set(ball_roll)
 
 
 def _match_scale(
@@ -656,65 +668,71 @@ def _get_ball_sdk_node(module_target):
     return cm.O(sdk_nodes[0])
 
 
-def _extend_key_range(
-    sdk_node,
-    ball_fk_ctrl,
-    axis: XYZ,
-):
-    # cmds.getAttr returns rotation values in degrees.
-    ball_fk_rotation = list(
-        cmds.getAttr(ball_fk_ctrl.r)[0]
+def _normalize_angle(angle):
+    """Normalize an angle to [-180, 180)."""
+    return (angle + 180.0) % 360.0 - 180.0
+
+
+def _extend_key_range(sdk_node, ball_fk_ctrl):
+    """Extend the SDK rotation range along the Y axis."""
+
+    desired_ry = _normalize_angle(
+        -cmds.getAttr(ball_fk_ctrl.ry.name())
     )
 
     indices = cmds.getAttr(
-        sdk_node.name() + ".keys",
+        f"{sdk_node}.keys",
         multiIndices=True,
     ) or []
 
-    key_t_values = []
-    sdk_key_rotations = []
+    keys = []
 
     for index in indices:
-        key_t = cmds.getAttr(
-            f"{sdk_node}.keys[{index}].keyT"
+        key = f"{sdk_node}.keys[{index}]"
+
+        if not cmds.getAttr(f"{key}.keyExists"):
+            continue
+
+        rotation = list(
+            cmds.getAttr(f"{key}.keyRotate")[0]
         )
 
-        key_rotation = list(
-            cmds.getAttr(
-                f"{sdk_node}.keys[{index}].keyRotate"
-            )[0]
-        )
+        rotation[1] = _normalize_angle(rotation[1])
 
-        key_t_values.append(key_t)
-        sdk_key_rotations.append(key_rotation)
+        keys.append({
+            "index": index,
+            "t": cmds.getAttr(f"{key}.keyT"),
+            "rotation": rotation,
+        })
 
-    # SDK rotation and FK ball rotation have opposite signs.
-    fk_key_rotations = [
-        [-value for value in rotation]
-        for rotation in sdk_key_rotations
-    ]
+    if len(keys) < 2:
+        raise ValueError("Insufficient Ball Roll SDK keys.")
 
-    replaced_fk_rotations = utils.replace_out_of_range_value(
-        ball_fk_rotation,
-        fk_key_rotations,
-        axis.value,
+    min_key = min(
+        keys,
+        key=lambda key: key["rotation"][1],
     )
 
-    for index, key_t, fk_rotation in zip(
-        indices,
-        key_t_values,
-        replaced_fk_rotations,
-    ):
-        sdk_rotation = [
-            -value for value in fk_rotation
-        ]
+    max_key = max(
+        keys,
+        key=lambda key: key["rotation"][1],
+    )
 
-        sdk.set_key_value(
-            sdk_node,
-            index,
-            key_t,
-            sdk_rotation,
-        )
+    if desired_ry < min_key["rotation"][1]:
+        key = min_key
+    elif desired_ry > max_key["rotation"][1]:
+        key = max_key
+    else:
+        return
+
+    key["rotation"][1] = desired_ry
+
+    sdk.set_key_value(
+        sdk_node,
+        index=key["index"],
+        key_t=key["t"],
+        key_value=key["rotation"],
+    )
 
 
 # =============================================================================
