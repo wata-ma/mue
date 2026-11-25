@@ -486,16 +486,59 @@ def _get_driven_axis_signs(
     )
 
 
+def _get_auto_deform_driver_reference_matrix(driver_node):
+    """Auto Deform Driverの回転値が属する基準座標系を取得する。"""
+
+    suffix = "_autoDeformDriver"
+    name = str(driver_node).rsplit("|", 1)[-1]
+
+    if not name.endswith(suffix):
+        return None
+
+    root_name = name[:-len(suffix)]
+
+    matches = cmds.ls(
+        root_name,
+        type="joint",
+        long=True,
+    ) or []
+
+    if len(matches) != 1:
+        raise ValueError(
+            f"Invalid Auto Deform root: {root_name}"
+        )
+
+    root = cm.O(matches[0])
+
+    joint_orient_matrix = cm.E(
+        root.jointOrient.get()
+    ).asM()
+
+    parent_matrix = cm.Matrix(
+        root.parentMatrix.get()
+    )
+
+    return joint_orient_matrix * parent_matrix
+
+
 def _get_driver_reference_matrix(source_sdk):
     """ドライバーの評価基準となるWorld Matrixを取得する。"""
 
-    match_key = _get_sdk_match_key(
-        source_sdk
-    )
+    match_key = _get_sdk_match_key(source_sdk)
 
     driver_node, _ = _split_plug(
         match_key.source_plug
     )
+
+    # Auto Deform Rotation Driver
+    reference_matrix = (
+        _get_auto_deform_driver_reference_matrix(
+            driver_node
+        )
+    )
+
+    if reference_matrix is not None:
+        return reference_matrix
 
     # Position Driver
     if match_key.driver_type == sdk_settings.DriverType.POSITION.value:
@@ -504,9 +547,7 @@ def _get_driver_reference_matrix(source_sdk):
             f"{source_sdk}.inputT"
         )
 
-        source_node, _ = _split_plug(
-            source_plug
-        )
+        source_node, _ = _split_plug(source_plug)
 
         parent_matrix = cm.Matrix(
             cmds.getAttr(
@@ -514,16 +555,13 @@ def _get_driver_reference_matrix(source_sdk):
             )
         )
 
-        # Position Driverの初期Local Matrixを復元する。
         if cmds.nodeType(source_node) == "decomposeMatrix":
 
             matrix_plug = _get_source_plug(
                 f"{source_node}.inputMatrix"
             )
 
-            mm_node, _ = _split_plug(
-                matrix_plug
-            )
+            mm_node, _ = _split_plug(matrix_plug)
 
             inverse_matrix = cm.Matrix(
                 cmds.getAttr(
@@ -531,10 +569,7 @@ def _get_driver_reference_matrix(source_sdk):
                 )
             )
 
-            return (
-                inverse_matrix.inverse()
-                * parent_matrix
-            )
+            return inverse_matrix.inverse() * parent_matrix
 
         return parent_matrix
 
@@ -553,13 +588,7 @@ def _get_driver_axis_signs(
     primary_axis,
     tolerance=1e-4,
 ):
-    """
-    左右のドライバーの座標系からミラー符号を取得する。
-
-    DriverとDrivenは必ずしも同じミラー方式で
-    構築されているとは限らないため、
-    左右のDriverの座標系を比較する。
-    """
+    """実際の左右のDriver座標系からミラー符号を取得する。"""
 
     source_matrix = _get_driver_reference_matrix(
         source_sdk
@@ -569,41 +598,51 @@ def _get_driver_axis_signs(
         target_sdk
     )
 
+    # Behavior Mirrorを比較基準にする。
+    mirrored_rotation = transform.mirror_matrix(
+        source_matrix,
+        behavior=True,
+    ).asRM()
+
     target_rotation = target_matrix.asRM()
 
-    # UIで指定されたミラー方式を優先する。
-    for mirror_behavior in (
-        behavior,
-        not behavior,
-    ):
-        mirrored_matrix = transform.mirror_matrix(
-            source_matrix,
-            behavior=mirror_behavior,
-            primary_axis=primary_axis,
-        )
+    signs = []
+    alignments = []
 
-        mirrored_rotation = mirrored_matrix.asRM()
+    for axis in XYZ:
+        index = axis.value
 
-        error = max(
-            abs(
-                mirrored_rotation.getElem(row, col)
-                - target_rotation.getElem(row, col)
-            )
-            for row in range(3)
+        dot = sum(
+            mirrored_rotation.getElem(index, col)
+            * target_rotation.getElem(index, col)
             for col in range(3)
         )
 
-        if error <= tolerance:
-            return transform.get_mirror_axis_signs(
-                source_matrix,
-                behavior=mirror_behavior,
-                primary_axis=primary_axis,
+        alignments.append(dot)
+
+        # 軸が平行または反平行でなければ、
+        # 単純な符号反転ではミラーできない。
+        if abs(abs(dot) - 1.0) > tolerance:
+            raise ValueError(
+                f"Driver mirror orientation mismatch:\n"
+                f"Source: {source_sdk}\n"
+                f"Target: {target_sdk}\n"
+                f"Axis: {axis.name}\n"
+                f"Alignment: {dot:.8f}"
             )
 
-    raise ValueError(
-        "Driver mirror orientation mismatch: "
-        f"{source_sdk} -> {target_sdk}"
-    )
+        # Behavior Mirrorでは鏡映後に
+        # 全ローカル軸を反転しているため、符号を逆にする。
+        signs.append(-1 if dot > 0 else 1)
+
+    signs = tuple(signs)
+
+    if signs[0] * signs[1] * signs[2] != -1:
+        raise ValueError(
+            f"Invalid driver mirror signs: {signs}"
+        )
+
+    return signs
 
 
 def _get_bend_sign(
