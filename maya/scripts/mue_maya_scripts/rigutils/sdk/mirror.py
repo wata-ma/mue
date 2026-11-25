@@ -10,6 +10,8 @@ from . import main as sdk
 from . import settings as sdk_settings
 from .. import naming
 from ... import control
+from ...rigutils import transform
+from ...constants import XYZ
 
 
 @dataclass(frozen=True)
@@ -30,7 +32,8 @@ class SDKMatchKey:
 
 def mirror_sdk_control_offset(
     source_ctrl: control.Control,
-    behavior=True
+    behavior=True,
+    primary_axis: XYZ = None
 ):
     """SDK ControlのOffsetの位置・回転を反対側にミラーする。"""
     source_name = str(source_ctrl)
@@ -49,11 +52,16 @@ def mirror_sdk_control_offset(
     source_offset = control.Control(source_name).offset
     target_offset = control.Control(target_name).offset
     if behavior:
-        mirrored_mat = source_offset.worldMatrix.get().mirror(
-            negAxis=None if behavior else True
+        mirrored_mat = transform.mirror_matrix(
+            source_offset.worldMatrix.get(),
+            behavior=True
         )
     else:
-        mirrored_mat = source_offset.worldMatrix.get().mirror(negAxis=2)
+        mirrored_mat = transform.mirror_matrix(
+            source_offset.worldMatrix.get(),
+            behavior=False,
+            primary_axis=primary_axis
+        )
 
     target_offset.setT(mirrored_mat.asT(), ws=True)
     target_offset.setQ(mirrored_mat.asQ(), ws=True)
