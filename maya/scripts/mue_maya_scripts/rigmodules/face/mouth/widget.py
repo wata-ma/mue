@@ -49,11 +49,9 @@ class MouthWidget(qt.QtWidgets.QWidget):
         jaw_layout.addLayout(jaw_form)
 
         self.target_jaw_line_edit = qt.QtWidgets.QLineEdit()
-        self.target_jaw_line_edit.setReadOnly(True)
         jaw_form.addRow("Jaw Joint", self.target_jaw_line_edit)
 
         self.targets_parent_line_edit = qt.QtWidgets.QLineEdit()
-        self.targets_parent_line_edit.setReadOnly(True)
         jaw_form.addRow("Parent Controller", self.targets_parent_line_edit)
 
         set_jaw_button = qt.QtWidgets.QPushButton("Set Jaw & Parent")
@@ -77,7 +75,6 @@ class MouthWidget(qt.QtWidgets.QWidget):
         layout.addLayout(form)
 
         center_edit = qt.QtWidgets.QLineEdit()
-        center_edit.setReadOnly(True)
         form.addRow("Center Joint", center_edit)
 
         left_list = qt.QtWidgets.QListWidget()

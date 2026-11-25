@@ -15,7 +15,6 @@ class RootWidget(QtWidgets.QWidget):
 
         form_layout = QtWidgets.QFormLayout()
         self.target_root_line_edit = QtWidgets.QLineEdit()
-        self.target_root_line_edit.setReadOnly(True)
         form_layout.addRow("Root Joint", self.target_root_line_edit)
 
         gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)

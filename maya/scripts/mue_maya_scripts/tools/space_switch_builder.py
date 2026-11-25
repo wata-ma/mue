@@ -186,7 +186,6 @@ class MainWindow(qt.QtWidgets.QMainWindow):
         control_layout = qt.QtWidgets.QHBoxLayout(control_group)
 
         self.control_line_edit = qt.QtWidgets.QLineEdit()
-        self.control_line_edit.setReadOnly(True)
 
         self.set_control_button = qt.QtWidgets.QPushButton(
             "Set Selected"

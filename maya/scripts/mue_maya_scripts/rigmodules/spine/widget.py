@@ -15,11 +15,9 @@ class Spine1Widget(QtWidgets.QWidget):
         module_layout = QtWidgets.QFormLayout()
 
         self.targets_line_edit = QtWidgets.QLineEdit()
-        self.targets_line_edit.setReadOnly(True)
         module_layout.addRow("Spine joints", self.targets_line_edit)
         
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
-        self.targets_parent_line_edit.setReadOnly(True)
         module_layout.addRow("Spine parent joint", self.targets_parent_line_edit)
    
         gui_widget.build_module_base_layout(self, module_layout, self.on_set_clicked, self.on_build_clicked)

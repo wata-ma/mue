@@ -18,19 +18,15 @@ class ArmWidget(QtWidgets.QWidget):
         layout = QtWidgets.QFormLayout()
 
         self.target_root_line_edit = QtWidgets.QLineEdit()
-        self.target_root_line_edit.setReadOnly(True)
         layout.addRow("Upper Arm Joint", self.target_root_line_edit)        
 
         self.target_mid_line_edit = QtWidgets.QLineEdit()
-        self.target_mid_line_edit.setReadOnly(True)
         layout.addRow("Forearm Joint", self.target_mid_line_edit)
 
         self.target_end_line_edit = QtWidgets.QLineEdit()
-        self.target_end_line_edit.setReadOnly(True)
         layout.addRow("Hand Joint", self.target_end_line_edit)
 
         self.target_root_parent_line_edit = QtWidgets.QLineEdit()
-        self.target_root_parent_line_edit.setReadOnly(True)
         layout.addRow("Upper Arm Parent Joint", self.target_root_parent_line_edit)
 
         # Primary Axis Button

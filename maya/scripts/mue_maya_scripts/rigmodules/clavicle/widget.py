@@ -16,15 +16,12 @@ class ClavicleWidget(QtWidgets.QWidget):
 
 
         self.target_root_line_edit = QtWidgets.QLineEdit()
-        self.target_root_line_edit.setReadOnly(True)
         layout.addRow("Clavicle joint", self.target_root_line_edit)
         
         self.target_end_line_edit = QtWidgets.QLineEdit()
-        self.target_end_line_edit.setReadOnly(True)
         layout.addRow("Clavicle end joint", self.target_end_line_edit)
 
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
-        self.targets_parent_line_edit.setReadOnly(True)
         layout.addRow("Clavicle parent joint", self.targets_parent_line_edit)
 
         gui_widget.build_module_base_layout(self, layout, self.on_set_clicked, self.on_build_clicked, self.on_swap_side_clicked)

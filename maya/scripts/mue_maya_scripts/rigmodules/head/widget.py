@@ -22,11 +22,9 @@ class HeadWidget(QtWidgets.QWidget):
         form_layout = QtWidgets.QFormLayout()
 
         self.target_line_edit = QtWidgets.QLineEdit()
-        self.target_line_edit.setReadOnly(True)
         form_layout.addRow("Joint", self.target_line_edit)
 
         self.target_parent_line_edit = QtWidgets.QLineEdit()
-        self.target_parent_line_edit.setReadOnly(True)
         form_layout.addRow("Parent Joint", self.target_parent_line_edit)
 
 

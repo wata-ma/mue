@@ -19,31 +19,24 @@ class LegRevFootWidget(QtWidgets.QWidget):
         module_layout = QtWidgets.QFormLayout()
 
         self.target_root_line_edit = QtWidgets.QLineEdit()
-        self.target_root_line_edit.setReadOnly(True)
         module_layout.addRow("Thigh Joint", self.target_root_line_edit)
 
         self.target_mid_line_edit = QtWidgets.QLineEdit()
-        self.target_mid_line_edit.setReadOnly(True)
         module_layout.addRow("Calf Joint", self.target_mid_line_edit)
 
         self.target_end_line_edit = QtWidgets.QLineEdit()
-        self.target_end_line_edit.setReadOnly(True)
         module_layout.addRow("Foot Joint", self.target_end_line_edit)
 
         self.target_ball_line_edit = QtWidgets.QLineEdit()
-        self.target_ball_line_edit.setReadOnly(True)
         module_layout.addRow("Ball Joint", self.target_ball_line_edit)
 
         self.target_toe_line_edit = QtWidgets.QLineEdit()
-        self.target_toe_line_edit.setReadOnly(True)
         module_layout.addRow("Toe Transform", self.target_toe_line_edit)
 
         self.target_heel_line_edit = QtWidgets.QLineEdit()
-        self.target_heel_line_edit.setReadOnly(True)
         module_layout.addRow("heel Transform", self.target_heel_line_edit)
 
         self.target_root_parent_line_edit = QtWidgets.QLineEdit()
-        self.target_root_parent_line_edit.setReadOnly(True)
         module_layout.addRow("Leg Parent Joint", self.target_root_parent_line_edit)
         
         self.primary_axis = gui_widget.EnumRadioButtons(

@@ -46,7 +46,6 @@ class HandWidget(QtWidgets.QWidget):
 
         # Parent Joint
         self.targets_parent_line_edit = QtWidgets.QLineEdit()
-        self.targets_parent_line_edit.setReadOnly(True)
 
         set_parent_button = QtWidgets.QPushButton("Set Parent")
         set_parent_button.clicked.connect(self.on_set_parent_clicked)

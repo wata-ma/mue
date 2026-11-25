@@ -21,11 +21,9 @@ class AddControlWidget(QtWidgets.QWidget):
         self.module_name_line_edit = QtWidgets.QLineEdit()
         form_layout.addRow("Module Name", self.module_name_line_edit)
         self.target_line_edit = QtWidgets.QLineEdit()
-        self.target_line_edit.setReadOnly(True)
         form_layout.addRow("Joint", self.target_line_edit)
 
         self.target_parent_line_edit = QtWidgets.QLineEdit()
-        self.target_parent_line_edit.setReadOnly(True)
         form_layout.addRow("Parent Joint", self.target_parent_line_edit)
 
         self.curve_name_box = QtWidgets.QComboBox()
