@@ -196,7 +196,8 @@ class _MirrorWidget(qt.QtWidgets.QWidget):
     def on_mirror_keys_clicked(self):
         mirror_sdk.mirror_driven_sdk(
             self.sdk_ctrl_widget.driven_node(),
-            behavior=self.behavior_checkbox.isChecked()
+            behavior=self.behavior_checkbox.isChecked(),
+            primary_axis=self.primary_axis.value(),
         )
 
 

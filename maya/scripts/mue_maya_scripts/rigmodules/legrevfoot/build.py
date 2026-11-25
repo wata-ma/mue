@@ -10,12 +10,12 @@ from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...postprocess.auxnode import sdk_node
 from ...rigutils import (
     naming,
-    transform,
     joint_chain,
     hierarchy,
     matrix,
     rig_skeleton,
     attribute,
+    transform,
 )
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
@@ -336,93 +336,11 @@ def main(
     # -------------------------------------------------------------------------
     # Reverse Foot SDK
     # -------------------------------------------------------------------------
-    for ctrl_ik_foot_sdk in ctrls_ik_foot_sdk:
-        ctrl_sdk_driver.editSDK.connectTo(
-            ctrl_ik_foot_sdk.visibility
-        )
-    driver_type = (
-        sdk_settings.DriverType.ADD_ATTR_DOUBLE
-    )
-    sdk_node_ball = sdk.initialize_sdk(
-        ctrl_sdk_driver.ballRoll,
+    _setup_reverse_foot_sdk(
+        ctrl_sdk_driver,
         ctrl_ik_ball_sdk,
-        driver_type,
-        driven_attr_is_rotate=True,
-    )[0]
-    sdk_node_toe = sdk.initialize_sdk(
-        ctrl_sdk_driver.toeRoll,
         ctrl_ik_toe_sdk,
-        driver_type,
-        driven_attr_is_rotate=True,
-    )[0]
-    sdk_node_heel = sdk.initialize_sdk(
-        ctrl_sdk_driver.heelRoll,
         ctrl_ik_heel_sdk,
-        driver_type,
-        driven_attr_is_rotate=True,
-    )[0]
-
-    key_value_positive = (0, 60, 0)
-    key_value_negative = (0, -60, 0)
-
-    # BallとToeの回転軸を比較する。
-    ball_axis = transform.get_world_axis(
-        ctrl_ik_ball_sdk.offset,
-        XYZ.Y,
-    )
-
-    toe_axis = transform.get_world_axis(
-        ctrl_ik_toe_sdk.offset,
-        XYZ.Y,
-    )
-
-    ball_roll_sign = (
-        1 if ball_axis.dot(toe_axis) >= 0 else -1
-    )
-
-    sdk.set_key_value(
-        sdk_node_ball,
-        index=0,
-        key_t=-1,
-        key_value=(0, 60 * ball_roll_sign, 0),
-    )
-
-    sdk.set_key_value(
-        sdk_node_ball,
-        index=1,
-        key_t=0,
-        key_value=(0, 0, 0),
-    )
-
-    sdk.set_key_value(
-        sdk_node_ball,
-        index=2,
-        key_t=1,
-        key_value=(0, -60 * ball_roll_sign, 0),
-    )
-    sdk.set_key_value(
-        sdk_node_toe,
-        index=0,
-        key_t=-1,
-        key_value=key_value_positive,
-    )
-    sdk.set_key_value(
-        sdk_node_toe,
-        index=1,
-        key_t=0,
-        key_value=(0, 0, 0),
-    )
-    sdk.set_key_value(
-        sdk_node_heel,
-        index=0,
-        key_t=0,
-        key_value=(0, 0, 0),
-    )
-    sdk.set_key_value(
-        sdk_node_heel,
-        index=1,
-        key_t=1,
-        key_value=key_value_negative,
     )
     control_shape.connect_shape_scale(
         ctrl=ctrl_ik_mid,
@@ -565,6 +483,74 @@ def main(
         child_targets,
         fk_ctrl_ball.name(),
     )
+
+
+def _setup_reverse_foot_sdk(
+    ctrl_sdk_driver,
+    ctrl_ball,
+    ctrl_toe,
+    ctrl_heel,
+):
+    """Reverse FootのSDKを構築する。"""
+
+    for ctrl in (ctrl_ball, ctrl_toe, ctrl_heel):
+        ctrl_sdk_driver.editSDK.connectTo(ctrl.visibility)
+
+    # BallとToeの回転軸からBall Rollの符号を判定する。
+    ball_axis = transform.get_world_axis(ctrl_ball.offset, XYZ.Y)
+    toe_axis = transform.get_world_axis(ctrl_toe.offset, XYZ.Y)
+    ball_sign = 1 if ball_axis.dot(toe_axis) >= 0 else -1
+
+    _create_roll_sdk(
+        ctrl_sdk_driver.ballRoll,
+        ctrl_ball,
+        (
+            (-1, (0, 60 * ball_sign, 0)),
+            (0, (0, 0, 0)),
+            (1, (0, -60 * ball_sign, 0)),
+        ),
+    )
+
+    _create_roll_sdk(
+        ctrl_sdk_driver.toeRoll,
+        ctrl_toe,
+        (
+            (-1, (0, 60, 0)),
+            (0, (0, 0, 0)),
+        ),
+    )
+
+    _create_roll_sdk(
+        ctrl_sdk_driver.heelRoll,
+        ctrl_heel,
+        (
+            (0, (0, 0, 0)),
+            (1, (0, -60, 0)),
+        ),
+    )
+
+
+def _create_roll_sdk(driver_attr, ctrl, keys):
+    """SDK ControlのDestinationに回転SDKを構築する。"""
+
+    sdk_node = sdk.initialize_sdk(
+        driver_attr,
+        ctrl.dst,
+        sdk_settings.DriverType.ADD_ATTR_DOUBLE,
+        driven_attr_is_rotate=True,
+    )[0]
+
+    for index, (key_t, key_value) in enumerate(keys):
+        sdk.set_key_value(
+            sdk_node,
+            index=index,
+            key_t=key_t,
+            key_value=key_value,
+        )
+
+    return sdk_node
+
+
 # =============================================================================
 # Joint Chain
 # =============================================================================

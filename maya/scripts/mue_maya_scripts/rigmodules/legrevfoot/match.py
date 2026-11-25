@@ -5,7 +5,7 @@ import maya.api.OpenMaya as om
 
 from ...dependencies import cymel as cm
 
-from ... import utils
+from ... import control, utils
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...rigutils import joint_chain
 from ...rigutils.sdk import main as sdk
@@ -140,15 +140,7 @@ def ik_to_fk(ctrl_ik):
     mid_rotate = cm.Vector(target_mid.r.get())
     mid_rotate_order = target_mid.ro.get()
 
-    ctrl_sdk_ball = cm.O(module_target.ballSdkControl.get())
-
-    sdk_node = cm.O(
-        sdk.get_sdk_nodes(
-            ctrl_sdk_ball,
-            driven_attr_r=True,
-        )[0]
-    )
-
+    sdk_node = _get_ball_sdk_node(module_target)
     sdk_rotation = sdk_node.outRotate.get()
 
     # Root: initial guess from the uncorrected IK control.
@@ -259,18 +251,12 @@ def _prepare_ik(
 def _match_ball_roll(module_target, ctrl_fk_ball):
     """Match the FK ball rotation using the reverse foot SDK."""
 
-    ctrl_sdk_ball = cm.O(module_target.ballSdkControl.get())
     ctrl_sdk_driver = cm.O(module_target.sdkDriverControl.get())
 
     ctrl_sdk_driver.plug("toeRoll").set(0.0)
     ctrl_sdk_driver.plug("heelRoll").set(0.0)
 
-    sdk_node = cm.O(
-        sdk.get_sdk_nodes(
-            ctrl_sdk_ball,
-            driven_attr_r=True,
-        )[0]
-    )
+    sdk_node = _get_ball_sdk_node(module_target)
 
     ball_rotate_axis = XYZ(
         int(module_target.ballRotateAxis.get())
@@ -652,6 +638,24 @@ def _set_ball_rotation(
 # =============================================================================
 # SDK
 # =============================================================================
+def _get_ball_sdk_node(module_target):
+    """Ball Rollに使用するSDKノードを取得する。"""
+
+    ctrl = control.Control(module_target.ballSdkControl.get())
+
+    sdk_nodes = sdk.get_sdk_nodes(
+        ctrl.dst,
+        driven_attr_r=True,
+    ) or []
+
+    if len(sdk_nodes) != 1:
+        raise ValueError(
+            f"Expected one Ball Roll SDK node: {ctrl.dst}"
+        )
+
+    return cm.O(sdk_nodes[0])
+
+
 def _extend_key_range(
     sdk_node,
     ball_fk_ctrl,
