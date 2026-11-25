@@ -10,6 +10,7 @@ from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...postprocess.auxnode import sdk_node
 from ...rigutils import (
     naming,
+    transform,
     joint_chain,
     hierarchy,
     matrix,
@@ -360,25 +361,44 @@ def main(
         driver_type,
         driven_attr_is_rotate=True,
     )[0]
+
     key_value_positive = (0, 60, 0)
     key_value_negative = (0, -60, 0)
+
+    # BallとToeの回転軸を比較する。
+    ball_axis = transform.get_world_axis(
+        ctrl_ik_ball_sdk.offset,
+        XYZ.Y,
+    )
+
+    toe_axis = transform.get_world_axis(
+        ctrl_ik_toe_sdk.offset,
+        XYZ.Y,
+    )
+
+    ball_roll_sign = (
+        1 if ball_axis.dot(toe_axis) >= 0 else -1
+    )
+
     sdk.set_key_value(
         sdk_node_ball,
         index=0,
         key_t=-1,
-        key_value=key_value_positive,
+        key_value=(0, 60 * ball_roll_sign, 0),
     )
+
     sdk.set_key_value(
         sdk_node_ball,
         index=1,
         key_t=0,
         key_value=(0, 0, 0),
     )
+
     sdk.set_key_value(
         sdk_node_ball,
         index=2,
         key_t=1,
-        key_value=key_value_negative,
+        key_value=(0, -60 * ball_roll_sign, 0),
     )
     sdk.set_key_value(
         sdk_node_toe,
