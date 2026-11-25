@@ -1,3 +1,5 @@
+import math
+
 from dataclasses import dataclass, fields, replace
 from typing import Optional
 
@@ -30,12 +32,14 @@ class SDKMatchKey:
 # Control Offset Mirror
 # =============================================================================
 
+
 def mirror_sdk_control_offset(
     source_ctrl: control.Control,
     behavior=True,
-    primary_axis: XYZ = None
+    primary_axis: XYZ = XYZ.X,
 ):
     """SDK ControlのOffsetの位置・回転を反対側にミラーする。"""
+
     source_name = str(source_ctrl)
     target_name = naming.swap_side(source_name)
 
@@ -51,17 +55,12 @@ def mirror_sdk_control_offset(
 
     source_offset = control.Control(source_name).offset
     target_offset = control.Control(target_name).offset
-    if behavior:
-        mirrored_mat = transform.mirror_matrix(
-            source_offset.worldMatrix.get(),
-            behavior=True
-        )
-    else:
-        mirrored_mat = transform.mirror_matrix(
-            source_offset.worldMatrix.get(),
-            behavior=False,
-            primary_axis=primary_axis
-        )
+
+    mirrored_mat = transform.mirror_matrix(
+        source_offset.worldMatrix.get(),
+        behavior=behavior,
+        primary_axis=primary_axis,
+    )
 
     target_offset.setT(mirrored_mat.asT(), ws=True)
     target_offset.setQ(mirrored_mat.asQ(), ws=True)
@@ -71,8 +70,10 @@ def mirror_sdk_control_offset(
 # SDK Matching
 # =============================================================================
 
+
 def _get_driver_axis(match_key: SDKMatchKey):
     """SDKのDriver Axisを取得する。"""
+
     driver_type = match_key.driver_type
     source_plug = match_key.source_plug
     bend_output = match_key.bend_output
@@ -99,13 +100,13 @@ def _get_driver_axis(match_key: SDKMatchKey):
     if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT.value:
         axis_map = {
             "outBendH": "y",
-            "outBendV": "z"
+            "outBendV": "z",
         }
 
     elif driver_type == sdk_settings.DriverType.THREE_AXIS_ROT.value:
         axis_map = {
             "outBendH": "h",
-            "outBendV": "v"
+            "outBendV": "v",
         }
 
     elif driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE.value:
@@ -155,16 +156,28 @@ def _split_plug(plug):
 
 def _swap_plug_side(plug):
     node, attr = _split_plug(plug)
+
     return f"{naming.swap_side(node)}.{attr}"
 
 
 def _get_sdk_match_key(sdk_node):
     """SDKの対応付けに必要な設定を取得する。"""
-    driver_type = cmds.getAttr(f"{sdk_node}.driverType")
-    driven_attr = cmds.getAttr(f"{sdk_node}.drivenAttr")
 
-    source_plug = _get_source_plug(f"{sdk_node}.inputT")
-    source_node, source_attr = _split_plug(source_plug)
+    driver_type = cmds.getAttr(
+        f"{sdk_node}.driverType"
+    )
+
+    driven_attr = cmds.getAttr(
+        f"{sdk_node}.drivenAttr"
+    )
+
+    source_plug = _get_source_plug(
+        f"{sdk_node}.inputT"
+    )
+
+    source_node, source_attr = _split_plug(
+        source_plug
+    )
 
     bend_output = ""
     axis_orient = ()
@@ -196,9 +209,10 @@ def _get_sdk_match_key(sdk_node):
         )
 
         driver_node, _ = _split_plug(matrix_plug)
+
         axis = source_attr[-1].lower()
 
-        if axis not in "xyz":
+        if axis not in ("x", "y", "z"):
             raise ValueError(
                 f"Invalid position driver axis: {source_attr}"
             )
@@ -208,11 +222,13 @@ def _get_sdk_match_key(sdk_node):
     # One Axis / Three Axis Rotation Driver
     elif cmds.nodeType(source_node) == "mue_bendDriver":
         bend_output = source_attr
+
         bend_mode = cmds.getAttr(
             f"{source_node}.bendMode"
         )
 
         if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT.value:
+
             if bend_output == "outBendH":
                 driver_attr = "ry"
 
@@ -229,6 +245,7 @@ def _get_sdk_match_key(sdk_node):
             )
 
         elif driver_type == sdk_settings.DriverType.THREE_AXIS_ROT.value:
+
             source_plug = _get_source_plug(
                 f"{source_node}.r"
             )
@@ -271,6 +288,7 @@ def _format_sdk_match_error(
     target_map,
 ):
     """SDKの対応付けに失敗した原因を表示する。"""
+
     lines = [
         "=== SDK Match Failed ===",
         f"Source SDK: {source_sdk}",
@@ -281,6 +299,7 @@ def _format_sdk_match_error(
     candidates = []
 
     for target_match_key, target_sdk in target_map.items():
+
         differences = []
 
         for field in fields(SDKMatchKey):
@@ -301,30 +320,50 @@ def _format_sdk_match_error(
             differences,
         ))
 
-    candidates.sort(key=lambda item: item[0])
+    candidates.sort(
+        key=lambda item: item[0]
+    )
 
     if not candidates:
-        lines.append("No target SDK candidates found.")
+        lines.append(
+            "No target SDK candidates found."
+        )
 
     for _, target_sdk, differences in candidates:
-        lines.append(f"\nTarget SDK: {target_sdk}")
+        lines.append(
+            f"\nTarget SDK: {target_sdk}"
+        )
         lines.extend(differences)
 
     return "\n".join(lines)
 
 
-def _match_sdk_nodes(source_driven, target_driven):
+def _match_sdk_nodes(
+    source_driven,
+    target_driven,
+):
     """左右のSDKノードを接続情報に基づいて対応付ける。"""
+
     pairs = []
 
     for channel in ("t", "r", "s"):
-        source_nodes = _get_sdk(source_driven, channel)
-        target_nodes = _get_sdk(target_driven, channel)
+
+        source_nodes = _get_sdk(
+            source_driven,
+            channel,
+        )
+
+        target_nodes = _get_sdk(
+            target_driven,
+            channel,
+        )
 
         target_map = {}
 
         for target_sdk in target_nodes:
-            match_key = _get_sdk_match_key(target_sdk)
+            match_key = _get_sdk_match_key(
+                target_sdk
+            )
 
             if match_key.driven_attr != channel:
                 raise ValueError(
@@ -341,7 +380,10 @@ def _match_sdk_nodes(source_driven, target_driven):
         matched = set()
 
         for source_sdk in source_nodes:
-            source_match_key = _get_sdk_match_key(source_sdk)
+
+            source_match_key = _get_sdk_match_key(
+                source_sdk
+            )
 
             if source_match_key.driven_attr != channel:
                 raise ValueError(
@@ -369,7 +411,9 @@ def _match_sdk_nodes(source_driven, target_driven):
 
             matched.add(target_match_key)
 
-            driver_axis = _get_driver_axis(source_match_key)
+            driver_axis = _get_driver_axis(
+                source_match_key
+            )
 
             pairs.append((
                 source_sdk,
@@ -399,54 +443,19 @@ def _match_sdk_nodes(source_driven, target_driven):
 # Mirror Signs
 # =============================================================================
 
-def _get_key_t_sign(driver_type, behavior, driver_axis):
-    """Driver Type、Driver Axis、ミラー方式からKey Tの符号を取得する。"""
-    if behavior:
-        if driver_type in (
-            sdk_settings.DriverType.ONE_AXIS_ROT.value,
-            sdk_settings.DriverType.THREE_AXIS_ROT.value,
-            sdk_settings.DriverType.ADD_ATTR_DOUBLE.value,
-        ):
-            return 1
 
-        if driver_type == sdk_settings.DriverType.POSITION.value:
-            return -1
+def _get_value_signs(
+    channel,
+    axis_signs,
+):
+    """Driven Attributeに応じたミラー符号を取得する。"""
 
-    else:
-        if driver_type in (
-            sdk_settings.DriverType.ONE_AXIS_ROT.value,
-            sdk_settings.DriverType.THREE_AXIS_ROT.value,
-        ):
-            return 1
-
-        if driver_type == sdk_settings.DriverType.POSITION.value:
-            if driver_axis in ("x", "y"):
-                return 1
-
-            if driver_axis == "z":
-                return -1
-
-        if driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE.value:
-            return 1
-
-    raise ValueError(
-        f"Unsupported mirror settings: "
-        f"{driver_type}, {driver_axis}, behavior={behavior}"
-    )
-
-
-def _get_value_signs(channel, behavior):
-    """Driven Attributeとミラー方式から符号を取得する。"""
     if channel == "t":
-        return (
-            (-1, -1, -1) if behavior
-            else (1, 1, -1)
-        )
+        return axis_signs
 
     if channel == "r":
-        return (
-            (1, 1, 1) if behavior
-            else (-1, -1, 1)
+        return tuple(
+            -sign for sign in axis_signs
         )
 
     if channel == "s":
@@ -457,20 +466,298 @@ def _get_value_signs(channel, behavior):
     )
 
 
+def _get_driven_axis_signs(
+    driven,
+    behavior,
+    primary_axis,
+):
+    """SDK出力が適用される座標系のミラー符号を取得する。"""
+
+    # SDKによる回転結果の影響を受けないように、
+    # dstではなくoffsetのWorld Matrixを使用する。
+    reference_matrix = cmds.getAttr(
+        f"{driven}.parentMatrix[0]"
+    )
+
+    return transform.get_mirror_axis_signs(
+        reference_matrix,
+        behavior=behavior,
+        primary_axis=primary_axis,
+    )
+
+
+def _get_driver_reference_matrix(source_sdk):
+    """ドライバーの評価基準となるWorld Matrixを取得する。"""
+
+    match_key = _get_sdk_match_key(
+        source_sdk
+    )
+
+    driver_node, _ = _split_plug(
+        match_key.source_plug
+    )
+
+    # Position Driver
+    if match_key.driver_type == sdk_settings.DriverType.POSITION.value:
+
+        source_plug = _get_source_plug(
+            f"{source_sdk}.inputT"
+        )
+
+        source_node, _ = _split_plug(
+            source_plug
+        )
+
+        parent_matrix = cm.Matrix(
+            cmds.getAttr(
+                f"{driver_node}.parentMatrix[0]"
+            )
+        )
+
+        # Position Driverの初期Local Matrixを復元する。
+        if cmds.nodeType(source_node) == "decomposeMatrix":
+
+            matrix_plug = _get_source_plug(
+                f"{source_node}.inputMatrix"
+            )
+
+            mm_node, _ = _split_plug(
+                matrix_plug
+            )
+
+            inverse_matrix = cm.Matrix(
+                cmds.getAttr(
+                    f"{mm_node}.matrixIn[1]"
+                )
+            )
+
+            return (
+                inverse_matrix.inverse()
+                * parent_matrix
+            )
+
+        return parent_matrix
+
+    # Rotation Driver
+    return cm.Matrix(
+        cmds.getAttr(
+            f"{driver_node}.worldMatrix[0]"
+        )
+    )
+
+
+def _get_driver_axis_signs(
+    source_sdk,
+    target_sdk,
+    behavior,
+    primary_axis,
+    tolerance=1e-4,
+):
+    """
+    左右のドライバーの座標系からミラー符号を取得する。
+
+    DriverとDrivenは必ずしも同じミラー方式で
+    構築されているとは限らないため、
+    左右のDriverの座標系を比較する。
+    """
+
+    source_matrix = _get_driver_reference_matrix(
+        source_sdk
+    )
+
+    target_matrix = _get_driver_reference_matrix(
+        target_sdk
+    )
+
+    target_rotation = target_matrix.asRM()
+
+    # UIで指定されたミラー方式を優先する。
+    for mirror_behavior in (
+        behavior,
+        not behavior,
+    ):
+        mirrored_matrix = transform.mirror_matrix(
+            source_matrix,
+            behavior=mirror_behavior,
+            primary_axis=primary_axis,
+        )
+
+        mirrored_rotation = mirrored_matrix.asRM()
+
+        error = max(
+            abs(
+                mirrored_rotation.getElem(row, col)
+                - target_rotation.getElem(row, col)
+            )
+            for row in range(3)
+            for col in range(3)
+        )
+
+        if error <= tolerance:
+            return transform.get_mirror_axis_signs(
+                source_matrix,
+                behavior=mirror_behavior,
+                primary_axis=primary_axis,
+            )
+
+    raise ValueError(
+        "Driver mirror orientation mismatch: "
+        f"{source_sdk} -> {target_sdk}"
+    )
+
+
+def _get_bend_sign(
+    bend_driver,
+    bend_output,
+    rotation_signs,
+    tolerance=1e-6,
+):
+    """axisOrientを考慮したBend出力のミラー符号を取得する。"""
+
+    bend_axes = {
+        "outBendH": om.MVector(0, 1, 0),
+        "outBendV": om.MVector(0, 0, 1),
+    }
+
+    if bend_output not in bend_axes:
+        raise ValueError(
+            f"Unsupported bend output: {bend_output}"
+        )
+
+    axis_orient = cmds.getAttr(
+        f"{bend_driver}.axisOrient"
+    )[0]
+
+    if cmds.currentUnit(
+        query=True,
+        angle=True,
+    ) != "rad":
+        axis_orient = tuple(
+            math.radians(value)
+            for value in axis_orient
+        )
+
+    orient_matrix = om.MEulerRotation(
+        *axis_orient
+    ).asMatrix()
+
+    axis = (
+        bend_axes[bend_output]
+        * orient_matrix
+    )
+
+    signs = {
+        rotation_signs[i]
+        for i in range(3)
+        if abs(axis[i]) > tolerance
+    }
+
+    if len(signs) != 1:
+        raise ValueError(
+            "Bend axis cannot be mirrored by a single sign: "
+            f"{bend_driver}.{bend_output}"
+        )
+
+    return signs.pop()
+
+
+def _get_key_t_sign(
+    source_sdk,
+    target_sdk,
+    behavior,
+    primary_axis,
+):
+    """ドライバーのミラー方式からKey Tの符号を取得する。"""
+
+    match_key = _get_sdk_match_key(
+        source_sdk
+    )
+
+    driver_type = match_key.driver_type
+
+    # Custom Attribute
+    if driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE.value:
+        return 1
+
+    axis_signs = _get_driver_axis_signs(
+        source_sdk,
+        target_sdk,
+        behavior,
+        primary_axis,
+    )
+
+    # Position Driver
+    if driver_type == sdk_settings.DriverType.POSITION.value:
+
+        axis = _get_driver_axis(
+            match_key
+        )
+
+        return axis_signs[
+            "xyz".index(axis)
+        ]
+
+    # Rotation Driver
+    rotation_signs = tuple(
+        -sign for sign in axis_signs
+    )
+
+    if driver_type in (
+        sdk_settings.DriverType.ONE_AXIS_ROT.value,
+        sdk_settings.DriverType.THREE_AXIS_ROT.value,
+    ):
+        source_plug = _get_source_plug(
+            f"{source_sdk}.inputT"
+        )
+
+        source_node, source_attr = _split_plug(
+            source_plug
+        )
+
+        if cmds.nodeType(source_node) == "mue_bendDriver":
+            return _get_bend_sign(
+                source_node,
+                source_attr,
+                rotation_signs,
+            )
+
+        _, driver_attr = _split_plug(
+            match_key.source_plug
+        )
+
+        axis = driver_attr[-1].lower()
+
+        if axis in ("x", "y", "z"):
+            return rotation_signs[
+                "xyz".index(axis)
+            ]
+
+    raise ValueError(
+        f"Unsupported driver settings: {match_key}"
+    )
+
+
 # =============================================================================
 # Auto Deform Translation Mirror
 # =============================================================================
 
+
 def _get_auto_deform_root(driven):
     """Auto DeformのSDK destinationに対応するRootを取得する。"""
+
     name = str(driven).rsplit("|", 1)[-1]
+
     suffix = "_sdk_ctrl_dst"
 
     if not name.endswith(suffix):
         return None
 
     root = name[:-len(suffix)]
-    matches = cmds.ls(root, long=True) or []
+
+    matches = cmds.ls(
+        root,
+        long=True,
+    ) or []
 
     if not matches:
         return None
@@ -485,14 +772,17 @@ def _get_auto_deform_root(driven):
     if not cmds.attributeQuery(
         "autoDeformEnabled",
         node=root,
-        exists=True
+        exists=True,
     ):
         return None
 
     return root
 
 
-def _get_input_node(destination, node_type):
+def _get_input_node(
+    destination,
+    node_type,
+):
     nodes = cmds.listConnections(
         destination,
         source=True,
@@ -501,7 +791,9 @@ def _get_input_node(destination, node_type):
         type=node_type,
     ) or []
 
-    nodes = list(dict.fromkeys(nodes))
+    nodes = list(
+        dict.fromkeys(nodes)
+    )
 
     if len(nodes) != 1:
         raise ValueError(
@@ -522,25 +814,29 @@ def _get_auto_deform_world_matrix(root):
 
     add = _get_input_node(
         root + ".translateX",
-        "math_AddVector"
+        "math_AddVector",
     )
 
     choice = _get_input_node(
         add + ".input2",
-        "mue_choiceTransform"
+        "mue_choiceTransform",
     )
 
     vector_product = _get_input_node(
         choice + ".translate[1]",
-        "vectorProduct"
+        "vectorProduct",
     )
 
     rotation = om.MMatrix(
-        cmds.getAttr(vector_product + ".matrix")
+        cmds.getAttr(
+            vector_product + ".matrix"
+        )
     )
 
     parent = om.MMatrix(
-        cmds.getAttr(root + ".parentMatrix[0]")
+        cmds.getAttr(
+            root + ".parentMatrix[0]"
+        )
     )
 
     return rotation * parent
@@ -548,10 +844,15 @@ def _get_auto_deform_world_matrix(root):
 
 def _get_auto_deform_mirror_matrix(
     source_driven,
-    target_driven
+    target_driven,
 ):
-    source_root = _get_auto_deform_root(source_driven)
-    target_root = _get_auto_deform_root(target_driven)
+    source_root = _get_auto_deform_root(
+        source_driven
+    )
+
+    target_root = _get_auto_deform_root(
+        target_driven
+    )
 
     if source_root is None and target_root is None:
         return None
@@ -592,28 +893,15 @@ def _get_auto_deform_mirror_matrix(
 # SDK Keys Mirror
 # =============================================================================
 
+
 def _get_mirrored_keys(
     source_sdk,
     channel,
-    behavior,
-    driver_axis,
-    translate_matrix=None
+    key_sign,
+    value_signs,
+    translate_matrix=None,
 ):
     """SDKキーを取得し、ミラー後の値を計算する。"""
-    driver_type = cmds.getAttr(
-        f"{source_sdk}.driverType"
-    )
-
-    key_sign = _get_key_t_sign(
-        driver_type,
-        behavior,
-        driver_axis
-    )
-
-    value_signs = _get_value_signs(
-        channel,
-        behavior
-    )
 
     value_attr = (
         "keyRotate" if channel == "r"
@@ -628,6 +916,7 @@ def _get_mirrored_keys(
     ) or []
 
     for index in indices:
+
         base = f"{source_sdk}.keys[{index}]"
 
         key_t = cmds.getAttr(
@@ -639,13 +928,19 @@ def _get_mirrored_keys(
         )[0]
 
         # Auto DeformのTranslateは実際の座標系を使用する。
-        if channel == "t" and translate_matrix is not None:
-            vector = om.MVector(*values) * translate_matrix
+        if (
+            channel == "t"
+            and translate_matrix is not None
+        ):
+            vector = (
+                om.MVector(*values)
+                * translate_matrix
+            )
 
             values = (
                 vector.x,
                 vector.y,
-                vector.z
+                vector.z,
             )
 
         else:
@@ -653,44 +948,82 @@ def _get_mirrored_keys(
                 value * sign
                 for value, sign in zip(
                     values,
-                    value_signs
+                    value_signs,
                 )
             )
 
-        keys.append((key_t, values))
+        keys.append((
+            key_t,
+            values,
+        ))
 
-    keys.sort(key=lambda item: item[0])
+    keys.sort(
+        key=lambda item: item[0]
+    )
 
     return keys
 
 
-def _set_mirrored_keys(target_sdk, keys):
+def _set_mirrored_keys(
+    target_sdk,
+    keys,
+):
     """既存キーを削除し、ミラーしたキーを設定する。"""
+
     indices = cmds.getAttr(
         f"{target_sdk}.keys",
         multiIndices=True,
     ) or []
 
     for index in indices:
+
         cmds.removeMultiInstance(
             f"{target_sdk}.keys[{index}]",
-            b=True
+            b=True,
         )
 
     target = cm.O(target_sdk)
 
     for index, (key_t, values) in enumerate(keys):
+
         sdk.set_key_value(
             target,
             index,
             key_t,
-            values
+            values,
         )
 
 
-def mirror_driven_sdk(source_driven, behavior=True):
+def mirror_driven_sdk(
+    source_driven,
+    behavior=True,
+    primary_axis: XYZ = XYZ.X,
+    driver_primary_axis: Optional[XYZ] = None,
+):
+    """
+    SDKキーを反対側のSDKノードにミラーする。
+
+    Args:
+        source_driven:
+            ミラー元のDriven Node。
+
+        behavior:
+            True: Behavior Mirror
+            False: Primary Axis Mirror
+
+        primary_axis:
+            Driven側のPrimary Axis。
+
+        driver_primary_axis:
+            Driver側のPrimary Axis。
+            Noneの場合はprimary_axisを使用する。
+    """
+
     source_driven = str(source_driven)
-    target_driven = naming.swap_side(source_driven)
+
+    target_driven = naming.swap_side(
+        source_driven
+    )
 
     if target_driven == source_driven:
         raise ValueError(
@@ -702,37 +1035,72 @@ def mirror_driven_sdk(source_driven, behavior=True):
             f"Target node does not exist: {target_driven}"
         )
 
+    if driver_primary_axis is None:
+        driver_primary_axis = primary_axis
+
+    # SDK Matching
     pairs = _match_sdk_nodes(
         source_driven,
-        target_driven
+        target_driven,
+    )
+
+    # Driven側のミラー符号
+    driven_axis_signs = _get_driven_axis_signs(
+        source_driven,
+        behavior,
+        primary_axis,
     )
 
     # Auto DeformのTranslateのみ実際の座標系でミラーする。
     translate_matrix = None
 
-    if any(channel == "t" for _, _, channel, _ in pairs):
+    if any(
+        channel == "t"
+        for _, _, channel, _ in pairs
+    ):
         translate_matrix = _get_auto_deform_mirror_matrix(
             source_driven,
-            target_driven
+            target_driven,
         )
 
     # すべてのキーを先に計算する。
     jobs = []
 
-    for source_sdk, target_sdk, channel, driver_axis in pairs:
+    for source_sdk, target_sdk, channel, _ in pairs:
+
+        key_sign = _get_key_t_sign(
+            source_sdk,
+            target_sdk,
+            behavior,
+            driver_primary_axis,
+        )
+
+        value_signs = _get_value_signs(
+            channel,
+            driven_axis_signs,
+        )
+
         keys = _get_mirrored_keys(
             source_sdk,
             channel,
-            behavior,
-            driver_axis,
+            key_sign,
+            value_signs,
             translate_matrix=(
-                translate_matrix if channel == "t"
+                translate_matrix
+                if channel == "t"
                 else None
             ),
         )
 
-        jobs.append((target_sdk, keys))
+        jobs.append((
+            target_sdk,
+            keys,
+        ))
 
     # 検証と計算が終わってから書き込む。
     for target_sdk, keys in jobs:
-        _set_mirrored_keys(target_sdk, keys)
+
+        _set_mirrored_keys(
+            target_sdk,
+            keys,
+        )
