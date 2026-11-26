@@ -61,7 +61,7 @@ class _MainWidget(qt.QtWidgets.QWidget):
         self.mirror_widget = _MirrorWidget(
             self.sdk_ctrl_widget
         )
-
+        self.mirror_all_widget = _MirrorAllWidget()
         self.add_sdk_widget = _AddSdkWidget(
             self.sdk_ctrl_widget
         )
@@ -75,7 +75,10 @@ class _MainWidget(qt.QtWidgets.QWidget):
             self.mirror_widget,
             "Mirror"
         )
-
+        self.tabs.addTab(
+            self.mirror_all_widget,
+            "Mirror All"
+        )
         self.tabs.addTab(
             self.add_sdk_widget,
             "Add SDK"
@@ -198,6 +201,211 @@ class _MirrorWidget(qt.QtWidgets.QWidget):
             self.sdk_ctrl_widget.driven_node(),
             behavior=self.behavior_checkbox.isChecked(),
             primary_axis=self.primary_axis.value(),
+        )
+
+
+class _MirrorAllWidget(qt.QtWidgets.QWidget):
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        main_layout = qt.QtWidgets.QVBoxLayout(self)
+
+        # --------------------------------------------------
+        # Root Node
+        # --------------------------------------------------
+
+        self.root_node_line_edit = qt.QtWidgets.QLineEdit()
+
+        self.load_root_btn = qt.QtWidgets.QPushButton(
+            "Load"
+        )
+
+        self.load_root_btn.clicked.connect(
+            self.on_load_root_clicked
+        )
+
+        root_layout = qt.QtWidgets.QHBoxLayout()
+        root_layout.addWidget(
+            qt.QtWidgets.QLabel("Root Node")
+        )
+        root_layout.addWidget(self.root_node_line_edit)
+        root_layout.addWidget(self.load_root_btn)
+
+        # --------------------------------------------------
+        # Mirror Direction
+        # --------------------------------------------------
+
+        self.left_to_right_radio = qt.QtWidgets.QRadioButton(
+            "Left to Right"
+        )
+
+        self.right_to_left_radio = qt.QtWidgets.QRadioButton(
+            "Right to Left"
+        )
+
+        self.direction_group = qt.QtWidgets.QButtonGroup(self)
+
+        self.direction_group.addButton(
+            self.left_to_right_radio
+        )
+        self.direction_group.addButton(
+            self.right_to_left_radio
+        )
+
+        self.left_to_right_radio.setChecked(True)
+
+        direction_layout = qt.QtWidgets.QHBoxLayout()
+
+        direction_layout.addWidget(
+            qt.QtWidgets.QLabel("Direction")
+        )
+        direction_layout.addWidget(
+            self.left_to_right_radio
+        )
+        direction_layout.addWidget(
+            self.right_to_left_radio
+        )
+        direction_layout.addStretch()
+
+        # --------------------------------------------------
+        # Mirror Settings
+        # --------------------------------------------------
+
+        self.behavior_checkbox = qt.QtWidgets.QCheckBox(
+            "Behavior"
+        )
+        self.behavior_checkbox.setChecked(True)
+
+        self.primary_axis = gui_widget.EnumRadioButtons(
+            XYZ, XYZ.X
+        )
+
+        primary_axis_layout = qt.QtWidgets.QHBoxLayout()
+
+        primary_axis_layout.addWidget(
+            qt.QtWidgets.QLabel("Primary Axis")
+        )
+        primary_axis_layout.addWidget(self.primary_axis)
+        primary_axis_layout.addStretch()
+
+        primary_axis_widget = qt.QtWidgets.QWidget()
+        primary_axis_widget.setLayout(primary_axis_layout)
+        primary_axis_widget.setEnabled(False)
+
+        self.behavior_checkbox.toggled.connect(
+            lambda checked: primary_axis_widget.setEnabled(
+                not checked
+            )
+        )
+
+        # --------------------------------------------------
+        # Mirror Offsets
+        # --------------------------------------------------
+
+        offset_group = qt.QtWidgets.QGroupBox(
+            "Control Offsets"
+        )
+
+        offset_layout = qt.QtWidgets.QVBoxLayout(
+            offset_group
+        )
+
+        self.mirror_offsets_btn = qt.QtWidgets.QPushButton(
+            "Mirror All Offsets"
+        )
+
+        self.mirror_offsets_btn.clicked.connect(
+            self.on_mirror_offsets_clicked
+        )
+
+        offset_layout.addWidget(self.mirror_offsets_btn)
+
+        # --------------------------------------------------
+        # Mirror Keys
+        # --------------------------------------------------
+
+        keys_group = qt.QtWidgets.QGroupBox(
+            "SDK Keys"
+        )
+
+        keys_layout = qt.QtWidgets.QVBoxLayout(
+            keys_group
+        )
+
+        self.mirror_keys_btn = qt.QtWidgets.QPushButton(
+            "Mirror All Keys"
+        )
+
+        self.mirror_keys_btn.clicked.connect(
+            self.on_mirror_keys_clicked
+        )
+
+        keys_layout.addWidget(self.mirror_keys_btn)
+
+        # --------------------------------------------------
+        # Main Layout
+        # --------------------------------------------------
+
+        main_layout.addLayout(root_layout)
+        main_layout.addLayout(direction_layout)
+        main_layout.addWidget(self.behavior_checkbox)
+        main_layout.addWidget(primary_axis_widget)
+        main_layout.addWidget(offset_group)
+        main_layout.addWidget(keys_group)
+        main_layout.addStretch()
+
+    def on_load_root_clicked(self):
+
+        selected = cmds.ls(
+            selection=True,
+            long=True,
+            transforms=True,
+        ) or []
+
+        if len(selected) != 1:
+            cmds.warning("Select one root node.")
+            return
+
+        self.root_node_line_edit.setText(selected[0])
+
+    def _get_root_node(self):
+
+        root = self.root_node_line_edit.text().strip()
+
+        if not root:
+            raise ValueError("Load a root node.")
+
+        nodes = cmds.ls(
+            root,
+            long=True,
+            transforms=True,
+        ) or []
+
+        if len(nodes) != 1:
+            raise ValueError(f"Invalid root node: {root}")
+
+        return nodes[0]
+
+    def _get_mirror_settings(self):
+
+        return {
+            "root": self._get_root_node(),
+            "behavior": self.behavior_checkbox.isChecked(),
+            "primary_axis": self.primary_axis.value(),
+            "left_to_right": self.left_to_right_radio.isChecked(),
+        }
+
+    def on_mirror_offsets_clicked(self):
+
+        mirror_sdk.mirror_sdk_offsets(
+            **self._get_mirror_settings()
+        )
+
+    def on_mirror_keys_clicked(self):
+
+        mirror_sdk.mirror_sdk_keys(
+            **self._get_mirror_settings()
         )
 
 

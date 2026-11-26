@@ -1143,3 +1143,131 @@ def mirror_driven_sdk(
             target_sdk,
             keys,
         )
+
+# =============================================================================
+# Batch Mirror
+# =============================================================================
+
+
+def _get_sdk_controls(
+    root,
+    left_to_right=True,
+):
+    """指定階層以下のミラー元SDK Controlを取得する。"""
+
+    roots = cmds.ls(str(root), long=True) or []
+
+    if len(roots) != 1:
+        raise ValueError(f"Invalid root node: {root}")
+
+    nodes = cmds.listRelatives(
+        roots[0],
+        allDescendents=True,
+        type="transform",
+        fullPath=True,
+    ) or []
+
+    is_source_side = (
+        naming.is_left
+        if left_to_right
+        else naming.is_right
+    )
+
+    controls = []
+
+    for node in nodes:
+        name = node.rsplit("|", 1)[-1]
+
+        if not name.endswith("_sdk_ctrl"):
+            continue
+
+        if not cmds.attributeQuery(
+            "mueControlTag",
+            node=node,
+            exists=True,
+        ):
+            continue
+
+        if not is_source_side(name):
+            continue
+
+        if len(cmds.ls(name, long=True) or []) != 1:
+            raise ValueError(f"Ambiguous SDK Control: {name}")
+
+        controls.append(control.Control(name))
+
+    return controls
+
+
+def _mirror_sdk_controls(
+    root,
+    mirror_func,
+    behavior,
+    primary_axis,
+    left_to_right,
+):
+    """SDK Controlの一括ミラー処理を実行する。"""
+
+    controls = _get_sdk_controls(
+        root,
+        left_to_right=left_to_right,
+    )
+
+    mirrored = []
+
+    cmds.undoInfo(
+        openChunk=True,
+        chunkName="Mirror SDK Controls",
+    )
+
+    try:
+        for ctrl in controls:
+            mirror_func(
+                ctrl,
+                behavior=behavior,
+                primary_axis=primary_axis,
+            )
+
+            mirrored.append(ctrl.name())
+
+    finally:
+        cmds.undoInfo(closeChunk=True)
+
+    return mirrored
+
+
+def mirror_sdk_offsets(
+    root,
+    behavior=True,
+    primary_axis: XYZ = XYZ.X,
+    left_to_right=True,
+):
+    """指定階層以下のSDK Control Offsetを一括ミラーする。"""
+
+    return _mirror_sdk_controls(
+        root,
+        mirror_sdk_control_offset,
+        behavior,
+        primary_axis,
+        left_to_right,
+    )
+
+
+def mirror_sdk_keys(
+    root,
+    behavior=True,
+    primary_axis: XYZ = XYZ.X,
+    left_to_right=True,
+):
+    """指定階層以下のSDKキーを一括ミラーする。"""
+
+    return _mirror_sdk_controls(
+        root,
+        lambda ctrl, **kwargs: mirror_driven_sdk(
+            ctrl.dst,
+            **kwargs,
+        ),
+        behavior,
+        primary_axis,
+        left_to_right,
+    )
