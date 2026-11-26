@@ -462,7 +462,13 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
         self.twist_axis_btns = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
         form_layout.addRow("Twist Axis", self.twist_axis_btns)
 
-        gui_widget.build_module_base_layout(self, form_layout, self.on_set_clicked, self.on_build_clicked)
+        gui_widget.build_module_base_layout(
+            self,
+            form_layout,
+            self.on_set_clicked,
+            self.on_build_clicked,
+            self.on_swap_side_clicked
+        )
 
 
     def on_set_clicked(self):
@@ -487,6 +493,12 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
             self.connect_to_s.isChecked(),
             self.twist_axis_btns.value()
         )
+
+    def on_swap_side_clicked(self):
+        gui_widget.swap_side_lineedits((
+            self.target_line_edit,
+            self.bend_line_edit
+        ))
 
 
 # -----------------------------------------------------------------------------
@@ -534,8 +546,9 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
             form_layout,
             self.on_set_clicked,
             self.on_build_clicked,
-            set_button_name="Set Joint And Parent")
-
+            self.on_swap_side_clicked,
+            set_button_name="Set Joint And Parent"
+        )
 
     def on_set_clicked(self):
         sl = cmds.ls(selection=True)
@@ -578,3 +591,10 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
             twist_jnt_twist_axis=twist_jnt_twist_axis,
             reverse_order=reverse_order
         )
+
+    def on_swap_side_clicked(self):
+        gui_widget.swap_side_lineedits((
+            self.src_target_line_edit,
+            self.end_src_target_line_edit,
+            self.twist_joints_parent_line_edit
+        ))
