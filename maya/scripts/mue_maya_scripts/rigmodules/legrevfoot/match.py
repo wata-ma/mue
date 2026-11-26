@@ -264,8 +264,6 @@ def _match_ball_roll(module_target, ctrl_fk_ball):
         sdk_node,
         ctrl_fk_ball,
     )
-    print("=== Ball Roll SDK ===")
-    print("FK Rotation:", cmds.getAttr(ctrl_fk_ball.ry.name()))
 
     indices = cmds.getAttr(
         f"{sdk_node}.keys",
