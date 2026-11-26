@@ -110,16 +110,36 @@ def main(finger_ranges_inf, inf_parent):
                 shape_sources=shape_sources,
             )
         # SDK
-        controls_sdk = hand_controls.create_sdk(finger_chain_sdk, setup_grp)
-        hand_controls.apply_curves(controls_sdk, "octagon", sdk=True)
+        controls_sdk = hand_controls.create_sdk(
+            finger_chain_sdk,
+            setup_grp,
+        )
+
+        hand_controls.apply_curves(
+            controls_sdk,
+            "octagon",
+            sdk=True,
+        )
 
         fkSDKChain.build(
-            controls, controls_sdk, finger_chain_rig, finger_chain_sdk, target_parent, setup_grp)
+            controls,
+            controls_sdk,
+            finger_chain_rig,
+            finger_chain_sdk,
+            target_parent,
+            setup_grp,
+        )
+
         driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
+
         for ctrl_sdk in controls_sdk:
-            sdk.initialize_sdk(sdk_driver_ctrl.fist, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
-            sdk.initialize_sdk(sdk_driver_ctrl.spread, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
-            sdk.initialize_sdk(sdk_driver_ctrl.open, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
+            for attr in ("fist", "spread", "open"):
+                sdk.initialize_sdk(
+                    sdk_driver_ctrl.plug(attr),
+                    ctrl_sdk.dst,
+                    driver_type,
+                    driven_attr_is_rotate=True,
+                )
 
         for target, inf in zip(finger_chain_rig, finger_chain_inf):
             attribute.connect_transform_SRT(target, cm.O(inf))
