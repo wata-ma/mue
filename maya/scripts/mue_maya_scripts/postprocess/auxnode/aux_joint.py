@@ -43,56 +43,23 @@ def apply_sdk_control(
     parent
 ):
     sdk_grp = _get_or_create_sdk_grp()
-    aux_jnt_parent_parent = cmds.listRelatives(parent, parent=True) or []
 
-    sdk_parent_space = cm.O(cmds.createNode(
-        "joint",
-        name=aux_jnt.name() + "_sdk_parent_space"
-    ))
-    if aux_jnt_parent_parent:
-        aux_jnt_parent_parent = cm.O(aux_jnt_parent_parent[0])
-        cmds.matchTransform(sdk_parent_space, aux_jnt_parent_parent)
-
-    sdk_root_space = cm.O(cmds.createNode(
-        "joint",
-        name=aux_jnt.name() + "_sdk_root_space"
-    ))
-    aux_jnt_root_space = cmds.listRelatives(aux_jnt_parent_parent, parent=True) or []
-    if aux_jnt_root_space:
-        aux_jnt_root_space = cm.O(aux_jnt_root_space[0])
-        cmds.matchTransform(sdk_root_space, aux_jnt_root_space)
-
-    cmds.parent(sdk_root_space, sdk_grp)
-    cmds.makeIdentity(sdk_root_space, apply=True)
-    cmds.parent(sdk_parent_space, sdk_root_space)
-    cmds.makeIdentity(sdk_parent_space, apply=True)
-
-    sdk_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_space"))
+    sdk_space = cm.O(cmds.createNode("transform", name=aux_jnt.name() + "_sdk_space"))
     cmds.matchTransform(sdk_space, parent)
-    cmds.parent(sdk_space, sdk_parent_space)
-    cmds.makeIdentity(sdk_space, apply=True)
 
-    parent.tx.connectTo(sdk_space.tx)
-    parent.ty.connectTo(sdk_space.ty)
-    parent.tz.connectTo(sdk_space.tz)
-    parent.rx.connectTo(sdk_space.rx)
-    parent.ry.connectTo(sdk_space.ry)
-    parent.rz.connectTo(sdk_space.rz)
-    parent.sx.connectTo(sdk_space.sx)
-    parent.sy.connectTo(sdk_space.sy)
-    parent.sz.connectTo(sdk_space.sz)
+    dm = cm.O(cmds.createNode("decomposeMatrix"))
+    parent.worldMatrix.connectTo(dm.inputMatrix)
+    dm.otx.connectTo(sdk_space.tx)
+    dm.oty.connectTo(sdk_space.ty)
+    dm.otz.connectTo(sdk_space.tz)
+    dm.orx.connectTo(sdk_space.rx)
+    dm.ory.connectTo(sdk_space.ry)
+    dm.orz.connectTo(sdk_space.rz)
+    dm.osx.connectTo(sdk_space.sx)
+    dm.osy.connectTo(sdk_space.sy)
+    dm.osz.connectTo(sdk_space.sz)
 
-    if aux_jnt_parent_parent:
-        aux_jnt_parent_parent.tx.connectTo(sdk_parent_space.tx)
-        aux_jnt_parent_parent.ty.connectTo(sdk_parent_space.ty)
-        aux_jnt_parent_parent.tz.connectTo(sdk_parent_space.tz)
-        aux_jnt_parent_parent.rx.connectTo(sdk_parent_space.rx)
-        aux_jnt_parent_parent.ry.connectTo(sdk_parent_space.ry)
-        aux_jnt_parent_parent.rz.connectTo(sdk_parent_space.rz)
-        aux_jnt_parent_parent.sx.connectTo(sdk_parent_space.sx)
-        aux_jnt_parent_parent.sy.connectTo(sdk_parent_space.sy)
-        aux_jnt_parent_parent.sz.connectTo(sdk_parent_space.sz)
-
+    cmds.parent(sdk_space, sdk_grp)
     sdk_ctrl = control.Control.createNode(
         name=aux_jnt.name() + "_sdk_ctrl",
         world_matrix=aux_jnt.wm.get(),
