@@ -1,37 +1,31 @@
 import re
 
 
-def swap_side(node_name: str):
-    side_token = find_side_token(node_name)
+_SIDE_MAP = {
+    "l": "r",
+    "r": "l",
+    "L": "R",
+    "R": "L",
+    "left": "right",
+    "right": "left",
+    "Left": "Right",
+    "Right": "Left",
+}
 
-    if side_token is None:
+
+def swap_side(node_name: str):
+    span = _find_side_token_span(node_name)
+
+    if span is None:
         return node_name
 
-    if "left" in side_token:
-        new_token = side_token.replace("left", "right")
+    start, end = span
+    side_token = node_name[start:end]
+    token = side_token.strip("_")
 
-    elif "Left" in side_token:
-        new_token = side_token.replace("Left", "Right")
+    new_token = side_token.replace(token, _SIDE_MAP[token], 1)
 
-    elif "right" in side_token:
-        new_token = side_token.replace("right", "left")
-
-    elif "Right" in side_token:
-        new_token = side_token.replace("Right", "Left")
-
-    elif "l" in side_token:
-        new_token = side_token.replace("l", "r")
-
-    elif "L" in side_token:
-        new_token = side_token.replace("L", "R")
-
-    elif "r" in side_token:
-        new_token = side_token.replace("r", "l")
-
-    elif "R" in side_token:
-        new_token = side_token.replace("R", "L")
-
-    return node_name.replace(side_token, new_token, 1)
+    return node_name[:start] + new_token + node_name[end:]
 
 
 def is_left(node_name: str):
@@ -57,42 +51,59 @@ def is_right(node_name: str):
 
 
 def find_side_token(node_name: str):
-    _SIDE_WORD_PATTERN = re.compile(r"left|right|Left|Right")
+    span = _find_side_token_span(node_name)
+
+    if span is None:
+        return None
+
+    start, end = span
+
+    return node_name[start:end]
+
+
+def _find_side_token_span(node_name: str):
     matches = []
 
-    # left / right / Left / Right
-    for match in _SIDE_WORD_PATTERN.finditer(node_name):
+    for match in re.finditer(
+        r"left|right|Left|Right|[lLrR]",
+        node_name,
+    ):
         token = match.group()
         start, end = match.span()
 
         prev_char = node_name[start - 1] if start > 0 else ""
         next_char = node_name[end] if end < len(node_name) else ""
 
-        # 左側の境界判定
-        if token[0].islower():
-            # left / right
+        if len(token) == 1:
+            # l / r / L / R
             valid_prev = (
                 start == 0
                 or prev_char == "_"
-                or prev_char.isdigit()
             )
+
+            valid_next = (
+                end == len(node_name)
+                or next_char == "_"
+            )
+
         else:
-            # Left / Right
-            # smallLegLeft のような CamelCase も許可
+            # left / right / Left / Right
             valid_prev = (
                 start == 0
                 or prev_char == "_"
-                or prev_char.islower()
                 or prev_char.isdigit()
+                or (
+                    token[0].isupper()
+                    and prev_char.islower()
+                )
             )
 
-        # 右側の境界判定
-        valid_next = (
-            end == len(node_name)
-            or next_char == "_"
-            or next_char.isupper()
-            or next_char.isdigit()
-        )
+            valid_next = (
+                end == len(node_name)
+                or next_char == "_"
+                or next_char.isupper()
+                or next_char.isdigit()
+            )
 
         if not valid_prev or not valid_next:
             continue
@@ -106,45 +117,16 @@ def find_side_token(node_name: str):
         if next_char == "_":
             result_end += 1
 
-        matches.append(node_name[result_start:result_end])
-
-    # l_ / _l_ / _l / L_ / _L_ / _L
-    # r / R も同様
-    for match in re.finditer(r"[lLrR]", node_name):
-        start, end = match.span()
-
-        prev_char = node_name[start - 1] if start > 0 else ""
-        next_char = node_name[end] if end < len(node_name) else ""
-
-        # 左側は文字列先頭か "_"
-        valid_prev = (
-            start == 0
-            or prev_char == "_"
-        )
-
-        # 右側は文字列末尾か "_"
-        valid_next = (
-            end == len(node_name)
-            or next_char == "_"
-        )
-
-        if not valid_prev or not valid_next:
-            continue
-
-        result_start = start
-        result_end = end
-
-        if prev_char == "_":
-            result_start -= 1
-
-        if next_char == "_":
-            result_end += 1
-
-        matches.append(node_name[result_start:result_end])
+        matches.append((result_start, result_end))
 
     if len(matches) > 1:
+        tokens = [
+            node_name[start:end]
+            for start, end in matches
+        ]
+
         raise ValueError(
-            f"Multiple side tokens found in '{node_name}': {matches}"
+            f"Multiple side tokens found in '{node_name}': {tokens}"
         )
 
     if not matches:
