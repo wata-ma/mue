@@ -731,26 +731,40 @@ def build_ctrl_tweak_top(
     dm_result.otz.connectTo(ctrl_tweak_top.dst.tz)
 
     # -----------------------------------------------------------------
-    # Rotation
+    # Rotation / Scale
     # -----------------------------------------------------------------
     lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(
         ctrl_tweak_top,
         ctrl_jaw,
     )
 
-    mm_result = cm.O(
+    # SDKを含まない補間結果
+    mm_base = cm.O(
         cmds.createNode(
             "multMatrix",
-            name=ctrl_tweak_top.name() + "_result_R_mm",
+            name=ctrl_tweak_top.name() + "_baseRS_mm",
         )
     )
 
-    sdk_matrix.connectTo(mm_result.matrixIn[0])
-    lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
-    mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[2])
-    ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[3])
+    lerp_mat_jaw.output.connectTo(mm_base.matrixIn[0])
+
+    mm_root_tweak.matrixSum.connectTo(
+        mm_base.matrixIn[1]
+    )
+
+    ctrl_main_top.matrixSum.connectTo(
+        mm_base.matrixIn[2]
+    )
+
     ctrl_tweak_top.offset.inverseMatrix.connectTo(
-        mm_result.matrixIn[4]
+        mm_base.matrixIn[3]
+    )
+
+    # SDKと補間結果を合成
+    result_matrix = _compose_sdk_rs_matrix(
+        ctrl_tweak_top,
+        sdk_matrix,
+        mm_base.matrixSum,
     )
 
     dm_result = cm.O(
@@ -760,7 +774,7 @@ def build_ctrl_tweak_top(
         )
     )
 
-    mm_result.matrixSum.connectTo(dm_result.inputMatrix)
+    result_matrix.connectTo(dm_result.inputMatrix)
 
     dm_result.orx.connectTo(ctrl_tweak_top.dst.rx)
     dm_result.ory.connectTo(ctrl_tweak_top.dst.ry)
@@ -843,24 +857,39 @@ def build_ctrls_tweak_side(
         dm_result.otz.connectTo(ctrl_tweak.dst.tz)
 
         # -------------------------------------------------------------
-        # Rotation
+        # Rotation / Scale
         # -------------------------------------------------------------
         lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(
             ctrl_tweak,
             ctrl_jaw,
         )
 
-        mm_result = cm.O(
+        # SDKを含まない補間結果
+        mm_base = cm.O(
             cmds.createNode(
                 "multMatrix",
-                name=ctrl_tweak.name() + "_result_R_mm",
+                name=ctrl_tweak.name() + "_baseRS_mm",
             )
         )
 
-        sdk_matrix.connectTo(mm_result.matrixIn[0])
-        lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
-        lerp_mat_top_corner.output.connectTo(mm_result.matrixIn[2])
-        mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[3])
+        lerp_mat_jaw.output.connectTo(
+            mm_base.matrixIn[0]
+        )
+
+        lerp_mat_top_corner.output.connectTo(
+            mm_base.matrixIn[1]
+        )
+
+        mm_root_tweak.matrixSum.connectTo(
+            mm_base.matrixIn[2]
+        )
+
+        # SDKと補間結果を合成
+        result_matrix = _compose_sdk_rs_matrix(
+            ctrl_tweak,
+            sdk_matrix,
+            mm_base.matrixSum,
+        )
 
         dm_result = cm.O(
             cmds.createNode(
@@ -869,7 +898,7 @@ def build_ctrls_tweak_side(
             )
         )
 
-        mm_result.matrixSum.connectTo(dm_result.inputMatrix)
+        result_matrix.connectTo(dm_result.inputMatrix)
 
         dm_result.orx.connectTo(ctrl_tweak.dst.rx)
         dm_result.ory.connectTo(ctrl_tweak.dst.ry)
@@ -1054,5 +1083,69 @@ def _get_sdk_local_matrix(ctrl_sdk):
 
     ctrl_sdk.matrix.connectTo(mm.matrixIn[0])
     ctrl_sdk.dst.matrix.connectTo(mm.matrixIn[1])
+
+    return mm.matrixSum
+
+
+def _compose_sdk_rs_matrix(
+    ctrl,
+    sdk_matrix,
+    base_matrix,
+):
+    """SDKの回転に対する非均一スケールの影響を防ぐ。"""
+
+    # Base Scale
+    pm_scale = cm.O(
+        cmds.createNode(
+            "pickMatrix",
+            name=ctrl.name() + "_baseScale_pm",
+        )
+    )
+    base_matrix.connectTo(pm_scale.inputMatrix)
+
+    pm_scale.useTranslate.set(False)
+    pm_scale.useRotate.set(False)
+    pm_scale.useScale.set(True)
+    pm_scale.useShear.set(False)
+
+    # Base Rotation
+    pm_rot = cm.O(
+        cmds.createNode(
+            "pickMatrix",
+            name=ctrl.name() + "_baseRotate_pm",
+        )
+    )
+    base_matrix.connectTo(pm_rot.inputMatrix)
+
+    pm_rot.useTranslate.set(False)
+    pm_rot.useRotate.set(True)
+    pm_rot.useScale.set(False)
+    pm_rot.useShear.set(False)
+
+    # SDK Scale / Rotation
+    pm_sdk = cm.O(
+        cmds.createNode(
+            "pickMatrix",
+            name=ctrl.name() + "_sdkRS_pm",
+        )
+    )
+    sdk_matrix.connectTo(pm_sdk.inputMatrix)
+
+    pm_sdk.useTranslate.set(False)
+    pm_sdk.useRotate.set(True)
+    pm_sdk.useScale.set(True)
+    pm_sdk.useShear.set(False)
+
+    # S_base * S_sdk * R_sdk * R_base
+    mm = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl.name() + "_resultRS_mm",
+        )
+    )
+
+    pm_scale.outputMatrix.connectTo(mm.matrixIn[0])
+    pm_sdk.outputMatrix.connectTo(mm.matrixIn[1])
+    pm_rot.outputMatrix.connectTo(mm.matrixIn[2])
 
     return mm.matrixSum
