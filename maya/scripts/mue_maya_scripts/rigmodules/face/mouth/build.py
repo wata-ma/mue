@@ -338,24 +338,15 @@ def main(
 
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     for ctrl_sdk in ctrls_sdk_up + ctrls_sdk_low:
-        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, driven_attr_is_translate=True)
-        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, driven_attr_is_translate=True)
-        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, driven_attr_is_translate=True)
-        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, driven_attr_is_translate=True)
-        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, driven_attr_is_translate=True)
-
-        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
-        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
-        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
-        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
-        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, driven_attr_is_rotate=True)
-
-        
-        sdk.initialize_sdk(ctrl_mouth_root.a, ctrl_sdk, driver_type, driven_attr_is_scale=True)
-        sdk.initialize_sdk(ctrl_mouth_root.i, ctrl_sdk, driver_type, driven_attr_is_scale=True)
-        sdk.initialize_sdk(ctrl_mouth_root.u, ctrl_sdk, driver_type, driven_attr_is_scale=True)
-        sdk.initialize_sdk(ctrl_mouth_root.e, ctrl_sdk, driver_type, driven_attr_is_scale=True)
-        sdk.initialize_sdk(ctrl_mouth_root.o, ctrl_sdk, driver_type, driven_attr_is_scale=True)
+        for attr in ("a", "i", "u", "e", "o"):
+            sdk.initialize_sdk(
+                ctrl_mouth_root.plug(attr),
+                ctrl_sdk.dst,
+                driver_type,
+                driven_attr_is_translate=True,
+                driven_attr_is_rotate=True,
+                driven_attr_is_scale=True,
+            )
     
     
     all_ctrls = \
@@ -676,120 +667,216 @@ def _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak, ctrl_jaw):
 
 
 
-def build_ctrl_tweak_top(ctrl_tweak_top, ctrl_sdk_top, ctrl_jaw, ctrl_main_top, ctrl_mouth_root):
-    mm_root_tweak = cm.O(cmds.createNode("multMatrix"))
-    mm_root_tweak.matrixIn[0].set(matrix.offset_matrix(ctrl_tweak_top.dst, ctrl_mouth_root))
-    ctrl_mouth_root.matrixSum.connectTo(mm_root_tweak.matrixIn[1])
-    ctrl_tweak_top.offset.inverseMatrix.connectTo(mm_root_tweak.matrixIn[2])
-    ####################################################################################################
-    # T
-    ####################################################################################################
-    lerp_mat_jaw = _lerp_matrix_identity_and_jaw(ctrl_tweak_top, ctrl_jaw)
-    
-    ####################################################################################################
-    # mult(sdk, lerp_mat_jaw_T)
-    ####################################################################################################
-    mm_result = cm.O(cmds.createNode("multMatrix", name=ctrl_tweak_top.name() + "_result_mm"))
+def build_ctrl_tweak_top(
+    ctrl_tweak_top,
+    ctrl_sdk_top,
+    ctrl_jaw,
+    ctrl_main_top,
+    ctrl_mouth_root,
+):
+    sdk_matrix = _get_sdk_local_matrix(ctrl_sdk_top)
 
-    ctrl_sdk_top.matrix.connectTo(mm_result.matrixIn[0])
+    mm_root_tweak = cm.O(
+        cmds.createNode("multMatrix")
+    )
+
+    mm_root_tweak.matrixIn[0].set(
+        matrix.offset_matrix(
+            ctrl_tweak_top.dst,
+            ctrl_mouth_root,
+        )
+    )
+
+    ctrl_mouth_root.matrixSum.connectTo(
+        mm_root_tweak.matrixIn[1]
+    )
+    ctrl_tweak_top.offset.inverseMatrix.connectTo(
+        mm_root_tweak.matrixIn[2]
+    )
+
+    # -----------------------------------------------------------------
+    # Translation
+    # -----------------------------------------------------------------
+    lerp_mat_jaw = _lerp_matrix_identity_and_jaw(
+        ctrl_tweak_top,
+        ctrl_jaw,
+    )
+
+    mm_result = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl_tweak_top.name() + "_result_mm",
+        )
+    )
+
+    sdk_matrix.connectTo(mm_result.matrixIn[0])
     lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
-    ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[3])
     mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[2])
-    ctrl_tweak_top.offset.inverseMatrix.connectTo(mm_result.matrixIn[4])
+    ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[3])
+    ctrl_tweak_top.offset.inverseMatrix.connectTo(
+        mm_result.matrixIn[4]
+    )
 
-    dm_result = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_tweak_top.name() + "_result_dm"))
+    dm_result = cm.O(
+        cmds.createNode(
+            "decomposeMatrix",
+            name=ctrl_tweak_top.name() + "_result_dm",
+        )
+    )
+
     mm_result.matrixSum.connectTo(dm_result.inputMatrix)
 
     dm_result.otx.connectTo(ctrl_tweak_top.dst.tx)
     dm_result.oty.connectTo(ctrl_tweak_top.dst.ty)
     dm_result.otz.connectTo(ctrl_tweak_top.dst.tz)
-    
-    ####################################################################################################
-    # R
-    ####################################################################################################
-    lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak_top, ctrl_jaw)
 
-    ####################################################################################################
-    # mult(sdk, lerp_mat_jaw_R, lerp_mat_top_corner)
-    ####################################################################################################
-    mm_result = cm.O(cmds.createNode("multMatrix", name=ctrl_tweak_top.name() + "_result_R_mm"))
-    ctrl_sdk_top.matrix.connectTo(mm_result.matrixIn[0])
+    # -----------------------------------------------------------------
+    # Rotation
+    # -----------------------------------------------------------------
+    lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(
+        ctrl_tweak_top,
+        ctrl_jaw,
+    )
+
+    mm_result = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl_tweak_top.name() + "_result_R_mm",
+        )
+    )
+
+    sdk_matrix.connectTo(mm_result.matrixIn[0])
     lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
-
     mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[2])
-    # TODO: そのままつなぐとscale 成分が入っちゃうけどいい？
     ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[3])
-    ctrl_tweak_top.offset.inverseMatrix.connectTo(mm_result.matrixIn[4])
-    dm_result = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_tweak_top.name() + "_result_R_dm"))
+    ctrl_tweak_top.offset.inverseMatrix.connectTo(
+        mm_result.matrixIn[4]
+    )
+
+    dm_result = cm.O(
+        cmds.createNode(
+            "decomposeMatrix",
+            name=ctrl_tweak_top.name() + "_result_R_dm",
+        )
+    )
+
     mm_result.matrixSum.connectTo(dm_result.inputMatrix)
 
     dm_result.orx.connectTo(ctrl_tweak_top.dst.rx)
     dm_result.ory.connectTo(ctrl_tweak_top.dst.ry)
     dm_result.orz.connectTo(ctrl_tweak_top.dst.rz)
-    
+
     return dm_result
 
 
-def build_ctrls_tweak_side(ctrls_side, ctrls_sdk_side, ctrl_jaw, ctrl_main_top, ctrl_main_corner, ctrl_mouth_root):
-    """
-    ctrls_side は(_up or low) and (_l or _r)\n
-    TODO: 分かりにくい。どっちも含んでいるかどちらかだけ含んでいるか変数名で判断できない。
-    """
+def build_ctrls_tweak_side(
+    ctrls_side,
+    ctrls_sdk_side,
+    ctrl_jaw,
+    ctrl_main_top,
+    ctrl_main_corner,
+    ctrl_mouth_root,
+):
     dm_ls = []
-    for ctrl_tweak, ctrl_sdk in zip(ctrls_side, ctrls_sdk_side):
-        mm_root_tweak = cm.O(cmds.createNode("multMatrix"))
-        mm_root_tweak.matrixIn[0].set(matrix.offset_matrix(ctrl_tweak.dst, ctrl_mouth_root))
-        ctrl_mouth_root.matrixSum.connectTo(mm_root_tweak.matrixIn[1])
-        ctrl_tweak.offset.inverseMatrix.connectTo(mm_root_tweak.matrixIn[2])
 
-        lerp_mat_top_corner = _lerp_matrix_top_and_corner(ctrl_tweak, ctrl_main_top, ctrl_main_corner)
+    for ctrl_tweak, ctrl_sdk in zip(
+        ctrls_side,
+        ctrls_sdk_side,
+    ):
+        sdk_matrix = _get_sdk_local_matrix(ctrl_sdk)
 
-        ####################################################################################################
-        # T
-        ####################################################################################################
-        lerp_mat_jaw = _lerp_matrix_identity_and_jaw(ctrl_tweak, ctrl_jaw)
-        
-        ####################################################################################################
-        # mult(sdk, lerp_mat_jaw_T, lerp_mat_top_corner)
-        ####################################################################################################
-        mm_result = cm.O(cmds.createNode("multMatrix", name=ctrl_tweak.name() + "_result_mm"))
-        #mm_result.matrixIn[0].set(matrix.offset_matrix(ctrl_tweak.dst, ctrl_mouth_root))
-        #ctrl_mouth_root.matrix.connectTo(mm_result.matrixIn[1])
-        ctrl_sdk.matrix.connectTo(mm_result.matrixIn[0])
+        mm_root_tweak = cm.O(
+            cmds.createNode("multMatrix")
+        )
+
+        mm_root_tweak.matrixIn[0].set(
+            matrix.offset_matrix(
+                ctrl_tweak.dst,
+                ctrl_mouth_root,
+            )
+        )
+
+        ctrl_mouth_root.matrixSum.connectTo(
+            mm_root_tweak.matrixIn[1]
+        )
+        ctrl_tweak.offset.inverseMatrix.connectTo(
+            mm_root_tweak.matrixIn[2]
+        )
+
+        lerp_mat_top_corner = _lerp_matrix_top_and_corner(
+            ctrl_tweak,
+            ctrl_main_top,
+            ctrl_main_corner,
+        )
+
+        # -------------------------------------------------------------
+        # Translation
+        # -------------------------------------------------------------
+        lerp_mat_jaw = _lerp_matrix_identity_and_jaw(
+            ctrl_tweak,
+            ctrl_jaw,
+        )
+
+        mm_result = cm.O(
+            cmds.createNode(
+                "multMatrix",
+                name=ctrl_tweak.name() + "_result_mm",
+            )
+        )
+
+        sdk_matrix.connectTo(mm_result.matrixIn[0])
         lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
         lerp_mat_top_corner.output.connectTo(mm_result.matrixIn[2])
         mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[3])
-        dm_result = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_tweak.name() + "_result_dm"))
+
+        dm_result = cm.O(
+            cmds.createNode(
+                "decomposeMatrix",
+                name=ctrl_tweak.name() + "_result_dm",
+            )
+        )
+
         mm_result.matrixSum.connectTo(dm_result.inputMatrix)
-    
+
         dm_result.otx.connectTo(ctrl_tweak.dst.tx)
         dm_result.oty.connectTo(ctrl_tweak.dst.ty)
         dm_result.otz.connectTo(ctrl_tweak.dst.tz)
-        
-        ####################################################################################################
-        # Rot
-        ####################################################################################################
-        lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(ctrl_tweak, ctrl_jaw)
 
-        ####################################################################################################
-        # mult(sdk, lerp_mat_jaw_R, lerp_mat_top_corner)
-        ####################################################################################################
-        mm_result = cm.O(cmds.createNode("multMatrix", name=ctrl_tweak.name() + "_result_R_mm"))
-        #mm_result.matrixIn[0].set(matrix.offset_matrix(ctrl_tweak.dst, ctrl_mouth_root))
-        #ctrl_mouth_root.matrix.connectTo(mm_result.matrixIn[1])
+        # -------------------------------------------------------------
+        # Rotation
+        # -------------------------------------------------------------
+        lerp_mat_jaw = _lerp_matrix_identity_and_jaw_Rot(
+            ctrl_tweak,
+            ctrl_jaw,
+        )
 
-        ctrl_sdk.matrix.connectTo(mm_result.matrixIn[0])
+        mm_result = cm.O(
+            cmds.createNode(
+                "multMatrix",
+                name=ctrl_tweak.name() + "_result_R_mm",
+            )
+        )
+
+        sdk_matrix.connectTo(mm_result.matrixIn[0])
         lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
         lerp_mat_top_corner.output.connectTo(mm_result.matrixIn[2])
         mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[3])
-        dm_result = cm.O(cmds.createNode("decomposeMatrix", name=ctrl_tweak.name() + "_result_R_dm"))
+
+        dm_result = cm.O(
+            cmds.createNode(
+                "decomposeMatrix",
+                name=ctrl_tweak.name() + "_result_R_dm",
+            )
+        )
+
         mm_result.matrixSum.connectTo(dm_result.inputMatrix)
 
         dm_result.orx.connectTo(ctrl_tweak.dst.rx)
         dm_result.ory.connectTo(ctrl_tweak.dst.ry)
         dm_result.orz.connectTo(ctrl_tweak.dst.rz)
-        
+
         dm_ls.append(dm_result)
+
     return dm_ls
         
 
@@ -954,3 +1041,18 @@ def calc_main_side_ctrl_pos(up, low, side = "Left" or "Right"):
         return cm.Vector(c1)
     elif side == "Right":
         return cm.Vector(c2)
+
+
+def _get_sdk_local_matrix(ctrl_sdk):
+    """SDK結果と手動編集結果をOffset空間で合成する。"""
+    mm = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl_sdk.name() + "_sdkLocal_mm",
+        )
+    )
+
+    ctrl_sdk.matrix.connectTo(mm.matrixIn[0])
+    ctrl_sdk.dst.matrix.connectTo(mm.matrixIn[1])
+
+    return mm.matrixSum
