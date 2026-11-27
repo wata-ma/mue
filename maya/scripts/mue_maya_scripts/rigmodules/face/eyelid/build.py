@@ -69,7 +69,7 @@ def main(
     shape_size = (0.25, 0.25, 0.25)
     all_tweak_controls = []
     tweak_ctrl_shape = "cube"
-
+    driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     shape_sources = control_shape.get_or_create_shape_sources(main_ctrl)
     for target in targets:
         world_matrix = target.worldMatrix.get()
@@ -98,26 +98,30 @@ def main(
             sdk=True
         )
 
-        #sdk_ctrl_constrain_ctrl_dst(sdk_ctrl, ctrl_.dst)
-        constrain_ctrl_dst_with_main_ctrl(ctrl_, sdk_ctrl, main_ctrl)
-        ctrl_constrain_target(
-            main_ctrl, ctrl_, sdk_ctrl, target, parent_control
+        sdk_dm = constrain_ctrl_dst_with_main_ctrl(
+            ctrl_,
+            sdk_ctrl,
+            main_ctrl,
         )
 
+        ctrl_constrain_target(
+            main_ctrl,
+            ctrl_,
+            sdk_dm,
+            target,
+            parent_control,
+        )
 
+        for attr in ("blink", "wide", "squint"):
+            sdk_main.initialize_sdk(
+                main_ctrl.plug(attr),
+                sdk_ctrl.dst,
+                driver_type,
+                driven_attr_is_translate=True,
+                driven_attr_is_rotate=True,
+                driven_attr_is_scale=True,
+            )
 
-        driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, driven_attr_is_translate=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, driven_attr_is_translate=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, driven_attr_is_translate=True)
-
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, driven_attr_is_rotate=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, driven_attr_is_rotate=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, driven_attr_is_rotate=True)
-
-        sdk_main.initialize_sdk(main_ctrl.blink, sdk_ctrl, driver_type, driven_attr_is_scale=True)
-        sdk_main.initialize_sdk(main_ctrl.wide, sdk_ctrl, driver_type, driven_attr_is_scale=True)
-        sdk_main.initialize_sdk(main_ctrl.squint, sdk_ctrl, driver_type, driven_attr_is_scale=True)
         rev.outputX.connectTo(ctrl_.visibility)
     pick_walk.set_pick_walk(all_tweak_controls, main_ctrl)
     main_ctrl.editSDK.connectTo(rev.inputX)
@@ -179,84 +183,275 @@ def get_center_position(nodes):
 def constrain_ctrl_dst_with_main_ctrl(
     ctrl,
     sdk_ctrl,
-    main_ctrl
+    main_ctrl,
 ):
     dst = ctrl.dst
-    offset_mat = offset_mat = (
+
+    offset_mat = (
         dst.worldMatrix.get()
         * main_ctrl.worldMatrix.get().inverse()
     )
-    # POS
-    mm = cm.O(cmds.createNode("multMatrix"))
-    mm.matrixIn[0].set(offset_mat)
-    cm_pos = cm.O(cmds.createNode("composeMatrix"))
-    sdk_ctrl.t.connectTo(cm_pos.inputTranslate)
-    cm_pos.plug("outputMatrix").connectTo(mm.matrixIn[1])
 
-    main_ctrl.matrixSum.connectTo(mm.matrixIn[2])
+    # -----------------------------------------------------------------
+    # SDK Local Matrix
+    # -----------------------------------------------------------------
+    sdk_matrix = _get_sdk_local_matrix(sdk_ctrl)
 
-    ctrl.offset.plug("inverseMatrix").connectTo(mm.matrixIn[3])
-    dm = cm.O(cmds.createNode("decomposeMatrix"))
-    mm.matrixSum.connectTo(dm.inputMatrix)
-    
-    dm.ot.connectTo(dst.t)
-    # ROT
-    mm = cm.O(cmds.createNode("multMatrix"))
-    mm.matrixIn[0].set(offset_mat)
-    sdk_ctrl.matrix.connectTo(mm.matrixIn[1])
-    main_ctrl.plug("matrixSum").connectTo(mm.matrixIn[2])
-    ctrl.offset.plug("inverseMatrix").connectTo(mm.matrixIn[3])
-    cm_scale = cm.O(cmds.createNode("composeMatrix"))
-    main_ctrl.s.connectTo(cm_scale.inputScale)
-    im_scale = cm.O(cmds.createNode("inverseMatrix"))
-    cm_scale.outputMatrix.connectTo(im_scale.inputMatrix)
-    im_scale.outputMatrix.connectTo(mm.matrixIn[4])
-    dm = cm.O(cmds.createNode("decomposeMatrix"))
-    mm.matrixSum.connectTo(dm.inputMatrix)
-    dm.outputRotate.connectTo(dst.r)
+    sdk_dm = cm.O(
+        cmds.createNode(
+            "decomposeMatrix",
+            name=sdk_ctrl.name() + "_sdkLocal_dm",
+        )
+    )
+
+    sdk_matrix.connectTo(sdk_dm.inputMatrix)
+
+    # -----------------------------------------------------------------
+    # Translation
+    # -----------------------------------------------------------------
+    cm_pos = cm.O(
+        cmds.createNode(
+            "composeMatrix",
+            name=sdk_ctrl.name() + "_sdkPos_cm",
+        )
+    )
+
+    sdk_dm.outputTranslate.connectTo(
+        cm_pos.inputTranslate
+    )
+
+    mm_pos = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl.name() + "_dstPos_mm",
+        )
+    )
+
+    mm_pos.matrixIn[0].set(offset_mat)
+
+    cm_pos.outputMatrix.connectTo(
+        mm_pos.matrixIn[1]
+    )
+
+    main_ctrl.matrixSum.connectTo(
+        mm_pos.matrixIn[2]
+    )
+
+    ctrl.offset.inverseMatrix.connectTo(
+        mm_pos.matrixIn[3]
+    )
+
+    dm_pos = cm.O(
+        cmds.createNode(
+            "decomposeMatrix",
+            name=ctrl.name() + "_dstPos_dm",
+        )
+    )
+
+    mm_pos.matrixSum.connectTo(dm_pos.inputMatrix)
+    dm_pos.outputTranslate.connectTo(dst.t)
+
+    # -----------------------------------------------------------------
+    # SDK Rotation
+    # -----------------------------------------------------------------
+    cm_sdk_rot = cm.O(
+        cmds.createNode(
+            "composeMatrix",
+            name=sdk_ctrl.name() + "_sdkRot_cm",
+        )
+    )
+
+    sdk_dm.outputRotate.connectTo(
+        cm_sdk_rot.inputRotate
+    )
+
+    # -----------------------------------------------------------------
+    # Main Control Rotation
+    # -----------------------------------------------------------------
+    pm_main_rot = cm.O(
+        cmds.createNode(
+            "pickMatrix",
+            name=ctrl.name() + "_mainRot_pm",
+        )
+    )
+
+    main_ctrl.matrixSum.connectTo(
+        pm_main_rot.inputMatrix
+    )
+
+    pm_main_rot.useTranslate.set(False)
+    pm_main_rot.useRotate.set(True)
+    pm_main_rot.useScale.set(False)
+    pm_main_rot.useShear.set(False)
+
+    # -----------------------------------------------------------------
+    # Rotation
+    # -----------------------------------------------------------------
+    mm_rot = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl.name() + "_dstRot_mm",
+        )
+    )
+
+    mm_rot.matrixIn[0].set(offset_mat)
+
+    cm_sdk_rot.outputMatrix.connectTo(
+        mm_rot.matrixIn[1]
+    )
+
+    pm_main_rot.outputMatrix.connectTo(
+        mm_rot.matrixIn[2]
+    )
+
+    ctrl.offset.inverseMatrix.connectTo(
+        mm_rot.matrixIn[3]
+    )
+
+    dm_rot = cm.O(
+        cmds.createNode(
+            "decomposeMatrix",
+            name=ctrl.name() + "_dstRot_dm",
+        )
+    )
+
+    mm_rot.matrixSum.connectTo(dm_rot.inputMatrix)
+    dm_rot.outputRotate.connectTo(dst.r)
+
+    return sdk_dm
 
 
-def ctrl_constrain_target(main_ctrl, ctrl, ctrl_sdk, target, ctrl_parent):
-    # T
-    mm_pos = cm.O(cmds.createNode("multMatrix", name=ctrl + "_posConstraint_mm"))
+def ctrl_constrain_target(
+    main_ctrl,
+    ctrl,
+    sdk_dm,
+    target,
+    ctrl_parent,
+):
+    # -----------------------------------------------------------------
+    # Translation
+    # -----------------------------------------------------------------
+    mm_pos = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl.name() + "_posConstraint_mm",
+        )
+    )
 
     ctrl.matrixSum.connectTo(mm_pos.matrixIn[0])
-    dm_pos = cm.O(cmds.createNode("decomposeMatrix", name=ctrl + "_posConstraint_dm"))
+
+    dm_pos = cm.O(
+        cmds.createNode(
+            "decomposeMatrix",
+            name=ctrl.name() + "_posConstraint_dm",
+        )
+    )
+
     mm_pos.matrixSum.connectTo(dm_pos.inputMatrix)
-    cmds.connectAttr(dm_pos.outputTranslateX.name(), target.translateX.name(), force=True)
-    cmds.connectAttr(dm_pos.outputTranslateY.name(), target.translateY.name(), force=True)
-    cmds.connectAttr(dm_pos.outputTranslateZ.name(), target.translateZ.name(), force=True)
-    # R
-    mm_rot = cm.O(cmds.createNode("multMatrix", name=ctrl + "_rotConstraint_mm"))
+
+    for axis in ("X", "Y", "Z"):
+        cmds.connectAttr(
+            dm_pos.plug("outputTranslate" + axis).name(),
+            target.plug("translate" + axis).name(),
+            force=True,
+        )
+
+    # -----------------------------------------------------------------
+    # Rotation
+    # -----------------------------------------------------------------
+    mm_rot = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl.name() + "_rotConstraint_mm",
+        )
+    )
+
     ctrl.matrixSum.connectTo(mm_rot.matrixIn[0])
 
-    compose_s_mat = cm.O(cmds.createNode("composeMatrix", name=ctrl_parent + "_preventShear_cm"))
-    ctrl_parent.scale.connectTo(compose_s_mat.inputScale)
-    compose_s_mat.outputMatrix.connectTo(mm_rot.matrixIn[2])
+    compose_s_mat = cm.O(
+        cmds.createNode(
+            "composeMatrix",
+            name=ctrl_parent.name() + "_preventShear_cm",
+        )
+    )
+
+    ctrl_parent.scale.connectTo(
+        compose_s_mat.inputScale
+    )
+
+    compose_s_mat.outputMatrix.connectTo(
+        mm_rot.matrixIn[2]
+    )
 
     jo = target.jointOrient.get()
     inv_jo_mat = cm.E(jo).asM().inverse()
+
     mm_rot.matrixIn[3].set(inv_jo_mat)
 
-    dm_rot = cm.O(cmds.createNode("decomposeMatrix", name=ctrl + "_rotConstraint_dm"))
-    mm_rot.matrixSum.connectTo(dm_rot.inputMatrix)
-    cmds.connectAttr(dm_rot.outputRotateX.name(), target.rotateX.name(), force=True)
-    cmds.connectAttr(dm_rot.outputRotateY.name(), target.rotateY.name(), force=True)
-    cmds.connectAttr(dm_rot.outputRotateZ.name(), target.rotateZ.name(), force=True)
-    
-    # 4つのコントローラのlocal scale を掛けるだけ
-    md = cm.O(cmds.createNode("multiplyDivide"))
-    ctrl.scale.connectTo(md.input1)
-    ctrl_sdk.scale.connectTo(md.input2)
+    dm_rot = cm.O(
+        cmds.createNode(
+            "decomposeMatrix",
+            name=ctrl.name() + "_rotConstraint_dm",
+        )
+    )
 
-    md1 = cm.O(cmds.createNode("multiplyDivide"))
+    mm_rot.matrixSum.connectTo(dm_rot.inputMatrix)
+
+    for axis in ("X", "Y", "Z"):
+        cmds.connectAttr(
+            dm_rot.plug("outputRotate" + axis).name(),
+            target.plug("rotate" + axis).name(),
+            force=True,
+        )
+
+    # -----------------------------------------------------------------
+    # Scale
+    # -----------------------------------------------------------------
+    md = cm.O(
+        cmds.createNode(
+            "multiplyDivide",
+            name=ctrl.name() + "_sdkScale_md",
+        )
+    )
+
+    ctrl.scale.connectTo(md.input1)
+    sdk_dm.outputScale.connectTo(md.input2)
+
+    md1 = cm.O(
+        cmds.createNode(
+            "multiplyDivide",
+            name=ctrl.name() + "_mainScale_md",
+        )
+    )
+
     md.output.connectTo(md1.input1)
     main_ctrl.scale.connectTo(md1.input2)
 
-    md2 = cm.O(cmds.createNode("multiplyDivide"))
+    md2 = cm.O(
+        cmds.createNode(
+            "multiplyDivide",
+            name=ctrl.name() + "_parentScale_md",
+        )
+    )
+
     md1.output.connectTo(md2.input1)
     ctrl_parent.scale.connectTo(md2.input2)
 
     md2.ox.connectTo(target.sx)
     md2.oy.connectTo(target.sy)
     md2.oz.connectTo(target.sz)
+
+
+def _get_sdk_local_matrix(ctrl_sdk):
+    """SDK結果と手動編集結果をOffset空間で合成する。"""
+    mm = cm.O(
+        cmds.createNode(
+            "multMatrix",
+            name=ctrl_sdk.name() + "_sdkLocal_mm",
+        )
+    )
+
+    ctrl_sdk.matrix.connectTo(mm.matrixIn[0])
+    ctrl_sdk.dst.matrix.connectTo(mm.matrixIn[1])
+
+    return mm.matrixSum
