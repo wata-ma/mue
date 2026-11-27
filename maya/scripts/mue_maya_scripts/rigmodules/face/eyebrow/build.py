@@ -214,7 +214,9 @@ def constrain_ctrl_dst_with_main_ctrl(
             name=sdk_ctrl.name() + "_sdkPos_cm",
         )
     )
-    sdk_dm.outputTranslate.connectTo(cm_pos.inputTranslate)
+    sdk_dm.outputTranslate.connectTo(
+        cm_pos.inputTranslate
+    )
 
     mm_pos = cm.O(
         cmds.createNode(
@@ -223,8 +225,10 @@ def constrain_ctrl_dst_with_main_ctrl(
         )
     )
 
-    mm_pos.matrixIn[0].set(offset_mat)
-    cm_pos.outputMatrix.connectTo(mm_pos.matrixIn[1])
+    # SDKをTweak Ctrlのローカル空間で適用
+    cm_pos.outputMatrix.connectTo(mm_pos.matrixIn[0])
+    mm_pos.matrixIn[1].set(offset_mat)
+
     main_ctrl.matrixSum.connectTo(mm_pos.matrixIn[2])
     ctrl.offset.inverseMatrix.connectTo(mm_pos.matrixIn[3])
 
@@ -281,19 +285,12 @@ def constrain_ctrl_dst_with_main_ctrl(
         )
     )
 
-    mm_rot.matrixIn[0].set(offset_mat)
+    # SDKをTweak Ctrlのローカル空間で適用
+    cm_sdk_rot.outputMatrix.connectTo(mm_rot.matrixIn[0])
+    mm_rot.matrixIn[1].set(offset_mat)
 
-    cm_sdk_rot.outputMatrix.connectTo(
-        mm_rot.matrixIn[1]
-    )
-
-    pm_main_rot.outputMatrix.connectTo(
-        mm_rot.matrixIn[2]
-    )
-
-    ctrl.offset.inverseMatrix.connectTo(
-        mm_rot.matrixIn[3]
-    )
+    pm_main_rot.outputMatrix.connectTo(mm_rot.matrixIn[2])
+    ctrl.offset.inverseMatrix.connectTo(mm_rot.matrixIn[3])
 
     dm_rot = cm.O(
         cmds.createNode(
