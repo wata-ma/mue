@@ -24,7 +24,7 @@ def build(
     cr = cm.O(cmds.createNode("composeRotate"))
     dr.outRoll.connectTo(cr.roll)
 
-    _setup_twist_distribution(
+    weights = _setup_twist_distribution(
         cr.outRotate,
         twist_joints,
         start,
@@ -58,7 +58,7 @@ def build(
         driven_axis_orient = rotation.mapping_reverse_axis_to_axis_orient(twist_jnt_twist_axis)
     cmds.setAttr(cr.axisOrient.name(), *driven_axis_orient)
 
-    
+
 def _setup_twist_distribution(
     rotate_attr,
     dest_transforms,
@@ -87,7 +87,6 @@ def _setup_twist_distribution(
     if length_sq < 1e-4:
         raise ValueError("Start and End positions are identical.")
 
-    # 接続前にすべてのウェイトを計算する。
     weights = []
 
     for dst in dest_transforms:
@@ -96,22 +95,35 @@ def _setup_twist_distribution(
         t = ((pos - start_pos) * axis) / length_sq
         t = max(0.0, min(1.0, t))
 
-        weights.append(1.0 - t)
+        weight = 1.0 - t if reverse_order else t
+        weights.append(weight)
 
-    # Twistの分配
     for dst, weight in zip(dest_transforms, weights):
+        if not dst.hasAttr("twistWeight"):
+            cmds.addAttr(
+                dst.name(),
+                longName="twistWeight",
+                attributeType="double",
+                minValue=0.0,
+                maxValue=1.0
+            )
+
+        dst.twistWeight.set(weight)
+        cmds.setAttr(
+            dst.twistWeight.name(),
+            channelBox=True
+        )
+
         pair_blend = cm.O(cmds.createNode("pairBlend"))
-        if reverse_order:
-            rotate_attr.connectTo(pair_blend.inRotate2)
-        else:
-            rotate_attr.connectTo(pair_blend.inRotate1)
+
+        rotate_attr.connectTo(pair_blend.inRotate2)
+        dst.twistWeight.connectTo(pair_blend.weight)
 
         attribute.connect_attr_xyz(
             pair_blend.name() + ".outRotate",
             dst.name() + ".rotate",
         )
 
-        pair_blend.weight.set(weight)
         pair_blend.rotInterpolation.set(1)
 
 
@@ -244,33 +256,40 @@ class Settings:
     postprocess: str = "postprocess"
     twistJoints: str = "twistJoints"
     sourceJoint: str = "sourceJoint"
+    twistWeight: str = "twistWeight"
 
     def add_attr(self, twist_joints):
         for twist_jnt in twist_joints:
-            twist_jnt.addAttr(self.postprocess, type="message")
-        twist_joints[0].addAttr(self.twistJoints, type="string")
-        twist_joints[0].addAttr(self.sourceJoint, type="string")
+            twist_jnt.addAttr(
+                self.postprocess,
+                type="message"
+            )
+
+        first = twist_joints[0]
+
+        first.addAttr(self.twistJoints, type="string")
+        first.addAttr(self.sourceJoint, type="string")
 
     def set_attr(self, twist_joints, source_joint):
-        twist_joints[0].plug(self.twistJoints).set(",".join([jnt.name() for jnt in twist_joints]))
-        twist_joints[0].plug(self.sourceJoint).set(source_joint.name())
+        first = twist_joints[0]
 
-    def delete_attr(self, twist_joints):
-        for field in fields(self):
-            attr_name = getattr(self, field.name)
-            for twist_jnt in twist_joints:
-                if cmds.attributeQuery(attr_name, node=twist_jnt.name(), exists=True):
-                    cmds.deleteAttr(twist_jnt.name() + f".{attr_name}")
-
+        first.plug(self.twistJoints).set(
+            ",".join([jnt.name() for jnt in twist_joints])
+        )
+        first.plug(self.sourceJoint).set(source_joint.name())
 
     def get_data(self, first_twist_joint):
-        data = {}
-        twist_joints_str = first_twist_joint.plug(self.twistJoints).get()
-        if "," in twist_joints_str:
-            twist_joints = twist_joints_str.split(",")
-        else:
-            twist_joints = [twist_joints_str]
-        
-        data["twistJoints"] = twist_joints
-        data["sourceJoint"] = first_twist_joint.plug(self.sourceJoint).get()
-        return data
+        twist_joints = first_twist_joint.plug(
+            self.twistJoints
+        ).get().split(",")
+
+        return {
+            "twistJoints": twist_joints,
+            "sourceJoint": first_twist_joint.plug(
+                self.sourceJoint
+            ).get(),
+            "weights": [
+                cm.O(jnt).plug(self.twistWeight).get()
+                for jnt in twist_joints
+            ]
+        }
