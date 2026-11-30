@@ -130,9 +130,13 @@ def main(
     #-------------------------------------------------------    
     bend_index = 1
     for data in settings_file["bendNodes"]:
-        src_bone_name = data["sourceJoint"]
-        bend_bone_name = data["bendJoint"]
-        forwards = bend_bone.build(bend_bone_name, src_bone_name, controller, bend_index)
+        forwards = bend_bone.build(
+            data["bendJoint"],
+            data["sourceJoint"],
+            data["twistAxis"],
+            controller,
+            bend_index
+        )
         forwards_nodes.append(forwards)
         bend_index += 1
     #-------------------------------------------------------

@@ -48,7 +48,7 @@ def build(
 
     settings = Settings()
     settings.add_attr(bend_jnt)
-    settings.set_attr(bend_jnt, src_jnt)
+    settings.set_attr(bend_jnt, src_jnt, twist_axis)
     return bend_jnt
 
 
@@ -57,14 +57,17 @@ class Settings:
     postprocess: str = "postprocess"
     bendJoint: str = "bendJoint"
     sourceJoint: str = "sourceJoint"
+    twistAxis: str = "twistAxis"
 
     def add_attr(self, bend_joint):
         bend_joint.addAttr(self.postprocess, type="message")
         bend_joint.addAttr(self.bendJoint, type="message")
         bend_joint.addAttr(self.sourceJoint, type="string")
+        bend_joint.addAttr(self.twistAxis, type="long")
 
-    def set_attr(self, bend_joint, source_joint):
+    def set_attr(self, bend_joint, source_joint, twist_axis: XYZ):
         bend_joint.plug(self.sourceJoint).set(source_joint.name())
+        bend_joint.plug(self.twistAxis).set(twist_axis.value)
 
     def delete_attr(self, bend_joint):
         for field in fields(self):
