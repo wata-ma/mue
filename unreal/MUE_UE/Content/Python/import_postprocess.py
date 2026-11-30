@@ -4,11 +4,7 @@ import json
 import unreal
 
 import constants
-from postprocess import bend_bone, twist_bones
-
-import importlib
-importlib.reload(bend_bone)
-importlib.reload(twist_bones)
+from postprocess import bend_bone, twist_bones, helper_node
 
 
 def set_anim_blueprint_skeleton(anim_bp, skeletal_mesh):
@@ -161,7 +157,21 @@ def main(
     #-------------------------------------------------------
     # Build helper.
     #-------------------------------------------------------
+    helper_index = twist_index
 
+    for data in settings_file["helperNodes"]:
+        forwards = helper_node.build(
+            helper_bone_name=data["helperNode"],
+            driver_bone_name=data["driverNode"],
+            driver_type=data["driverType"],
+            controller=controller,
+            column_index=helper_index,
+            twist=data.get("twist", False),
+            twist_axis=data.get("twistAxis")
+        )
+
+        forwards_nodes.append(forwards)
+        helper_index += 1
     #-------------------------------------------------------
     # Build aux.
     #-------------------------------------------------------

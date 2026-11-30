@@ -1,9 +1,10 @@
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 
 import maya.cmds as cmds
 
 from ..dependencies import cymel as cm
 
+from ..constants import XYZ
 from ..rigutils import rotation
 from ..rigutils.sdk import settings as sdk_settings
 
@@ -52,9 +53,9 @@ def build_half_rot_joint(
     helper_node_settings_.set_attr(
         half_rot_joint,
         sdk_settings.DriverType.ONE_AXIS_ROT,
-        srcNode,
-        False
+        srcNode
     )
+
     return half_rot_joint
 
 
@@ -109,8 +110,10 @@ def build_half_bend_joint(
         half_bend_joint,
         sdk_settings.DriverType.THREE_AXIS_ROT,
         driver_node,
-        twist
+        twist=twist,
+        twist_axis=twist_axis
     )
+
     return half_bend_joint
 
 
@@ -145,12 +148,6 @@ def _halve_bend(
         decompose_rotate.outRoll.connectTo(cr.roll)
     return cr
 
-# export
-# helper node name
-# driver node name
-# driver type
-# twist
-
 @dataclass(frozen=True)
 class Settings:
     postprocess: str = "postprocess"
@@ -158,32 +155,47 @@ class Settings:
     driverType: str = "driverType"
     driverNode: str = "driverNode"
     twist: str = "twist"
-
+    twistAxis: str = "twistAxis"
 
     def add_attr(self, helper_node):
-        helper_node.addAttr(longName=self.postprocess, type="message")
-        helper_node.addAttr(longName=self.helperNode, type="message")
-        helper_node.addAttr(longName=self.driverType, type="string")
-        helper_node.addAttr(longName=self.driverNode, type="string")
-        helper_node.addAttr(longName=self.twist, type="bool")
-
+        helper_node.addAttr(self.postprocess, type="message")
+        helper_node.addAttr(self.helperNode, type="message")
+        helper_node.addAttr(self.driverType, type="string")
+        helper_node.addAttr(self.driverNode, type="string")
+        helper_node.addAttr(self.twist, type="bool")
+        helper_node.addAttr(self.twistAxis, type="long")
 
     def set_attr(
         self,
         helper_node,
-        driver_type: sdk_settings.DriverType = None,
-        driver_node=None,
+        driver_type: sdk_settings.DriverType,
+        driver_node,
         twist=False,
-        ):
+        twist_axis: XYZ = None
+    ):
+        if driver_type == sdk_settings.DriverType.THREE_AXIS_ROT:
+            if not isinstance(twist_axis, XYZ):
+                raise ValueError("Twist axis must be specified.")
+
         helper_node.plug(self.driverType).set(driver_type.value)
         helper_node.plug(self.driverNode).set(driver_node.name())
         helper_node.plug(self.twist).set(twist)
+        # twistAxis はHalf Rotの場合には使用しないため、属性値を -1 としている
+        helper_node.plug(self.twistAxis).set(
+            twist_axis.value if twist_axis is not None else -1
+        )
 
+    def get_data(self, helper_node):
+        driver_type = helper_node.plug(self.driverType).get()
 
-    def get_data(self, aux):
-        data = {}
-        for field in fields(self)[2:]:
-            long_name = getattr(self, field.name)
-            value = aux.plug(long_name).get()
-            data[long_name] = value
+        data = {
+            self.helperNode: helper_node.name(),
+            self.driverType: driver_type,
+            self.driverNode: helper_node.plug(self.driverNode).get()
+        }
+
+        if driver_type == sdk_settings.DriverType.THREE_AXIS_ROT.value:
+            data[self.twist] = helper_node.plug(self.twist).get()
+            data[self.twistAxis] = helper_node.plug(self.twistAxis).get()
+
         return data
