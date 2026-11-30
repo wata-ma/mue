@@ -142,15 +142,20 @@ def main(
     #-------------------------------------------------------
     # Build twist.
     #-------------------------------------------------------
+
     twist_index = bend_index
+
     for data in settings_file["twistNodes"]:
         forwards = twist_bones.build(
-            data["sourceJoint"],
-            data["twistJoints"],
-            data["weights"],
-            controller,
-            twist_index
+            source_bone_name=data["sourceJoint"],
+            twist_bone_name_array=data["twistJoints"],
+            weights=data["weights"],
+            driver_twist_axis=data["driverTwistAxis"],
+            driven_twist_axis=data["drivenTwistAxis"],
+            controller=controller,
+            column_index=twist_index
         )
+
         forwards_nodes.append(forwards)
         twist_index += 1
     #-------------------------------------------------------

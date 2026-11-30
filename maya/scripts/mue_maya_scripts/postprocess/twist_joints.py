@@ -24,7 +24,7 @@ def build(
     cr = cm.O(cmds.createNode("composeRotate"))
     dr.outRoll.connectTo(cr.roll)
 
-    weights = _setup_twist_distribution(
+    _setup_twist_distribution(
         cr.outRotate,
         twist_joints,
         start,
@@ -58,6 +58,22 @@ def build(
         driven_axis_orient = rotation.mapping_reverse_axis_to_axis_orient(twist_jnt_twist_axis)
     cmds.setAttr(cr.axisOrient.name(), *driven_axis_orient)
 
+
+    driver_axis = _get_signed_twist_axis(
+        driver_twist_axis,
+        driver_twist_axis_sign
+    )
+
+    driven_axis = _get_signed_twist_axis(
+        twist_jnt_twist_axis,
+        driven_twist_axis_sign
+    )
+
+    Settings().set_twist_axes(
+        twist_joints[0],
+        driver_axis,
+        driven_axis
+    )
 
 def _setup_twist_distribution(
     rotate_attr,
@@ -251,12 +267,21 @@ def _place_twist_joints_for_reverse_order(
         )
 
 
+def _get_signed_twist_axis(axis: XYZ, sign: int):
+    vector = [0.0, 0.0, 0.0]
+    vector[axis.value] = float(sign)
+    return vector
+
+
 @dataclass
 class Settings:
     postprocess: str = "postprocess"
     twistJoints: str = "twistJoints"
     sourceJoint: str = "sourceJoint"
     twistWeight: str = "twistWeight"
+    driverTwistAxis: str = "driverTwistAxis"
+    drivenTwistAxis: str = "drivenTwistAxis"
+
 
     def add_attr(self, twist_joints):
         for twist_jnt in twist_joints:
@@ -278,10 +303,53 @@ class Settings:
         )
         first.plug(self.sourceJoint).set(source_joint.name())
 
+    def set_twist_axes(
+        self,
+        first_twist_joint,
+        driver_axis,
+        driven_axis
+    ):
+        node = first_twist_joint.name()
+
+        for attr, vector in (
+            (self.driverTwistAxis, driver_axis),
+            (self.drivenTwistAxis, driven_axis)
+        ):
+            if not cmds.attributeQuery(
+                attr, node=node, exists=True
+            ):
+                cmds.addAttr(
+                    node,
+                    longName=attr,
+                    attributeType="double3"
+                )
+
+                for xyz in "XYZ":
+                    cmds.addAttr(
+                        node,
+                        longName=attr + xyz,
+                        attributeType="double",
+                        parent=attr
+                    )
+
+            cmds.setAttr(
+                f"{node}.{attr}",
+                *vector,
+                type="double3"
+            )
+
     def get_data(self, first_twist_joint):
         twist_joints = first_twist_joint.plug(
             self.twistJoints
         ).get().split(",")
+
+        driver_axis = cmds.getAttr(
+            first_twist_joint.plug(self.driverTwistAxis).name()
+        )[0]
+
+        driven_axis = cmds.getAttr(
+            first_twist_joint.plug(self.drivenTwistAxis).name()
+        )[0]
 
         return {
             "twistJoints": twist_joints,
@@ -291,5 +359,7 @@ class Settings:
             "weights": [
                 cm.O(jnt).plug(self.twistWeight).get()
                 for jnt in twist_joints
-            ]
+            ],
+            "driverTwistAxis": list(driver_axis),
+            "drivenTwistAxis": list(driven_axis)
         }
