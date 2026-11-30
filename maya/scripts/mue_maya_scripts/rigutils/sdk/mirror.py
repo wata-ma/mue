@@ -221,46 +221,31 @@ def _get_sdk_match_key(sdk_node):
 
     # One Axis / Three Axis Rotation Driver
     elif cmds.nodeType(source_node) == "mue_bendDriver":
+
+        if driver_type not in (
+            sdk_settings.DriverType.ONE_AXIS_ROT.value,
+            sdk_settings.DriverType.THREE_AXIS_ROT.value,
+        ):
+            raise ValueError(
+                f"Unexpected driver type: {driver_type}"
+            )
+
         bend_output = source_attr
 
         bend_mode = cmds.getAttr(
             f"{source_node}.bendMode"
         )
 
-        if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT.value:
+        source_plug = _get_source_plug(
+            f"{source_node}.r"
+        )
 
-            if bend_output == "outBendH":
-                driver_attr = "ry"
-
-            elif bend_output == "outBendV":
-                driver_attr = "rz"
-
-            else:
-                raise ValueError(
-                    f"Unexpected bend output: {source_plug}"
-                )
-
-            source_plug = _get_source_plug(
-                f"{source_node}.{driver_attr}"
-            )
-
-        elif driver_type == sdk_settings.DriverType.THREE_AXIS_ROT.value:
-
-            source_plug = _get_source_plug(
-                f"{source_node}.r"
-            )
-
-            axis_orient = tuple(
-                round(float(value), 6)
-                for value in cmds.getAttr(
-                    f"{source_node}.axisOrient"
-                )[0]
-            )
-
-        else:
-            raise ValueError(
-                f"Unexpected driver type: {driver_type}"
-            )
+        axis_orient = tuple(
+            round(float(value), 6)
+            for value in cmds.getAttr(
+                f"{source_node}.axisOrient"
+            )[0]
+        )
 
     return SDKMatchKey(
         driver_type=driver_type,
