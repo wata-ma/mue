@@ -24,9 +24,13 @@ def build(
         cmds.parent(bend_jnt, cmds.listRelatives(src_jnt, parent=True)[0])
     dr_name = src_jnt.name() + "_bend"
     dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
+    # driverとhelperノードは同じ軸なので、符号を求める必要は無い。
+    axis_orient = rotation.mapping_axis_to_axis_orient(twist_axis)
+    cmds.setAttr(dr.axisOrient.name(), *axis_orient)
     src_jnt.r.connectTo(dr.rotate)
 
     cr = cm.O(cmds.createNode("composeRotate"))
+    cmds.setAttr(cr.axisOrient.name(), *axis_orient)
     dr.outBendV.connectTo(cr.bendV)
     dr.outBendH.connectTo(cr.bendH)
     cr.orx.connectTo(bend_jnt.rx)
