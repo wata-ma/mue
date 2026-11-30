@@ -15,7 +15,7 @@ from ..rigutils.sdk import collect_data as collect_sdk_data
 def main(
     inf_root,
     settings_path: Path = Path("D:/mue-maya-scripts/samples/settings/postprocess.json")
-    ):
+):
     settings_path_parent = settings_path.parent
     settings_path_parent.mkdir(parents=True, exist_ok=True)
     clear_export_file(settings_path)
@@ -24,7 +24,7 @@ def main(
     bend_node_data_ls = []
     twist_node_data_ls = []
     helper_node_data_ls = []
-    sdk_data_ls = collect_sdk_data.main(inf_root)
+    aux_data_ls = collect_sdk_data.main(inf_root)
     
     for target_name in cmds.ls(inf_root, dag=True, type="joint"):
         target = cm.O(target_name)
@@ -44,9 +44,8 @@ def main(
         "bendNodes": bend_node_data_ls,
         "twistNodes": twist_node_data_ls,
         "helperNodes": helper_node_data_ls,
-        "sdk": sdk_data_ls
+        "sdk": aux_data_ls,
     }
-
     with open(settings_path, "w", encoding="utf-8") as f:
         json.dump(
             main_data,

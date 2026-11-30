@@ -4,7 +4,12 @@ import json
 import unreal
 
 import constants
-from postprocess import bend_bone, twist_bones, helper_node
+from postprocess import (
+    bend_bone,
+    twist_bones,
+    helper_node,
+    aux_bone,
+)
 
 
 def set_anim_blueprint_skeleton(anim_bp, skeletal_mesh):
@@ -175,7 +180,16 @@ def main(
     #-------------------------------------------------------
     # Build aux.
     #-------------------------------------------------------
+    aux_index = helper_index
 
+    for data in settings_file["sdk"]:
+        aux_nodes, aux_index = aux_bone.build(
+            data=data,
+            controller=controller,
+            column_index=aux_index,
+        )
+
+        forwards_nodes.extend(aux_nodes)
     #-------------------------------------------------------
     # Connect attr.
     #-------------------------------------------------------

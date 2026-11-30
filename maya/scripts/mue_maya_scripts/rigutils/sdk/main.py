@@ -580,7 +580,7 @@ def initialize_bend_scale_driven(bend_driver_out_bend, aux_joint):
     mue_sdk_name = aux_joint.name() + "_sdk_scale"
     sdk_node = cm.O(cmds.createNode("mue_sdkVector", name=mue_sdk_name))
     set_key_value(sdk_node, 0, 0, (1, 1, 1))
-    set_key_value(sdk_node, 1, 0, (1, 1, 1))
+    set_key_value(sdk_node, 1, 1, (1, 1, 1))
     bend_driver_out_bend.connectTo(sdk_node.inputT)
 
     _connect_to_aux(sdk_node, aux_joint, driven_s=True)
