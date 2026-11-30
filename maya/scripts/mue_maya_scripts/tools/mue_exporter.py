@@ -74,9 +74,6 @@ class PostprocessExporterWidget(qt.QtWidgets.QWidget):
         self.set_root_inf_btn.setFixedWidth(50)
         self.set_root_inf_btn.clicked.connect(self.on_set_root_inf_btn_clicked)
 
-        self.suffix_box = qt.QtWidgets.QLineEdit()
-        self.suffix_box.setFixedWidth(50)
-
         self.export_btn = qt.QtWidgets.QPushButton("Export")
         self.export_btn.clicked.connect(gui_widget.UndoCallback(self.on_export_btn_clicked))
 
@@ -92,7 +89,6 @@ class PostprocessExporterWidget(qt.QtWidgets.QWidget):
         form_layout = qt.QtWidgets.QFormLayout()
         main_layout.addLayout(form_layout)
         form_layout.addRow("Root Influence", root_widget)
-        form_layout.addRow("Suffix", self.suffix_box)
         main_layout.addStretch()
 
         main_layout.addWidget(self.export_btn)

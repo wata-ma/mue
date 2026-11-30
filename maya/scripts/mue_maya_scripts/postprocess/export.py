@@ -18,8 +18,6 @@ def main(
 ):
     settings_path_parent = settings_path.parent
     settings_path_parent.mkdir(parents=True, exist_ok=True)
-    clear_export_file(settings_path)
-    
 
     bend_node_data_ls = []
     twist_node_data_ls = []

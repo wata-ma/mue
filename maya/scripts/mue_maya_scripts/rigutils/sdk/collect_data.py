@@ -63,9 +63,11 @@ def main(root_inf):
         sdk_data = []
 
         for attr in ("t", "r", "s"):
-            for sdk_node, weight in _collect_sdk_nodes(
-                dst, attr
-            ):
+            for sdk_node, weight in _collect_sdk_nodes(dst, attr):
+
+                if len(_array_indices(f"{sdk_node}.keys")) < 2:
+                    continue
+
                 sdk_data.append(
                     _create_sdk_data(
                         sdk_node,
