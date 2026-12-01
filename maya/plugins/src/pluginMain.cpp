@@ -10,7 +10,7 @@
 #include "blendWeightedRotate.h"
 #include "blendWeightedVector.h"
 #include "blendWeightedScale.h"
-
+#include "halfBend.h"
 
 // Start: 0x00143080
 // End	: 0x001430BF
@@ -26,6 +26,7 @@ MTypeId SDKVector::id(0x00143086);
 MTypeId BlendWeightedRotate::id(0x00143087);
 MTypeId BlendWeightedVector::id(0x00143088);
 MTypeId BlendWeightedScale::id(0x00143089);
+MTypeId HalfBend::id(0x0014308A);
 
 MStatus initializePlugin(MObject obj)
 {
@@ -117,6 +118,16 @@ MStatus initializePlugin(MObject obj)
 		return status;
 	}
 
+	status = plugin.registerNode(
+		"mue_halfBend",
+		HalfBend::id,
+		HalfBend::creator,
+		HalfBend::initialize
+	);
+	if (status != MStatus::kSuccess)
+	{
+		return status;
+	}
 
 	return MStatus::kSuccess;
 }
@@ -134,6 +145,7 @@ MStatus uninitializePlugin(MObject obj)
 	plugin.deregisterNode(BlendWeightedRotate::id);
 	plugin.deregisterNode(BlendWeightedVector::id);
 	plugin.deregisterNode(BlendWeightedScale::id);
+	plugin.deregisterNode(HalfBend::id);
 
 	return MStatus::kSuccess;
 }

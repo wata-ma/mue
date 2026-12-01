@@ -31,6 +31,7 @@ add_library(mue_maya_plugins SHARED
     src/BlendWeightedRotate.cpp
     src/BlendWeightedVector.cpp
     src/BlendWeightedScale.cpp
+    src/halfBend.cpp
 )
 
 target_include_directories(mue_maya_plugins PRIVATE
