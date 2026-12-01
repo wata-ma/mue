@@ -177,3 +177,48 @@ def compare_animation_transforms(
     else:
         print("\nPASS")
     return errors
+
+
+def bake_animation(
+    sequence,
+    binding_name,
+    output_animation,
+):
+    world = unreal.get_editor_subsystem(
+        unreal.UnrealEditorSubsystem
+    ).get_editor_world()
+
+    binding = sequence.find_binding_by_name(
+        binding_name
+    )
+
+    if not binding.is_valid():
+        raise ValueError(
+            f"Binding not found: {binding_name}"
+        )
+
+    options = unreal.AnimSeqExportOption()
+
+    options.export_transforms = True
+    options.export_morph_targets = False
+    options.export_attribute_curves = False
+    options.export_material_curves = False
+    options.record_in_world_space = False
+
+    success = unreal.SequencerTools.export_anim_sequence(
+        world,
+        sequence,
+        output_animation,
+        options,
+        binding,
+        False,
+    )
+
+    if not success:
+        raise RuntimeError("Animation bake failed.")
+
+    unreal.EditorAssetLibrary.save_loaded_asset(
+        output_animation
+    )
+
+    return output_animation

@@ -42,9 +42,9 @@ def _get_transform(dag_path, is_root):
 
 def export_animation_transforms(
     root_joint,
-    file_path,
     start_frame,
     end_frame,
+    file_path="D:/github/mue/tests/postprocess_basic/maya_animation_transforms.json"
 ):
     joints = cmds.ls(
         root_joint,
