@@ -5,7 +5,6 @@ import maya.cmds as cmds
 from ..dependencies import cymel as cm
 
 from ..constants import XYZ
-from ..rigutils import rotation
 from ..rigutils.sdk import settings as sdk_settings
 
 
@@ -65,38 +64,46 @@ def build_half_bend_joint(
     twist=False,
     twist_axis=None
 ):
-    """Three axis rot driver
+    """Swing & Twist分解によるHalf Bend Jointを構築する。"""
 
-    Args:
-        target (cm.nt.Transform): _description_
-        twist (bool, optional): _description_. Defaults to False.
+    if not isinstance(twist_axis, XYZ):
+        raise ValueError("Twist axis must be specified.")
 
-    Returns:
-        cm.nt.Joint: _description_
-    """
     name = driver_node.name() + "_half_bend"
+
     if cmds.objExists(name):
         return cm.O(name)
-    half_bend_joint = cm.O(cmds.createNode("joint", name=name))
+
+    half_bend_joint = cm.O(
+        cmds.createNode("joint", name=name)
+    )
+
     cmds.matchTransform(half_bend_joint, driver_node)
     cmds.makeIdentity(half_bend_joint, apply=True)
     cmds.parent(half_bend_joint, parent)
-    dr_name = driver_node.name() + "_decomposeRotate"
-    dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
-    driver_node.r.connectTo(dr.rotate)
-    # driverとhelperノードは同じ軸なので、符号を求める必要は無い。
-    axis_orient = rotation.mapping_axis_to_axis_orient(twist_axis)
-    cmds.setAttr(dr.axisOrient.name(), *axis_orient)
 
     # ----------------------------------------------------------------
-    # Connect To Helper Node
+    # Half Bend
     # ----------------------------------------------------------------
-    cr = _halve_bend(dr, half_bend_joint, twist)
-    cmds.setAttr(cr.axisOrient.name(), *axis_orient)
+    half_bend = cm.O(cmds.createNode(
+        "mue_halfBend",
+        name=driver_node.name() + "_halfBend"
+    ))
 
+    half_bend.twistAxis.set(twist_axis.value)
+    half_bend.twist.set(twist)
+    half_bend.weight.set(0.5)
+
+    driver_node.r.connectTo(half_bend.rotate)
+    half_bend.outRotate.connectTo(half_bend_joint.r)
+
+    # ----------------------------------------------------------------
+    # Translate / Scale
+    # ----------------------------------------------------------------
     driver_node.tx.connectTo(half_bend_joint.tx)
     driver_node.ty.connectTo(half_bend_joint.ty)
     driver_node.tz.connectTo(half_bend_joint.tz)
+
     driver_node.sx.connectTo(half_bend_joint.sx)
     driver_node.sy.connectTo(half_bend_joint.sy)
     driver_node.sz.connectTo(half_bend_joint.sz)
@@ -116,37 +123,6 @@ def build_half_bend_joint(
 
     return half_bend_joint
 
-
-def _halve_bend(
-    decompose_rotate: rotation.DecomposedRotation,
-    dst_bend: str = None,
-    twist=False,
-):
-    """回転から曲げ回転を半分にした値を抽出する
-    主に首、肩、上腕、大腿
-    Args:
-        transform (str: nodeType=transform or joint): 回転が曲げに分解されるノード
-        destTransform (str: nodeType=transform or joint, optional): 曲げ回転の半分の値を受け取るノード。Defaults to None.
-    """
-    nodeHalvingBend = cm.O(cmds.createNode("pairBlend"))
-
-    nodeHalvingBend.rotInterpolation.set(1)  # quaternions
-    nodeHalvingBend.weight.set(0.5)
-
-    decompose_rotate.outBendH.connectTo(nodeHalvingBend.inRotateX1)
-    decompose_rotate.outBendV.connectTo(nodeHalvingBend.inRotateY1)
-
-    cr = cm.O(cmds.createNode("composeRotate"))
-    nodeHalvingBend.outRotateX.connectTo(cr.bendH)
-    nodeHalvingBend.outRotateY.connectTo(cr.bendV)
-
-    cr.orx.connectTo(dst_bend.rx)
-    cr.ory.connectTo(dst_bend.ry)
-    cr.orz.connectTo(dst_bend.rz)
-    
-    if twist:
-        decompose_rotate.outRoll.connectTo(cr.roll)
-    return cr
 
 @dataclass(frozen=True)
 class Settings:
