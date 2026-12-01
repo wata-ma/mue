@@ -179,6 +179,849 @@ def compare_animation_transforms(
     return errors
 
 
+def _get_postprocess_bone_names(settings):
+    """Postprocessによって駆動されるボーン名を取得する。"""
+
+    bones = set()
+
+    for data in settings["bendNodes"]:
+        bones.add(data["bendJoint"])
+
+    for data in settings["twistNodes"]:
+        bones.update(data["twistJoints"])
+
+    for data in settings["helperNodes"]:
+        bones.add(data["helperNode"])
+
+    for data in settings["sdk"]:
+        bones.add(data["auxJoint"])
+
+    return bones
+
+
+def get_postprocess_bones(settings_path):
+    with open(settings_path, encoding="utf-8") as f:
+        settings = json.load(f)
+
+    bones = set()
+
+    for data in settings["bendNodes"]:
+        bones.add(data["bendJoint"])
+
+    for data in settings["twistNodes"]:
+        bones.update(data["twistJoints"])
+
+    for data in settings["helperNodes"]:
+        bones.add(data["helperNode"])
+
+    for data in settings["sdk"]:
+        bones.add(data["auxJoint"])
+
+    return bones
+
+
+def create_postprocess_input_animation(
+    animation,
+    settings_path,
+    suffix="_input",
+):
+    postprocess_bones = get_postprocess_bones(
+        settings_path
+    )
+
+    source_model = (
+        animation.controller.get_model_interface()
+    )
+
+    frame_rate = source_model.get_frame_rate()
+    num_frames = source_model.get_number_of_frames()
+    num_keys = source_model.get_number_of_keys()
+
+    length = animation.get_editor_property(
+        "sequence_length"
+    )
+
+    # Postprocess対象外のボーンを取得する。
+    bones = [
+        str(name)
+        for name in source_model.get_bone_track_names()
+        if str(name) not in postprocess_bones
+    ]
+
+    if not bones:
+        raise ValueError("No input bone tracks.")
+
+    if num_keys < 2:
+        raise ValueError("Insufficient animation keys.")
+
+    options = unreal.AnimPoseEvaluationOptions()
+    options.evaluation_type = unreal.AnimDataEvalType.RAW
+    options.should_retarget = False
+    options.extract_root_motion = False
+
+    tracks = {
+        bone: {
+            "t": [],
+            "q": [],
+            "s": [],
+        }
+        for bone in bones
+    }
+
+    # --------------------------------------------------
+    # Sample source animation
+    # --------------------------------------------------
+
+    for frame in range(num_keys):
+
+        time = length * frame / (num_keys - 1)
+
+        pose = animation.get_anim_pose_at_time(
+            time,
+            options,
+        )
+
+        if not pose.is_valid():
+            raise RuntimeError(
+                f"Invalid pose: Frame {frame}"
+            )
+
+        pose_bones = {
+            str(name)
+            for name in pose.get_bone_names()
+        }
+
+        missing = set(bones) - pose_bones
+
+        if missing:
+            raise ValueError(
+                f"Missing bones: {sorted(missing)}"
+            )
+
+        for bone in bones:
+
+            transform = pose.get_bone_pose(
+                bone,
+                unreal.AnimPoseSpaces.LOCAL,
+            )
+
+            tracks[bone]["t"].append(
+                transform.translation
+            )
+
+            tracks[bone]["q"].append(
+                transform.rotation
+            )
+
+            tracks[bone]["s"].append(
+                transform.scale3d
+            )
+
+    # --------------------------------------------------
+    # Create or update animation
+    # --------------------------------------------------
+
+    output = get_or_create_animation(
+        animation,
+        suffix,
+    )
+
+    if output == animation:
+        raise ValueError("Source and output are identical.")
+
+    controller = output.controller
+
+    controller.open_bracket(
+        "Update Postprocess Input Animation"
+    )
+
+    try:
+        controller.remove_all_bone_tracks()
+
+        controller.set_frame_rate(frame_rate)
+
+        controller.set_number_of_frames(
+            unreal.FrameNumber(num_frames)
+        )
+
+        for bone, keys in tracks.items():
+
+            if not controller.add_bone_curve(bone):
+                raise RuntimeError(
+                    f"Failed to add track: {bone}"
+                )
+
+            if not controller.set_bone_track_keys(
+                bone,
+                keys["t"],
+                keys["q"],
+                keys["s"],
+            ):
+                raise RuntimeError(
+                    f"Failed to set keys: {bone}"
+                )
+
+    finally:
+        controller.close_bracket()
+
+    # --------------------------------------------------
+    # Validation
+    # --------------------------------------------------
+
+    output_model = controller.get_model_interface()
+
+    output_bones = {
+        str(name)
+        for name in output_model.get_bone_track_names()
+    }
+
+    if output_bones != set(bones):
+        raise RuntimeError("Input bone tracks mismatch.")
+
+    if output_model.get_number_of_keys() != num_keys:
+        raise RuntimeError("Animation key count mismatch.")
+
+    unreal.EditorAssetLibrary.save_loaded_asset(
+        output
+    )
+
+    print("\n=== Postprocess Input Updated ===")
+    print(f"Frames: {num_frames}")
+    print(f"Keys: {num_keys}")
+    print(f"Input Tracks: {len(tracks)}")
+    print(f"Postprocess Bones: {len(postprocess_bones)}")
+    print(f"Asset: {output.get_path_name()}")
+
+    return output
+
+
+def _get_transform_errors(reference, target):
+    ref_t = reference.translation
+    ref_q = reference.rotation
+    ref_s = reference.scale3d
+
+    t = target.translation
+    q = target.rotation
+    s = target.scale3d
+
+    return {
+        "t": _translation_error(
+            (ref_t.x, ref_t.y, ref_t.z),
+            (t.x, t.y, t.z),
+        ),
+        "r": _rotation_error(
+            (ref_q.x, ref_q.y, ref_q.z, ref_q.w),
+            (q.x, q.y, q.z, q.w),
+        ),
+        "s": _scale_error(
+            (ref_s.x, ref_s.y, ref_s.z),
+            (s.x, s.y, s.z),
+        ),
+    }
+
+
+def compare_postprocess_transforms(
+    reference_animation,
+    input_animation,
+    skeletal_mesh,
+    postprocess_abp,
+    settings_path,
+    translation_tolerance=0.001,
+    rotation_tolerance=0.01,
+    scale_tolerance=0.0001,
+):
+    """
+    Mayaでベイクされた補助骨のTransformと、
+    UEのPostprocessによる計算結果を比較する。
+
+    Reference:
+        補助骨のTransformを含むAnimation Sequence。
+
+    Input:
+        補助骨のアニメーショントラックを削除した
+        Animation Sequence。
+    """
+
+    # --------------------------------------------------
+    # Validation
+    # --------------------------------------------------
+
+    if not isinstance(reference_animation, unreal.AnimSequence):
+        raise ValueError("Invalid reference animation.")
+
+    if not isinstance(input_animation, unreal.AnimSequence):
+        raise ValueError("Invalid input animation.")
+
+    if not isinstance(skeletal_mesh, unreal.SkeletalMesh):
+        raise ValueError("Invalid Skeletal Mesh.")
+
+    if not isinstance(postprocess_abp, unreal.AnimBlueprint):
+        raise ValueError("Invalid Postprocess Animation Blueprint.")
+
+    if reference_animation == input_animation:
+        raise ValueError(
+            "Reference and input animations must be different."
+        )
+
+    skeleton = skeletal_mesh.get_editor_property("skeleton")
+
+    for animation in (reference_animation, input_animation):
+        if animation.get_editor_property("skeleton") != skeleton:
+            raise ValueError(
+                f"Skeleton mismatch: {animation.get_name()}"
+            )
+
+    if postprocess_abp.get_editor_property(
+        "target_skeleton"
+    ) != skeleton:
+        raise ValueError("Animation Blueprint skeleton mismatch.")
+
+    # --------------------------------------------------
+    # Collect postprocess bones
+    # --------------------------------------------------
+
+    with open(settings_path, encoding="utf-8") as f:
+        settings = json.load(f)
+
+    bones = sorted(_get_postprocess_bone_names(settings))
+
+    if not bones:
+        raise ValueError("No postprocess bones found.")
+
+    # 補助骨のアニメーションが残っていないことを確認する。
+    input_tracks = {
+        str(name)
+        for name in unreal.AnimationLibrary.get_animation_track_names(
+            input_animation
+        )
+    }
+
+    remaining = set(bones) & input_tracks
+
+    if remaining:
+        raise ValueError(
+            f"Postprocess tracks remain: {sorted(remaining)}"
+        )
+
+    # --------------------------------------------------
+    # Animation length
+    # --------------------------------------------------
+
+    reference_length = reference_animation.get_editor_property(
+        "sequence_length"
+    )
+
+    input_length = input_animation.get_editor_property(
+        "sequence_length"
+    )
+
+    if abs(reference_length - input_length) > 1e-6:
+        raise ValueError("Animation length mismatch.")
+
+    reference_frames = reference_animation.get_editor_property(
+        "number_of_sampled_frames"
+    )
+
+    input_frames = input_animation.get_editor_property(
+        "number_of_sampled_frames"
+    )
+
+    if reference_frames != input_frames:
+        raise ValueError("Animation frame count mismatch.")
+
+    frame_count = reference_frames
+
+    if frame_count < 1:
+        raise ValueError("No animation frames found.")
+
+    # --------------------------------------------------
+    # Evaluation options
+    # --------------------------------------------------
+
+    options = unreal.AnimPoseEvaluationOptions()
+    options.evaluation_type = unreal.AnimDataEvalType.RAW
+    options.should_retarget = False
+    options.extract_root_motion = False
+
+    tolerances = {
+        "t": translation_tolerance,
+        "r": rotation_tolerance,
+        "s": scale_tolerance,
+    }
+
+    errors = {
+        "before": [],
+        "after": [],
+    }
+
+    max_errors = {
+        stage: {
+            attr: (0.0, None, None)
+            for attr in ("t", "r", "s")
+        }
+        for stage in errors
+    }
+
+    # --------------------------------------------------
+    # Compare
+    # --------------------------------------------------
+
+    for frame in range(frame_count):
+
+        time = (
+            reference_length * frame / (frame_count - 1)
+            if frame_count > 1
+            else 0.0
+        )
+
+        reference_pose = reference_animation.get_anim_pose_at_time(
+            time,
+            options,
+        )
+
+        input_pose = input_animation.get_anim_pose_at_time(
+            time,
+            options,
+        )
+
+        if not reference_pose.is_valid():
+            raise RuntimeError(
+                f"Invalid reference pose: Frame {frame}"
+            )
+
+        if not input_pose.is_valid():
+            raise RuntimeError(
+                f"Invalid input pose: Frame {frame}"
+            )
+
+        # Postprocess Animation Blueprintを評価する。
+        output_pose = (
+            unreal.AnimPoseExtensions
+            .evaluate_animation_blueprint_with_input_pose(
+                input_pose,
+                skeletal_mesh,
+                postprocess_abp,
+            )
+        )
+
+        if not output_pose.is_valid():
+            raise RuntimeError(
+                f"Invalid output pose: Frame {frame}"
+            )
+
+        # ボーンの存在を確認する。
+        for pose in (
+            reference_pose,
+            input_pose,
+            output_pose,
+        ):
+            pose_bones = {
+                str(name)
+                for name in pose.get_bone_names()
+            }
+
+            missing = set(bones) - pose_bones
+
+            if missing:
+                raise ValueError(
+                    f"Bones not found: {sorted(missing)}"
+                )
+
+        for bone in bones:
+
+            reference_transform = reference_pose.get_bone_pose(
+                bone,
+                unreal.AnimPoseSpaces.LOCAL,
+            )
+
+            for stage, pose in (
+                ("before", input_pose),
+                ("after", output_pose),
+            ):
+                transform = pose.get_bone_pose(
+                    bone,
+                    unreal.AnimPoseSpaces.LOCAL,
+                )
+
+                result = _get_transform_errors(
+                    reference_transform,
+                    transform,
+                )
+
+                for attr, error in result.items():
+
+                    if error > max_errors[stage][attr][0]:
+                        max_errors[stage][attr] = (
+                            error,
+                            frame,
+                            bone,
+                        )
+
+                if any(
+                    result[attr] > tolerances[attr]
+                    for attr in tolerances
+                ):
+                    errors[stage].append({
+                        "frame": frame,
+                        "bone": bone,
+                        **result,
+                    })
+
+    # --------------------------------------------------
+    # Result
+    # --------------------------------------------------
+
+    comparison_count = frame_count * len(bones)
+
+    print("\n=== Postprocess Comparison ===")
+    print(f"Frames: {frame_count}")
+    print(f"Postprocess Bones: {len(bones)}")
+    print(f"Comparisons: {comparison_count}")
+
+    for stage in ("before", "after"):
+
+        print(f"\n=== {stage.upper()} Postprocess ===")
+
+        print(f"Failed: {len(errors[stage])}")
+
+        for attr, result in max_errors[stage].items():
+            error, frame, bone = result
+
+            print(
+                f"{attr.upper()}: {error:.8f} "
+                f"| Frame: {frame} "
+                f"| Bone: {bone}"
+            )
+
+    if errors["after"]:
+
+        print("\n=== Error Details (First 20) ===")
+
+        for error in errors["after"][:20]:
+            print(
+                f"Frame: {error['frame']} "
+                f"| {error['bone']} "
+                f"| T: {error['t']:.8f} "
+                f"| R: {error['r']:.8f} "
+                f"| S: {error['s']:.8f}"
+            )
+
+    # --------------------------------------------------
+    # Final judgement
+    # --------------------------------------------------
+
+    if errors["after"]:
+        print("\nFAIL")
+
+    elif not errors["before"]:
+        print("\nINCONCLUSIVE")
+        unreal.log_warning(
+            "Reference and input poses already match. "
+            "Postprocess calculation could not be verified."
+        )
+
+    else:
+        print("\nPASS")
+
+    # 実際に補正の必要があったボーン数を確認する。
+    tested_bones = {
+        error["bone"]
+        for error in errors["before"]
+    }
+
+    untested_bones = set(bones) - tested_bones
+
+    print(
+        f"Correction Required: "
+        f"{len(tested_bones)} / {len(bones)} bones"
+    )
+
+    if untested_bones:
+        print("\n=== Bones Without Observable Correction ===")
+
+        for bone in sorted(untested_bones):
+            print(bone)
+
+    return errors
+
+
+def compare_postprocess_animations(
+    reference_animation,
+    input_animation,
+    output_animation,
+    settings_path,
+    translation_tolerance=0.001,
+    rotation_tolerance=0.01,
+    scale_tolerance=0.0001,
+):
+    """
+    Mayaでベイクした補助骨のTransformと、
+    UEのPostprocess適用後にベイクした結果を比較する。
+    """
+
+    # --------------------------------------------------
+    # Collect postprocess bones
+    # --------------------------------------------------
+
+    with open(settings_path, encoding="utf-8") as f:
+        settings = json.load(f)
+
+    bones = sorted(_get_postprocess_bone_names(settings))
+
+    if not bones:
+        raise ValueError("No postprocess bones found.")
+
+    # --------------------------------------------------
+    # Validate animations
+    # --------------------------------------------------
+
+    animations = {
+        "reference": reference_animation,
+        "before": input_animation,
+        "after": output_animation,
+    }
+
+    for name, animation in animations.items():
+        if not isinstance(animation, unreal.AnimSequence):
+            raise ValueError(f"Invalid animation: {name}")
+
+    skeleton = reference_animation.get_editor_property(
+        "skeleton"
+    )
+
+    length = reference_animation.get_editor_property(
+        "sequence_length"
+    )
+
+    key_count = reference_animation.get_editor_property(
+        "number_of_sampled_keys"
+    )
+
+    if key_count < 1:
+        raise ValueError("No animation keys found.")
+
+    print("\n=== Animation Information ===")
+
+    for name, animation in animations.items():
+
+        anim_length = animation.get_editor_property(
+            "sequence_length"
+        )
+
+        anim_keys = animation.get_editor_property(
+            "number_of_sampled_keys"
+        )
+
+        print(
+            f"{name}: "
+            f"Length={anim_length:.8f} "
+            f"| Keys={anim_keys}"
+        )
+
+        if animation.get_editor_property("skeleton") != skeleton:
+            raise ValueError(
+                f"Skeleton mismatch: {name}"
+            )
+
+        if abs(anim_length - length) > 1e-6:
+            raise ValueError(
+                f"Animation length mismatch: {name}"
+            )
+
+    # --------------------------------------------------
+    # Evaluation options
+    # --------------------------------------------------
+
+    options = unreal.AnimPoseEvaluationOptions()
+    options.evaluation_type = unreal.AnimDataEvalType.RAW
+    options.should_retarget = False
+    options.extract_root_motion = False
+
+    tolerances = {
+        "t": translation_tolerance,
+        "r": rotation_tolerance,
+        "s": scale_tolerance,
+    }
+
+    errors = {
+        "before": [],
+        "after": [],
+    }
+
+    max_errors = {
+        stage: {
+            attr: (0.0, None, None)
+            for attr in ("t", "r", "s")
+        }
+        for stage in errors
+    }
+
+    # --------------------------------------------------
+    # Compare
+    # --------------------------------------------------
+
+    for frame in range(key_count):
+
+        time = (
+            length * frame / (key_count - 1)
+            if key_count > 1
+            else 0.0
+        )
+
+        poses = {}
+
+        for name, animation in animations.items():
+
+            pose = animation.get_anim_pose_at_time(
+                time,
+                options,
+            )
+
+            if not pose.is_valid():
+                raise RuntimeError(
+                    f"Invalid pose: {name}, Frame={frame}"
+                )
+
+            pose_bones = {
+                str(name)
+                for name in pose.get_bone_names()
+            }
+
+            missing = set(bones) - pose_bones
+
+            if missing:
+                raise ValueError(
+                    f"Missing bones: {name}: {sorted(missing)}"
+                )
+
+            poses[name] = pose
+
+        for bone in bones:
+
+            reference_transform = poses["reference"].get_bone_pose(
+                bone,
+                unreal.AnimPoseSpaces.LOCAL,
+            )
+
+            for stage in ("before", "after"):
+
+                transform = poses[stage].get_bone_pose(
+                    bone,
+                    unreal.AnimPoseSpaces.LOCAL,
+                )
+
+                result = _get_transform_errors(
+                    reference_transform,
+                    transform,
+                )
+
+                for attr, error in result.items():
+
+                    if error > max_errors[stage][attr][0]:
+
+                        max_errors[stage][attr] = (
+                            error,
+                            frame,
+                            bone,
+                        )
+
+                if any(
+                    result[attr] > tolerances[attr]
+                    for attr in tolerances
+                ):
+                    errors[stage].append({
+                        "frame": frame,
+                        "bone": bone,
+                        **result,
+                    })
+
+    # --------------------------------------------------
+    # Result
+    # --------------------------------------------------
+
+    print("\n=== Postprocess Comparison ===")
+    print(f"Frames: {key_count}")
+    print(f"Postprocess Bones: {len(bones)}")
+    print(f"Comparisons: {key_count * len(bones)}")
+
+    for stage in ("before", "after"):
+
+        print(f"\n=== {stage.upper()} Postprocess ===")
+        print(f"Failed: {len(errors[stage])}")
+
+        for attr, result in max_errors[stage].items():
+
+            error, frame, bone = result
+
+            print(
+                f"{attr.upper()}: {error:.8f} "
+                f"| Frame: {frame} "
+                f"| Bone: {bone}"
+            )
+
+    # --------------------------------------------------
+    # Errors by bone
+    # --------------------------------------------------
+
+    print("\n=== Failed Samples Per Bone ===")
+
+    for bone in bones:
+
+        before_count = sum(
+            error["bone"] == bone
+            for error in errors["before"]
+        )
+
+        after_count = sum(
+            error["bone"] == bone
+            for error in errors["after"]
+        )
+
+        print(
+            f"{bone}: "
+            f"{before_count} -> {after_count}"
+        )
+
+    if errors["after"]:
+
+        print("\n=== Error Details (First 20) ===")
+
+        for error in errors["after"][:20]:
+
+            print(
+                f"Frame: {error['frame']} "
+                f"| {error['bone']} "
+                f"| T: {error['t']:.8f} "
+                f"| R: {error['r']:.8f} "
+                f"| S: {error['s']:.8f}"
+            )
+
+    # --------------------------------------------------
+    # Final judgement
+    # --------------------------------------------------
+
+    if errors["after"]:
+        print("\nFAIL")
+
+    elif not errors["before"]:
+        print("\nINCONCLUSIVE")
+
+    else:
+        print("\nPASS")
+
+    tested_bones = {
+        error["bone"]
+        for error in errors["before"]
+    }
+
+    print(
+        f"Correction Required: "
+        f"{len(tested_bones)} / {len(bones)} bones"
+    )
+
+    return errors
+
+
 def bake_animation(
     sequence,
     binding_name,
@@ -222,3 +1065,92 @@ def bake_animation(
     )
 
     return output_animation
+
+
+def get_or_create_animation(
+    reference_animation,
+    suffix,
+):
+    asset_path = reference_animation.get_path_name()
+    package_path = asset_path.split(".")[0]
+    output_path = package_path + suffix
+
+    if output_path == package_path:
+        raise ValueError("Source and output paths are identical.")
+
+    if unreal.EditorAssetLibrary.does_asset_exist(
+        output_path
+    ):
+        animation = unreal.load_asset(output_path)
+
+    else:
+        animation = unreal.EditorAssetLibrary.duplicate_asset(
+            asset_path,
+            output_path,
+        )
+
+    if not isinstance(animation, unreal.AnimSequence):
+        raise RuntimeError(
+            f"Invalid animation: {output_path}"
+        )
+
+    if (
+        animation.get_editor_property("skeleton")
+        != reference_animation.get_editor_property("skeleton")
+    ):
+        raise ValueError("Skeleton mismatch.")
+
+    return animation
+
+
+def bake_current_sequence(
+    binding_name,
+    reference_animation,
+    suffix="_output_auto",
+):
+    sequence = (
+        unreal.LevelSequenceEditorBlueprintLibrary
+        .get_current_level_sequence()
+    )
+
+    if sequence is None:
+        raise RuntimeError("No Level Sequence is open.")
+
+    output_animation = get_or_create_animation(
+        reference_animation,
+        suffix,
+    )
+
+    return bake_animation(
+        sequence=sequence,
+        binding_name=binding_name,
+        output_animation=output_animation,
+    )
+
+
+def run_postprocess_test(
+    binding_name="pp_test",
+    reference_path="/Game/pp_test_anim",
+    settings_path="C:/Users/test_/Desktop/aaa.json",
+):
+    reference = unreal.load_asset(reference_path)
+
+    input_animation = create_postprocess_input_animation(
+        animation=reference,
+        settings_path=settings_path,
+    )
+
+    output_animation = bake_current_sequence(
+        binding_name=binding_name,
+        reference_animation=reference,
+    )
+
+    return compare_postprocess_animations(
+        reference_animation=reference,
+        input_animation=input_animation,
+        output_animation=output_animation,
+        settings_path=settings_path,
+        translation_tolerance=0.001,
+        rotation_tolerance=0.03,
+        scale_tolerance=0.0001,
+    )
