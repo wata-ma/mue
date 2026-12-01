@@ -280,7 +280,6 @@ def create_postprocess_input_animation(
             time,
             options,
         )
-
         if not pose.is_valid():
             raise RuntimeError(
                 f"Invalid pose: Frame {frame}"
@@ -308,7 +307,6 @@ def create_postprocess_input_animation(
             tracks[bone]["t"].append(
                 transform.translation
             )
-
             tracks[bone]["q"].append(
                 transform.rotation
             )
@@ -1153,4 +1151,248 @@ def run_postprocess_test(
         translation_tolerance=0.001,
         rotation_tolerance=0.03,
         scale_tolerance=0.0001,
+    )
+
+
+def create_animation_from_json(
+    template_animation,
+    file_path,
+    suffix="_json",
+):
+    from fractions import Fraction
+
+    with open(file_path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    frames = data["frames"]
+    num_keys = len(frames)
+
+    if num_keys < 2:
+        raise ValueError("Insufficient animation keys.")
+
+    fps = Fraction(
+        str(data["fps"])
+    ).limit_denominator(100000)
+
+    if fps <= 0:
+        raise ValueError("Invalid frame rate.")
+
+    frame_rate = unreal.FrameRate(
+        numerator=fps.numerator,
+        denominator=fps.denominator,
+    )
+
+    num_frames = num_keys - 1
+
+    bones = list(frames[0]["bones"])
+
+    if not bones:
+        raise ValueError("No bones found in JSON.")
+
+    bone_set = set(bones)
+
+    # スケルトンにボーンが存在するか確認する。
+    options = unreal.AnimPoseEvaluationOptions()
+    options.evaluation_type = unreal.AnimDataEvalType.RAW
+    options.should_retarget = False
+    options.extract_root_motion = False
+
+    pose = template_animation.get_anim_pose_at_time(
+        0.0,
+        options,
+    )
+
+    if not pose.is_valid():
+        raise RuntimeError("Invalid template pose.")
+
+    # 現在のテストはRootの回転がIdentityで固定されていることを前提とする。
+    # FBXインポート済みのテンプレートのRoot回転で向きを合わせる。
+    root_bone = data["rootBone"]
+
+    if root_bone not in bone_set:
+        raise ValueError(f"Root bone not found in JSON: {root_bone}")
+
+    for frame_data in frames:
+        root_q = frame_data["bones"][root_bone]["q"]
+        if _rotation_error(root_q, (0.0, 0.0, 0.0, 1.0)) > 1e-5:
+            raise ValueError(
+                "Animated or non-identity root rotation is not supported."
+            )
+
+    root_rotation = pose.get_bone_pose(
+        root_bone,
+        unreal.AnimPoseSpaces.LOCAL,
+    ).rotation
+
+    skeleton_bones = {
+        str(name)
+        for name in pose.get_bone_names()
+    }
+
+    missing = bone_set - skeleton_bones
+
+    if missing:
+        raise ValueError(
+            f"Missing bones: {sorted(missing)}"
+        )
+
+    # --------------------------------------------------
+    # Collect transform keys
+    # --------------------------------------------------
+
+    tracks = {
+        bone: {
+            "t": [],
+            "q": [],
+            "s": [],
+        }
+        for bone in bones
+    }
+
+    for index, frame_data in enumerate(frames):
+
+        frame_bones = frame_data["bones"]
+
+        if set(frame_bones) != bone_set:
+            raise ValueError(
+                f"Bone mismatch: Frame {index}"
+            )
+
+        expected_time = index / float(fps)
+
+        if abs(frame_data["time"] - expected_time) > 1e-6:
+            raise ValueError(
+                f"Invalid sample time: Frame {index}"
+            )
+
+        for bone, transform in frame_bones.items():
+
+            tracks[bone]["t"].append(
+                unreal.Vector(*transform["t"])
+            )
+
+            if bone == root_bone:
+                rotation = root_rotation
+            else:
+                rotation = unreal.Quat(*transform["q"])
+
+            tracks[bone]["q"].append(rotation)
+
+            tracks[bone]["s"].append(
+                unreal.Vector(*transform["s"])
+            )
+
+    # --------------------------------------------------
+    # Create or update animation
+    # --------------------------------------------------
+
+    animation = get_or_create_animation(
+        template_animation,
+        suffix,
+    )
+
+    controller = animation.controller
+
+    controller.open_bracket(
+        "Create Animation From JSON"
+    )
+
+    try:
+        controller.remove_all_bone_tracks()
+
+        controller.set_frame_rate(frame_rate)
+
+        controller.set_number_of_frames(
+            unreal.FrameNumber(num_frames)
+        )
+
+        for bone, keys in tracks.items():
+
+            if not controller.add_bone_curve(bone):
+                raise RuntimeError(
+                    f"Failed to add track: {bone}"
+                )
+
+            if not controller.set_bone_track_keys(
+                bone,
+                keys["t"],
+                keys["q"],
+                keys["s"],
+            ):
+                raise RuntimeError(
+                    f"Failed to set keys: {bone}"
+                )
+
+    finally:
+        controller.close_bracket()
+
+    # --------------------------------------------------
+    # Validation
+    # --------------------------------------------------
+
+    model = controller.get_model_interface()
+
+    output_bones = {
+        str(name)
+        for name in model.get_bone_track_names()
+    }
+
+    if output_bones != bone_set:
+        raise RuntimeError("Bone track mismatch.")
+
+    if model.get_number_of_keys() != num_keys:
+        raise RuntimeError("Animation key count mismatch.")
+
+    unreal.EditorAssetLibrary.save_loaded_asset(
+        animation
+    )
+
+    print("\n=== Animation Created From JSON ===")
+    print(f"FPS: {float(fps)}")
+    print(f"Frames: {num_frames}")
+    print(f"Keys: {num_keys}")
+    print(f"Bones: {len(bones)}")
+    print(f"Asset: {animation.get_path_name()}")
+
+    return animation
+
+
+def run_postprocess_test_from_json(
+    binding_name="pp_test",
+    template_path="/Game/pp_test_anim",
+    file_path=(
+        "D:/github/mue/tests/postprocess_basic/"
+        "maya_animation_transforms.json"
+    ),
+    settings_path="C:/Users/test_/Desktop/aaa.json",
+):
+    """
+    修正のたびに変更されていないデータまで転送し直す必要をなくす
+
+    初回の環境構築が前提
+    - Skeletal MeshのFBXエクスポート・インポート
+    - テンプレートとなるAnimation Sequenceの準備
+    - Postprocess Control Rig・ABPの構築
+    - テスト用Sequencerの設定
+
+    Args:
+        binding_name (str, optional): _description_. Defaults to "pp_test".
+        template_path (str, optional): _description_. Defaults to "/Game/pp_test_anim".
+        file_path (tuple, optional): _description_. Defaults to ( "D:/github/mue/tests/postprocess_basic/" "maya_animation_transforms.json" ).
+        settings_path (str, optional): _description_. Defaults to "C:/Users/test_/Desktop/aaa.json".
+
+    Returns:
+        _type_: _description_
+    """
+    reference = create_animation_from_json(
+        template_animation=unreal.load_asset(
+            template_path
+        ),
+        file_path=file_path,
+    )
+
+    return run_postprocess_test(
+        binding_name=binding_name,
+        reference_path=reference.get_path_name(),
+        settings_path=settings_path,
     )
