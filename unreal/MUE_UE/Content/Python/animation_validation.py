@@ -224,7 +224,11 @@ def create_postprocess_input_animation(
     animation,
     settings_path,
     suffix="_input",
+    padding_frames=0,
 ):
+    if not isinstance(padding_frames, int) or padding_frames < 0:
+        raise ValueError("Invalid padding frame count.")
+
     postprocess_bones = get_postprocess_bones(
         settings_path
     )
@@ -314,6 +318,14 @@ def create_postprocess_input_animation(
             tracks[bone]["s"].append(
                 transform.scale3d
             )
+
+    # ベイク専用の入力では最終姿勢を複製して、終端のループを回避する。
+    if padding_frames:
+        for keys in tracks.values():
+            for values in keys.values():
+                values.extend([values[-1]] * padding_frames)
+        num_frames += padding_frames
+        num_keys += padding_frames
 
     # --------------------------------------------------
     # Create or update animation
@@ -1020,18 +1032,272 @@ def compare_postprocess_animations(
     return errors
 
 
+def get_or_create_level_sequence(sequence_path):
+    """テスト専用のLevel Sequenceを取得する。存在しなければ生成する。"""
+    sequence_path = sequence_path.split(".")[0]
+
+    if unreal.EditorAssetLibrary.does_asset_exist(sequence_path):
+        sequence = unreal.load_asset(sequence_path)
+    else:
+        package_path, asset_name = sequence_path.rsplit("/", 1)
+        sequence = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+            asset_name,
+            package_path,
+            unreal.LevelSequence,
+            unreal.LevelSequenceFactoryNew(),
+        )
+
+    if not isinstance(sequence, unreal.LevelSequence):
+        raise RuntimeError(f"Invalid Level Sequence: {sequence_path}")
+
+    return sequence
+
+
+def _validate_test_actor(actor, animation, mesh):
+    """Spawnableのテンプレートを含むテスト対象Actorを検証する。"""
+    if not isinstance(actor, unreal.SkeletalMeshActor):
+        raise ValueError("Expected a SkeletalMeshActor.")
+
+    # SpawnableのActor TemplateではComponent一覧を取得できない場合がある。
+    # SkeletalMeshActor固有のプロパティから直接取得する。
+    component = actor.skeletal_mesh_component
+    if not isinstance(component, unreal.SkeletalMeshComponent):
+        raise ValueError("SkeletalMeshActor has no SkeletalMeshComponent.")
+
+    if component.get_skeletal_mesh_asset() != mesh:
+        raise ValueError("Actor skeletal mesh mismatch.")
+    if mesh.get_editor_property("skeleton") != animation.get_editor_property("skeleton"):
+        raise ValueError("Actor and animation skeleton mismatch.")
+    if mesh.get_editor_property("post_process_anim_blueprint") is None:
+        raise ValueError("Skeletal Mesh has no Postprocess Animation Blueprint.")
+    if component.get_editor_property("disable_post_process_blueprint"):
+        raise ValueError("Postprocess Animation Blueprint is disabled.")
+
+
+def _get_spawnable_template(subsystem, binding):
+    """UE 5.5のCustom Bindingと旧形式のSpawnableを取得する。"""
+    custom_bindings = subsystem.get_custom_binding_objects(binding)
+    if custom_bindings:
+        if len(custom_bindings) != 1:
+            raise ValueError("Multiple custom bindings on test actor.")
+        custom = custom_bindings[0]
+        if not isinstance(custom, unreal.MovieSceneSpawnableActorBinding):
+            raise ValueError("Unsupported custom binding on test actor.")
+        template = custom.get_editor_property("actor_template")
+        if template is None:
+            raise RuntimeError("Spawnable has no actor template.")
+        return template
+
+    return binding.get_object_template()
+
+
+def get_or_create_spawnable(sequence, binding_name, animation, skeletal_mesh_path):
+    """Spawnableを再利用、変換、または一時Actorから生成する。"""
+    mesh = unreal.load_asset(skeletal_mesh_path)
+    if not isinstance(mesh, unreal.SkeletalMesh):
+        raise ValueError(f"Invalid Skeletal Mesh: {skeletal_mesh_path}")
+    if mesh.get_editor_property("skeleton") != animation.get_editor_property("skeleton"):
+        raise ValueError("Mesh and animation skeleton mismatch.")
+    if mesh.get_editor_property("post_process_anim_blueprint") is None:
+        raise ValueError("Skeletal Mesh has no Postprocess Animation Blueprint.")
+
+    editor = unreal.LevelSequenceEditorBlueprintLibrary
+    # convert_to_spawnableはSequencerで開いているSequenceを対象にする。
+    if editor.get_current_level_sequence() != sequence or editor.get_focused_level_sequence() != sequence:
+        if not editor.open_level_sequence(sequence):
+            raise RuntimeError("Failed to open test Level Sequence.")
+    if editor.get_focused_level_sequence() != sequence:
+        raise RuntimeError("Test Level Sequence is not focused.")
+
+    subsystem = unreal.get_editor_subsystem(unreal.LevelSequenceEditorSubsystem)
+    actor_subsystem = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+
+    # UE 5.5のSpawnableはCustom Bindingとして格納されるため、
+    # get_spawnables()だけでなくget_bindings()から検索する。
+    matches = [
+        binding for binding in sequence.get_bindings()
+        if not binding.get_parent().is_valid()
+        and binding_name in (binding.get_name(), str(binding.get_display_name()))
+    ]
+    if len(matches) > 1:
+        raise ValueError(f"Multiple bindings named {binding_name}.")
+
+    temporary_actor = None
+    temporary_binding = None
+    if matches:
+        binding = matches[0]
+        template = _get_spawnable_template(subsystem, binding)
+        if template is not None:
+            _validate_test_actor(template, animation, mesh)
+            print(f"Spawnable reused: {binding_name}")
+            return binding
+
+        # 旧テスト用Possessableを変換する。元のレベルActorは
+        # UEの変換処理によってレベルから取り除かれることがある。
+        actors = sequence.locate_bound_objects(binding, world)
+        if len(actors) != 1:
+            raise ValueError(f"Expected one bound actor: {binding_name}")
+        _validate_test_actor(actors[0], animation, mesh)
+        mode = "converted"
+    else:
+        mode = "created"
+
+    try:
+        if not matches:
+            # UE-231316: UE 5.5ではMesh Assetから直接Spawnableを
+            # 作成できない場合があるため、Actorを経由する。
+            temporary_actor = actor_subsystem.spawn_actor_from_class(
+                unreal.SkeletalMeshActor,
+                unreal.Vector(0, 0, 0),
+                unreal.Rotator(0, 0, 0),
+            )
+            if temporary_actor is None:
+                raise RuntimeError("Failed to spawn temporary SkeletalMeshActor.")
+            temporary_actor.set_actor_label(binding_name)
+            component = temporary_actor.get_component_by_class(unreal.SkeletalMeshComponent)
+            component.set_skeletal_mesh(mesh)
+            _validate_test_actor(temporary_actor, animation, mesh)
+
+            bindings = subsystem.add_actors([temporary_actor])
+            if len(bindings) != 1 or not bindings[0].is_valid():
+                raise RuntimeError("Failed to bind temporary actor.")
+            binding = temporary_binding = bindings[0]
+
+        converted = subsystem.convert_to_spawnable(binding)
+        if len(converted) != 1 or not converted[0].is_valid():
+            raise RuntimeError(f"Failed to create Spawnable: {binding_name}")
+        binding = converted[0]
+        template = _get_spawnable_template(subsystem, binding)
+        if template is None:
+            raise RuntimeError("Converted binding is not a Spawnable.")
+        _validate_test_actor(template, animation, mesh)
+        binding.set_name(binding_name)
+        binding.set_display_name(binding_name)
+        print(f"Spawnable {mode}: {binding_name}")
+        return binding
+    finally:
+        # 変換後に元Actorが残った場合のみ、一時Actorを片付ける。
+        # 既存のレベルActorはこのcleanupの対象にしない。
+        if temporary_actor is not None and unreal.SystemLibrary.is_valid(temporary_actor):
+            if temporary_binding is not None and temporary_binding.is_valid():
+                if _get_spawnable_template(subsystem, temporary_binding) is None:
+                    temporary_binding.remove()
+            if not actor_subsystem.destroy_actor(temporary_actor):
+                unreal.log_warning("Failed to remove temporary test actor.")
+
+
+def _set_spawnable_range(binding, num_keys):
+    """ベイクの最終サンプルまでSpawnableを有効にする。"""
+    # UE 5.5の変換処理が作成するSpawn / Binding Lifetime Trackを利用。
+    # テスト専用Sequenceのため、Spawnの有効範囲を入力長に揃える。
+    for track in binding.get_tracks():
+        track_type = track.get_class().get_name()
+        if track_type not in ("MovieSceneSpawnTrack", "MovieSceneBindingLifetimeTrack"):
+            continue
+        sections = track.get_sections()
+        if len(sections) != 1:
+            raise ValueError(f"Expected one section on {track_type}.")
+        section = sections[0]
+        section.set_range(0, num_keys)
+        section.set_editor_property("is_active", True)
+        if track_type == "MovieSceneSpawnTrack":
+            for channel in section.get_all_channels():
+                if isinstance(channel, unreal.MovieSceneScriptingBoolChannel):
+                    for key in channel.get_keys():
+                        channel.remove_key(key)
+                    channel.set_default(True)
+
+
+def set_sequence_animation(sequence, binding, animation, playback_end=None):
+    """入力Animationを設定し、FPSと再生範囲を更新する。"""
+    model = animation.controller.get_model_interface()
+    frame_rate = model.get_frame_rate()
+    num_keys = model.get_number_of_keys()
+
+    if num_keys < 2:
+        raise ValueError("Insufficient animation keys.")
+
+    if playback_end is None:
+        playback_end = num_keys - 1
+    if not 0 < playback_end < num_keys:
+        raise ValueError("Invalid playback end.")
+
+    # Actor直下、またはComponentのBindingにある既存Trackを再利用する。
+    tracks = [
+        track
+        for owner in [binding, *binding.get_child_possessables()]
+        for track in owner.get_tracks()
+        if isinstance(track, unreal.MovieSceneSkeletalAnimationTrack)
+    ]
+
+    # テスト用Sequenceは単一のAnimation Track/Sectionを前提とする。
+    # 既存データを勝手に削除しない。
+    if len(tracks) > 1:
+        raise ValueError("Multiple skeletal animation tracks in test sequence.")
+
+    track = tracks[0] if tracks else binding.add_track(
+        unreal.MovieSceneSkeletalAnimationTrack
+    )
+    if track is None:
+        raise RuntimeError("Failed to create animation track.")
+
+    sections = track.get_sections()
+    if len(sections) > 1:
+        raise ValueError("Multiple animation sections in test sequence.")
+
+    section = sections[0] if sections else track.add_section()
+    if section is None:
+        raise RuntimeError("Failed to create animation section.")
+
+    # 既存クリップのオフセットや逆再生設定を引き継がない。
+    params = section.get_editor_property("params")
+    params.set_editor_property("animation", animation)
+    params.set_editor_property("start_frame_offset", unreal.FrameNumber(0))
+    params.set_editor_property("end_frame_offset", unreal.FrameNumber(0))
+    params.set_editor_property("first_loop_start_frame_offset", unreal.FrameNumber(0))
+    params.set_editor_property("reverse", False)
+    # Play Rateは新規Sectionの既定値を使用する。
+    section.set_editor_property("params", params)
+
+    sequence.set_display_rate(frame_rate)
+
+    # 入力をパディングした場合、比較対象の終端はSectionの内側になる。
+    section_end = num_keys - 1 if playback_end < num_keys - 1 else num_keys
+    section.set_range(0, section_end)
+
+    # ベイクする時間範囲はAnimation Sequenceの長さに合わせる。
+    sequence.set_playback_start(0)
+    sequence.set_playback_end(playback_end)
+    _set_spawnable_range(binding, num_keys)
+
+    unreal.LevelSequenceEditorBlueprintLibrary.refresh_current_level_sequence()
+
+    if not unreal.EditorAssetLibrary.save_loaded_asset(sequence):
+        raise RuntimeError("Failed to save test Level Sequence.")
+
+    print("\n=== Test Level Sequence ===")
+    print(f"Sequence: {sequence.get_path_name()}")
+    print(f"Binding: {binding.get_name()}")
+    print(f"Animation: {animation.get_path_name()}")
+    print(f"Section Range: 0 - {section_end}")
+    print(f"Playback Range: 0 - {playback_end}")
+
+    return section
+
+
 def bake_animation(
     sequence,
     binding_name,
     output_animation,
+    binding=None,
 ):
     world = unreal.get_editor_subsystem(
         unreal.UnrealEditorSubsystem
     ).get_editor_world()
 
-    binding = sequence.find_binding_by_name(
-        binding_name
-    )
+    if binding is None:
+        binding = sequence.find_binding_by_name(binding_name)
 
     if not binding.is_valid():
         raise ValueError(
@@ -1045,7 +1311,8 @@ def bake_animation(
     options.export_attribute_curves = False
     options.export_material_curves = False
     options.record_in_world_space = False
-
+    options.evaluate_all_skeletal_mesh_components = True
+    options.delay_before_start = unreal.FrameNumber(1)
     success = unreal.SequencerTools.export_anim_sequence(
         world,
         sequence,
@@ -1130,18 +1397,58 @@ def run_postprocess_test(
     binding_name="pp_test",
     reference_path="/Game/pp_test_anim",
     settings_path="C:/Users/test_/Desktop/aaa.json",
+    sequence_path="/Game/LS_pp_test",
+    skeletal_mesh_path="/Game/pp_test",
 ):
     reference = unreal.load_asset(reference_path)
+
+    if not isinstance(reference, unreal.AnimSequence):
+        raise ValueError(f"Invalid reference animation: {reference_path}")
 
     input_animation = create_postprocess_input_animation(
         animation=reference,
         settings_path=settings_path,
     )
 
-    output_animation = bake_current_sequence(
-        binding_name=binding_name,
-        reference_animation=reference,
+    # 比較用の入力は変更せず、ベイク専用の入力に1フレーム追加する。
+    bake_input = create_postprocess_input_animation(
+        animation=reference,
+        settings_path=settings_path,
+        suffix="_bake_input",
+        padding_frames=1,
     )
+    expected_keys = reference.controller.get_model_interface().get_number_of_keys()
+
+    sequence = get_or_create_level_sequence(sequence_path)
+    binding = get_or_create_spawnable(
+        sequence,
+        binding_name,
+        input_animation,
+        skeletal_mesh_path,
+    )
+    set_sequence_animation(
+        sequence, binding, bake_input, playback_end=expected_keys - 1,
+    )
+
+    output_animation = get_or_create_animation(
+        reference,
+        suffix="_output_auto",
+    )
+
+    output_animation = bake_animation(
+        sequence=sequence,
+        binding_name=binding_name,
+        output_animation=output_animation,
+        binding=binding,
+    )
+
+    # ベイク結果のキー数を確認する。範囲の不一致を比較で隠さない。
+    actual_keys = output_animation.controller.get_model_interface().get_number_of_keys()
+    if actual_keys != expected_keys:
+        raise RuntimeError(
+            f"Baked animation key count mismatch: "
+            f"expected={expected_keys}, actual={actual_keys}"
+        )
 
     return compare_postprocess_animations(
         reference_animation=reference,
@@ -1365,24 +1672,19 @@ def run_postprocess_test_from_json(
         "maya_animation_transforms.json"
     ),
     settings_path="C:/Users/test_/Desktop/aaa.json",
+    sequence_path="/Game/LS_pp_test",
+    skeletal_mesh_path="/Game/pp_test",
 ):
-    """
-    修正のたびに変更されていないデータまで転送し直す必要をなくす
+    """MayaのJSONからPostprocessの自動比較テストを実行する。
 
-    初回の環境構築が前提
+    初回のみ手動で準備するもの:
     - Skeletal MeshのFBXエクスポート・インポート
-    - テンプレートとなるAnimation Sequenceの準備
-    - Postprocess Control Rig・ABPの構築
-    - テスト用Sequencerの設定
+    - テンプレートとなるAnimation Sequence
+    - Skeletal Meshに設定済みのPostprocess Control Rig・ABP
 
-    Args:
-        binding_name (str, optional): _description_. Defaults to "pp_test".
-        template_path (str, optional): _description_. Defaults to "/Game/pp_test_anim".
-        file_path (tuple, optional): _description_. Defaults to ( "D:/github/mue/tests/postprocess_basic/" "maya_animation_transforms.json" ).
-        settings_path (str, optional): _description_. Defaults to "C:/Users/test_/Desktop/aaa.json".
-
-    Returns:
-        _type_: _description_
+    Level Sequence、Spawnable、Animation Track/Sectionは自動で準備する。
+    既存のテスト用PossessableはSpawnableに変換する。
+    sequence_pathにはテスト専用のLevel Sequenceを指定すること。
     """
     reference = create_animation_from_json(
         template_animation=unreal.load_asset(
@@ -1395,4 +1697,6 @@ def run_postprocess_test_from_json(
         binding_name=binding_name,
         reference_path=reference.get_path_name(),
         settings_path=settings_path,
+        sequence_path=sequence_path,
+        skeletal_mesh_path=skeletal_mesh_path,
     )
