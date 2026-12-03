@@ -235,7 +235,7 @@ def main(
                     column_index,
                     controller
                     )
-            elif rig_module == "legFoot":
+            elif rig_module == "legFoot" or rig_module == "legRevFoot":
                 shape = data["fkControlShapeName"]
                 scale = data["fk_control_shape_size"]
                 offset = data["fk_control_shape_offset"]

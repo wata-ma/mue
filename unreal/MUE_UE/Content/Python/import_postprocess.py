@@ -366,3 +366,8 @@ def main(
     unreal.EditorAssetLibrary.save_loaded_asset(
         skm_asset
     )
+
+    print("\n=== Postprocess Import Complete ===")
+    print(f"Skeletal Mesh: {skm_object_path}")
+    print(f"Control Rig: {rig_path}")
+    print(f"Animation Blueprint: {abp_path}")
