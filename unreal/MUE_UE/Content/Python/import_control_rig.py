@@ -38,7 +38,7 @@ def main(
     settings_path,
     skm_object_path,
     skeletal_mesh_prefix="SKM_"
-    ):
+):
     settings_path = Path(settings_path.strip('"'))
     with open(settings_path, encoding="utf-8") as f:
         settings_file = json.load(f)
@@ -320,9 +320,23 @@ def main(
             "Finalizing Control Rig...",
         )
         finalize(rig)
+
         old_path = rig.get_path_name()
-        new_path = old_path.replace(skeletal_mesh_prefix, "CR_").replace("_CtrlRig", "")
-        unreal.EditorAssetLibrary.rename_asset(old_path, new_path)
+        package_path = old_path.rsplit("/", 1)[0]
+
+        asset_name = skm_asset.get_name()
+
+        if asset_name.startswith(skeletal_mesh_prefix):
+            asset_name = asset_name[len(skeletal_mesh_prefix):]
+
+        new_path = f"{package_path}/CR_{asset_name}"
+
+        if unreal.EditorAssetLibrary.does_asset_exist(new_path):
+            raise RuntimeError(f"Asset already exists: {new_path}")
+
+        if not unreal.EditorAssetLibrary.rename_asset(old_path, new_path):
+            raise RuntimeError(f"Failed to rename Control Rig: {new_path}")
+
 
 def finalize(rig):
     # Compile / Init / Blueprint Compile
