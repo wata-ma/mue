@@ -281,6 +281,5 @@ def validate_driver_node(driver_node):
         exists=True
     ):
         raise ValueError(
-            "Bend joints, twist joints, and helper nodes "
-            "cannot be used as SDK drivers."
+            "Postprocess joints cannot be used as SDK drivers."
         )

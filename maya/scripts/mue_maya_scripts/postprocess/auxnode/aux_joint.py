@@ -17,6 +17,7 @@ def create(
     SDKの設定情報はDriven Nodeではなく、各SDKノードに保持する。
     """
     aux_jnt = cm.nt.Joint(name=name)
+    aux_jnt.addAttr("postprocess", type="message")
     aux_jnt_offset = cm.nt.Joint(name=name + "_offset")
 
     cmds.parent(aux_jnt, aux_jnt_offset)

@@ -85,7 +85,7 @@ def main(root_inf):
                 "sdkNodes": sdk_data,
             })
 
-    return _sort_aux_joints(result)
+    return result
 
 
 # --------------------------------------------------
@@ -499,38 +499,3 @@ def _get_quaternion_for_ue(plug):
         -quaternion.z,
         quaternion.w,
     ]
-
-
-# --------------------------------------------------
-# Evaluation order
-# --------------------------------------------------
-
-def _sort_aux_joints(data):
-    """Auxが別のAuxを駆動する場合の評価順序を保持する。"""
-
-    pending = {
-        item["auxJoint"]: item
-        for item in data
-    }
-
-    result = []
-
-    while pending:
-        ready = [
-            name
-            for name, item in pending.items()
-            if not any(
-                sdk["driverNode"] in pending
-                for sdk in item["sdkNodes"]
-            )
-        ]
-
-        if not ready:
-            raise ValueError(
-                "Circular aux SDK dependency."
-            )
-
-        for name in ready:
-            result.append(pending.pop(name))
-
-    return result
