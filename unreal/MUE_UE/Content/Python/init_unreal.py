@@ -6,7 +6,7 @@ import unreal
 import mue_editor_menu
 
 
-mue_editor_menu.register_menu()
+mue_editor_menu.register()
 
 python_path = os.path.join(
     unreal.Paths.project_plugins_dir(),
