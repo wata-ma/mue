@@ -17,11 +17,9 @@ def create(target, scene_axis_is_y):
     if scene_axis_is_y:
         if "_y" in shape_name:
             shape_name = shape_name.replace("_y", "_z")
-            offsets = [[x, -y, z] for x, y, z in offsets]
 
         elif "_z" in shape_name:
             shape_name = shape_name.replace("_z", "_y")
-            offsets = [[-x, y, z] for x, y, z in offsets]
 
     data = settings.get_data(target)
     data[settings.control_shape_name] = shape_name

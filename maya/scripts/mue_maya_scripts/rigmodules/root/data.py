@@ -18,11 +18,6 @@ def create(root_rig, scene_axis_is_y):
         elif "_z" in shape_name:
             shape_name = shape_name.replace("_z", "_y")
 
-        offsets = [
-            [x, -y, z]
-            for x, y, z in offsets
-        ]
-
     data = settings.get_data(root_rig)
     data[settings.control_shape_name] = shape_name
     data["target"] = root_rig.plug("influenceJoint").get()

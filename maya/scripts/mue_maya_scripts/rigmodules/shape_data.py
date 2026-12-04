@@ -24,7 +24,9 @@ def collect(controls, shape_names, rgb_per_control=False):
     ]
 
     offsets = [
-        control_shape.get_offset(cm.O(shape))
+        convert_offset_to_ue(
+            control_shape.get_offset(cm.O(shape))
+        )
         for shape in shapes
     ]
 
@@ -42,3 +44,9 @@ def collect(controls, shape_names, rgb_per_control=False):
 def collect_one(ctrl, shape_name):
     sizes, offsets, rgb = collect([ctrl], shape_name)
     return sizes[0], offsets[0], rgb
+
+
+def convert_offset_to_ue(offset):
+    """Maya Z-upからUEへの座標変換。"""
+    x, y, z = offset
+    return [x, -y, z]
