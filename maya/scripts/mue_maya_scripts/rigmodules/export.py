@@ -70,7 +70,7 @@ def main(
             modules.append(data)
 
         elif rig_module == "mouth" or rig_module == "eyeball" or rig_module == "eyelid" or rig_module == "eyebrow":
-            data = face_data.create(target)
+            data = face_data.create(target, scene_axis_is_y)
             modules.append(data)
 
     data_dict = {"modules": modules}
