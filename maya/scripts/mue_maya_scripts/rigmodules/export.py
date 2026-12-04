@@ -19,9 +19,9 @@ from .face import data as face_data
 
 def main(
     root_rig,
-    rig_joint_suffix = "_mue",
-    settings_path: Path = Path("D:/mue-maya-scripts/samples/settings/control_rig.json")
-    ):
+    rig_joint_suffix: str,
+    settings_path: Path
+):
     settings_path_parent = settings_path.parent
     settings_path_parent.mkdir(parents=True, exist_ok=True)
 
@@ -70,7 +70,7 @@ def main(
             modules.append(data)
 
         elif rig_module == "mouth" or rig_module == "eyeball" or rig_module == "eyelid" or rig_module == "eyebrow":
-            data = face_data.create(target, scene_axis_is_y)
+            data = face_data.create(target)
             modules.append(data)
 
     data_dict = {"modules": modules}
