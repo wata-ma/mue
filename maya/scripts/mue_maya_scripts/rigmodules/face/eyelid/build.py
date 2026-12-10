@@ -48,8 +48,10 @@ def main(
 
     control_shape.apply_to_control(
         main_ctrl,
-        "square_z",
-        scale=(radius * 1.5, radius * 1.5, 1),
+        "eyelid",
+        world_axis=True,
+        scale=(radius * 3.0, radius * 3.0, 1),
+        offset=(0.0, 0.0, radius * 1.5)
     )
     main_ctrl.addAttr(
         longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)

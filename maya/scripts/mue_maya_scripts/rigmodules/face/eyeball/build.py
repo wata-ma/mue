@@ -45,7 +45,7 @@ def main(
         shape_axis_suffix = "_y"
     if aim_axis == XYZ.Z:
         shape_axis_suffix = "_z"
-    root_shape_name = "square" + shape_axis_suffix
+    root_shape_name = "octagon" + shape_axis_suffix
     end_shape_name = "octagon_z"
     eyeball_control.apply_curves(
         ctrl_root,
