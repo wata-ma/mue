@@ -37,6 +37,13 @@ def main(finger_ranges_inf, inf_parent):
     target_parent = rig_skeleton.get_or_create_rig_joint(inf_parent)
     setup_grp = _create_setup_grp(target_parent.name() + "_setup_grp", target_parent)
     sdk_driver_ctrl = hand_controls.create_sdk_driver_control(first_start_inf, target_parent)
+    # Shape Scale
+    shape_sources = control_shape.get_or_create_shape_sources(sdk_driver_ctrl)
+    control_shape.connect_shape_scale(
+        ctrl=sdk_driver_ctrl,
+        target=target_parent.name(),
+        shape_sources=shape_sources,
+    )
     sdk_driver_ctrl.t.lock()
     sdk_driver_ctrl.r.lock()
     sdk_driver_ctrl.s.lock()
@@ -101,8 +108,6 @@ def main(finger_ranges_inf, inf_parent):
             rev.outputX.connectTo(ctrl_.visibility)
         hand_controls.apply_curves(controls, shape_name)
         # Shape Scale
-        shape_sources = control_shape.get_or_create_shape_sources(controls[0])
-
         for ctrl, target in zip(controls, finger_chain_rig):
             control_shape.connect_shape_scale(
                 ctrl=ctrl,
