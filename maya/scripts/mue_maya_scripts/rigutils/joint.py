@@ -46,7 +46,7 @@ def set_label(joint: str):
     base_name = joint.split("|")[-1]
     side = naming.find_side_token(base_name)
     if side:
-        other_type = base_name.replace(side, "")
+        other_type = naming.remove_side_token(base_name)
         cmds.setAttr(joint + ".type", 18)
         cmds.setAttr(joint + ".otherType", other_type, type="string")
 
