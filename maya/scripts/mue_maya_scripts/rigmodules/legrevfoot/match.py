@@ -270,14 +270,6 @@ def _match_ball_roll(module_target, ctrl_fk_ball):
         multiIndices=True,
     ) or []
 
-    for i in indices:
-        key = f"{sdk_node}.keys[{i}]"
-
-        print(
-            "Index:", i,
-            "Key T:", cmds.getAttr(f"{key}.keyT"),
-            "Key R:", cmds.getAttr(f"{key}.keyRotate")[0],
-        )
     ball_roll = sdk.calc_input_t_from_out_rot(
         sdk_node,
         ctrl_fk_ball,
