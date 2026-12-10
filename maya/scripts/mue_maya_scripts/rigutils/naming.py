@@ -28,6 +28,17 @@ def swap_side(node_name: str):
     return node_name[:start] + new_token + node_name[end:]
 
 
+def remove_side_token(node_name: str):
+    span = _find_side_token_span(node_name)
+
+    if span is None:
+        return node_name
+
+    start, end = span
+
+    return node_name[:start] + node_name[end:]
+
+
 def is_left(node_name: str):
     side_token = find_side_token(node_name)
 
