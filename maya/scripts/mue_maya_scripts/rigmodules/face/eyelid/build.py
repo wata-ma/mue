@@ -140,7 +140,7 @@ def main(
         module_target,
         rig_module=RIG_MODULE,
         module_name=module_name,
-        controls=[main_ctrl.name()] + all_tweak_controls,
+        controls=all_tweak_controls,
         parent_control=parent_control.name(),
         target=[target.name() for target in targets],
         parent_target=cmds.listRelatives(targets[0].name(), parent=True)[0],
