@@ -386,7 +386,7 @@ def main(
             inf,
         )
     switchIkFkTwoBone.build(
-        controls_ik + [ctrl_ik_ball],
+        controls_ik + [ctrl_ik_ball, ctrl_sdk_driver],
         controls_fk,
         targets_ik,
         targets_fk,
