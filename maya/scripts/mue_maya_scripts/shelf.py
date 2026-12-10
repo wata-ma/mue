@@ -62,8 +62,51 @@ space_switch_builder.show()
 """
     )
 
+
     # -------------------------------------------------------------------------
-    # mue postprocess builder
+    # SDK Builder
+    # -------------------------------------------------------------------------
+    sdk_builder_button_name = "MUE_SdkBuilder"
+
+    if cmds.shelfButton(sdk_builder_button_name, exists=True):
+        cmds.deleteUI(sdk_builder_button_name)
+
+    cmds.shelfButton(
+        sdk_builder_button_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open SDK Builder UI",
+        image1=str(ICONS_DIR / "sdk_builder.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.tools.sdk_builder as sdk_builder
+sdk_builder.show()
+"""
+    )
+
+    # -------------------------------------------------------------------------
+    # SDK Editor
+    # -------------------------------------------------------------------------
+    sdk_editor_button_name = "MUE_SdkEditor"
+
+    if cmds.shelfButton(sdk_editor_button_name, exists=True):
+        cmds.deleteUI(sdk_editor_button_name)
+
+    cmds.shelfButton(
+        sdk_editor_button_name,
+        parent=SHELF_NAME,
+        label="MUE",
+        annotation="Open SDK Editor UI",
+        image1=str(ICONS_DIR / "sdk_editor.png"),
+        sourceType="python",
+        command="""
+import mue_maya_scripts.tools.sdk_editor as sdk_editor
+sdk_editor.show()
+"""
+    )
+
+    # -------------------------------------------------------------------------
+    # Postprocess Builder
     # -------------------------------------------------------------------------
     pp_builder_button_name = "MUE_PostprocessBuilder"
 
@@ -82,28 +125,6 @@ import mue_maya_scripts.tools.postprocess_builder as postprocess_builder
 postprocess_builder.show()
 """
     )
-
-    # -------------------------------------------------------------------------
-    # mue postprocess editor
-    # -------------------------------------------------------------------------
-    sdk_editor_button_name = "MUE_SdkEditor"
-
-    if cmds.shelfButton(sdk_editor_button_name, exists=True):
-        cmds.deleteUI(sdk_editor_button_name)
-
-    cmds.shelfButton(
-        sdk_editor_button_name,
-        parent=SHELF_NAME,
-        label="MUE",
-        annotation="Open Set Driven Key Editor UI",
-        image1=str(ICONS_DIR / "postprocess_editor.png"),
-        sourceType="python",
-        command="""
-import mue_maya_scripts.tools.sdk_editor as sdk_editor
-sdk_editor.show()
-"""
-    )
-
 
     # -------------------------------------------------------------------------
     # Reset all controls
