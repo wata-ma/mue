@@ -128,13 +128,15 @@ def main(infs, parent_control):
             main_ctrl,
         )
 
-        ctrl_constrain_target(
+        shape_scale = ctrl_constrain_target(
             main_ctrl,
             ctrl_,
             sdk_dm,
             target,
             parent_control,
         )
+
+        reconnect_shape_scale(ctrl_, shape_scale)
 
         for attr in ("up", "down", "inUp", "outUp"):
             sdk.initialize_sdk(
@@ -424,6 +426,45 @@ def ctrl_constrain_target(
     md2.ox.connectTo(target.sx)
     md2.oy.connectTo(target.sy)
     md2.oz.connectTo(target.sz)
+
+    return md1.output
+
+
+def reconnect_shape_scale(ctrl, scale_source):
+    """Parent CtrlのScaleを除いたScaleをShapeに適用する。"""
+    shape = cmds.listRelatives(
+        str(ctrl),
+        shapes=True,
+        noIntermediate=True,
+        type="nurbsCurve",
+    )[0]
+
+    tg = cmds.listConnections(
+        shape + ".create",
+        source=True,
+        destination=False,
+        type="transformGeometry",
+    )[0]
+
+    cm_scale = cmds.listConnections(
+        tg + ".transform",
+        source=True,
+        destination=False,
+        type="composeMatrix",
+    )[0]
+
+    md = cmds.listConnections(
+        cm_scale + ".inputScale",
+        source=True,
+        destination=False,
+        type="multiplyDivide",
+    )[0]
+
+    cmds.connectAttr(
+        scale_source.name(),
+        md + ".input1",
+        force=True,
+    )
 
 
 def _get_sdk_local_matrix(ctrl_sdk):
