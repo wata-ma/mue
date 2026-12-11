@@ -10,6 +10,7 @@ from ....validator import influence_skeleton as inf_sk_validator
 from ....constants import XYZ
 from ....rigutils import hierarchy, rig_skeleton, naming, attribute
 from ....riggimmicks import aim, pick_walk
+from ....rigmodifiers import switch_space
 
 
 RIG_MODULE = "eyeball"
@@ -57,6 +58,19 @@ def main(
     )
     ctrl_end.addAttr(longName="twist", attributeType="double", defaultValue=0.0, keyable=True)
     aim.build(ctrl_root, ctrl_end, target_eyeball, eyeball_ctrl_parent, ctrl_end.twist)
+    root_ctrl = control.get_root_control(
+        eyeball_ctrl_parent
+    )
+    switch_space.build_space_switch_translation(
+        ctrl_end,
+        [root_ctrl],
+        default_index=1,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ctrl_end,
+        [root_ctrl],
+        default_index=1,
+    )
     # Constrain scale.
     md = cm.O(cmds.createNode("multiplyDivide"))
     ctrl_root.s.connectTo(md.input1)

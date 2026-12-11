@@ -4,11 +4,33 @@ from maya import cmds
 
 from .dependencies import cymel as cm
 
+from .rigutils import hierarchy
 
 # riggimmicks, rigmodules と同階層に置いているのは、
 # それらがどちらもcontrol.py に依存しているから。
 # control.py は、riggimmicks, rigmodules のための機能を持っているから。
 # 今後、rigrigutils に置くかも。
+
+
+def get_root_control(node) -> ControlRoot:
+    rig_root = hierarchy.find_control_rig_root(node)
+
+    children = cmds.listRelatives(
+        rig_root,
+        children=True,
+        fullPath=True,
+        type="transform",
+    ) or []
+
+    for child in children:
+        if cmds.attributeQuery(
+            "mueControlsRootTag",
+            node=child,
+            exists=True,
+        ):
+            return cm.O(child)
+
+    raise ValueError("Root control not found.")
 
 
 def reset_controls(rig_top_node):
