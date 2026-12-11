@@ -2,28 +2,12 @@ import maya.cmds as cmds
 from maya.api import OpenMaya as om
 
 from . import driver_info
-from .settings import DriverType
+from .settings import DriverType, CHANNELS
 
-
-_CHANNELS = {
-    "t": (
-        "mue_sdkVector",
-        "mue_blendWeightedVector",
-        "inputVector",
-        "keyTranslation",
-    ),
-    "r": (
-        "mue_sdkRotate",
-        "mue_blendWeightedRotate",
-        "inputRotate",
-        "keyRotation",
-    ),
-    "s": (
-        "mue_sdkVector",
-        "mue_blendWeightedScale",
-        "inputScale",
-        "keyScale",
-    ),
+_VALUE_KEYS = {
+    "t": "keyTranslation",
+    "r": "keyRotation",
+    "s": "keyScale",
 }
 
 _POSITION_AXES = {
@@ -206,9 +190,11 @@ def _validate_control(ctrl):
 # --------------------------------------------------
 
 def _collect_sdk_nodes(dst, driven_attr):
-    sdk_type, blend_type, input_attr, _ = (
-        _CHANNELS[driven_attr]
-    )
+    channel = CHANNELS[driven_attr]
+
+    sdk_type = channel.sdk_type
+    blend_type = channel.blend_type
+    input_attr = channel.blend_input
 
     source = _source(
         f"{dst}.{driven_attr}x",
@@ -431,7 +417,7 @@ def _create_sdk_data(
         key=lambda item: item[0],
     )
 
-    value_key = _CHANNELS[driven_attr][3]
+    value_key = _VALUE_KEYS[driven_attr]
 
     data.update({
         "drivenAttr": driven_attr,
