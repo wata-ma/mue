@@ -2,6 +2,7 @@ import math
 
 import maya.cmds as cmds
 
+from . import driver_info
 from . import main as sdk
 from . import settings as sdk_settings
 from ...constants import XYZ
@@ -136,73 +137,45 @@ def add(
     return sdk_nodes
 
 
-def _get_source_plug(destination):
-    sources = cmds.listConnections(
-        destination,
-        source=True,
-        destination=False,
-        plugs=True,
-        skipConversionNodes=True
-    ) or []
-
-    if len(sources) != 1:
-        return None
-
-    return sources[0]
-
-
 def _is_same_position_driver(
     sdk_node,
+    info: driver_info.DriverInfo,
     driver_node,
     driver_axis
 ):
     axis = driver_axis.name.lower()
-    sdk_input = f"{sdk_node}.inputT"
 
-    # 直接接続された旧形式にも対応する。
-    if cmds.isConnected(
-        driver_node.plug("t" + axis).name(),
-        sdk_input,
-        ignoreUnitConversion=True
-    ):
-        return True
+    # 直接接続された旧形式
+    if info.matrix_node is None:
+        return cmds.isConnected(
+            driver_node.plug("t" + axis).name(),
+            f"{sdk_node}.inputT",
+            ignoreUnitConversion=True
+        )
 
-    source = _get_source_plug(sdk_input)
+    # Position Driverの出力軸
+    _, input_attr = driver_info.split_plug(
+        info.input_plug
+    )
 
-    if source is None:
-        return False
-
-    dm_node, dm_attr = source.rsplit(".", 1)
-
-    if cmds.nodeType(dm_node) != "decomposeMatrix":
-        return False
-
-    if dm_attr not in (
+    if input_attr not in (
         "outputTranslate" + axis.upper(),
         "ot" + axis
     ):
         return False
 
-    matrix_source = _get_source_plug(
-        f"{dm_node}.inputMatrix"
+    dm_node, _ = driver_info.split_plug(
+        info.input_plug
     )
-
-    if matrix_source is None:
-        return False
-
-    mm_node, _ = matrix_source.rsplit(".", 1)
-
-    if cmds.nodeType(mm_node) != "multMatrix":
-        return False
 
     return (
         cmds.isConnected(
-            f"{mm_node}.matrixSum",
+            f"{info.matrix_node}.matrixSum",
             f"{dm_node}.inputMatrix"
         )
         and cmds.isConnected(
             driver_node.matrix.name(),
-            f"{mm_node}.matrixIn[0]"
+            f"{info.matrix_node}.matrixIn[0]"
         )
     )
 
@@ -214,9 +187,16 @@ def _is_same_driver(
     driver_axis,
     twist_axis
 ):
+    try:
+        info = driver_info.get(sdk_node)
+
+    except ValueError:
+        return False
+
     if driver_type == sdk_settings.DriverType.POSITION:
         return _is_same_position_driver(
             sdk_node,
+            info,
             driver_node,
             driver_axis
         )
@@ -227,6 +207,9 @@ def _is_same_driver(
     ):
         return False
 
+    if not info.bend_output:
+        return False
+
     expected_output, expected_orient = (
         sdk.get_bend_driver_settings(
             driver_axis,
@@ -234,34 +217,18 @@ def _is_same_driver(
         )
     )
 
-    sdk_input = f"{sdk_node}.inputT"
-
-    source = _get_source_plug(sdk_input)
-
-    if source is None:
+    if info.bend_output != expected_output:
         return False
 
-    bend_node, _ = source.rsplit(".", 1)
-
-    if cmds.nodeType(bend_node) != "mue_bendDriver":
-        return False
-
-    if not cmds.isConnected(
-        f"{bend_node}.{expected_output}",
-        sdk_input,
-        ignoreUnitConversion=True
-    ):
-        return False
+    bend_node, _ = driver_info.split_plug(
+        info.input_plug
+    )
 
     if not cmds.isConnected(
         driver_node.r.name(),
         f"{bend_node}.r"
     ):
         return False
-
-    current_orient = cmds.getAttr(
-        f"{bend_node}.axisOrient"
-    )[0]
 
     return all(
         math.isclose(
@@ -271,7 +238,7 @@ def _is_same_driver(
             abs_tol=1e-5
         )
         for current, expected in zip(
-            current_orient,
+            info.axis_orient,
             expected_orient
         )
     )
