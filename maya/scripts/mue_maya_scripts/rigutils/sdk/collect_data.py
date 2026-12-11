@@ -53,6 +53,14 @@ def main(root_inf):
     result = []
 
     for joint in joints:
+        # Postprocess対象のJointのみ処理する。
+        if not cmds.attributeQuery(
+            "postprocess",
+            node=joint,
+            exists=True
+        ):
+            continue
+
         aux_name = bone_names[joint]
         ctrl_name = aux_name + "_sdk_ctrl"
 
