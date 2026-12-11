@@ -1,7 +1,37 @@
+from contextlib import contextmanager
+from . import qt
+
 import maya.cmds as cmds
 
-from . import qt
 from ..rigutils import naming as mue_naming
+
+
+@contextmanager
+def busy_dialog(message, parent=None):
+    dialog = qt.QtWidgets.QDialog(parent)
+    dialog.setWindowTitle("MUE")
+    dialog.setModal(True)
+    dialog.setWindowFlag(
+        qt.QtCore.Qt.WindowCloseButtonHint, False
+    )
+    dialog.setMinimumWidth(320)
+
+    layout = qt.QtWidgets.QVBoxLayout(dialog)
+
+    label = qt.QtWidgets.QLabel(message)
+    label.setAlignment(qt.QtCore.Qt.AlignCenter)
+    layout.addWidget(label)
+
+    dialog.show()
+
+    try:
+        qt.QtWidgets.QApplication.processEvents(
+            qt.QtCore.QEventLoop.ExcludeUserInputEvents
+        )
+        yield
+    finally:
+        dialog.close()
+        dialog.deleteLater()
 
 
 class UndoCallback:

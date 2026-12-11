@@ -203,7 +203,11 @@ class HandWidget(QtWidgets.QWidget):
             )
             return
 
-        build_hand.main(finger_ranges_inf, parent)
+        with gui_widget.busy_dialog(
+            "Building Hand...\nPlease wait.",
+            parent=self.window(),
+        ):
+            build_hand.main(finger_ranges_inf, parent)
 
     def on_swap_side_clicked(self):
         for row in range(self.finger_table.rowCount()):
