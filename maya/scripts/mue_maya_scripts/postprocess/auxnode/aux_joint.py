@@ -9,38 +9,6 @@ from ...rigutils import joint
 from ...rigutils.sdk import settings as sdk_settings
 
 
-def create(
-    name,
-    driver_node,
-    parent
-):
-    """
-    MEMO:
-    1つのDriven Nodeに複数のSDKノードが接続される場合があるため、
-    SDKの設定情報はDriven Nodeではなく、各SDKノードに保持する。
-    """
-    aux_jnt = cm.nt.Joint(name=name)
-    aux_jnt.addAttr("postprocess", type="message")
-    aux_jnt_offset = cm.nt.Joint(name=name + "_offset")
-
-    cmds.parent(aux_jnt, aux_jnt_offset)
-    cmds.parent(aux_jnt_offset, parent)
-
-    cmds.matchTransform(
-        aux_jnt_offset,
-        driver_node,
-        pos=True,
-        rot=True
-    )
-
-    cmds.makeIdentity(aux_jnt_offset, apply=True)
-
-    aux_jnt_offset.drawStyle.set(2)
-    joint.set_label(aux_jnt.name())
-
-    return aux_jnt
-
-
 def apply_sdk_control(
     aux_jnt,
     aux_jnt_offset,
