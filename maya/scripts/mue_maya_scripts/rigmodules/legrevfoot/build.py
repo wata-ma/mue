@@ -1,13 +1,16 @@
-from maya import cmds
-from mue_maya_scripts.dependencies import cymel as cm
+import maya.cmds as cmds
+
+from ...dependencies import cymel as cm
+
 from . import controls as legrevfoot_controls
 from . import settings as legrevfoot_settings
+
 from .. import utils as rig_module_utils
+
 from ... import control_shape
+from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...validator import influence_skeleton as inf_sk_validator
 from ...validator import leg_foot as leg_foot_validator
-from ...constants import XYZ, PrimaryAxis, SecondaryAxis
-from ...postprocess.auxnode import sdk_node
 from ...rigutils import (
     naming,
     joint_chain,
@@ -19,6 +22,7 @@ from ...rigutils import (
 )
 from ...rigutils.sdk import main as sdk
 from ...rigutils.sdk import settings as sdk_settings
+
 from ...riggimmicks import (
     constraint,
     fkChain,

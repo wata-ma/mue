@@ -3,9 +3,9 @@ from maya.api import OpenMaya as om
 
 from ...dependencies import cymel as cm
 
-from . import sdk_node
 from ... import control, control_shape
 from ...rigutils import joint
+from ...rigutils.sdk import sdk_node
 from ...rigutils.sdk import settings as sdk_settings
 
 

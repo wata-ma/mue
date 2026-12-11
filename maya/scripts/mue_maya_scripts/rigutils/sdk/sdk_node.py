@@ -4,9 +4,9 @@ import maya.cmds as cmds
 
 from ...dependencies import cymel as cm
 
+from . import main as sdk
+from . import settings as sdk_settings
 from ...constants import XYZ
-from ...rigutils.sdk import main as sdk
-from ...rigutils.sdk import settings as sdk_settings
 
 
 def add(

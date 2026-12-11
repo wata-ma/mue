@@ -6,10 +6,11 @@ from ..dependencies import cymel as cm
 from .. import control
 from ..constants import XYZ
 from ..rigutils import naming
+from ..rigutils.sdk import sdk_node
 from ..rigutils.sdk import settings as sdk_settings
+from ..postprocess.auxnode import aux_joint
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
-from ..postprocess.auxnode import sdk_node, aux_joint
 
 
 _DRIVER_TYPES = (
