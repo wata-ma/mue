@@ -8,6 +8,7 @@ import maya.api.OpenMaya as om
 
 from ...dependencies import cymel as cm
 
+from . import driver_info
 from . import main as sdk
 from . import settings as sdk_settings
 from .. import naming
@@ -71,7 +72,9 @@ def mirror_sdk_control_offset(
 # =============================================================================
 
 
-def _get_driver_axis(match_key: SDKMatchKey):
+def _get_driver_axis(
+    match_key: SDKMatchKey | driver_info.DriverInfo
+):
     """SDKのDriver Axisを取得する。"""
 
     driver_type = match_key.driver_type
@@ -134,22 +137,6 @@ def _get_sdk(driven, channel):
     ) or []
 
 
-def _get_source_plug(destination):
-    sources = cmds.listConnections(
-        destination,
-        source=True,
-        destination=False,
-        plugs=True,
-    ) or []
-
-    if len(sources) != 1:
-        raise ValueError(
-            f"Expected one source connection: {destination}"
-        )
-
-    return sources[0]
-
-
 def _split_plug(plug):
     return plug.rsplit(".", 1)
 
@@ -163,97 +150,20 @@ def _swap_plug_side(plug):
 def _get_sdk_match_key(sdk_node):
     """SDKの対応付けに必要な設定を取得する。"""
 
-    driver_type = cmds.getAttr(
-        f"{sdk_node}.driverType"
-    )
-
-    driven_attr = cmds.getAttr(
-        f"{sdk_node}.drivenAttr"
-    )
-
-    source_plug = _get_source_plug(
-        f"{sdk_node}.inputT"
-    )
-
-    source_node, source_attr = _split_plug(
-        source_plug
-    )
-
-    bend_output = ""
-    axis_orient = ()
-    bend_mode = None
-
-    # Position Driver
-    if (
-        driver_type == sdk_settings.DriverType.POSITION.value
-        and cmds.nodeType(source_node) == "decomposeMatrix"
-    ):
-        if not source_attr.startswith("outputTranslate"):
-            raise ValueError(
-                f"Unexpected position driver output: {source_plug}"
-            )
-
-        mm_plug = _get_source_plug(
-            f"{source_node}.inputMatrix"
-        )
-
-        mm_node, _ = _split_plug(mm_plug)
-
-        if cmds.nodeType(mm_node) != "multMatrix":
-            raise ValueError(
-                f"Unexpected position driver matrix: {mm_node}"
-            )
-
-        matrix_plug = _get_source_plug(
-            f"{mm_node}.matrixIn[0]"
-        )
-
-        driver_node, _ = _split_plug(matrix_plug)
-
-        axis = source_attr[-1].lower()
-
-        if axis not in ("x", "y", "z"):
-            raise ValueError(
-                f"Invalid position driver axis: {source_attr}"
-            )
-
-        source_plug = f"{driver_node}.t{axis}"
-
-    # One Axis / Three Axis Rotation Driver
-    elif cmds.nodeType(source_node) == "mue_bendDriver":
-
-        if driver_type not in (
-            sdk_settings.DriverType.ONE_AXIS_ROT.value,
-            sdk_settings.DriverType.THREE_AXIS_ROT.value,
-        ):
-            raise ValueError(
-                f"Unexpected driver type: {driver_type}"
-            )
-
-        bend_output = source_attr
-
-        bend_mode = cmds.getAttr(
-            f"{source_node}.bendMode"
-        )
-
-        source_plug = _get_source_plug(
-            f"{source_node}.r"
-        )
-
-        axis_orient = tuple(
-            round(float(value), 6)
-            for value in cmds.getAttr(
-                f"{source_node}.axisOrient"
-            )[0]
-        )
+    info = driver_info.get(sdk_node)
 
     return SDKMatchKey(
-        driver_type=driver_type,
-        driven_attr=driven_attr,
-        source_plug=source_plug,
-        bend_output=bend_output,
-        axis_orient=axis_orient,
-        bend_mode=bend_mode,
+        driver_type=info.driver_type,
+        driven_attr=cmds.getAttr(
+            f"{sdk_node}.drivenAttr"
+        ),
+        source_plug=info.source_plug,
+        bend_output=info.bend_output,
+        axis_orient=tuple(
+            round(value, 6)
+            for value in info.axis_orient
+        ),
+        bend_mode=info.bend_mode
     )
 
 
@@ -509,10 +419,10 @@ def _get_auto_deform_driver_reference_matrix(driver_node):
 def _get_driver_reference_matrix(source_sdk):
     """ドライバーの評価基準となるWorld Matrixを取得する。"""
 
-    match_key = _get_sdk_match_key(source_sdk)
+    info = driver_info.get(source_sdk)
 
-    driver_node, _ = _split_plug(
-        match_key.source_plug
+    driver_node, _ = driver_info.split_plug(
+        info.source_plug
     )
 
     # Auto Deform Rotation Driver
@@ -526,13 +436,7 @@ def _get_driver_reference_matrix(source_sdk):
         return reference_matrix
 
     # Position Driver
-    if match_key.driver_type == sdk_settings.DriverType.POSITION.value:
-
-        source_plug = _get_source_plug(
-            f"{source_sdk}.inputT"
-        )
-
-        source_node, _ = _split_plug(source_plug)
+    if info.driver_type == sdk_settings.DriverType.POSITION.value:
 
         parent_matrix = cm.Matrix(
             cmds.getAttr(
@@ -540,17 +444,11 @@ def _get_driver_reference_matrix(source_sdk):
             )
         )
 
-        if cmds.nodeType(source_node) == "decomposeMatrix":
-
-            matrix_plug = _get_source_plug(
-                f"{source_node}.inputMatrix"
-            )
-
-            mm_node, _ = _split_plug(matrix_plug)
+        if info.matrix_node is not None:
 
             inverse_matrix = cm.Matrix(
                 cmds.getAttr(
-                    f"{mm_node}.matrixIn[1]"
+                    f"{info.matrix_node}.matrixIn[1]"
                 )
             )
 
@@ -693,11 +591,9 @@ def _get_key_t_sign(
 ):
     """ドライバーのミラー方式からKey Tの符号を取得する。"""
 
-    match_key = _get_sdk_match_key(
-        source_sdk
-    )
+    info = driver_info.get(source_sdk)
 
-    driver_type = match_key.driver_type
+    driver_type = info.driver_type
 
     # Custom Attribute
     if driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE.value:
@@ -713,9 +609,7 @@ def _get_key_t_sign(
     # Position Driver
     if driver_type == sdk_settings.DriverType.POSITION.value:
 
-        axis = _get_driver_axis(
-            match_key
-        )
+        axis = _get_driver_axis(info)
 
         return axis_signs[
             "xyz".index(axis)
@@ -730,23 +624,20 @@ def _get_key_t_sign(
         sdk_settings.DriverType.ONE_AXIS_ROT.value,
         sdk_settings.DriverType.THREE_AXIS_ROT.value,
     ):
-        source_plug = _get_source_plug(
-            f"{source_sdk}.inputT"
-        )
+        if info.bend_output:
 
-        source_node, source_attr = _split_plug(
-            source_plug
-        )
+            bend_node, _ = driver_info.split_plug(
+                info.input_plug
+            )
 
-        if cmds.nodeType(source_node) == "mue_bendDriver":
             return _get_bend_sign(
-                source_node,
-                source_attr,
+                bend_node,
+                info.bend_output,
                 rotation_signs,
             )
 
-        _, driver_attr = _split_plug(
-            match_key.source_plug
+        _, driver_attr = driver_info.split_plug(
+            info.source_plug
         )
 
         axis = driver_attr[-1].lower()
@@ -757,7 +648,7 @@ def _get_key_t_sign(
             ]
 
     raise ValueError(
-        f"Unsupported driver settings: {match_key}"
+        f"Unsupported driver settings: {info}"
     )
 
 

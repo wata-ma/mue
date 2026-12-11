@@ -6,11 +6,8 @@ from .. import control
 from ..constants import XYZ
 from ..gui import maya_window, qt
 from ..gui import widget as gui_widget
-from ..rigutils import naming
 from ..rigutils.sdk import mirror as mirror_sdk
 from ..rigutils.sdk import main as sdk
-from ..rigutils.sdk import settings as sdk_settings
-from ..postprocess.auxnode import sdk_node
 
         
 def show():
@@ -25,6 +22,7 @@ class _MainWindow(qt.QtWidgets.QMainWindow):
         self.resize(800, 800)
 
         self.setCentralWidget(_MainWidget())
+
 
 
 class _MainWidget(qt.QtWidgets.QWidget):
@@ -61,10 +59,8 @@ class _MainWidget(qt.QtWidgets.QWidget):
         self.mirror_widget = _MirrorWidget(
             self.sdk_ctrl_widget
         )
+
         self.mirror_all_widget = _MirrorAllWidget()
-        self.add_sdk_widget = _AddSdkWidget(
-            self.sdk_ctrl_widget
-        )
 
         self.tabs.addTab(
             self.edit_keys_widget,
@@ -75,13 +71,14 @@ class _MainWidget(qt.QtWidgets.QWidget):
             self.mirror_widget,
             "Mirror"
         )
+
         self.tabs.addTab(
             self.mirror_all_widget,
             "Mirror All"
         )
-        self.tabs.addTab(
-            self.add_sdk_widget,
-            "Add SDK"
+
+        self.tabs.currentChanged.connect(
+            self.on_tab_changed
         )
 
         main_layout.addWidget(self.tabs)
@@ -863,146 +860,3 @@ def insert_sdk_key(sdk_node, driver_value, key_vector):
     # キーを再登録
     for i, (key_t, key_vec) in enumerate(keys):
         sdk.set_key_value(sdk_node, i, key_t, key_vec)
-
-
-class _AddSdkWidget(qt.QtWidgets.QWidget):
-    def __init__(self, sdk_ctrl_widget, parent=None):
-        super().__init__(parent)
-
-        self.sdk_ctrl_widget = sdk_ctrl_widget
-
-        form_layout = qt.QtWidgets.QFormLayout(self)
-
-        # Driver Node
-        self.driver_node_line_edit = qt.QtWidgets.QLineEdit()
-
-        set_driver_btn = qt.QtWidgets.QPushButton("Set Driver")
-        set_driver_btn.clicked.connect(self.on_set_driver_clicked)
-
-        driver_layout = qt.QtWidgets.QHBoxLayout()
-        driver_layout.addWidget(self.driver_node_line_edit)
-        driver_layout.addWidget(set_driver_btn)
-
-        form_layout.addRow("Driver Node", driver_layout)
-
-        # Driver Type
-        self.driver_type_combo = qt.QtWidgets.QComboBox()
-        self.driver_type_combo.addItems([
-            "One Axis Rot",
-            "Three Axis Rot",
-            "Position"
-        ])
-        form_layout.addRow(
-            "Driver Type",
-            self.driver_type_combo
-        )
-
-        # Driver Axis
-        self.driver_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.Y)
-        form_layout.addRow(
-            "Driver Axis",
-            self.driver_axis
-        )
-
-        # Twist Axis
-        self.twist_axis = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
-        form_layout.addRow("Twist Axis", self.twist_axis)
-
-        # Driven Attribute
-        self.btn_t = qt.QtWidgets.QCheckBox("Translate")
-        self.btn_r = qt.QtWidgets.QCheckBox("Rotate")
-        self.btn_s = qt.QtWidgets.QCheckBox("Scale")
-
-        driven_layout = qt.QtWidgets.QHBoxLayout()
-        driven_layout.addWidget(self.btn_t)
-        driven_layout.addWidget(self.btn_r)
-        driven_layout.addWidget(self.btn_s)
-
-        form_layout.addRow(
-            "Driven Attribute",
-            driven_layout
-        )
-        self.add_both_sides = qt.QtWidgets.QCheckBox()
-        self.add_both_sides.setChecked(True)
-        form_layout.addRow("Add SDK To Both Sides", self.add_both_sides)
-
-        # Add SDK
-        self.add_button = qt.QtWidgets.QPushButton("Add SDK")
-
-        self.add_button.clicked.connect(
-            gui_widget.UndoCallback(self.on_add_clicked)
-        )
-
-        form_layout.addRow(self.add_button)
-
-    def on_set_driver_clicked(self):
-        selection = cmds.ls(selection=True) or []
-
-        if len(selection) != 1:
-            raise ValueError("Select one driver node.")
-
-        self.driver_node_line_edit.setText(selection[0])
-
-    def on_add_clicked(self):
-        # Existing SDK Control
-        sdk_ctrl_name = (
-            self.sdk_ctrl_widget.driven_node_line_edit.text().strip()
-        )
-
-        if not sdk_ctrl_name or not cmds.objExists(
-            sdk_ctrl_name + "_dst"
-        ):
-            raise ValueError("Load an existing SDK control.")
-
-        sdk_ctrl = self.sdk_ctrl_widget.get_sdk_ctrl()
-
-        # Driver Node
-        driver_name = self.driver_node_line_edit.text().strip()
-
-        if not cmds.objExists(driver_name):
-            raise ValueError("Select a valid driver node.")
-
-        driver_node = cm.O(driver_name)
-
-        # Driver Type
-        driver_types = (
-            sdk_settings.DriverType.ONE_AXIS_ROT,
-            sdk_settings.DriverType.THREE_AXIS_ROT,
-            sdk_settings.DriverType.POSITION
-        )
-
-        driver_type = driver_types[
-            self.driver_type_combo.currentIndex()
-        ]
-
-        # Driven Attribute
-        driven_t = self.btn_t.isChecked()
-        driven_r = self.btn_r.isChecked()
-        driven_s = self.btn_s.isChecked()
-
-        if not any((driven_t, driven_r, driven_s)):
-            raise ValueError("Select at least one driven attribute.")
-
-        sdk_node.add(
-            driver_node=driver_node,
-            driven_node=sdk_ctrl.dst,
-            driver_type=driver_type,
-            driver_rot_axis=self.driver_axis.value(),
-            driver_twist_axis=self.twist_axis.value(),
-            t=driven_t,
-            r=driven_r,
-            s=driven_s
-        )
-        if self.add_both_sides.isChecked():
-            opp_driver_name = naming.swap_side(driver_name)
-            opp_dst_name = naming.swap_side(sdk_ctrl.dst.name())
-            sdk_node.add(
-                driver_node=cm.O(opp_driver_name),
-                driven_node=cm.O(opp_dst_name),
-                driver_type=driver_type,
-                driver_rot_axis=self.driver_axis.value(),
-                driver_twist_axis=self.twist_axis.value(),
-                t=driven_t,
-                r=driven_r,
-                s=driven_s
-            )
