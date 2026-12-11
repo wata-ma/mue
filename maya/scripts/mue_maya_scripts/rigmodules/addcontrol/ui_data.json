@@ -1,12 +1,12 @@
 {
-    "module_name": "neck",
-    "target": "neck_01",
-    "parent_target": "spine_03",
-    "curve_name": 8,
+    "module_name": "lowerbody",
+    "target": "lowerbody",
+    "parent_target": "pelvis",
+    "curve_name": 7,
     "curve_size": [
-        15.0,
-        15.0,
-        15.0
+        20.0,
+        20.0,
+        20.0
     ],
-    "curve_size_presets": 2
+    "curve_size_presets": 1
 }

@@ -7,7 +7,7 @@ from . import settings as legrevfoot_settings
 
 from .. import utils as rig_module_utils
 
-from ... import control_shape
+from ... import control, control_shape
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...validator import influence_skeleton as inf_sk_validator
 from ...validator import leg_foot as leg_foot_validator
@@ -31,6 +31,7 @@ from ...riggimmicks import (
     pick_walk,
     auto_deform_ik,
 )
+from ...rigmodifiers import switch_space
 
 
 def main(
@@ -431,6 +432,54 @@ def main(
     )
     rig_module_utils.lock_and_hide_setup_visibility_attr(
         setup_grp
+    )
+    # Space Switch
+    root_ctrl = control.get_root_control(
+        fk_ctrl_root
+    )
+    # Root FK
+    switch_space.build_space_switch_translation(
+        fk_ctrl_root,
+        [root_ctrl],
+        default_index=0,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        fk_ctrl_root,
+        [root_ctrl],
+        default_index=1,
+    )
+    # End Ik
+    switch_space.build_space_switch_translation(
+        ctrl_ik_end,
+        [root_ctrl],
+        default_index=0,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ctrl_ik_end,
+        [root_ctrl],
+        default_index=1,
+    )
+    # Eff
+    switch_space.build_space_switch_translation(
+        ctrl_ik_eff,
+        [root_ctrl],
+        default_index=1,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ctrl_ik_eff,
+        [root_ctrl],
+        default_index=1,
+    )
+    # Pv
+    switch_space.build_space_switch_translation(
+        ctrl_ik_pv,
+        [root_ctrl],
+        default_index=1,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ctrl_ik_pv,
+        [root_ctrl],
+        default_index=1,
     )
     # -------------------------------------------------------------------------
     # Finalize

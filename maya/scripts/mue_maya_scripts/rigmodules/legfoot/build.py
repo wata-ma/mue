@@ -18,6 +18,7 @@ from ...riggimmicks import (
     pick_walk,
     auto_deform_ik,
 )
+from ...rigmodifiers import switch_space
 
 
 def main(infs, inf_parent, primary_axis: PrimaryAxis, secondary_axis: SecondaryAxis):
@@ -183,7 +184,54 @@ def main(infs, inf_parent, primary_axis: PrimaryAxis, secondary_axis: SecondaryA
     rig_module_utils.lock_and_hide_setup_visibility_attr(setup_grp)
     for target, inf in zip(targets, infs):
         attribute.connect_transform_SRT(target, inf)
-
+    # Space Switch
+    root_ctrl = control.get_root_control(
+        fk_ctrl_root
+    )
+    # Root FK
+    switch_space.build_space_switch_translation(
+        fk_ctrl_root,
+        [root_ctrl],
+        default_index=0,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        fk_ctrl_root,
+        [root_ctrl],
+        default_index=1,
+    )
+    # End Ik
+    switch_space.build_space_switch_translation(
+        ctrl_ik_end,
+        [root_ctrl],
+        default_index=0,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ctrl_ik_end,
+        [root_ctrl],
+        default_index=1,
+    )
+    # Eff
+    switch_space.build_space_switch_translation(
+        ctrl_ik_eff,
+        [root_ctrl],
+        default_index=1,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ctrl_ik_eff,
+        [root_ctrl],
+        default_index=1,
+    )
+    # Pv
+    switch_space.build_space_switch_translation(
+        ctrl_ik_pv,
+        [root_ctrl],
+        default_index=1,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ctrl_ik_pv,
+        [root_ctrl],
+        default_index=1,
+    )
     # Finalize
     settings = legfoot_settings.Settings()
     parent_module_target = hierarchy.find_parent_with_attr(root_target.name(), "rigModule")

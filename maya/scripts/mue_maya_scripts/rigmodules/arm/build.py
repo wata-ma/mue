@@ -4,7 +4,7 @@ from ...dependencies import cymel as cm
 from . import settings as arm_settings
 from . import controls as arm_controls
 from .. import utils as rig_module_utils
-from ... import control_shape
+from ... import control, control_shape
 from ...constants import XYZ, PrimaryAxis, SecondaryAxis
 from ...rigutils import hierarchy, joint_chain, rig_skeleton, attribute
 from ...rigutils import naming as mue_naming
@@ -18,6 +18,7 @@ from ...riggimmicks import (
     pick_walk,
     auto_deform_ik,
 )
+from ...rigmodifiers import switch_space
 
 
 def main(infs, inf_parent, primary_axis, secondary_axis):
@@ -143,6 +144,54 @@ def main(infs, inf_parent, primary_axis, secondary_axis):
         cmds.addAttr(ctrl, longName="moduleTarget", proxy=ik_root_ctrl.name() + ".moduleTarget")
     ik_root_ctrl.plug("moduleTarget").set(targets[-1])
 
+    # Space Switch
+    root_ctrl = control.get_root_control(
+        fk_root_ctrl
+    )
+    # Root FK
+    switch_space.build_space_switch_translation(
+        fk_root_ctrl,
+        [root_ctrl],
+        default_index=0,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        fk_root_ctrl,
+        [root_ctrl],
+        default_index=1,
+    )
+    # End Ik
+    switch_space.build_space_switch_translation(
+        ik_end_ctrl,
+        [root_ctrl],
+        default_index=0,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ik_end_ctrl,
+        [root_ctrl],
+        default_index=1,
+    )
+    # Eff
+    switch_space.build_space_switch_translation(
+        ik_eff_ctrl,
+        [root_ctrl],
+        default_index=1,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ik_eff_ctrl,
+        [root_ctrl],
+        default_index=1,
+    )
+    # Pv
+    switch_space.build_space_switch_translation(
+        ik_pv_ctrl,
+        [root_ctrl],
+        default_index=1,
+    )
+    switch_space.build_space_switch_rotation_scale(
+        ik_pv_ctrl,
+        [root_ctrl],
+        default_index=1,
+    )
     # Finalize
     for target, inf in zip(targets, infs):
         attribute.connect_transform_SRT(target, inf)
