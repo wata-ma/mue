@@ -705,7 +705,11 @@ def build_ctrl_tweak_top(
     ctrl_tweak_top.offset.inverseMatrix.connectTo(
         mm_root_tweak.matrixIn[2]
     )
-
+    mm_main_top = _get_matrix(
+        ctrl_tweak_top,
+        ctrl_main_top,
+        ctrl_tweak_top.name() + "_mainTop_mm",
+    )
     # -----------------------------------------------------------------
     # Translation
     # -----------------------------------------------------------------
@@ -723,11 +727,8 @@ def build_ctrl_tweak_top(
 
     sdk_matrix.connectTo(mm_result.matrixIn[0])
     lerp_mat_jaw.output.connectTo(mm_result.matrixIn[1])
-    mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[2])
-    ctrl_main_top.matrixSum.connectTo(mm_result.matrixIn[3])
-    ctrl_tweak_top.offset.inverseMatrix.connectTo(
-        mm_result.matrixIn[4]
-    )
+    mm_main_top.matrixSum.connectTo(mm_result.matrixIn[2])
+    mm_root_tweak.matrixSum.connectTo(mm_result.matrixIn[3])
 
     dm_result = cm.O(
         cmds.createNode(
@@ -759,18 +760,8 @@ def build_ctrl_tweak_top(
     )
 
     lerp_mat_jaw.output.connectTo(mm_base.matrixIn[0])
-
-    mm_root_tweak.matrixSum.connectTo(
-        mm_base.matrixIn[1]
-    )
-
-    ctrl_main_top.matrixSum.connectTo(
-        mm_base.matrixIn[2]
-    )
-
-    ctrl_tweak_top.offset.inverseMatrix.connectTo(
-        mm_base.matrixIn[3]
-    )
+    mm_main_top.matrixSum.connectTo(mm_base.matrixIn[1])
+    mm_root_tweak.matrixSum.connectTo(mm_base.matrixIn[2])
 
     # SDKと補間結果を合成
     result_matrix = _compose_sdk_rs_matrix(
