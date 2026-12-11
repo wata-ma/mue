@@ -1,6 +1,7 @@
 import maya.cmds as cmds
 from maya.api import OpenMaya as om
 
+from . import driver_info
 from .settings import DriverType
 
 
@@ -275,60 +276,52 @@ def _get_bone_name(node, bone_names):
 
 
 def _get_driver_data(sdk_node, bone_names):
-    driver_type = cmds.getAttr(
-        f"{sdk_node}.driverType"
-    )
+    """SDKのドライバー情報をExport用データに変換する。"""
 
-    if driver_type == DriverType.POSITION.value:
+    info = driver_info.get(sdk_node)
+
+    if info.driver_type == DriverType.POSITION.value:
         return _get_position_driver(
-            sdk_node,
+            info,
             bone_names,
         )
 
-    if driver_type in (
+    if info.driver_type in (
         DriverType.ONE_AXIS_ROT.value,
         DriverType.THREE_AXIS_ROT.value,
     ):
         return _get_bend_driver(
-            sdk_node,
-            driver_type,
+            info,
             bone_names,
         )
 
     raise ValueError(
-        f"Unsupported driver type: {driver_type}"
+        f"Unsupported driver type: {info.driver_type}"
     )
 
 
-def _get_position_driver(sdk_node, bone_names):
-    source = _source(f"{sdk_node}.inputT")
-    dm = _node(source)
-    axis = _attr_name(source)
+def _get_position_driver(info, bone_names):
+    """Position DriverのExport用データを取得する。"""
+
+    axis = _attr_name(info.input_plug)
 
     if (
-        cmds.nodeType(dm) != "decomposeMatrix"
+        info.matrix_node is None
         or axis not in _POSITION_AXES
     ):
         raise ValueError(
-            f"Invalid position driver: {sdk_node}"
+            f"Invalid position driver: {info.input_plug}"
         )
 
-    mm = _node(_source(f"{dm}.inputMatrix"))
-
-    if cmds.nodeType(mm) != "multMatrix":
-        raise ValueError(
-            f"Invalid position driver matrix: {mm}"
-        )
-
-    driver = _node(
-        _source(f"{mm}.matrixIn[0]")
+    driver, _ = driver_info.split_plug(
+        info.source_plug
     )
 
     # MayaではSDK作成時のInverse Matrixを使用する。
     # UEではInitial TransformのInverseを使用するため、
     # Export時の初期姿勢との一致を確認する。
     reference_inverse = _matrix(
-        f"{mm}.matrixIn[1]"
+        f"{info.matrix_node}.matrixIn[1]"
     )
 
     current_inverse = _matrix(
@@ -347,23 +340,21 @@ def _get_position_driver(sdk_node, bone_names):
         "driverNode": _get_bone_name(
             driver, bone_names
         ),
-        "driverType": DriverType.POSITION.value,
+        "driverType": info.driver_type,
         "driverAxis": _POSITION_AXES[axis],
     }, 1.0
 
 
-def _get_bend_driver(
-    sdk_node,
-    driver_type,
-    bone_names,
-):
-    source = _source(f"{sdk_node}.inputT")
-    bend_driver = _node(source)
-    output_attr = _attr_name(source)
+def _get_bend_driver(info, bone_names):
+    """Bend DriverのExport用データを取得する。"""
 
-    if cmds.nodeType(bend_driver) != "mue_bendDriver":
+    bend_driver, _ = driver_info.split_plug(
+        info.input_plug
+    )
+
+    if not info.bend_output:
         raise ValueError(
-            f"Invalid bend driver: {sdk_node}"
+            f"Invalid bend driver: {info.input_plug}"
         )
 
     axes = {
@@ -371,33 +362,33 @@ def _get_bend_driver(
         "outBendV": ("v", -1.0),
     }
 
+    output_attr = _attr_name(
+        info.input_plug
+    )
+
     if output_attr not in axes:
         raise ValueError(
-            f"Unsupported bend output: {source}"
+            f"Unsupported bend output: {info.input_plug}"
         )
 
     axis, sign = axes[output_attr]
 
-    driver = _node(
-        _source(f"{bend_driver}.rotate")
+    driver, _ = driver_info.split_plug(
+        info.source_plug
     )
 
     axis_orient = _get_quaternion_for_ue(
         f"{bend_driver}.axisOrient"
     )
 
-    bend_mode = cmds.getAttr(
-        f"{bend_driver}.bendMode"
-    )
-
     return {
         "driverNode": _get_bone_name(
             driver, bone_names
         ),
-        "driverType": driver_type,
+        "driverType": info.driver_type,
         "driverAxis": axis,
         "axisOrient": axis_orient,
-        "bendMode": bend_mode,
+        "bendMode": info.bend_mode,
     }, sign
 
 
