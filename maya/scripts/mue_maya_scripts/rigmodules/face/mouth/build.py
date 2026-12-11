@@ -579,9 +579,13 @@ def create_control_tweak_top(
     ctrl.addAttr(
         ln="wtJaw",
         type="double",
-        keyable=True,
+        keyable=False,
         defaultValue=wt_jaw_def_value,
+        category=control.NO_RESET_CATEGORY,
+        minValue=0,
+        maxValue=1
     )
+    ctrl.wtJaw.setChannelBox(True)
     return ctrl
 
 
@@ -610,15 +614,23 @@ def create_controls_tweak_side(
         ctrl.addAttr(
             ln="wtJaw",
             type="double",
-            keyable=True,
+            keyable=False,
             defaultValue=wt_jaw_def_value,
+            category=control.NO_RESET_CATEGORY,
+            minValue=0,
+            maxValue=1
         )
+        ctrl.wtJaw.setChannelBox(True)
         ctrl.addAttr(
             ln="wtCorner",
             type="double",
-            keyable=True,
+            keyable=False,
             defaultValue=wt_corner_def_value,
+            category=control.NO_RESET_CATEGORY,
+            minValue=0,
+            maxValue=1
         )
+        ctrl.wtCorner.setChannelBox(True)
 
     return ctrls
 

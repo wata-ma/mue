@@ -33,6 +33,9 @@ def get_root_control(node) -> ControlRoot:
     raise ValueError("Root control not found.")
 
 
+NO_RESET_CATEGORY = "mueNoReset"
+
+
 def reset_controls(rig_top_node):
     all_nodes = cmds.ls(rig_top_node, dagObjects=True)
     all_controls = [node for node in all_nodes if is_mue_control(node)]
@@ -54,6 +57,13 @@ def reset_attributes_to_default(node: str):
 
     attrs.update(cmds.listAttr(node, keyable=True) or [])
     attrs.update(cmds.listAttr(node, channelBox=True) or [])
+
+    attrs.difference_update(
+        cmds.listAttr(
+            node,
+            category=NO_RESET_CATEGORY,
+        ) or []
+    )
 
     for attr in attrs:
         plug = f"{node}.{attr}"
