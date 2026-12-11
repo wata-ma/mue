@@ -2,8 +2,6 @@ import math
 
 import maya.cmds as cmds
 
-from ...dependencies import cymel as cm
-
 from . import main as sdk
 from . import settings as sdk_settings
 from ...constants import XYZ
@@ -19,24 +17,8 @@ def add(
     r=False,
     t=False
 ):
-    """_Add SDK node to the existing driven node._
+    """既存のDriven NodeにSDKを追加する。"""
 
-    Args:
-        driver_node (_type_): _description_
-        driven_node (_type_): _description_
-        driver_type (_type_): _description_
-        driver_rot_axis (XYZ): _description_
-        driver_twist_axis (XYZ): _description_
-        s (bool, optional): _description_. Defaults to False.
-        r (bool, optional): _description_. Defaults to False.
-        t (bool, optional): _description_. Defaults to False.
-
-    Raises:
-        ValueError: _description_
-
-    Returns:
-        list[cm.O]: _mue_sdkVector, mue_sdkRotate_
-    """
     validate_driver_node(driver_node)
 
     if not any((s, r, t)):
@@ -44,19 +26,32 @@ def add(
             "Select at least one driven attribute."
         )
 
-    axis = driver_rot_axis.name.lower()
-
-    if driver_type == sdk_settings.DriverType.POSITION:
-        if axis not in ("x", "y", "z"):
-            raise ValueError("Invalid position driver axis.")
-    elif driver_type in (
+    rotation_driver_types = (
         sdk_settings.DriverType.ONE_AXIS_ROT,
         sdk_settings.DriverType.THREE_AXIS_ROT
+    )
+
+    if driver_type not in (
+        sdk_settings.DriverType.POSITION,
+        *rotation_driver_types
     ):
-        if axis not in ("x", "y", "z"):
-            raise ValueError("Invalid rotation driver axis.")
-    else:
-        raise ValueError(f"Unsupported driver type: {driver_type}")
+        raise ValueError(
+            f"Unsupported driver type: {driver_type}"
+        )
+
+    if not isinstance(driver_rot_axis, XYZ):
+        raise ValueError("Invalid Driver Axis.")
+
+    if driver_type in rotation_driver_types:
+        if not isinstance(driver_twist_axis, XYZ):
+            raise ValueError("Invalid Twist Axis.")
+
+        sdk.get_bend_driver_settings(
+            driver_rot_axis,
+            driver_twist_axis
+        )
+
+    axis = driver_rot_axis.name.lower()
 
     # 重複チェック
     for driven_attr, enabled in (
@@ -71,29 +66,32 @@ def add(
             driver_node,
             driven_node,
             driver_type,
-            axis,
+            driver_rot_axis,
+            driver_twist_axis,
             driven_attr
         )
 
         if existing_sdk:
-            raise ValueError(
+            twist_axis_info = (
+                f"Twist Axis: {driver_twist_axis.name}\n"
+                if driver_type in rotation_driver_types
+                else ""
+            )
 
+            raise ValueError(
                 "An SDK with the same settings already exists.\n"
                 f"Driver: {driver_node.name()}\n"
                 f"Driver Type: {driver_type.value}\n"
                 f"Driver Axis: {axis.upper()}\n"
+                f"{twist_axis_info}"
                 f"Driven Attribute: {driven_attr.upper()}\n"
                 f"SDK Node: {existing_sdk}"
             )
 
-    if driver_type == sdk_settings.DriverType.POSITION or driver_type == sdk_settings.DriverType.ADD_ATTR_DOUBLE:
-        if axis not in ("x", "y", "z"):
-            raise ValueError("Invalid driver axis.")
-
-        driver_attr = driver_node.plug("t" + axis)
-
+    # Position
+    if driver_type == sdk_settings.DriverType.POSITION:
         return sdk.initialize_sdk(
-            driver_attr,
+            driver_node.plug("t" + axis),
             driven_node,
             driver_type,
             driven_attr_is_scale=s,
@@ -101,12 +99,8 @@ def add(
             driven_attr_is_translate=t
         )
 
-    if axis not in ("x", "y", "z"):
-        raise ValueError("Invalid rotation driver axis.")
-
+    # One Axis Rotation
     if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT:
-        driver_attr = driver_node.plug("r" + axis)
-
         return sdk.initialize_sdk_for_one_axis_rot(
             driver_node,
             driver_rot_axis,
@@ -117,119 +111,178 @@ def add(
             t=t
         )
 
-    if driver_type == sdk_settings.DriverType.THREE_AXIS_ROT:
-        driver_input = sdk.initialize_bend_driver(
-            driver_node,
-            driver_axis=driver_rot_axis,
-            twist_axis=driver_twist_axis
+    # Three Axis Rotation
+    driver_input = sdk.initialize_bend_driver(
+        driver_node,
+        driver_axis=driver_rot_axis,
+        twist_axis=driver_twist_axis
+    )
+
+    sdk_nodes = []
+
+    for enabled, initialize in (
+        (t, sdk.initialize_bend_pos_driven),
+        (r, sdk.initialize_bend_rot_driven),
+        (s, sdk.initialize_bend_scale_driven)
+    ):
+        if enabled:
+            sdk_nodes.append(
+                initialize(
+                    driver_input,
+                    driven_node
+                )
+            )
+
+    return sdk_nodes
+
+
+def _get_source_plug(destination):
+    sources = cmds.listConnections(
+        destination,
+        source=True,
+        destination=False,
+        plugs=True,
+        skipConversionNodes=True
+    ) or []
+
+    if len(sources) != 1:
+        return None
+
+    return sources[0]
+
+
+def _is_same_position_driver(
+    sdk_node,
+    driver_node,
+    driver_axis
+):
+    axis = driver_axis.name.lower()
+    sdk_input = f"{sdk_node}.inputT"
+
+    # 直接接続された旧形式にも対応する。
+    if cmds.isConnected(
+        driver_node.plug("t" + axis).name(),
+        sdk_input,
+        ignoreUnitConversion=True
+    ):
+        return True
+
+    source = _get_source_plug(sdk_input)
+
+    if source is None:
+        return False
+
+    dm_node, dm_attr = source.rsplit(".", 1)
+
+    if cmds.nodeType(dm_node) != "decomposeMatrix":
+        return False
+
+    if dm_attr not in (
+        "outputTranslate" + axis.upper(),
+        "ot" + axis
+    ):
+        return False
+
+    matrix_source = _get_source_plug(
+        f"{dm_node}.inputMatrix"
+    )
+
+    if matrix_source is None:
+        return False
+
+    mm_node, _ = matrix_source.rsplit(".", 1)
+
+    if cmds.nodeType(mm_node) != "multMatrix":
+        return False
+
+    return (
+        cmds.isConnected(
+            f"{mm_node}.matrixSum",
+            f"{dm_node}.inputMatrix"
         )
-
-        sdk_nodes = []
-
-        if t:
-            sdk_nodes.append(
-                sdk.initialize_bend_pos_driven(
-                    driver_input,
-                    driven_node
-                )
-            )
-
-        if r:
-            sdk_nodes.append(
-                sdk.initialize_bend_rot_driven(
-                    driver_input,
-                    driven_node
-                )
-            )
-
-        if s:
-            sdk_nodes.append(
-                sdk.initialize_bend_scale_driven(
-                    driver_input,
-                    driven_node
-                )
-            )
-
-        return (
-            sdk_nodes
+        and cmds.isConnected(
+            driver_node.matrix.name(),
+            f"{mm_node}.matrixIn[0]"
         )
-
-    raise ValueError(f"Unsupported driver type: {driver_type}")
+    )
 
 
 def _is_same_driver(
     sdk_node,
     driver_node,
     driver_type,
-    axis
+    driver_axis,
+    twist_axis
 ):
-    sdk_input = f"{sdk_node}.inputT"
-
-    # Position
     if driver_type == sdk_settings.DriverType.POSITION:
-        driver_attr = driver_node.plug("t" + axis)
-
-        return cmds.isConnected(
-            driver_attr.name(),
-            sdk_input
+        return _is_same_position_driver(
+            sdk_node,
+            driver_node,
+            driver_axis
         )
 
-    # Rotation
-    out_attr = "outBendH" if axis == "y" else "outBendV"
+    if driver_type not in (
+        sdk_settings.DriverType.ONE_AXIS_ROT,
+        sdk_settings.DriverType.THREE_AXIS_ROT
+    ):
+        return False
 
-    bend_nodes = cmds.listConnections(
+    expected_output, expected_orient = (
+        sdk.get_bend_driver_settings(
+            driver_axis,
+            twist_axis
+        )
+    )
+
+    sdk_input = f"{sdk_node}.inputT"
+
+    source = _get_source_plug(sdk_input)
+
+    if source is None:
+        return False
+
+    bend_node, _ = source.rsplit(".", 1)
+
+    if cmds.nodeType(bend_node) != "mue_bendDriver":
+        return False
+
+    if not cmds.isConnected(
+        f"{bend_node}.{expected_output}",
         sdk_input,
-        source=True,
-        destination=False,
-        type="mue_bendDriver"
-    ) or []
+        ignoreUnitConversion=True
+    ):
+        return False
 
-    for node in bend_nodes:
-        if not cmds.isConnected(
-            f"{node}.{out_attr}",
-            sdk_input
-        ):
-            continue
+    if not cmds.isConnected(
+        driver_node.r.name(),
+        f"{bend_node}.r"
+    ):
+        return False
 
-        # One Axis
-        if driver_type == sdk_settings.DriverType.ONE_AXIS_ROT:
-            driver_attr = driver_node.plug("r" + axis)
+    current_orient = cmds.getAttr(
+        f"{bend_node}.axisOrient"
+    )[0]
 
-            if cmds.isConnected(
-                driver_attr.name(),
-                f"{node}.r{axis}"
-            ):
-                return True
-
-        # Three Axis
-        elif driver_type == sdk_settings.DriverType.THREE_AXIS_ROT:
-            if not cmds.isConnected(
-                driver_node.r.name(),
-                f"{node}.r"
-            ):
-                continue
-
-            expected_orient = (
-                (0, 90, 0) if axis == "y"
-                else (0, 0, 90)
-            )
-
-            current_orient = cm.O(node).axisOrient.getu()
-
-            if all(
-                math.isclose(a, b, abs_tol=1e-5)
-                for a, b in zip(current_orient, expected_orient)
-            ):
-                return True
-
-    return False
+    return all(
+        math.isclose(
+            current,
+            expected,
+            rel_tol=0.0,
+            abs_tol=1e-5
+        )
+        for current, expected in zip(
+            current_orient,
+            expected_orient
+        )
+    )
 
 
 def _find_existing_mapping(
     driver_node,
     driven_node,
     driver_type,
-    axis,
+    driver_axis,
+    twist_axis,
     driven_attr
 ):
     sdk_nodes = sdk.get_sdk_nodes(
@@ -256,7 +309,8 @@ def _find_existing_mapping(
             sdk_node,
             driver_node,
             driver_type,
-            axis
+            driver_axis,
+            twist_axis
         ):
             return sdk_node
 

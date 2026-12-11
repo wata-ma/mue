@@ -305,26 +305,25 @@ def _one_axis_rot_to_bend(
     driver_rot_axis: XYZ,
     twist_axis: XYZ
 ):
-    if twist_axis == XYZ.X:
-        if driver_rot_axis == XYZ.Y:
-            out_attr = "outBendH"
-        if driver_rot_axis == XYZ.Z:
-            out_attr = "outBendV"
-    if twist_axis == XYZ.Y:
-        if driver_rot_axis == XYZ.Z:
-            out_attr = "outBendH"
-        if driver_rot_axis == XYZ.X:
-            out_attr = "outBendV"
-    if twist_axis == XYZ.Z:
-        if driver_rot_axis == XYZ.Y:
-            out_attr = "outBendH"
-        if driver_rot_axis == XYZ.X:
-            out_attr = "outBendV"
+    out_attr, axis_orient = get_bend_driver_settings(
+        driver_rot_axis,
+        twist_axis
+    )
 
-    bend_driver = cm.O(cmds.createNode("mue_bendDriver", name=driver_attr.name().replace(".", "_")))
+    bend_driver = cm.O(
+        cmds.createNode(
+            "mue_bendDriver",
+            name=driver_attr.name().replace(".", "_")
+        )
+    )
+
     driver_node.r.connectTo(bend_driver.r)
-    axis_orient = rotation.mapping_axis_to_axis_orient(twist_axis)
-    cmds.setAttr(bend_driver + ".axisOrient", *axis_orient)
+
+    cmds.setAttr(
+        bend_driver + ".axisOrient",
+        *axis_orient
+    )
+
     return bend_driver.plug(out_attr)
 
 #################################################################################
@@ -536,22 +535,10 @@ def initialize_bend_driver(
     driver_axis: XYZ,
     twist_axis: XYZ
 ) -> cm.Plug:
-    if twist_axis == XYZ.X:
-        if driver_axis == XYZ.Y:
-            out_attr = "outBendH"
-        if driver_axis == XYZ.Z:
-            out_attr = "outBendV"
-    elif twist_axis == XYZ.Y:
-        if driver_axis == XYZ.Z:
-            out_attr = "outBendH"
-        if driver_axis == XYZ.X:
-            out_attr = "outBendV"
-    elif twist_axis == XYZ.Z:
-        if driver_axis == XYZ.Y:
-            out_attr = "outBendH"
-        if driver_axis == XYZ.X:
-            out_attr = "outBendV"
-
+    out_attr, axis_orient = get_bend_driver_settings(
+        driver_axis,
+        twist_axis
+    )
 
     bend_driver = cm.O(
         cmds.createNode(
@@ -561,8 +548,11 @@ def initialize_bend_driver(
     )
 
     src_node.r.connectTo(bend_driver.r)
-    axis_orient = rotation.mapping_axis_to_axis_orient(twist_axis)
-    cmds.setAttr(bend_driver + ".axisOrient", *axis_orient)
+
+    cmds.setAttr(
+        bend_driver + ".axisOrient",
+        *axis_orient
+    )
 
     return bend_driver.plug(out_attr)
 
@@ -937,3 +927,35 @@ def calc_input_t_from_out_rot(
         )
     """
     return best_result["input_t"]
+
+
+def get_bend_driver_settings(
+    driver_axis: XYZ,
+    twist_axis: XYZ
+):
+    """Bend Driverの出力属性とAxis Orientを取得する。"""
+
+    output_map = {
+        XYZ.X: {
+            XYZ.Y: "outBendH",
+            XYZ.Z: "outBendV",
+        },
+        XYZ.Y: {
+            XYZ.Z: "outBendH",
+            XYZ.X: "outBendV",
+        },
+        XYZ.Z: {
+            XYZ.Y: "outBendH",
+            XYZ.X: "outBendV",
+        },
+    }
+
+    if driver_axis == twist_axis:
+        raise ValueError(
+            "Driver Axis and Twist Axis must be different."
+        )
+
+    return (
+        output_map[twist_axis][driver_axis],
+        rotation.mapping_axis_to_axis_orient(twist_axis)
+    )
