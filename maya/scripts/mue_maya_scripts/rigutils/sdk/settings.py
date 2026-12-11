@@ -2,6 +2,40 @@ from dataclasses import dataclass, fields
 from enum import Enum
 
 
+@dataclass(frozen=True)
+class Channel:
+    sdk_type: str
+    blend_type: str
+    sdk_output: str
+    blend_input: str
+    blend_output: str
+
+
+CHANNELS = {
+    "t": Channel(
+        sdk_type="mue_sdkVector",
+        blend_type="mue_blendWeightedVector",
+        sdk_output="outVector",
+        blend_input="inputVector",
+        blend_output="outVector",
+    ),
+    "r": Channel(
+        sdk_type="mue_sdkRotate",
+        blend_type="mue_blendWeightedRotate",
+        sdk_output="outRotate",
+        blend_input="inputRotate",
+        blend_output="outRotate",
+    ),
+    "s": Channel(
+        sdk_type="mue_sdkVector",
+        blend_type="mue_blendWeightedScale",
+        sdk_output="outVector",
+        blend_input="inputScale",
+        blend_output="outScale",
+    ),
+}
+
+
 class DriverType(Enum):
     POSITION = "position"
     ONE_AXIS_ROT = "oneAxisRot"

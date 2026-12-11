@@ -20,28 +20,45 @@ def set_key_value(sdk_node, index, key_t, key_value):
     sdk_node.keys[index].keyExists.set(True)
 
 
-def get_sdk_nodes(driven_node, driven_attr_t=False, driven_attr_r=False, driven_attr_s=False):
+def get_sdk_nodes(
+    driven_node,
+    driven_attr_t=False,
+    driven_attr_r=False,
+    driven_attr_s=False,
+):
     if driven_attr_t and not driven_attr_r and not driven_attr_s:
         driven_attr_x = driven_node.tx
-        plugin_sdk = "mue_sdkVector"
-        plugin_blend_weighted = "mue_blendWeightedVector"
+        channel = sdk_settings.CHANNELS["t"]
+
     elif driven_attr_r and not driven_attr_t and not driven_attr_s:
         driven_attr_x = driven_node.rx
-        plugin_sdk = "mue_sdkRotate"
-        plugin_blend_weighted = "mue_blendWeightedRotate"
+        channel = sdk_settings.CHANNELS["r"]
+
     elif driven_attr_s and not driven_attr_t and not driven_attr_r:
         driven_attr_x = driven_node.sx
-        plugin_sdk = "mue_sdkVector"
-        plugin_blend_weighted = "mue_blendWeightedScale"
-    else:
-        raise ValueError("Only one of driven_attr_t, driven_attr_r, or driven_attr_s can be True.")
+        channel = sdk_settings.CHANNELS["s"]
 
-    src_nodes = cmds.listConnections(driven_attr_x, s=True, d=False) or []
+    else:
+        raise ValueError(
+            "Only one of driven_attr_t, driven_attr_r, "
+            "or driven_attr_s can be True."
+        )
+
+    src_nodes = cmds.listConnections(
+        driven_attr_x, s=True, d=False
+    ) or []
+
     if not src_nodes:
         return
-    if cmds.nodeType(src_nodes[0]) == plugin_blend_weighted:
-        return cmds.listConnections(src_nodes[0] + ".inputs", s=True, d=False) or []
-    if cmds.nodeType(src_nodes[0]) == plugin_sdk:
+
+    if cmds.nodeType(src_nodes[0]) == channel.blend_type:
+        return cmds.listConnections(
+            src_nodes[0] + ".inputs",
+            s=True,
+            d=False,
+        ) or []
+
+    if cmds.nodeType(src_nodes[0]) == channel.sdk_type:
         return src_nodes
 
 
@@ -476,29 +493,27 @@ def _initialize_sdk_vector_driven(
     return sdk_node
 
 
-def _connect_to_aux(sdk_node, aux, driven_t=False, driven_r=False, driven_s=False):
+def _connect_to_aux(
+    sdk_node,
+    aux,
+    driven_t=False,
+    driven_r=False,
+    driven_s=False,
+):
     if driven_t:
-        plugin_sdk = "mue_sdkVector"
-        plugin_blend_weighted = "mue_blendWeightedVector"
-        sdk_attr = "outVector"
-        blend_weighted_src = "outVector"
-        blend_weighted_dst = "inputVector"
         driven_dst = "t"
     elif driven_s:
-        plugin_sdk = "mue_sdkVector"
-        plugin_blend_weighted = "mue_blendWeightedScale"
-        sdk_attr = "outVector"
-        blend_weighted_src = "outScale"
-        blend_weighted_dst = "inputScale"
         driven_dst = "s"
     elif driven_r:
-        plugin_sdk = "mue_sdkRotate"
-        plugin_blend_weighted = "mue_blendWeightedRotate"
-        sdk_attr = "outRotate"
-        blend_weighted_src = "outRotate"
-        blend_weighted_dst = "inputRotate"
         driven_dst = "r"
 
+    channel = sdk_settings.CHANNELS[driven_dst]
+
+    plugin_sdk = channel.sdk_type
+    plugin_blend_weighted = channel.blend_type
+    sdk_attr = channel.sdk_output
+    blend_weighted_src = channel.blend_output
+    blend_weighted_dst = channel.blend_input
 
     # None -> aux.rx だったら
     if not aux.plug(driven_dst + "x").isDestination():
