@@ -5,13 +5,16 @@ from ..dependencies import cymel as cm
 
 from ..constants import XYZ
 from ..rigutils import naming
+from ..rigutils.sdk import settings as sdk_settings
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
-from ..postprocess.auxnode import (
-    sdk_node,
-    aux_joint_one_axis_rot_driver,
-    aux_joint_three_axis_rot_driver,
-    aux_joint_pos_driver,
+from ..postprocess.auxnode import sdk_node, aux_joint
+
+
+_DRIVER_TYPES = (
+    sdk_settings.DriverType.ONE_AXIS_ROT,
+    sdk_settings.DriverType.THREE_AXIS_ROT,
+    sdk_settings.DriverType.POSITION,
 )
 
 
@@ -44,6 +47,7 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             "Rotation (Three Axes)",
             "Position",
         ])
+
         form_layout.addRow(
             "Driver Type",
             self.driver_type_combo
@@ -51,36 +55,39 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
 
         # Driver Node
         self.driver_node_line_edit = qt.QtWidgets.QLineEdit()
+
         form_layout.addRow(
             "Driver Node",
             self.driver_node_line_edit
         )
 
-        # Aux Joint
-        self.aux_joint_name_line_edit = qt.QtWidgets.QLineEdit()
-        form_layout.addRow(
-            "Aux Joint Name",
-            self.aux_joint_name_line_edit
-        )
+        # Driven Node
+        self.driven_node_line_edit = qt.QtWidgets.QLineEdit()
 
-        # Parent
-        self.parent_line_edit = qt.QtWidgets.QLineEdit()
         form_layout.addRow(
-            "Parent",
-            self.parent_line_edit
+            "Driven Node",
+            self.driven_node_line_edit
         )
 
         # Driver Axis
         self.driver_axis = gui_widget.EnumRadioButtons(
-            XYZ, XYZ.X
+            XYZ, XYZ.Y
         )
-        form_layout.addRow("Driver Axis", self.driver_axis)
+
+        form_layout.addRow(
+            "Driver Axis",
+            self.driver_axis
+        )
 
         # Twist Axis
         self.twist_axis = gui_widget.EnumRadioButtons(
             XYZ, XYZ.X
         )
-        form_layout.addRow("Twist Axis", self.twist_axis)
+
+        form_layout.addRow(
+            "Twist Axis",
+            self.twist_axis
+        )
 
         # Driven Attribute
         self.btn_t = qt.QtWidgets.QCheckBox("Translate")
@@ -108,6 +115,12 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             self.build_both_sides
         )
 
+        self.driver_type_combo.currentIndexChanged.connect(
+            self.update_widgets
+        )
+
+        self.update_widgets()
+
         # Main Layout
         gui_widget.build_module_base_layout(
             self,
@@ -115,120 +128,146 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
             self.on_set_clicked,
             self.on_build_clicked,
             self.on_swap_side_clicked,
-            "Set Driver And Parent"
+            "Set Driver And Driven"
         )
+
+    def update_widgets(self, *_):
+        driver_type = self._get_driver_type()
+
+        self.twist_axis.setEnabled(
+            driver_type != sdk_settings.DriverType.POSITION
+        )
+
+    def _get_driver_type(self):
+        return _DRIVER_TYPES[
+            self.driver_type_combo.currentIndex()
+        ]
 
     def on_set_clicked(self):
         selection = cm.selection()
 
-        if not 1 <= len(selection) <= 2:
+        if len(selection) != 2:
             raise ValueError(
-                "Select one or two nodes."
+                "Select Driver Node and Driven Node."
             )
 
+        driver_node, driven_node = selection
+
         self.driver_node_line_edit.setText(
-            selection[0].name()
+            driver_node.name()
         )
-        self.parent_line_edit.setText(
-            selection[-1].name()
+
+        self.driven_node_line_edit.setText(
+            driven_node.name()
         )
 
     def on_swap_side_clicked(self):
         gui_widget.swap_side_lineedits((
             self.driver_node_line_edit,
-            self.parent_line_edit,
-            self.aux_joint_name_line_edit
+            self.driven_node_line_edit,
         ))
 
-    def _validate_build(
-        self,
-        driver_name,
-        aux_name,
-        parent_name
-    ):
-        if not aux_name:
-            raise ValueError("Enter an aux joint name.")
-
-        for name, label in (
-            (driver_name, "Driver Node"),
-            (parent_name, "Parent"),
-        ):
-            if not name or not cmds.objExists(name):
-                raise ValueError(
-                    f'{label} "{name}" does not exist.'
-                )
-
-        if not any((
-            self.btn_t.isChecked(),
-            self.btn_r.isChecked(),
-            self.btn_s.isChecked(),
-        )):
-            raise ValueError(
-                "Select at least one driven attribute."
-            )
-
-        sdk_node.validate_driver_node(cm.O(driver_name))
-
-    def _build(self, driver_name, aux_name, parent_name):
-        driver_type = self.driver_type_combo.currentIndex()
-
-        if driver_type == 0:
-            build = aux_joint_one_axis_rot_driver.build
-        elif driver_type == 1:
-            build = aux_joint_three_axis_rot_driver.build
-        elif driver_type == 2:
-            build = aux_joint_pos_driver.build
-        else:
-            raise ValueError(
-                f"Unsupported driver type: {driver_type}"
-            )
-
-        return build(
-            driver_node=cm.O(driver_name),
-            driver_axis=self.driver_axis.value(),
-            twist_axis=self.twist_axis.value(),
-            aux_name=aux_name,
-            parent=cm.O(parent_name),
-            driven_s=self.btn_s.isChecked(),
-            driven_r=self.btn_r.isChecked(),
-            driven_t=self.btn_t.isChecked(),
-        )
-
-    def on_build_clicked(self):
+    def _get_targets(self):
         driver_name = self.driver_node_line_edit.text().strip()
-        aux_name = self.aux_joint_name_line_edit.text().strip()
-        parent_name = self.parent_line_edit.text().strip()
+        driven_name = self.driven_node_line_edit.text().strip()
 
-        targets = [(driver_name, aux_name, parent_name)]
+        targets = [(driver_name, driven_name)]
 
         if self.build_both_sides.isChecked():
             opp_driver_name = naming.swap_side(driver_name)
-            opp_aux_name = naming.swap_side(aux_name)
-            opp_parent_name = naming.swap_side(parent_name)
+            opp_driven_name = naming.swap_side(driven_name)
 
             if opp_driver_name == driver_name:
                 raise ValueError(
-                    "Cannot determine the opposite driver node."
+                    "Cannot determine the opposite Driver Node."
                 )
 
-            if opp_aux_name == aux_name:
+            if opp_driven_name == driven_name:
                 raise ValueError(
-                    "Cannot determine the opposite aux joint name."
+                    "Cannot determine the opposite Driven Node."
                 )
 
             targets.append((
                 opp_driver_name,
-                opp_aux_name,
-                opp_parent_name,
+                opp_driven_name
             ))
 
-            # 左側のAux Jointを先にビルドする。
-            if naming.is_right(aux_name):
+            # 左側からビルドする。
+            if naming.is_right(driven_name):
                 targets.reverse()
 
-        # ビルド前に全ターゲットを検証する。
-        for driver, aux, parent in targets:
-            self._validate_build(driver, aux, parent)
+        return targets
 
-        for driver, aux, parent in targets:
-            self._build(driver, aux, parent)
+    def _validate_build(self, driver_name, driven_name):
+        for name, label in (
+            (driver_name, "Driver Node"),
+            (driven_name, "Driven Node"),
+        ):
+            matches = cmds.ls(name, long=True) if name else []
+
+            if len(matches) != 1:
+                raise ValueError(
+                    f'Invalid or ambiguous {label}: "{name}"'
+                )
+
+        driver_node = cm.O(driver_name)
+        driven_node = cm.O(driven_name)
+
+        sdk_node.validate_driver_node(driver_node)
+        aux_joint.validate_driven_node(driven_node)
+
+        driver_path = cmds.ls(driver_name, long=True)[0]
+        driven_path = cmds.ls(driven_name, long=True)[0]
+
+        if (
+            driver_path == driven_path
+            or driver_path.startswith(driven_path + "|")
+        ):
+            raise ValueError(
+                "Driver and Driven would create a cycle."
+            )
+
+    def on_build_clicked(self):
+        driver_type = self._get_driver_type()
+
+        driven_t = self.btn_t.isChecked()
+        driven_r = self.btn_r.isChecked()
+        driven_s = self.btn_s.isChecked()
+
+        if not any((driven_t, driven_r, driven_s)):
+            raise ValueError(
+                "Select at least one driven attribute."
+            )
+
+        driver_axis = self.driver_axis.value()
+        twist_axis = self.twist_axis.value()
+
+        if (
+            driver_type != sdk_settings.DriverType.POSITION
+            and driver_axis == twist_axis
+        ):
+            raise ValueError(
+                "Driver Axis and Twist Axis must be different."
+            )
+
+        targets = self._get_targets()
+
+        # 先に左右両方を検証する。
+        for driver_name, driven_name in targets:
+            self._validate_build(
+                driver_name,
+                driven_name
+            )
+
+        # SDKを構築する。
+        for driver_name, driven_name in targets:
+            aux_joint.build_sdk(
+                driver_node=cm.O(driver_name),
+                driven_node=cm.O(driven_name),
+                driver_type=driver_type,
+                driver_axis=driver_axis,
+                twist_axis=twist_axis,
+                t=driven_t,
+                r=driven_r,
+                s=driven_s
+            )
