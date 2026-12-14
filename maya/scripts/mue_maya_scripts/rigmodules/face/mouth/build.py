@@ -132,7 +132,7 @@ def main(
     )
     control_shape.apply_to_control(
         ctrl_main_corner_l,
-        "arrow_x_neg",
+        "neg_x_arrow_z",
         scale=main_ctrl_shape_scale,
         offset=world_offset_to_local(ctrl_main_corner_l, (0.5, 0, 0.5)),
         world_axis=True,
@@ -145,7 +145,7 @@ def main(
     )
     control_shape.apply_to_control(
         ctrl_main_corner_r,
-        "arrow_x_pos",
+        "pos_x_arrow_z",
         scale=main_ctrl_shape_scale,
         offset=world_offset_to_local(ctrl_main_corner_r, (-0.5, 0, 0.5)),
         world_axis=True,
@@ -161,7 +161,7 @@ def main(
     )
     control_shape.apply_to_control(
         ctrl_main_up_top,
-        "arrow_y_neg",
+        "neg_y_arrow_z",
         offset=world_offset_to_local(ctrl_main_up_top, (0, 0.5, 0.5)),
         scale=main_ctrl_shape_scale,
         world_axis=True
@@ -174,7 +174,7 @@ def main(
     )
     control_shape.apply_to_control(
         ctrl_main_low_top,
-        "arrow_y_pos",
+        "pos_y_arrow_z",
         offset=world_offset_to_local(ctrl_main_low_top, (0, -0.5, 0.5)),
         scale=main_ctrl_shape_scale,
         world_axis=True

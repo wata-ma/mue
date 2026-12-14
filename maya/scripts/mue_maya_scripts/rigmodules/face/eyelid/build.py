@@ -48,7 +48,7 @@ def main(
 
     control_shape.apply_to_control(
         main_ctrl,
-        "eyelid",
+        "eyelid_z",
         world_axis=True,
         scale=(radius * 3.0, radius * 3.0, 1),
         offset=(0.0, 0.0, radius * 1.5)
