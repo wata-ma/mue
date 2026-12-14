@@ -264,85 +264,127 @@ def apply_to_control(
     mirror_from_left=True,
     sdk=False
 ):
-    """_summary_
-
-    Args:
-        ctrl (control.Control): _description_
-        curve_name (_type_): _description_
-        scale (tuple, optional): _description_. Defaults to (1.0, 1.0, 1.0).
-        offset (tuple, optional): _description_. Defaults to (0, 0, 0).
-        world_axis (bool, optional): _description_. Defaults to False.
-        mirror_from_left (bool, optional): _description_. Defaults to True.
-        sdk (bool, optional): _description_. Defaults to False.
-
-    Returns:
-        _cm.nt.Shape_: _description_
-    """
-
-    ctrl_name = ctrl.name()
+    """コントローラにシェイプを適用する。"""
+    print("refac apply_to_control")
     shape = None
 
-    # Mirror from left
-    if mirror_from_left and naming.is_right(ctrl_name):
-        left_ctrl_name = naming.swap_side(ctrl_name)
+    if mirror_from_left:
+        shape = _try_mirror_from_left(ctrl)
 
-        if cmds.objExists(left_ctrl_name):
-            left_shapes = cmds.listRelatives(
-                left_ctrl_name,
-                shapes=True,
-                noIntermediate=True,
-                type="nurbsCurve"
-            ) or []
-
-            if left_shapes:
-                shape = duplicate_and_mirror_shape(
-                    left_ctrl_name, ctrl
-                )
-
-    # Apply shape from JSON
     if shape is None:
-        json_path = get_curve_json_path(curve_name, world_axis)
-        curve_transform = import_from_json(json_path)
+        shape = _apply_from_json(
+            ctrl,
+            curve_name,
+            scale,
+            offset,
+            world_axis
+        )
 
-        try:
-            shape_name = cmds.listRelatives(
-                curve_transform,
-                children=True,
-                shapes=True
-            )[0]
+    color = _get_control_color(ctrl, sdk)
+    set_shapes_color(color, shape)
 
-            cmds.setAttr(curve_transform + ".translate", *offset)
-            cmds.setAttr(curve_transform + ".scale", *scale)
-            cmds.makeIdentity(curve_transform, apply=True)
+    return shape
 
-            shape_name = cmds.parent(
+
+def _try_mirror_from_left(ctrl):
+    """対応する左側のシェイプが存在すればミラーする。"""
+
+    ctrl_name = ctrl.name()
+
+    if not naming.is_right(ctrl_name):
+        return None
+
+    left_ctrl_name = naming.swap_side(ctrl_name)
+
+    if not cmds.objExists(left_ctrl_name):
+        return None
+
+    left_shapes = cmds.listRelatives(
+        left_ctrl_name,
+        shapes=True,
+        noIntermediate=True,
+        type="nurbsCurve"
+    ) or []
+
+    if not left_shapes:
+        return None
+
+    return duplicate_and_mirror_shape(
+        left_ctrl_name,
+        ctrl
+    )
+
+
+def _apply_from_json(
+    ctrl,
+    curve_name,
+    scale,
+    offset,
+    world_axis
+):
+    """JSONからシェイプを生成してコントローラに適用する。"""
+
+    ctrl_name = ctrl.name()
+    json_path = get_curve_json_path(
+        curve_name,
+        world_axis
+    )
+    curve_transform = import_from_json(json_path)
+
+    try:
+        shape_name = cmds.listRelatives(
+            curve_transform,
+            children=True,
+            shapes=True
+        )[0]
+
+        cmds.setAttr(
+            curve_transform + ".translate",
+            *offset
+        )
+        cmds.setAttr(
+            curve_transform + ".scale",
+            *scale
+        )
+        cmds.makeIdentity(
+            curve_transform,
+            apply=True
+        )
+
+        shape_name = cmds.parent(
+            shape_name,
+            ctrl_name,
+            shape=True,
+            relative=True
+        )[0]
+
+        return cm.O(
+            cmds.rename(
                 shape_name,
-                ctrl_name,
-                shape=True,
-                relative=True
-            )[0]
-
-            shape = cm.O(
-                cmds.rename(shape_name, ctrl_name + "Shape")
+                ctrl_name + "Shape"
             )
-        finally:
-            cmds.delete(curve_transform)
+        )
 
-    # Set color
+    finally:
+        cmds.delete(curve_transform)
+
+
+def _get_control_color(ctrl, sdk=False):
+    """コントローラの位置と用途からシェイプの色を決定する。"""
+
     tx = ctrl.getMatrix(ws=True).asT().x
     epsilon = 1e-4
 
-    if tx > epsilon:
-        color = OverrideColor.BLUE
-    elif tx < -epsilon:
-        color = OverrideColor.RED
-    else:
-        color = OverrideColor.YELLOW
     if sdk:
-        color = OverrideColor.LIGHT_BLUE
+        return OverrideColor.LIGHT_BLUE
 
-    set_shapes_color(color, shape)
-    return shape
+    if tx > epsilon:
+        return OverrideColor.BLUE
+
+    if tx < -epsilon:
+        return OverrideColor.RED
+
+    return OverrideColor.YELLOW
 
 
 def duplicate_and_mirror_shape(
