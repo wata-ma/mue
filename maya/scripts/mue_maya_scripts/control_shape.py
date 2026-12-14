@@ -259,16 +259,48 @@ def apply_to_control(
     ctrl: control.Control,
     curve_name,
     scale=(1.0, 1.0, 1.0),
-    offset=(0, 0, 0),
-    world_axis=False,
+    position=(0.0, 0.0, 0.0),
+    world_space=False,
+    add_ctrl_position=True,
     mirror_from_left=True,
     sdk=False
 ):
-    """コントローラにシェイプを適用する。"""
-    print("refac apply_to_control")
+    """コントローラにシェイプを適用する。
+
+    Args:
+        ctrl:
+            シェイプの適用先。
+
+        curve_name:
+            JSONに保存されたカーブ名。
+
+        scale:
+            指定された座標空間でのスケール。
+
+        position:
+            指定された座標空間でのシェイプの位置。
+
+        world_space:
+            Trueの場合はワールド座標空間、
+            Falseの場合はローカル座標空間を使用する。
+
+        add_ctrl_position:
+            world_space=Trueの場合に、
+            コントローラのワールド位置をpositionに加算する。
+            world_space=Falseの場合は無効。
+
+        mirror_from_left:
+            左側のシェイプからのミラーを許可する。
+            world_space=Trueの場合は無効。
+            ミラーが成立した場合、JSONからの生成は行わない。
+
+        sdk:
+            SDK用の色を適用する。
+    """
+
     shape = None
 
-    if mirror_from_left:
+    if mirror_from_left and not world_space:
         shape = _try_mirror_from_left(ctrl)
 
     if shape is None:
@@ -276,8 +308,9 @@ def apply_to_control(
             ctrl,
             curve_name,
             scale,
-            offset,
-            world_axis
+            position,
+            world_space,
+            add_ctrl_position
         )
 
     color = _get_control_color(ctrl, sdk)
@@ -319,28 +352,46 @@ def _apply_from_json(
     ctrl,
     curve_name,
     scale,
-    offset,
-    world_axis
+    position,
+    world_space,
+    add_ctrl_position
 ):
     """JSONからシェイプを生成してコントローラに適用する。"""
 
     ctrl_name = ctrl.name()
+
     json_path = get_curve_json_path(
         curve_name,
-        world_axis
+        world_space
     )
     curve_transform = import_from_json(json_path)
 
     try:
         shape_name = cmds.listRelatives(
             curve_transform,
-            children=True,
-            shapes=True
+            shapes=True,
+            fullPath=True
         )[0]
 
+        ctrl_path = (
+            om.MSelectionList()
+            .add(ctrl_name)
+            .getDagPath(0)
+        )
+
+        # Add control position
+        if world_space and add_ctrl_position:
+            ctrl_position = ctrl.getMatrix(ws=True).asT()
+
+            position = tuple(
+                om.MVector(*position)
+                + om.MVector(*ctrl_position)
+            )
+
+        # Apply position and scale
         cmds.setAttr(
             curve_transform + ".translate",
-            *offset
+            *position
         )
         cmds.setAttr(
             curve_transform + ".scale",
@@ -351,6 +402,38 @@ def _apply_from_json(
             apply=True
         )
 
+        # World space -> Local space
+        if world_space:
+            inverse_matrix = (
+                ctrl_path.inclusiveMatrixInverse()
+            )
+
+            curve_path = (
+                om.MSelectionList()
+                .add(shape_name)
+                .getDagPath(0)
+            )
+
+            curve_fn = om.MFnNurbsCurve(curve_path)
+
+            points = curve_fn.cvPositions(
+                om.MSpace.kObject
+            )
+
+            local_points = om.MPointArray()
+
+            for point in points:
+                local_points.append(
+                    point * inverse_matrix
+                )
+
+            curve_fn.setCVPositions(
+                local_points,
+                om.MSpace.kObject
+            )
+            curve_fn.updateCurve()
+
+        # Parent shape
         shape_name = cmds.parent(
             shape_name,
             ctrl_name,
