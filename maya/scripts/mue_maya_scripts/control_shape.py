@@ -159,11 +159,7 @@ def connect_shape_scale(ctrl, target, shape_sources):
     )
 
 
-class CurveNameBase(enum.Enum):
-    pass
-
-
-class CurveName(CurveNameBase):
+class CurveName(enum.Enum):
     CUBE = "cube"    
     CUBOID_FLAT = "cuboid_flat"
     CUBOID_TALL = "cuboid_tall"    
@@ -179,18 +175,6 @@ class CurveName(CurveNameBase):
 
     BRACKET_CROSS = "bracket_cross"
 
-
-class CurveNameWorldAxis(CurveNameBase):
-    ARROW_X_NEG = "arrow_x_neg"
-    ARROW_Y_NEG = "arrow_y_neg"
-    #ARROW_Z_NEG = "arrow_z_neg"
-
-    ARROW_X_POS = "arrow_x_pos"
-    ARROW_Y_POS = "arrow_y_pos"
-    #ARROW_Z_POS = "arrow_z_pos"
-
-    OCTAGON_Z = "octagon_z"
-    SQUARE_Z = "square_z"
 
 class CurveSizePresets(enum.Enum):
     DEFAULT = ("default", (1, 1, 1))
