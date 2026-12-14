@@ -22,7 +22,7 @@ def main(
     inf,
     inf_parent,
     shape_size=(1, 1, 1),
-    shape_name: ctrl_shape.CurveNameBase = ctrl_shape.CurveName.CUBE
+    shape_name="cube"
 ):
 
     inf_root = rig_skeleton.validate_root_built(inf)
@@ -36,7 +36,7 @@ def main(
         target.worldMatrix.get(),
         parent_target
     )
-    ctrl_shape.apply_to_control(ctrl_, shape_name.value, scale=shape_size)
+    ctrl_shape.apply_to_control(ctrl_, shape_name, scale=shape_size)
     constrain_S(ctrl_, target, parent_target)
     constrain_R(ctrl_, target, attr_out_scale_mat_target_parent(parent_target))
     constrain_T(ctrl_, target)
@@ -61,7 +61,7 @@ def main(
         target = target.name(),
         parent_target=parent_target,
         end_control=ctrl_.name(),
-        control_shape_name=shape_name.value)
+        control_shape_name=shape_name)
     
     child_targets = hierarchy.find_children_with_attr(
         target.name(), "rigModule")

@@ -70,7 +70,7 @@ def apply_curves(
     if primary_axis_is_negative:
         offset *= -1
 
-    root_shape = control_shape.apply_to_control(ctrl_root, root_shape_name, offset=offset, scale=(0.5, 0.5, 0.5))
+    root_shape = control_shape.apply_to_control(ctrl_root, root_shape_name, position=offset, scale=(0.5, 0.5, 0.5))
     end_shape = control_shape.apply_to_control(ctrl_end, end_shape_name, (scale_value, scale_value, scale_value))
 
     line = cmds.curve(d=1, p=((0, 0, 0), (1, 0, 0)), k=(0,1))

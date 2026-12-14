@@ -396,7 +396,7 @@ def apply_curves_to_ik_foot_sdk(ctrl_ball, ctrl_toe, ctrl_heel):
     
 def apply_curves_to_ik_sdk_driver(sdk_driver_ctrl, ctrl_ik_ball):
     offset = mue_transform.get_distance(sdk_driver_ctrl, ctrl_ik_ball)
-    control_shape.apply_to_control(sdk_driver_ctrl, "square_y", scale=(1, 1, 2), offset=[0, 0, offset])
+    control_shape.apply_to_control(sdk_driver_ctrl, "square_y", scale=(1, 1, 2), position=[0, 0, offset], world_space=True)
 
 def apply_curves_to_ik_ball(ctrl_ik_ball, ctrl_ik_toe):
     scale_multiplier = 0.5

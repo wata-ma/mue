@@ -94,7 +94,7 @@ class AddControlWidget(QtWidgets.QWidget):
         target = cm.nt.Transform(text_target)
         text_target_parent = self.target_parent_line_edit.text()
         target_parent = cm.nt.Transform(text_target_parent)
-        curve_name = self.curve_name_box.currentData()
+        curve_name = self.curve_name_box.currentData().value
         curve_size = (self.spin_x.value(), self.spin_y.value(), self.spin_z.value())
         add_ctrl_build.main(
             text_module_name,

@@ -173,9 +173,6 @@ class CurveName(enum.Enum):
     SQUARE = "square"
 
 
-    BRACKET_CROSS = "bracket_cross"
-
-
 class CurveSizePresets(enum.Enum):
     DEFAULT = ("default", (1, 1, 1))
     HIP = ("hip", (20, 20, 20))
@@ -187,7 +184,7 @@ class CurveSizePresets(enum.Enum):
         return self.value[1]
 
 
-def get_curve_json_path(curve_name):
+def get_curve_json_path(curve_name: str):
     return (
         Path(__file__).resolve().parent
         / "curves" / (curve_name + ".json")
@@ -231,7 +228,7 @@ def mirror_opposite_side(shape):
 
 def apply_to_control(
     ctrl: control.Control,
-    curve_name,
+    curve_name: str,
     scale=(1.0, 1.0, 1.0),
     position=(0.0, 0.0, 0.0),
     world_space=False,
@@ -324,7 +321,7 @@ def _try_mirror_from_left(ctrl):
 
 def _apply_from_json(
     ctrl,
-    curve_name,
+    curve_name: str,
     scale,
     position,
     world_space,
