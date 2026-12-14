@@ -201,23 +201,13 @@ class CurveSizePresets(enum.Enum):
     @property
     def size(self):
         return self.value[1]
-    
 
-def _get_curve_dir_path(world_axis=False):
-    if world_axis:
-        return (
-        Path(__file__).resolve().parent
-        / "curves"
-        / "world_axis"
-    )
+
+def get_curve_json_path(curve_name):
     return (
         Path(__file__).resolve().parent
-        / "curves"
+        / "curves" / (curve_name + ".json")
     )
-
-
-def get_curve_json_path(curve_name, world_axis=False):
-    return _get_curve_dir_path(world_axis) / (curve_name + ".json")
 
 
 def mirror_opposite_side(shape):
@@ -360,10 +350,7 @@ def _apply_from_json(
 
     ctrl_name = ctrl.name()
 
-    json_path = get_curve_json_path(
-        curve_name,
-        world_space
-    )
+    json_path = get_curve_json_path(curve_name)
     curve_transform = import_from_json(json_path)
 
     try:
@@ -725,7 +712,7 @@ def get_scale(ctrl_shape, shape_name):
     Returns:
         _type_: _description_
     """
-    path = get_curve_json_path(shape_name, False)
+    path = get_curve_json_path(shape_name)
 
     orig_curve = import_from_json(path)
     try:

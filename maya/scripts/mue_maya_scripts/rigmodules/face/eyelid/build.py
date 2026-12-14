@@ -49,9 +49,9 @@ def main(
     control_shape.apply_to_control(
         main_ctrl,
         "eyelid_z",
-        world_axis=True,
+        world_space=True,
         scale=(radius * 3.0, radius * 3.0, 1),
-        offset=(0.0, 0.0, radius * 1.5)
+        position=(0.0, 0.0, radius * 1.5)
     )
     main_ctrl.addAttr(
         longName="blink", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
@@ -96,7 +96,7 @@ def main(
             sdk_ctrl,
             "octagon_z",
             scale=shape_size,
-            world_axis=True,
+            world_space=True,
             sdk=True
         )
 

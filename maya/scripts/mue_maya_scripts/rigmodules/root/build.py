@@ -27,11 +27,11 @@ def main(inf_root):
     else:
         shape = "octagon_z"
     ctrl_shape.apply_to_control(
-        ctrl_root, shape, scale=(17, 17, 17), world_axis=False)
+        ctrl_root, shape, scale=(17, 17, 17))
     ctrl_shape.apply_to_control(
-        ctrl_global, shape, scale=(170, 170, 170), world_axis=False)
+        ctrl_global, shape, scale=(170, 170, 170))
     ctrl_shape.apply_to_control(
-        ctrl_local, shape, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2), world_axis=False)
+        ctrl_local, shape, scale=((170 + 17)/2, (170 + 17)/2, (170 + 17)/2))
     
     mm = cm.O(cmds.createNode("multMatrix"))
     root_rot_mat = (cm.M(root_rig.worldMatrix.get()).asE()).asM()

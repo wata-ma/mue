@@ -40,7 +40,7 @@ def main(
         parent_target
     )
     shape_name = "octagon"
-    ctrl_shape.apply_to_control(ctrl_, shape_name, scale=(20, 20, 20), offset=(30, 0, 0))
+    ctrl_shape.apply_to_control(ctrl_, shape_name, scale=(20, 20, 20), position=(30, 0, 0))
     build_uniform_scale(ctrl_, target)
     constraint.constrain_R(ctrl_, target, constraint.attr_out_scale_mat_target_parent(parent_target))
     constraint.constrain_T(ctrl_, target)

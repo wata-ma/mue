@@ -92,7 +92,7 @@ def main(infs, parent_control):
         main_ctrl,
         "square_z",
         scale=(len_out_to_in * 0.5, len_out_to_in * 0.25, 1),
-        world_axis=True
+        world_space=True
     )
     shape_size = (0.25, 0.25, 0.25)
     rev = cm.O(cmds.createNode("reverse"))
@@ -118,7 +118,7 @@ def main(infs, parent_control):
             sdk_ctrl,
             "octagon_z",
             scale=shape_size,
-            world_axis=True,
+            world_space=True,
             sdk=True
         )
 

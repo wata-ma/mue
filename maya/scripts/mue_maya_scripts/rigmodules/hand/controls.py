@@ -24,7 +24,7 @@ def create_sdk_driver_control(target_chain_root, target_parent):
         sdk_driver_ctrl,
         "square",
         scale=(8, 8, 8),
-        offset=(20, 0, 0)
+        position=(20, 0, 0)
     )
     return sdk_driver_ctrl
 

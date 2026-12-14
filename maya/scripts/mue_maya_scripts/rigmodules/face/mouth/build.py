@@ -80,8 +80,9 @@ def main(
         ctrl_mouth_root,
         "square_z",
         scale=ctrl_root_scale,
-        offset=(0, 0, yz),
-        world_axis=True,
+        position=(0, 0, yz),
+        world_space=True,
+        add_ctrl_position=True
     )
     ctrl_mouth_root.addAttr(
         longName="a", attributeType="double", keyable=True, defaultValue=0, minValue=0, maxValue=1)
@@ -115,7 +116,8 @@ def main(
         ctrl_jaw,
         "cube",
         scale=ctrl_jaw_scale,
-        offset=world_offset_to_local(ctrl_jaw, ctrl_jaw_offset)
+        position=ctrl_jaw_offset,
+        world_space=True
     )
     ctrl_jaw.addAttr(ln="fixLip", type="bool", keyable=True, defaultValue=0)
    
@@ -134,8 +136,9 @@ def main(
         ctrl_main_corner_l,
         "neg_x_arrow_z",
         scale=main_ctrl_shape_scale,
-        offset=world_offset_to_local(ctrl_main_corner_l, (0.5, 0, 0.5)),
-        world_axis=True,
+        position=(0.5, 0, 0.5),
+        world_space=True,
+        add_ctrl_position=True
     )
 
     ctrl_main_corner_r = control.Control.createNode(
@@ -147,8 +150,9 @@ def main(
         ctrl_main_corner_r,
         "pos_x_arrow_z",
         scale=main_ctrl_shape_scale,
-        offset=world_offset_to_local(ctrl_main_corner_r, (-0.5, 0, 0.5)),
-        world_axis=True,
+        position=(-0.5, 0, 0.5),
+        world_space=True,
+        add_ctrl_position=True
     )
 
     #----------------------
@@ -162,9 +166,10 @@ def main(
     control_shape.apply_to_control(
         ctrl_main_up_top,
         "neg_y_arrow_z",
-        offset=world_offset_to_local(ctrl_main_up_top, (0, 0.5, 0.5)),
+        position=(0, 0.5, 0.5),
         scale=main_ctrl_shape_scale,
-        world_axis=True
+        world_space=True,
+        add_ctrl_position=True
     )
 
     ctrl_main_low_top = control.Control.createNode(
@@ -175,9 +180,10 @@ def main(
     control_shape.apply_to_control(
         ctrl_main_low_top,
         "pos_y_arrow_z",
-        offset=world_offset_to_local(ctrl_main_low_top, (0, -0.5, 0.5)),
+        position=(0, -0.5, 0.5),
         scale=main_ctrl_shape_scale,
-        world_axis=True
+        world_space=True,
+        add_ctrl_position=True
     )
 
     pick_walk.set_pick_walk(
@@ -245,14 +251,14 @@ def main(
             ctrl,
             tweak_ctrl_shape,
             scale=tweak_ctrl_size,
-            offset=world_offset_to_local(ctrl, (0, 0.5, 0.5))
+            position=(0, 0.5, 0.5)
         )
     for ctrl in [ctrl_low_top] + ctrls_low_l + ctrls_low_r:
         control_shape.apply_to_control(
             ctrl,
             tweak_ctrl_shape,
             scale=tweak_ctrl_size,
-            offset=world_offset_to_local(ctrl, (0, -0.5, 0.5))
+            position=(0, -0.5, 0.5)
         )
     #######################
     # sdk        
@@ -317,8 +323,9 @@ def main(
             ctrl,
             "octagon_z",
             scale=tweak_ctrl_size,
-            offset=(0, 0.5, 0.5),
-            world_axis=True,
+            position=(0, 0.5, 0.5),
+            world_space=True,
+            add_ctrl_position=True,
             sdk=True
         )
 
@@ -331,8 +338,9 @@ def main(
             ctrl,
             "octagon_z",
             scale=tweak_ctrl_size,
-            offset=(0, -0.5, 0.5),
-            world_axis=True,
+            position=(0, -0.5, 0.5),
+            world_space=True,
+            add_ctrl_position=True,
             sdk=True
         )
 
@@ -537,12 +545,6 @@ def main(
     if not child_targets:
         return
     rig_module_utils.update_child_rig_parent_controls(child_targets, ctrl_jaw.name())
-
-
-def world_offset_to_local(ctrl, offset):
-    matrix = om.MMatrix(ctrl.worldInverseMatrix.get())
-    vec = om.MVector(*offset) * matrix
-    return tuple(vec)
 
 
 def constrain_jaw_S(ctrl, target, target_parent):
