@@ -134,10 +134,14 @@ def apply_sdk_control(
     sdk_ctrl.offset.rx.connectTo(aux_jnt_offset.rx)
     sdk_ctrl.offset.ry.connectTo(aux_jnt_offset.ry)
     sdk_ctrl.offset.rz.connectTo(aux_jnt_offset.rz)
-    sdk_ctrl.offset.sx.connectTo(aux_jnt_offset.sx)
-    sdk_ctrl.offset.sy.connectTo(aux_jnt_offset.sy)
-    sdk_ctrl.offset.sz.connectTo(aux_jnt_offset.sz)
-
+    for node in (sdk_ctrl.offset, sdk_ctrl.dst):
+        for attr in ("sx", "sy", "sz"):
+            cmds.setAttr(
+                f"{node.name()}.{attr}",
+                keyable=False,
+                channelBox=False,
+                lock=True
+            )
     return sdk_ctrl
 
 
