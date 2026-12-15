@@ -226,12 +226,6 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
         self.bend_line_edit = qt.QtWidgets.QLineEdit()
         form_layout.addRow("Bend Joint Name", self.bend_line_edit)
 
-        self.connect_to_t = qt.QtWidgets.QCheckBox()
-        form_layout.addRow("Connect To Bend Joint Pos", self.connect_to_t)
-        self.connect_to_t.setChecked(True)
-        self.connect_to_s = qt.QtWidgets.QCheckBox()
-        form_layout.addRow("Connect To Bend Joint Scale", self.connect_to_s)
-        self.connect_to_s.setChecked(True)
         self.twist_axis_btns = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
         form_layout.addRow("Twist Axis", self.twist_axis_btns)
 
@@ -278,8 +272,8 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
         bend_joint.build(
             target,
             bend,
-            connect_to_t=self.connect_to_t.isChecked(),
-            connect_to_s=self.connect_to_s.isChecked(),
+            connect_to_t=True,
+            connect_to_s=True,
             twist_axis=self.twist_axis_btns.value()
         )
 
