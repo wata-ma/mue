@@ -2,6 +2,7 @@ import maya.cmds as cmds
 from maya.api import OpenMaya as om
 
 from . import driver_info
+from . import main as sdk
 from .settings import DriverType, CHANNELS
 
 _VALUE_KEYS = {
@@ -196,8 +197,9 @@ def _collect_sdk_nodes(dst, driven_attr):
     blend_type = channel.blend_type
     input_attr = channel.blend_input
 
+    attr_name = sdk.get_driven_attr_name(dst, driven_attr, "x")
     source = _source(
-        f"{dst}.{driven_attr}x",
+        f"{dst}.{attr_name}",
         required=False,
     )
 

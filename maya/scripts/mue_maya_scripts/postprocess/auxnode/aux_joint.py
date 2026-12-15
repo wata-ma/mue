@@ -98,9 +98,35 @@ def apply_sdk_control(
     dm.orx.connectTo(aux_jnt.rx)
     dm.ory.connectTo(aux_jnt.ry)
     dm.orz.connectTo(aux_jnt.rz)
-    dm.osx.connectTo(aux_jnt.sx)
-    dm.osy.connectTo(aux_jnt.sy)
-    dm.osz.connectTo(aux_jnt.sz)
+    # Keep SDK scale out of the DST transform to avoid shear
+    # when nonuniform scale is combined with control rotation.
+    dst = sdk_ctrl.dst
+    cmds.addAttr(dst.name(), longName="sdkScale", attributeType="double3")
+    for axis in ("X", "Y", "Z"):
+        cmds.addAttr(
+            dst.name(),
+            longName="sdkScale" + axis,
+            attributeType="double",
+            parent="sdkScale",
+            defaultValue=1.0
+        )
+
+    md = cm.O(cmds.createNode(
+        "multiplyDivide",
+        name=aux_jnt.name() + "_sdk_scale_md"
+    ))
+    md.operation.set(1)
+
+    for axis in ("X", "Y", "Z"):
+        sdk_ctrl.plug("s" + axis.lower()).connectTo(
+            md.plug("input1" + axis)
+        )
+        dst.plug("sdkScale" + axis).connectTo(
+            md.plug("input2" + axis)
+        )
+        md.plug("output" + axis).connectTo(
+            aux_jnt.plug("s" + axis.lower())
+        )
 
     sdk_ctrl.offset.tx.connectTo(aux_jnt_offset.tx)
     sdk_ctrl.offset.ty.connectTo(aux_jnt_offset.ty)
