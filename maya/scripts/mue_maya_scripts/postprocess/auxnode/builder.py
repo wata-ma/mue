@@ -26,25 +26,6 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
         main_layout = qt.QtWidgets.QVBoxLayout(self)
 
         # ==============================================
-        # Swap Side
-        # ==============================================
-
-        swap_side_layout = qt.QtWidgets.QHBoxLayout()
-
-        swap_side_button = qt.QtWidgets.QPushButton(
-            "L ↔ R"
-        )
-
-        swap_side_button.clicked.connect(
-            self.on_swap_side_clicked
-        )
-
-        swap_side_layout.addStretch()
-        swap_side_layout.addWidget(swap_side_button)
-
-        main_layout.addLayout(swap_side_layout)
-
-        # ==============================================
         # Creation / Build
         # ==============================================
 
@@ -267,6 +248,18 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
         build_layout.addWidget(build_button)
 
         body_layout.addWidget(build_group, 1)
+        # ==============================================
+        # Swap Side
+        # ==============================================
+
+        main_layout.addWidget(
+            gui_widget.SwapSideButton((
+                self.aux_joint_name_line_edit,
+                self.parent_line_edit,
+                self.driver_node_line_edit,
+                self.driven_node_line_edit,
+            ))
+        )
 
         # ==============================================
         # Signals

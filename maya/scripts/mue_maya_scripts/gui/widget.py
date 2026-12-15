@@ -143,3 +143,59 @@ def swap_side_lineedits(lineedits):
         lineedit.setText(
             mue_naming.swap_side(text)
         )
+
+
+class SwapSideButton(qt.QtWidgets.QPushButton):
+
+    swapped = qt.QtCore.Signal()
+
+    def __init__(self, editors, parent=None):
+        super().__init__("L ↔ R", parent)
+
+        self._editors = tuple(editors)
+
+        self.setSizePolicy(
+            qt.QtWidgets.QSizePolicy.Expanding,
+            qt.QtWidgets.QSizePolicy.Fixed
+        )
+
+        self.clicked.connect(self._swap)
+
+    def _swap(self):
+
+        for editor in self._editors:
+
+            if isinstance(
+                editor,
+                qt.QtWidgets.QLineEdit
+            ):
+                swap_side_lineedits((editor,))
+
+            elif isinstance(
+                editor,
+                qt.QtWidgets.QPlainTextEdit
+            ):
+                names = [
+                    name.strip()
+                    for name in (
+                        editor.toPlainText().splitlines()
+                    )
+                    if name.strip()
+                ]
+
+                swapped_names = [
+                    mue_naming.swap_side(name)
+                    for name in names
+                ]
+
+                editor.setPlainText(
+                    "\n".join(swapped_names)
+                )
+
+            else:
+                raise TypeError(
+                    "Unsupported editor type: "
+                    f"{type(editor).__name__}"
+                )
+
+        self.swapped.emit()

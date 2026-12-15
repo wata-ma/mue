@@ -3,7 +3,6 @@ import maya.cmds as cmds
 from ..dependencies import cymel as cm
 
 from ..constants import XYZ
-from ..rigutils import naming
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
 from ..postprocess import bend_joint, twist_joints, helper_node
@@ -81,18 +80,8 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
             self.on_set_driver_clicked
         )
 
-        swap_side_button = qt.QtWidgets.QPushButton(
-            "L ↔ R"
-        )
-
-        swap_side_button.clicked.connect(
-            self.on_swap_side_clicked
-        )
-
         driver_button_layout.addStretch()
         driver_button_layout.addWidget(set_driver_button)
-        driver_button_layout.addWidget(swap_side_button)
-
         driver_layout.addRow(driver_button_layout)
 
         # Driver Type
@@ -307,6 +296,22 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
         build_layout.addWidget(build_button)
 
         body_layout.addWidget(build_group, 1)
+        # ==============================================
+        # Swap Side
+        # ==============================================
+
+        swap_side_button = gui_widget.SwapSideButton((
+            self.driver_node_line_edit,
+            self.helper_joint_name_line_edit,
+            self.parent_line_edit,
+            self.helper_joint_line_edit,
+        ))
+
+        swap_side_button.swapped.connect(
+            self._sync_suggested_helper_name
+        )
+
+        main_layout.addWidget(swap_side_button)
 
         # ==============================================
         # Signals
@@ -628,23 +633,11 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
                 twist_axis=self.twist_axis_btns.value()
             )
 
-    # ==================================================
-    # Swap Side
-    # ==================================================
-
-    def on_swap_side_clicked(self):
-
-        gui_widget.swap_side_lineedits((
-            self.driver_node_line_edit,
-            self.helper_joint_name_line_edit,
-            self.parent_line_edit,
-            self.helper_joint_line_edit,
-        ))
+    def _sync_suggested_helper_name(self):
 
         self._suggested_helper_name = (
             self._get_default_helper_name()
         )
-
 
 # -----------------------------------------------------------------------------
 # Bend joint builder
@@ -680,20 +673,9 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
             self.on_set_source_clicked
         )
 
-        swap_side_button = qt.QtWidgets.QPushButton(
-            "L ↔ R"
-        )
-
-        swap_side_button.clicked.connect(
-            self.on_swap_side_clicked
-        )
-
         source_button_layout.addStretch()
         source_button_layout.addWidget(set_source_button)
-        source_button_layout.addWidget(swap_side_button)
-
         source_layout.addRow(source_button_layout)
-
         main_layout.addWidget(source_group)
 
         # ==============================================
@@ -802,7 +784,17 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
         build_layout.addWidget(build_button)
 
         body_layout.addWidget(build_group, 1)
-
+    
+        # ==============================================
+        # Swap Side
+        # ==============================================
+        main_layout.addWidget(
+            gui_widget.SwapSideButton((
+                self.src_target_line_edit,
+                self.bend_joint_name_line_edit,
+                self.bend_joint_line_edit,
+            ))
+        )
     # ==================================================
     # Utils
     # ==================================================
@@ -947,18 +939,6 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
             twist_axis=self.twist_axis_btns.value()
         )
 
-    # ==================================================
-    # Swap Side
-    # ==================================================
-
-    def on_swap_side_clicked(self):
-
-        gui_widget.swap_side_lineedits((
-            self.src_target_line_edit,
-            self.bend_joint_name_line_edit,
-            self.bend_joint_line_edit,
-        ))
-
 
 # -----------------------------------------------------------------------------
 # Twist joint builder
@@ -1008,18 +988,8 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
             self.on_set_source_clicked
         )
 
-        swap_side_button = qt.QtWidgets.QPushButton(
-            "L ↔ R"
-        )
-
-        swap_side_button.clicked.connect(
-            self.on_swap_side_clicked
-        )
-
         source_button_layout.addStretch()
         source_button_layout.addWidget(set_source_button)
-        source_button_layout.addWidget(swap_side_button)
-
         source_layout.addRow(source_button_layout)
 
         main_layout.addWidget(source_group)
@@ -1179,6 +1149,17 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
         build_layout.addWidget(build_button)
 
         body_layout.addWidget(build_group, 1)
+        # ==============================================
+        # Swap Side
+        # ==============================================
+        main_layout.addWidget(
+            gui_widget.SwapSideButton((
+                self.src_target_line_edit,
+                self.end_src_target_line_edit,
+                self.twist_joints_parent_line_edit,
+                self.twist_joints_text_edit,
+            ))
+        )
 
     # ==================================================
     # Utils
@@ -1438,27 +1419,4 @@ class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
             reverse_order=(
                 self.reverse_order_box.isChecked()
             )
-        )
-
-    # ==================================================
-    # Swap Side
-    # ==================================================
-
-    def on_swap_side_clicked(self):
-
-        gui_widget.swap_side_lineedits((
-            self.src_target_line_edit,
-            self.end_src_target_line_edit,
-            self.twist_joints_parent_line_edit,
-        ))
-
-        joint_names = self._get_twist_joint_names()
-
-        swapped_names = [
-            naming.swap_side(name)
-            for name in joint_names
-        ]
-
-        self.twist_joints_text_edit.setPlainText(
-            "\n".join(swapped_names)
         )
