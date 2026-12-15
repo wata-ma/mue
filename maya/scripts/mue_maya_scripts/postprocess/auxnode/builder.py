@@ -4,7 +4,6 @@ from ...dependencies import cymel as cm
 
 from . import aux_joint
 from ...constants import XYZ
-from ...rigutils import naming
 from ...rigutils.sdk import sdk_node
 from ...rigutils.sdk import settings as sdk_settings
 
@@ -24,58 +23,221 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
     def __init__(self, parent=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
 
-        form_layout = qt.QtWidgets.QFormLayout()
+        main_layout = qt.QtWidgets.QVBoxLayout(self)
+
+        # ==============================================
+        # Swap Side
+        # ==============================================
+
+        swap_side_layout = qt.QtWidgets.QHBoxLayout()
+
+        swap_side_button = qt.QtWidgets.QPushButton(
+            "L ↔ R"
+        )
+
+        swap_side_button.clicked.connect(
+            self.on_swap_side_clicked
+        )
+
+        swap_side_layout.addStretch()
+        swap_side_layout.addWidget(swap_side_button)
+
+        main_layout.addLayout(swap_side_layout)
+
+        # ==============================================
+        # Creation / Build
+        # ==============================================
+
+        body_layout = qt.QtWidgets.QHBoxLayout()
+
+        main_layout.addLayout(body_layout, 1)
+
+        # ==============================================
+        # Creation
+        # ==============================================
+
+        creation_group = qt.QtWidgets.QGroupBox("Creation")
+
+        creation_layout = qt.QtWidgets.QVBoxLayout(
+            creation_group
+        )
+
+        # Auxiliary Joint Name
+
+        creation_layout.addWidget(
+            qt.QtWidgets.QLabel("Auxiliary Joint Name")
+        )
+
+        self.aux_joint_name_line_edit = (
+            qt.QtWidgets.QLineEdit()
+        )
+
+        creation_layout.addWidget(
+            self.aux_joint_name_line_edit
+        )
+
+        # Parent
+
+        creation_layout.addWidget(
+            qt.QtWidgets.QLabel("Parent")
+        )
+
+        self.parent_line_edit = qt.QtWidgets.QLineEdit()
+
+        creation_layout.addWidget(
+            self.parent_line_edit
+        )
+
+        set_parent_button = qt.QtWidgets.QPushButton(
+            "Set Parent"
+        )
+
+        set_parent_button.clicked.connect(
+            self.on_set_parent_clicked
+        )
+
+        creation_layout.addWidget(set_parent_button)
+
+        creation_layout.addStretch()
+
+        # Create
+
+        create_button = qt.QtWidgets.QPushButton("Create")
+
+        create_button.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_create_clicked
+            )
+        )
+
+        creation_layout.addWidget(create_button)
+
+        body_layout.addWidget(creation_group, 1)
+
+        # ==============================================
+        # Build
+        # ==============================================
+
+        build_group = qt.QtWidgets.QGroupBox("Build")
+
+        build_layout = qt.QtWidgets.QVBoxLayout(
+            build_group
+        )
+
+        # Driver Node
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Driver Node")
+        )
+
+        self.driver_node_line_edit = (
+            qt.QtWidgets.QLineEdit()
+        )
+
+        build_layout.addWidget(
+            self.driver_node_line_edit
+        )
+
+        set_driver_button = qt.QtWidgets.QPushButton(
+            "Set Driver Node"
+        )
+
+        set_driver_button.clicked.connect(
+            self.on_set_driver_clicked
+        )
+
+        build_layout.addWidget(set_driver_button)
+
+        # Auxiliary Joint
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Auxiliary Joint")
+        )
+
+        self.driven_node_line_edit = (
+            qt.QtWidgets.QLineEdit()
+        )
+
+        build_layout.addWidget(
+            self.driven_node_line_edit
+        )
+
+        set_driven_button = qt.QtWidgets.QPushButton(
+            "Set Auxiliary Joint"
+        )
+
+        set_driven_button.clicked.connect(
+            self.on_set_driven_clicked
+        )
+
+        build_layout.addWidget(set_driven_button)
 
         # Driver Type
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Driver Type")
+        )
+
         self.driver_type_combo = qt.QtWidgets.QComboBox()
+
         self.driver_type_combo.addItems([
             "Rotation (One Axis)",
             "Rotation (Three Axes)",
             "Position",
         ])
 
-        form_layout.addRow(
-            "Driver Type",
+        build_layout.addWidget(
             self.driver_type_combo
         )
 
-        # Driver Node
-        self.driver_node_line_edit = qt.QtWidgets.QLineEdit()
-
-        form_layout.addRow(
-            "Driver Node",
-            self.driver_node_line_edit
-        )
-
-        # Auxiliary Joint
-        self.driven_node_line_edit = qt.QtWidgets.QLineEdit()
-
-        form_layout.addRow(
-            "Auxiliary Joint",
-            self.driven_node_line_edit
-        )
-
         # Driver Axis
-        self.driver_axis = gui_widget.EnumRadioButtons(
-            XYZ, XYZ.Y
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Driver Axis")
         )
 
-        form_layout.addRow(
-            "Driver Axis",
+        self.driver_axis = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.Y
+        )
+
+        build_layout.addWidget(
             self.driver_axis
         )
 
         # Twist Axis
-        self.twist_axis = gui_widget.EnumRadioButtons(
-            XYZ, XYZ.X
+
+        self.twist_axis_widget = qt.QtWidgets.QWidget()
+
+        twist_layout = qt.QtWidgets.QVBoxLayout(
+            self.twist_axis_widget
         )
 
-        form_layout.addRow(
-            "Twist Axis",
+        twist_layout.setContentsMargins(0, 0, 0, 0)
+
+        twist_layout.addWidget(
+            qt.QtWidgets.QLabel("Twist Axis")
+        )
+
+        self.twist_axis = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.X
+        )
+
+        twist_layout.addWidget(
             self.twist_axis
         )
 
+        build_layout.addWidget(
+            self.twist_axis_widget
+        )
+
         # Driven Attribute
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Driven Attribute")
+        )
+
         self.btn_t = qt.QtWidgets.QCheckBox("Translate")
         self.btn_r = qt.QtWidgets.QCheckBox("Rotate")
         self.btn_s = qt.QtWidgets.QCheckBox("Scale")
@@ -88,19 +250,27 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
         driven_layout.addWidget(self.btn_r)
         driven_layout.addWidget(self.btn_s)
 
-        form_layout.addRow(
-            "Driven Attribute",
-            driven_layout
+        build_layout.addLayout(driven_layout)
+
+        build_layout.addStretch()
+
+        # Build
+
+        build_button = qt.QtWidgets.QPushButton("Build")
+
+        build_button.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_build_clicked
+            )
         )
 
-        # Build Both Sides
-        self.build_both_sides = qt.QtWidgets.QCheckBox()
-        self.build_both_sides.setChecked(True)
+        build_layout.addWidget(build_button)
 
-        form_layout.addRow(
-            "Build Both Sides",
-            self.build_both_sides
-        )
+        body_layout.addWidget(build_group, 1)
+
+        # ==============================================
+        # Signals
+        # ==============================================
 
         self.driver_type_combo.currentIndexChanged.connect(
             self.update_widgets
@@ -108,93 +278,81 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
 
         self.update_widgets()
 
-        gui_widget.build_module_base_layout(
-            self,
-            form_layout,
-            self.on_set_clicked,
-            self.on_build_clicked,
-            self.on_swap_side_clicked,
-            "Set Driver And Driven"
-        )
-
-    def update_widgets(self, *_):
-        self.twist_axis.setEnabled(
-            self._get_driver_type()
-            != sdk_settings.DriverType.POSITION
-        )
+    # ==================================================
+    # Utils
+    # ==================================================
 
     def _get_driver_type(self):
+
         return _DRIVER_TYPES[
             self.driver_type_combo.currentIndex()
         ]
 
-    def on_set_clicked(self):
-        selection = cm.selection()
+    def update_widgets(self, *_):
 
-        if len(selection) != 2:
+        self.twist_axis_widget.setVisible(
+            self._get_driver_type()
+            != sdk_settings.DriverType.POSITION
+        )
+
+    @staticmethod
+    def _get_node(name, label):
+
+        name = name.strip()
+
+        matches = cmds.ls(
+            name,
+            long=True
+        ) if name else []
+
+        if len(matches or []) != 1:
             raise ValueError(
-                "Select Driver Node and Auxiliary Joint."
+                f'Invalid or ambiguous {label}: "{name}"'
             )
 
-        driver_node, driven_node = selection
+        path = matches[0]
+        short_name = path.rsplit("|", 1)[-1]
 
-        driven_node = self._resolve_driven(driven_node)
-
-        self.driver_node_line_edit.setText(
-            driver_node.name()
-        )
-
-        self.driven_node_line_edit.setText(
-            driven_node.name()
-        )
-
-    def on_swap_side_clicked(self):
-        gui_widget.swap_side_lineedits((
-            self.driver_node_line_edit,
-            self.driven_node_line_edit,
-        ))
-
-    def _get_targets(self):
-        driver_name = (
-            self.driver_node_line_edit.text().strip()
-        )
-
-        driven_name = (
-            self.driven_node_line_edit.text().strip()
-        )
-
-        targets = [(driver_name, driven_name)]
-
-        if self.build_both_sides.isChecked():
-
-            opp_driver_name = naming.swap_side(
-                driver_name
+        if len(cmds.ls(short_name, long=True) or []) != 1:
+            raise ValueError(
+                f'Ambiguous node name: "{short_name}"'
             )
 
-            opp_driven_name = naming.swap_side(
-                driven_name
+        return cm.O(short_name)
+
+    def _get_selected_node(self, label):
+
+        selection = cmds.ls(
+            selection=True,
+            long=True
+        ) or []
+
+        if len(selection) != 1:
+            raise ValueError(
+                f"Select one {label}."
             )
 
-            if opp_driver_name == driver_name:
-                raise ValueError(
-                    "Cannot determine the opposite Driver Node."
-                )
+        return self._get_node(
+            selection[0],
+            label
+        )
 
-            if opp_driven_name == driven_name:
-                raise ValueError(
-                    "Cannot determine the opposite Auxiliary Joint."
-                )
+    def _get_parent_node(self, name):
 
-            targets.append((
-                opp_driver_name,
-                opp_driven_name
-            ))
+        parent = self._get_node(
+            name,
+            "Parent"
+        )
 
-            # 左側からビルドする。
-            if naming.is_right(driven_name):
-                targets.reverse()
+        if not cmds.objectType(
+            parent.name(),
+            isAType="transform"
+        ):
+            raise ValueError(
+                "Parent must be a Transform."
+            )
 
-        return targets
+        return parent
 
     def _resolve_driven(self, driven_node):
         """Aux Jointまたは対応するSDK Controlを解決する。"""
@@ -218,7 +376,11 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
                 ) or []
 
                 if len(matches) == 1:
-                    aux = cm.O(matches[0])
+
+                    aux = self._get_node(
+                        matches[0],
+                        "Auxiliary Joint"
+                    )
 
                     if aux.hasAttr("postprocess"):
                         return aux
@@ -234,30 +396,124 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
             f'Unsupported Auxiliary Joint: "{name}"'
         )
 
-    def _validate_build(self, driver_name, driven_name):
+    # ==================================================
+    # Set
+    # ==================================================
 
-        for name, label in (
-            (driver_name, "Driver Node"),
-            (driven_name, "Auxiliary Joint"),
-        ):
-            matches = cmds.ls(
-                name,
-                long=True
-            ) if name else []
+    def on_set_parent_clicked(self):
 
-            if len(matches) != 1:
-                raise ValueError(
-                    f'Invalid or ambiguous {label}: "{name}"'
-                )
+        selected = self._get_selected_node("Parent")
 
-        driver_node = cm.O(driver_name)
-
-        driven_node = self._resolve_driven(
-            cm.O(driven_name)
+        parent = self._get_parent_node(
+            selected.name()
         )
 
-        sdk_node.validate_driver_node(driver_node)
-        aux_joint.validate_driven_node(driven_node)
+        self.parent_line_edit.setText(
+            parent.name()
+        )
+
+    def on_set_driver_clicked(self):
+
+        driver = self._get_selected_node(
+            "Driver Node"
+        )
+
+        sdk_node.validate_driver_node(driver)
+
+        self.driver_node_line_edit.setText(
+            driver.name()
+        )
+
+    def on_set_driven_clicked(self):
+
+        selected = self._get_selected_node(
+            "Auxiliary Joint"
+        )
+
+        driven = self._resolve_driven(
+            selected
+        )
+
+        self.driven_node_line_edit.setText(
+            driven.name()
+        )
+
+    # ==================================================
+    # Creation
+    # ==================================================
+
+    def on_create_clicked(self):
+
+        name = (
+            self.aux_joint_name_line_edit
+            .text()
+            .strip()
+        )
+
+        if not name:
+            raise ValueError(
+                "Enter an Auxiliary Joint Name."
+            )
+
+        if "|" in name:
+            raise ValueError(
+                "Enter a Joint Name, not a DAG path."
+            )
+
+        if cmds.objExists(name):
+            raise ValueError(
+                f'Joint already exists: "{name}"'
+            )
+
+        parent = self._get_parent_node(
+            self.parent_line_edit.text()
+        )
+
+        aux = aux_joint.create(
+            name=name,
+            parent=parent
+        )
+
+        # 生成したJointをBuild側へ登録する。
+        # SDKの構築は行わない。
+
+        self.driven_node_line_edit.setText(
+            aux.name()
+        )
+
+        cmds.select(
+            aux.name(),
+            replace=True
+        )
+
+    # ==================================================
+    # Build Validation
+    # ==================================================
+
+    def _validate_build(
+        self,
+        driver_name,
+        driven_name
+    ):
+        driver_node = self._get_node(
+            driver_name,
+            "Driver Node"
+        )
+
+        driven_node = self._resolve_driven(
+            self._get_node(
+                driven_name,
+                "Auxiliary Joint"
+            )
+        )
+
+        sdk_node.validate_driver_node(
+            driver_node
+        )
+
+        aux_joint.validate_driven_node(
+            driven_node
+        )
 
         driver_path = cmds.ls(
             driver_node.name(),
@@ -278,6 +534,10 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
             )
 
         return driver_node, driven_node
+
+    # ==================================================
+    # Build
+    # ==================================================
 
     def on_build_clicked(self):
 
@@ -303,23 +563,31 @@ class AuxJointBuilderWidget(qt.QtWidgets.QWidget):
                 "Driver Axis and Twist Axis must be different."
             )
 
-        targets = self._get_targets()
+        driver_node, driven_node = self._validate_build(
+            self.driver_node_line_edit.text(),
+            self.driven_node_line_edit.text()
+        )
 
-        # 左右両方を事前に検証する。
-        validated_targets = [
-            self._validate_build(driver_name, driven_name)
-            for driver_name, driven_name in targets
-        ]
+        aux_joint.build(
+            driver_node=driver_node,
+            driven_node=driven_node,
+            driver_type=driver_type,
+            driver_axis=driver_axis,
+            twist_axis=twist_axis,
+            t=driven_t,
+            r=driven_r,
+            s=driven_s
+        )
 
-        for driver_node, driven_node in validated_targets:
+    # ==================================================
+    # Swap Side
+    # ==================================================
 
-            aux_joint.build(
-                driver_node=driver_node,
-                driven_node=driven_node,
-                driver_type=driver_type,
-                driver_axis=driver_axis,
-                twist_axis=twist_axis,
-                t=driven_t,
-                r=driven_r,
-                s=driven_s
-            )
+    def on_swap_side_clicked(self):
+
+        gui_widget.swap_side_lineedits((
+            self.aux_joint_name_line_edit,
+            self.parent_line_edit,
+            self.driver_node_line_edit,
+            self.driven_node_line_edit,
+        ))
