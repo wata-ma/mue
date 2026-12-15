@@ -257,14 +257,30 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
 
 
     def on_build_clicked(self):
-        text_target = self.target_line_edit.text()
-        target = cm.nt.Joint(text_target)
+
+        target = cm.nt.Joint(
+            self.target_line_edit.text()
+        )
+
+        bend_name = self.bend_line_edit.text()
+
+        if cmds.objExists(bend_name):
+
+            bend = cm.O(bend_name)
+
+        else:
+
+            bend = bend_joint.create(
+                target,
+                bend_name
+            )
+
         bend_joint.build(
             target,
-            self.bend_line_edit.text(),
-            self.connect_to_t.isChecked(),
-            self.connect_to_s.isChecked(),
-            self.twist_axis_btns.value()
+            bend,
+            connect_to_t=self.connect_to_t.isChecked(),
+            connect_to_s=self.connect_to_s.isChecked(),
+            twist_axis=self.twist_axis_btns.value()
         )
 
     def on_swap_side_clicked(self):
