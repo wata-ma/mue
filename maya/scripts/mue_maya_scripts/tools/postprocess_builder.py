@@ -51,37 +51,74 @@ class _MainWindow(qt.QtWidgets.QMainWindow):
 
 
 class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
+
     def __init__(self, parent=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
 
-        form_layout = qt.QtWidgets.QFormLayout()
+        main_layout = qt.QtWidgets.QVBoxLayout(self)
 
-        # Driver Node
+        # ==============================================
+        # Driver
+        # ==============================================
+
+        driver_group = qt.QtWidgets.QGroupBox("Driver")
+        driver_layout = qt.QtWidgets.QFormLayout(driver_group)
+
         self.driver_node_line_edit = qt.QtWidgets.QLineEdit()
-        form_layout.addRow(
+
+        driver_layout.addRow(
             "Driver Node",
             self.driver_node_line_edit
         )
 
-        # Parent
-        self.parent_line_edit = qt.QtWidgets.QLineEdit()
-        form_layout.addRow(
-            "Parent",
-            self.parent_line_edit
+        driver_button_layout = qt.QtWidgets.QHBoxLayout()
+
+        set_driver_button = qt.QtWidgets.QPushButton(
+            "Set Driver Node"
         )
 
+        set_driver_button.clicked.connect(
+            self.on_set_driver_clicked
+        )
+
+        swap_side_button = qt.QtWidgets.QPushButton(
+            "L ↔ R"
+        )
+
+        swap_side_button.clicked.connect(
+            self.on_swap_side_clicked
+        )
+
+        driver_button_layout.addStretch()
+        driver_button_layout.addWidget(set_driver_button)
+        driver_button_layout.addWidget(swap_side_button)
+
+        driver_layout.addRow(driver_button_layout)
+
         # Driver Type
+
         self.driver_type_combo = qt.QtWidgets.QComboBox()
+
         self.driver_type_combo.addItems([
             "One Axis Rotation",
             "Three Axis Rotation"
         ])
-        form_layout.addRow(
+
+        driver_layout.addRow(
             "Driver Type",
             self.driver_type_combo
         )
 
         # Rotation Axis
+
+        self.rotation_axis_widget = qt.QtWidgets.QWidget()
+
+        axis_layout = qt.QtWidgets.QHBoxLayout(
+            self.rotation_axis_widget
+        )
+
+        axis_layout.setContentsMargins(0, 0, 0, 0)
+
         self.axis_group = qt.QtWidgets.QButtonGroup(self)
 
         self.btn_y_axis = qt.QtWidgets.QRadioButton("Y")
@@ -92,137 +129,521 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
 
         self.btn_y_axis.setChecked(True)
 
-        axis_layout = qt.QtWidgets.QHBoxLayout()
         axis_layout.addWidget(self.btn_y_axis)
         axis_layout.addWidget(self.btn_z_axis)
+        axis_layout.addStretch()
 
-        form_layout.addRow("Rotation Axis", axis_layout)
+        self.rotation_axis_label = qt.QtWidgets.QLabel(
+            "Rotation Axis"
+        )
 
-        self.twist_axis_btns = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
-        form_layout.addRow("Twist Axis", self.twist_axis_btns)
+        driver_layout.addRow(
+            self.rotation_axis_label,
+            self.rotation_axis_widget
+        )
 
-        # Twist
-        self.twist_box = qt.QtWidgets.QCheckBox()
+        main_layout.addWidget(driver_group)
+
+        # ==============================================
+        # Creation / Build
+        # ==============================================
+
+        body_layout = qt.QtWidgets.QHBoxLayout()
+
+        main_layout.addLayout(body_layout, 1)
+
+        # ==============================================
+        # Creation
+        # ==============================================
+
+        creation_group = qt.QtWidgets.QGroupBox("Creation")
+
+        creation_layout = qt.QtWidgets.QVBoxLayout(
+            creation_group
+        )
+
+        creation_layout.addWidget(
+            qt.QtWidgets.QLabel("Helper Joint Name")
+        )
+
+        self.helper_joint_name_line_edit = (
+            qt.QtWidgets.QLineEdit()
+        )
+
+        creation_layout.addWidget(
+            self.helper_joint_name_line_edit
+        )
+
+        # Parent
+
+        self.parent_widget = qt.QtWidgets.QWidget()
+
+        parent_layout = qt.QtWidgets.QVBoxLayout(
+            self.parent_widget
+        )
+
+        parent_layout.setContentsMargins(0, 0, 0, 0)
+
+        parent_layout.addWidget(
+            qt.QtWidgets.QLabel("Parent")
+        )
+
+        self.parent_line_edit = qt.QtWidgets.QLineEdit()
+
+        parent_layout.addWidget(
+            self.parent_line_edit
+        )
+
+        set_parent_button = qt.QtWidgets.QPushButton(
+            "Set Parent"
+        )
+
+        set_parent_button.clicked.connect(
+            self.on_set_parent_clicked
+        )
+
+        parent_layout.addWidget(set_parent_button)
+
+        creation_layout.addWidget(self.parent_widget)
+
+        # One Axis Rotationの場合のParent表示
+
+        self.default_parent_label = qt.QtWidgets.QLabel(
+            "Parent: Driver's Parent"
+        )
+
+        creation_layout.addWidget(
+            self.default_parent_label
+        )
+
+        creation_layout.addStretch()
+
+        create_button = qt.QtWidgets.QPushButton("Create")
+
+        create_button.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_create_clicked
+            )
+        )
+
+        creation_layout.addWidget(create_button)
+
+        body_layout.addWidget(creation_group, 1)
+
+        # ==============================================
+        # Build
+        # ==============================================
+
+        build_group = qt.QtWidgets.QGroupBox("Build")
+
+        build_layout = qt.QtWidgets.QVBoxLayout(
+            build_group
+        )
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Helper Joint")
+        )
+
+        self.helper_joint_line_edit = (
+            qt.QtWidgets.QLineEdit()
+        )
+
+        build_layout.addWidget(
+            self.helper_joint_line_edit
+        )
+
+        set_helper_joint_button = qt.QtWidgets.QPushButton(
+            "Set Helper Joint"
+        )
+
+        set_helper_joint_button.clicked.connect(
+            self.on_set_helper_joint_clicked
+        )
+
+        build_layout.addWidget(
+            set_helper_joint_button
+        )
+
+        # Three Axis Rotation用の設定
+
+        self.twist_widget = qt.QtWidgets.QWidget()
+
+        twist_layout = qt.QtWidgets.QVBoxLayout(
+            self.twist_widget
+        )
+
+        twist_layout.setContentsMargins(0, 0, 0, 0)
+
+        twist_layout.addWidget(
+            qt.QtWidgets.QLabel("Twist Axis")
+        )
+
+        self.twist_axis_btns = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.X
+        )
+
+        twist_layout.addWidget(
+            self.twist_axis_btns
+        )
+
+        self.twist_box = qt.QtWidgets.QCheckBox("Twist")
         self.twist_box.setChecked(True)
 
-        form_layout.addRow("Twist", self.twist_box)
+        twist_layout.addWidget(self.twist_box)
 
-        # Driver Typeに応じてUIを切り替える
+        build_layout.addWidget(self.twist_widget)
+
+        build_layout.addStretch()
+
+        build_button = qt.QtWidgets.QPushButton("Build")
+
+        build_button.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_build_clicked
+            )
+        )
+
+        build_layout.addWidget(build_button)
+
+        body_layout.addWidget(build_group, 1)
+
+        # ==============================================
+        # Signals
+        # ==============================================
+
+        self._suggested_helper_name = ""
+
         self.driver_type_combo.currentIndexChanged.connect(
             self.update_widgets
         )
+
+        self.btn_y_axis.toggled.connect(
+            self._update_helper_name
+        )
+
+        self.btn_z_axis.toggled.connect(
+            self._update_helper_name
+        )
+
+        self.driver_node_line_edit.textEdited.connect(
+            self._update_helper_name
+        )
+
         self.update_widgets()
 
-        self.build_both_sides = qt.QtWidgets.QCheckBox()
-        self.build_both_sides.setChecked(True)
-        form_layout.addRow("Build Both Sides", self.build_both_sides)
+    # ==================================================
+    # Utils
+    # ==================================================
 
-        gui_widget.build_module_base_layout(
-            self,
-            form_layout,
-            self.on_set_clicked,
-            self.on_build_clicked,
-            self.on_swap_side_clicked,
-            "Set Driver And Parent"
+    def _is_one_axis(self):
+
+        return self.driver_type_combo.currentIndex() == 0
+
+    def _get_rotation_axis(self):
+
+        return (
+            XYZ.Y
+            if self.btn_y_axis.isChecked()
+            else XYZ.Z
         )
+
+    def _get_default_helper_name(self):
+
+        driver_name = (
+            self.driver_node_line_edit.text().strip()
+        )
+
+        if not driver_name:
+            return ""
+
+        driver_name = driver_name.rsplit("|", 1)[-1]
+
+        if self._is_one_axis():
+
+            axis = self._get_rotation_axis()
+
+            return (
+                driver_name
+                + f"_half_r{axis.name.lower()}"
+            )
+
+        return driver_name + "_half_bend"
+
+    def _update_helper_name(self, *_):
+
+        current_name = (
+            self.helper_joint_name_line_edit.text()
+        )
+
+        suggested_name = self._get_default_helper_name()
+
+        # ユーザーが独自の名前を設定している場合は
+        # Driver TypeやRotation Axisを変更しても維持する。
+        if (
+            not current_name
+            or current_name == self._suggested_helper_name
+        ):
+            self.helper_joint_name_line_edit.setText(
+                suggested_name
+            )
+
+        self._suggested_helper_name = suggested_name
+
+    @staticmethod
+    def _get_node(name, label, joint_only=True):
+
+        name = name.strip()
+
+        matches = cmds.ls(
+            name,
+            long=True
+        ) if name else []
+
+        if len(matches) != 1:
+            raise ValueError(
+                f'Invalid or ambiguous {label}: "{name}"'
+            )
+
+        path = matches[0]
+        short_name = path.rsplit("|", 1)[-1]
+
+        if len(cmds.ls(short_name, long=True) or []) != 1:
+            raise ValueError(
+                f'Ambiguous node name: "{short_name}"'
+            )
+
+        if joint_only:
+
+            if cmds.nodeType(path) != "joint":
+                raise ValueError(
+                    f'Not a Joint: "{name}"'
+                )
+
+        elif not cmds.objectType(
+            path,
+            isAType="transform"
+        ):
+            raise ValueError(
+                f'Not a Transform: "{name}"'
+            )
+
+        return cm.O(short_name)
+
+    def _get_selected_node(
+        self,
+        label,
+        joint_only=True
+    ):
+        selection = cmds.ls(
+            selection=True,
+            long=True
+        ) or []
+
+        if len(selection) != 1:
+            raise ValueError(
+                f"Select one {label}."
+            )
+
+        return self._get_node(
+            selection[0],
+            label,
+            joint_only=joint_only
+        )
+
+    # ==================================================
+    # Update Widgets
+    # ==================================================
 
     def update_widgets(self, *_):
-        one_axis = self.driver_type_combo.currentIndex() == 0
 
-        self.btn_y_axis.setEnabled(one_axis)
-        self.btn_z_axis.setEnabled(one_axis)
-        self.twist_axis_btns.setEnabled(not one_axis)
-        self.parent_line_edit.setEnabled(not one_axis)
-        self.twist_box.setEnabled(not one_axis)
+        one_axis = self._is_one_axis()
 
-    def on_set_clicked(self):
-        selection = cm.selection()
+        self.rotation_axis_label.setVisible(
+            one_axis
+        )
 
-        if not selection:
-            raise ValueError("Select a driver node.")
+        self.rotation_axis_widget.setVisible(
+            one_axis
+        )
 
-        driver = selection[0]
-        self.driver_node_line_edit.setText(driver.name())
+        self.parent_widget.setVisible(
+            not one_axis
+        )
 
-        if len(selection) >= 2:
-            parent = selection[1].name()
-        else:
-            parents = cmds.listRelatives(
-                driver.name(),
-                parent=True
-            ) or []
-            parent = parents[0] if parents else ""
+        self.default_parent_label.setVisible(
+            one_axis
+        )
 
-        self.parent_line_edit.setText(parent)
+        self.twist_widget.setVisible(
+            not one_axis
+        )
+
+        self._update_helper_name()
+
+    # ==================================================
+    # Set
+    # ==================================================
+
+    def on_set_driver_clicked(self):
+
+        driver = self._get_selected_node(
+            "Driver Node"
+        )
+
+        self.driver_node_line_edit.setText(
+            driver.name()
+        )
+
+        # DriverのParentをデフォルトとして取得する。
+        parents = cmds.listRelatives(
+            driver.name(),
+            parent=True,
+            fullPath=True
+        ) or []
+
+        parent_name = (
+            parents[0].rsplit("|", 1)[-1]
+            if parents
+            else ""
+        )
+
+        self.parent_line_edit.setText(
+            parent_name
+        )
+
+        # 生成用の名前を設定する。
+        self._suggested_helper_name = (
+            self._get_default_helper_name()
+        )
+
+        self.helper_joint_name_line_edit.setText(
+            self._suggested_helper_name
+        )
+
+    def on_set_parent_clicked(self):
+
+        parent = self._get_selected_node(
+            "Parent",
+            joint_only=False
+        )
+
+        self.parent_line_edit.setText(
+            parent.name()
+        )
+
+    def on_set_helper_joint_clicked(self):
+
+        helper = self._get_selected_node(
+            "Helper Joint"
+        )
+
+        self.helper_joint_line_edit.setText(
+            helper.name()
+        )
+
+    # ==================================================
+    # Creation
+    # ==================================================
+
+    def on_create_clicked(self):
+
+        driver = self._get_node(
+            self.driver_node_line_edit.text(),
+            "Driver Node"
+        )
+
+        helper_name = (
+            self.helper_joint_name_line_edit
+            .text()
+            .strip()
+        )
+
+        if not helper_name:
+            raise ValueError(
+                "Enter a Helper Joint Name."
+            )
+
+        parent = None
+
+        if not self._is_one_axis():
+
+            parent_name = (
+                self.parent_line_edit.text().strip()
+            )
+
+            if parent_name:
+                parent = self._get_node(
+                    parent_name,
+                    "Parent",
+                    joint_only=False
+                )
+
+        helper = helper_node.create(
+            driver,
+            name=helper_name,
+            parent=parent
+        )
+
+        # 生成したJointをBuild側へ登録する。
+        self.helper_joint_line_edit.setText(
+            helper.name()
+        )
+
+        cmds.select(
+            helper.name(),
+            replace=True
+        )
+
+    # ==================================================
+    # Build
+    # ==================================================
 
     def on_build_clicked(self):
-        driver_name = self.driver_node_line_edit.text()
-        parent_name = self.parent_line_edit.text()
 
-        one_axis = (
-            self.driver_type_combo.currentIndex() == 0
+        driver = self._get_node(
+            self.driver_node_line_edit.text(),
+            "Driver Node"
         )
-        both_sides = (
-            self.build_both_sides.isChecked()
-        )
-        drivers = [(driver_name, parent_name)]
 
-        if both_sides:
-            opposite_driver = naming.swap_side(
-                driver_name
+        helper = self._get_node(
+            self.helper_joint_line_edit.text(),
+            "Helper Joint"
+        )
+
+        if self._is_one_axis():
+
+            helper_node.build_half_rot_joint(
+                driver,
+                helper,
+                rotation_axis=self._get_rotation_axis()
             )
-            if opposite_driver != driver_name:
 
-                drivers.append((
-                    opposite_driver,
-                    naming.swap_side(parent_name)
-                ))
+        else:
 
-        for driver_name_, parent_name_ in drivers:
-            driver = cm.O(driver_name_)
+            helper_node.build_half_bend_joint(
+                driver,
+                helper,
+                twist=self.twist_box.isChecked(),
+                twist_axis=self.twist_axis_btns.value()
+            )
 
-            if one_axis:
-                rotation_axis = (
-                    XYZ.Y
-                    if self.btn_y_axis.isChecked()
-                    else XYZ.Z
-                )
-                helper_name = (
-                    driver.name()
-                    + f"_half_r{rotation_axis.name.lower()}"
-                )
-                helper = helper_node.create(
-                    driver,
-                    name=helper_name
-                )
-                helper_node.build_half_rot_joint(
-                    driver,
-                    helper,
-                    rotation_axis=rotation_axis
-                )
-            else:
-                parent = cm.O(parent_name_)
-                helper_name = (
-                    driver.name() + "_half_bend"
-                )
-                helper = helper_node.create(
-                    driver,
-                    name=helper_name,
-                    parent=parent
-                )
-                helper_node.build_half_bend_joint(
-                    driver,
-                    helper,
-                    twist=self.twist_box.isChecked(),
-                    twist_axis=self.twist_axis_btns.value()
-                )
-
+    # ==================================================
+    # Swap Side
+    # ==================================================
 
     def on_swap_side_clicked(self):
+
         gui_widget.swap_side_lineedits((
             self.driver_node_line_edit,
-            self.parent_line_edit
+            self.helper_joint_name_line_edit,
+            self.parent_line_edit,
+            self.helper_joint_line_edit,
         ))
+
+        self._suggested_helper_name = (
+            self._get_default_helper_name()
+        )
 
 
 # -----------------------------------------------------------------------------
