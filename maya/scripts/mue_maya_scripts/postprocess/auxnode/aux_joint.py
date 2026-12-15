@@ -24,8 +24,7 @@ def create(
 
     joint_name = cmds.parent(
         joint_name,
-        parent.name(),
-        relative=True
+        parent.name()
     )[0]
 
     if world_matrix is not None:
@@ -45,7 +44,7 @@ def apply_sdk_control(
 ):
     sdk_grp = _get_or_create_sdk_grp()
 
-    sdk_space = cm.O(cmds.createNode("transform", name=aux_jnt.name() + "_sdk_space"))
+    sdk_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_space"))
     cmds.matchTransform(sdk_space, parent)
 
     dm = cm.O(cmds.createNode("decomposeMatrix"))
@@ -296,8 +295,7 @@ def _insert_offset_joint(driven_node, parent):
 
     cmds.parent(
         offset,
-        parent,
-        relative=True
+        parent
     )
 
     offset.segmentScaleCompensate.set(
@@ -312,8 +310,7 @@ def _insert_offset_joint(driven_node, parent):
 
     cmds.parent(
         driven_node,
-        offset,
-        relative=True
+        offset
     )
 
     driven_node.t.set((0, 0, 0))
