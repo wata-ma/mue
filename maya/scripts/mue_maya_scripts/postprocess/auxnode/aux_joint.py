@@ -117,15 +117,30 @@ def apply_sdk_control(
     ))
     md.operation.set(1)
 
+    # Propagate the original parent's local scale component-wise.
+    # Keep this separate from SDK key values and matrix composition.
+    parent_scale_md = cm.O(cmds.createNode(
+        "multiplyDivide",
+        name=aux_jnt.name() + "_parent_scale_md"
+    ))
+    parent_scale_md.operation.set(1)
+
     for axis in ("X", "Y", "Z"):
-        sdk_ctrl.plug("s" + axis.lower()).connectTo(
+        scale_attr = "s" + axis.lower()
+        sdk_ctrl.plug(scale_attr).connectTo(
             md.plug("input1" + axis)
         )
         dst.plug("sdkScale" + axis).connectTo(
             md.plug("input2" + axis)
         )
         md.plug("output" + axis).connectTo(
-            aux_jnt.plug("s" + axis.lower())
+            parent_scale_md.plug("input1" + axis)
+        )
+        parent.plug(scale_attr).connectTo(
+            parent_scale_md.plug("input2" + axis)
+        )
+        parent_scale_md.plug("output" + axis).connectTo(
+            aux_jnt.plug(scale_attr)
         )
 
     sdk_ctrl.offset.tx.connectTo(aux_jnt_offset.tx)
