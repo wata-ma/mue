@@ -20,7 +20,7 @@ class _MainWindow(qt.QtWidgets.QMainWindow):
         super().__init__(parent, *args, **kwargs)
 
         self.setWindowTitle("MUE Postprocess Builder")
-        self.resize(450, 400)
+        self.resize(720, 520)
 
         main_tabs = qt.QtWidgets.QTabWidget()
         self.setCentralWidget(main_tabs)
@@ -278,96 +278,501 @@ class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
 # Twist joint builder
 # -----------------------------------------------------------------------------
 class _TwistJointBuilderWidget(qt.QtWidgets.QWidget):
-    def __init__(self, *args, **kwargs):
-        super(_TwistJointBuilderWidget, self).__init__(*args, **kwargs)
 
-        form_layout = qt.QtWidgets.QFormLayout()
-        
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        main_layout = qt.QtWidgets.QVBoxLayout(self)
+
+        # ==============================================
+        # Source
+        # ==============================================
+
+        source_group = qt.QtWidgets.QGroupBox("Source")
+        source_layout = qt.QtWidgets.QFormLayout(source_group)
+
         self.src_target_line_edit = qt.QtWidgets.QLineEdit()
-        form_layout.addRow("Source Joint", self.src_target_line_edit)
+
+        source_layout.addRow(
+            "Source Joint",
+            self.src_target_line_edit
+        )
 
         self.end_src_target_line_edit = qt.QtWidgets.QLineEdit()
-        form_layout.addRow("Source End Joint", self.end_src_target_line_edit)
 
-        self.twist_joints_parent_line_edit = qt.QtWidgets.QLineEdit()
-        form_layout.addRow("Twist Joints Parent", self.twist_joints_parent_line_edit)
-
-        self.num_twist_jnt_spinbox = qt.QtWidgets.QSpinBox()
-        self.num_twist_jnt_spinbox.setMinimum(1)
-        self.num_twist_jnt_spinbox.setMaximum(100)
-        self.num_twist_jnt_spinbox.setValue(1)
-        form_layout.addRow("Num Twist Joints", self.num_twist_jnt_spinbox)
-
-        self.driver_twist_axis = gui_widget.EnumRadioButtons(
-            XYZ,
-            XYZ.X,
+        source_layout.addRow(
+            "Source End Joint",
+            self.end_src_target_line_edit
         )
-        form_layout.addRow("Driver Twist Axis", self.driver_twist_axis)
-
-
-        self.twist_jnt_twist_axis = gui_widget.EnumRadioButtons(
-            XYZ,
-            XYZ.X,
-        )
-        form_layout.addRow("Twist Jnt Twist Axis", self.twist_jnt_twist_axis)
 
         self.reverse_order_box = qt.QtWidgets.QCheckBox()
-        form_layout.addRow("Reverse Order",self.reverse_order_box)    
 
-        gui_widget.build_module_base_layout(
-            self,
-            form_layout,
-            self.on_set_clicked,
-            self.on_build_clicked,
-            self.on_swap_side_clicked,
-            set_button_name="Set Joint And Parent"
+        source_layout.addRow(
+            "Reverse Order",
+            self.reverse_order_box
         )
 
-    def on_set_clicked(self):
-        sl = cmds.ls(selection=True)
-        self.src_target_line_edit.setText(sl[0])
-        self.end_src_target_line_edit.setText(sl[1])
-        if len(sl) == 2:
-            self.twist_joints_parent_line_edit.setText(sl[1])
-            return
-        self.twist_joints_parent_line_edit.setText(sl[2])
+        source_button_layout = qt.QtWidgets.QHBoxLayout()
+
+        set_source_button = qt.QtWidgets.QPushButton(
+            "Set Source And Source End Joints"
+        )
+
+        set_source_button.clicked.connect(
+            self.on_set_source_clicked
+        )
+
+        swap_side_button = qt.QtWidgets.QPushButton(
+            "L ↔ R"
+        )
+
+        swap_side_button.clicked.connect(
+            self.on_swap_side_clicked
+        )
+
+        source_button_layout.addStretch()
+        source_button_layout.addWidget(set_source_button)
+        source_button_layout.addWidget(swap_side_button)
+
+        source_layout.addRow(source_button_layout)
+
+        main_layout.addWidget(source_group)
+
+        # ==============================================
+        # Creation / Build
+        # ==============================================
+
+        body_layout = qt.QtWidgets.QHBoxLayout()
+
+        main_layout.addLayout(body_layout, 1)
+
+        # ==============================================
+        # Creation
+        # ==============================================
+
+        creation_group = qt.QtWidgets.QGroupBox("Creation")
+
+        creation_layout = qt.QtWidgets.QVBoxLayout(
+            creation_group
+        )
+
+        creation_layout.addWidget(
+            qt.QtWidgets.QLabel("Parent Joint")
+        )
+
+        self.twist_joints_parent_line_edit = (
+            qt.QtWidgets.QLineEdit()
+        )
+
+        creation_layout.addWidget(
+            self.twist_joints_parent_line_edit
+        )
+
+        set_parent_button = qt.QtWidgets.QPushButton(
+            "Set Parent"
+        )
+
+        set_parent_button.clicked.connect(
+            self.on_set_parent_clicked
+        )
+
+        creation_layout.addWidget(set_parent_button)
+
+        creation_layout.addWidget(
+            qt.QtWidgets.QLabel("Num Twist Joints")
+        )
+
+        self.num_twist_jnt_spinbox = qt.QtWidgets.QSpinBox()
+
+        self.num_twist_jnt_spinbox.setRange(1, 100)
+        self.num_twist_jnt_spinbox.setValue(1)
+
+        creation_layout.addWidget(
+            self.num_twist_jnt_spinbox
+        )
+
+
+        creation_layout.addStretch()
+
+        create_button = qt.QtWidgets.QPushButton("Create")
+
+        create_button.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_create_clicked
+            )
+        )
+
+        creation_layout.addWidget(create_button)
+
+        body_layout.addWidget(creation_group, 1)
+
+        # ==============================================
+        # Build
+        # ==============================================
+
+        build_group = qt.QtWidgets.QGroupBox("Build")
+
+        build_layout = qt.QtWidgets.QVBoxLayout(
+            build_group
+        )
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Twist Joints")
+        )
+
+        self.twist_joints_text_edit = (
+            qt.QtWidgets.QPlainTextEdit()
+        )
+
+        self.twist_joints_text_edit.setPlaceholderText(
+            "One joint per line"
+        )
+
+        self.twist_joints_text_edit.setMinimumHeight(100)
+
+        build_layout.addWidget(
+            self.twist_joints_text_edit, 1
+        )
+
+        set_twist_joints_button = (
+            qt.QtWidgets.QPushButton(
+                "Set Twist Joints"
+            )
+        )
+
+        set_twist_joints_button.clicked.connect(
+            self.on_set_twist_joints_clicked
+        )
+
+        build_layout.addWidget(
+            set_twist_joints_button
+        )
+
+        # Driver Twist Axis
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Driver Twist Axis")
+        )
+
+        self.driver_twist_axis = (
+            gui_widget.EnumRadioButtons(
+                XYZ,
+                XYZ.X
+            )
+        )
+
+        build_layout.addWidget(
+            self.driver_twist_axis
+        )
+
+        # Driven Twist Axis
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Driven Twist Axis")
+        )
+
+        self.twist_jnt_twist_axis = (
+            gui_widget.EnumRadioButtons(
+                XYZ,
+                XYZ.X
+            )
+        )
+
+        build_layout.addWidget(
+            self.twist_jnt_twist_axis
+        )
+
+        build_button = qt.QtWidgets.QPushButton("Build")
+
+        build_button.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_build_clicked
+            )
+        )
+
+        build_layout.addWidget(build_button)
+
+        body_layout.addWidget(build_group, 1)
+
+    # ==================================================
+    # Utils
+    # ==================================================
+    @staticmethod
+    def _get_node(name, label, joint_only=True):
+
+        name = name.strip()
+
+        matches = cmds.ls(
+            name,
+            long=True
+        ) if name else []
+
+        if len(matches) != 1:
+            raise ValueError(
+                f'Invalid or ambiguous {label}: "{name}"'
+            )
+
+        path = matches[0]
+        short_name = path.rsplit("|", 1)[-1]
+
+        # 命名、左右反転、Exportのため
+        # 一意なショートネームを使用する。
+        if len(cmds.ls(short_name, long=True) or []) != 1:
+            raise ValueError(
+                f'Ambiguous node name: "{short_name}"'
+            )
+
+        if joint_only:
+
+            if cmds.nodeType(path) != "joint":
+                raise ValueError(
+                    f'Not a Joint: "{name}"'
+                )
+
+        elif not cmds.objectType(
+            path,
+            isAType="transform"
+        ):
+            raise ValueError(
+                f'Not a Transform: "{name}"'
+            )
+
+        return cm.O(short_name)
+
+    def _get_source_joints(self):
+
+        src = self._get_node(
+            self.src_target_line_edit.text(),
+            "Source Joint"
+        )
+
+        end = self._get_node(
+            self.end_src_target_line_edit.text(),
+            "Source End Joint"
+        )
+
+        if src.name() == end.name():
+            raise ValueError(
+                "Source Joint and Source End Joint must be different."
+            )
+
+        return src, end
+
+    def _get_twist_joint_names(self):
+
+        return [
+            name.strip()
+            for name in (
+                self.twist_joints_text_edit
+                .toPlainText()
+                .splitlines()
+            )
+            if name.strip()
+        ]
+
+    def _set_twist_joints(self, joints):
+
+        self.twist_joints_text_edit.setPlainText(
+            "\n".join(
+                jnt.name()
+                for jnt in joints
+            )
+        )
+
+    # ==================================================
+    # Set
+    # ==================================================
+
+    def on_set_source_clicked(self):
+
+        selection = cmds.ls(
+            selection=True,
+            long=True
+        ) or []
+
+        if len(selection) != 2:
+            raise ValueError(
+                "Select Source Joint and Source End Joint."
+            )
+
+        src = self._get_node(
+            selection[0],
+            "Source Joint"
+        )
+
+        end = self._get_node(
+            selection[1],
+            "Source End Joint"
+        )
+
+        old_end_name = (
+            self.end_src_target_line_edit.text()
+        )
+
+        parent_name = (
+            self.twist_joints_parent_line_edit.text()
+        )
+
+        self.src_target_line_edit.setText(
+            src.name()
+        )
+
+        self.end_src_target_line_edit.setText(
+            end.name()
+        )
+
+        # 従来と同様に、Source End Jointを
+        # デフォルトのParentとする。
+        #
+        # ユーザーが別のParentを設定済みの場合は
+        # その設定を維持する。
+        if not parent_name or parent_name == old_end_name:
+
+            self.twist_joints_parent_line_edit.setText(
+                end.name()
+            )
+
+    def on_set_parent_clicked(self):
+
+        selection = cmds.ls(
+            selection=True,
+            long=True
+        ) or []
+
+        if len(selection) != 1:
+            raise ValueError(
+                "Select a Parent Joint or Transform."
+            )
+
+        parent = self._get_node(
+            selection[0],
+            "Parent",
+            joint_only=False
+        )
+
+        self.twist_joints_parent_line_edit.setText(
+            parent.name()
+        )
+
+    def on_set_twist_joints_clicked(self):
+
+        selection = cmds.ls(
+            selection=True,
+            long=True
+        ) or []
+
+        if not selection:
+            raise ValueError(
+                "Select Twist Joints."
+            )
+
+        joints = [
+            self._get_node(
+                name,
+                "Twist Joint"
+            )
+            for name in selection
+        ]
+
+        self._set_twist_joints(joints)
+
+    # ==================================================
+    # Creation
+    # ==================================================
+
+    def on_create_clicked(self):
+
+        src, end = self._get_source_joints()
+
+        parent = self._get_node(
+            self.twist_joints_parent_line_edit.text(),
+            "Parent",
+            joint_only=False
+        )
+
+        num_twist_joints = (
+            self.num_twist_jnt_spinbox.value()
+        )
+
+        reverse_order = (
+            self.reverse_order_box.isChecked()
+        )
+
+        create_func = (
+            twist_joints.create_for_reverse_order
+            if reverse_order
+            else twist_joints.create
+        )
+
+        created_joints = create_func(
+            src,
+            end,
+            num_twist_joints,
+            parent
+        )
+
+        # 生成したJointをBuild側へ登録する。
+        # Build自体は実行しない。
+        self._set_twist_joints(created_joints)
+
+        cmds.select(
+            [jnt.name() for jnt in created_joints],
+            replace=True
+        )
+
+    # ==================================================
+    # Build
+    # ==================================================
 
     def on_build_clicked(self):
-        src_target = cm.nt.Joint(self.src_target_line_edit.text())
-        end_src_target = cm.nt.Joint(self.end_src_target_line_edit.text())
-        parent = cm.O(self.twist_joints_parent_line_edit.text())
-                
-        num_twist_jnt = self.num_twist_jnt_spinbox.value()
-        reverse_order = self.reverse_order_box.isChecked()
-        if reverse_order:
-            twist_joints_ = twist_joints.create_for_reverse_order(
-                src_target,
-                end_src_target,
-                num_twist_jnt,
-                parent
+
+        src, end = self._get_source_joints()
+
+        joint_names = self._get_twist_joint_names()
+
+        targets = [
+            self._get_node(
+                name,
+                "Twist Joint"
             )
-        else:
-            twist_joints_ = twist_joints.create(
-                src_target,
-                end_src_target,
-                num_twist_jnt,
-                parent
-            )
-        driver_twist_axis = self.driver_twist_axis.value()
-        twist_jnt_twist_axis = self.twist_jnt_twist_axis.value()
+            for name in joint_names
+        ]
+
         twist_joints.build(
-            src_target,
-            twist_joints_,
-            start=src_target,
-            end=end_src_target,
-            driver_twist_axis=driver_twist_axis,
-            twist_jnt_twist_axis=twist_jnt_twist_axis,
-            reverse_order=reverse_order
+            src,
+            targets,
+            start=src,
+            end=end,
+            driver_twist_axis=(
+                self.driver_twist_axis.value()
+            ),
+            twist_jnt_twist_axis=(
+                self.twist_jnt_twist_axis.value()
+            ),
+            reverse_order=(
+                self.reverse_order_box.isChecked()
+            )
         )
 
+    # ==================================================
+    # Swap Side
+    # ==================================================
+
     def on_swap_side_clicked(self):
+
         gui_widget.swap_side_lineedits((
             self.src_target_line_edit,
             self.end_src_target_line_edit,
-            self.twist_joints_parent_line_edit
+            self.twist_joints_parent_line_edit,
         ))
+
+        joint_names = self._get_twist_joint_names()
+
+        swapped_names = [
+            naming.swap_side(name)
+            for name in joint_names
+        ]
+
+        self.twist_joints_text_edit.setPlainText(
+            "\n".join(swapped_names)
+        )
