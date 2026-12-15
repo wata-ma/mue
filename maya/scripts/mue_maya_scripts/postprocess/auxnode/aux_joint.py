@@ -270,16 +270,6 @@ def validate_driven_node(driven_node):
             f'Offset already exists: "{name}_offset"'
         )
 
-    if cmds.listConnections(
-        name + ".worldMatrix[0]",
-        source=False,
-        destination=True,
-        type="skinCluster"
-    ):
-        raise ValueError(
-            "Apply SDK before binding the driven joint."
-        )
-
     offset_parent_matrix = om.MMatrix(
         cmds.getAttr(name + ".offsetParentMatrix")
     )
