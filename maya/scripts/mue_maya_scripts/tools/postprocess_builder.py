@@ -7,6 +7,7 @@ from ..rigutils import naming
 from ..gui import qt, maya_window
 from ..gui import widget as gui_widget
 from ..postprocess import bend_joint, twist_joints, helper_node
+from ..postprocess.auxnode.builder import AuxJointBuilderWidget
 
 
 def show():
@@ -23,6 +24,12 @@ class _MainWindow(qt.QtWidgets.QMainWindow):
 
         main_tabs = qt.QtWidgets.QTabWidget()
         self.setCentralWidget(main_tabs)
+
+        aux_joint_builder_widget = AuxJointBuilderWidget()
+        main_tabs.addTab(
+            aux_joint_builder_widget,
+            "Auxiliary Joint"
+        )
 
         helper_node_builder_widget = _HelperNodeBuilderWidget()
         main_tabs.addTab(

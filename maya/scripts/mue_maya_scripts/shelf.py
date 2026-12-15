@@ -19,16 +19,10 @@ BUTTONS = (
         "control_rig_builder.png",
     ),
     (
-        "space_switch_builder",
+        "postprocess_builder",
         "show",
-        "Open Space Switch Builder UI",
-        "space_switch_builder.png",
-    ),
-    (
-        "sdk_builder",
-        "show",
-        "Open SDK Builder UI",
-        "sdk_builder.png",
+        "Open Postprocess Builder UI",
+        "postprocess_builder.png",
     ),
     (
         "sdk_editor",
@@ -37,10 +31,10 @@ BUTTONS = (
         "sdk_editor.png",
     ),
     (
-        "postprocess_builder",
+        "space_switch_builder",
         "show",
-        "Open Postprocess Builder UI",
-        "postprocess_builder.png",
+        "Open Space Switch Builder UI",
+        "space_switch_builder.png",
     ),
     (
         "reset_controls",
