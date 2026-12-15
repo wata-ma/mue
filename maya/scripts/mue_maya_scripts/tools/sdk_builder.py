@@ -405,7 +405,7 @@ class _SdkBuilderWidget(qt.QtWidgets.QWidget):
         for driver_node, driven_type, target in validated_targets:
 
             if driven_type == "joint":
-                aux_joint.build_sdk(
+                aux_joint.build(
                     driver_node=driver_node,
                     driven_node=target,
                     driver_type=driver_type,
