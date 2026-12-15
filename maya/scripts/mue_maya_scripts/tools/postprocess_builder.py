@@ -217,70 +217,313 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
 # Bend joint builder
 # -----------------------------------------------------------------------------
 class _BendJointBuilderWidget(qt.QtWidgets.QWidget):
+
     def __init__(self, *args, **kwargs):
-        super(_BendJointBuilderWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
-        form_layout = qt.QtWidgets.QFormLayout()
-        self.target_line_edit = qt.QtWidgets.QLineEdit()
-        form_layout.addRow("Target Joint", self.target_line_edit)
-        self.bend_line_edit = qt.QtWidgets.QLineEdit()
-        form_layout.addRow("Bend Joint Name", self.bend_line_edit)
+        main_layout = qt.QtWidgets.QVBoxLayout(self)
 
-        self.twist_axis_btns = gui_widget.EnumRadioButtons(XYZ, XYZ.X)
-        form_layout.addRow("Twist Axis", self.twist_axis_btns)
+        # ==============================================
+        # Source
+        # ==============================================
 
-        gui_widget.build_module_base_layout(
-            self,
-            form_layout,
-            self.on_set_clicked,
-            self.on_build_clicked,
+        source_group = qt.QtWidgets.QGroupBox("Source")
+        source_layout = qt.QtWidgets.QFormLayout(source_group)
+
+        self.src_target_line_edit = qt.QtWidgets.QLineEdit()
+
+        source_layout.addRow(
+            "Source Joint",
+            self.src_target_line_edit
+        )
+
+        source_button_layout = qt.QtWidgets.QHBoxLayout()
+
+        set_source_button = qt.QtWidgets.QPushButton(
+            "Set Source Joint"
+        )
+
+        set_source_button.clicked.connect(
+            self.on_set_source_clicked
+        )
+
+        swap_side_button = qt.QtWidgets.QPushButton(
+            "L ↔ R"
+        )
+
+        swap_side_button.clicked.connect(
             self.on_swap_side_clicked
         )
 
+        source_button_layout.addStretch()
+        source_button_layout.addWidget(set_source_button)
+        source_button_layout.addWidget(swap_side_button)
 
-    def on_set_clicked(self):
-        sl = cmds.ls(selection=True)
-        if len(sl) == 1:
-            target_name = sl[0]
-            self.target_line_edit.setText(target_name)
-            self.bend_line_edit.setText(target_name + "_bend")
-            return
-        target_name, bend_target_name = sl
-        self.target_line_edit.setText(target_name)
-        self.bend_line_edit.setText(bend_target_name)
+        source_layout.addRow(source_button_layout)
 
+        main_layout.addWidget(source_group)
+
+        # ==============================================
+        # Creation / Build
+        # ==============================================
+
+        body_layout = qt.QtWidgets.QHBoxLayout()
+
+        main_layout.addLayout(body_layout, 1)
+
+        # ==============================================
+        # Creation
+        # ==============================================
+
+        creation_group = qt.QtWidgets.QGroupBox("Creation")
+
+        creation_layout = qt.QtWidgets.QVBoxLayout(
+            creation_group
+        )
+
+        creation_layout.addWidget(
+            qt.QtWidgets.QLabel("Bend Joint Name")
+        )
+
+        self.bend_joint_name_line_edit = (
+            qt.QtWidgets.QLineEdit()
+        )
+
+        creation_layout.addWidget(
+            self.bend_joint_name_line_edit
+        )
+
+        creation_layout.addStretch()
+
+        create_button = qt.QtWidgets.QPushButton("Create")
+
+        create_button.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_create_clicked
+            )
+        )
+
+        creation_layout.addWidget(create_button)
+
+        body_layout.addWidget(creation_group, 1)
+
+        # ==============================================
+        # Build
+        # ==============================================
+
+        build_group = qt.QtWidgets.QGroupBox("Build")
+
+        build_layout = qt.QtWidgets.QVBoxLayout(
+            build_group
+        )
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Bend Joint")
+        )
+
+        self.bend_joint_line_edit = (
+            qt.QtWidgets.QLineEdit()
+        )
+
+        build_layout.addWidget(
+            self.bend_joint_line_edit
+        )
+
+        set_bend_joint_button = qt.QtWidgets.QPushButton(
+            "Set Bend Joint"
+        )
+
+        set_bend_joint_button.clicked.connect(
+            self.on_set_bend_joint_clicked
+        )
+
+        build_layout.addWidget(
+            set_bend_joint_button
+        )
+
+        # Twist Axis
+
+        build_layout.addWidget(
+            qt.QtWidgets.QLabel("Twist Axis")
+        )
+
+        self.twist_axis_btns = gui_widget.EnumRadioButtons(
+            XYZ,
+            XYZ.X
+        )
+
+        build_layout.addWidget(
+            self.twist_axis_btns
+        )
+
+        build_layout.addStretch()
+
+        build_button = qt.QtWidgets.QPushButton("Build")
+
+        build_button.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_build_clicked
+            )
+        )
+
+        build_layout.addWidget(build_button)
+
+        body_layout.addWidget(build_group, 1)
+
+    # ==================================================
+    # Utils
+    # ==================================================
+
+    @staticmethod
+    def _get_node(name, label):
+
+        name = name.strip()
+
+        matches = cmds.ls(
+            name,
+            long=True
+        ) if name else []
+
+        if len(matches) != 1:
+            raise ValueError(
+                f'Invalid or ambiguous {label}: "{name}"'
+            )
+
+        path = matches[0]
+        short_name = path.rsplit("|", 1)[-1]
+
+        if len(cmds.ls(short_name, long=True) or []) != 1:
+            raise ValueError(
+                f'Ambiguous node name: "{short_name}"'
+            )
+
+        if cmds.nodeType(path) != "joint":
+            raise ValueError(
+                f'Not a Joint: "{name}"'
+            )
+
+        return cm.O(short_name)
+
+    # ==================================================
+    # Set
+    # ==================================================
+
+    def on_set_source_clicked(self):
+
+        selection = cmds.ls(
+            selection=True,
+            long=True
+        ) or []
+
+        if len(selection) != 1:
+            raise ValueError(
+                "Select a Source Joint."
+            )
+
+        src = self._get_node(
+            selection[0],
+            "Source Joint"
+        )
+
+        self.src_target_line_edit.setText(
+            src.name()
+        )
+
+        self.bend_joint_name_line_edit.setText(
+            src.name() + "_bend"
+        )
+
+    def on_set_bend_joint_clicked(self):
+
+        selection = cmds.ls(
+            selection=True,
+            long=True
+        ) or []
+
+        if len(selection) != 1:
+            raise ValueError(
+                "Select a Bend Joint."
+            )
+
+        bend = self._get_node(
+            selection[0],
+            "Bend Joint"
+        )
+
+        self.bend_joint_line_edit.setText(
+            bend.name()
+        )
+
+    # ==================================================
+    # Creation
+    # ==================================================
+
+    def on_create_clicked(self):
+
+        src = self._get_node(
+            self.src_target_line_edit.text(),
+            "Source Joint"
+        )
+
+        bend_name = (
+            self.bend_joint_name_line_edit.text().strip()
+        )
+
+        if not bend_name:
+            raise ValueError(
+                "Enter a Bend Joint Name."
+            )
+
+        bend = bend_joint.create(
+            src,
+            bend_name
+        )
+
+        # 生成したJointをBuild側へ登録する。
+        # Build自体は実行しない。
+        self.bend_joint_line_edit.setText(
+            bend.name()
+        )
+
+        cmds.select(
+            bend.name(),
+            replace=True
+        )
+
+    # ==================================================
+    # Build
+    # ==================================================
 
     def on_build_clicked(self):
 
-        target = cm.nt.Joint(
-            self.target_line_edit.text()
+        src = self._get_node(
+            self.src_target_line_edit.text(),
+            "Source Joint"
         )
 
-        bend_name = self.bend_line_edit.text()
-
-        if cmds.objExists(bend_name):
-
-            bend = cm.O(bend_name)
-
-        else:
-
-            bend = bend_joint.create(
-                target,
-                bend_name
-            )
+        bend = self._get_node(
+            self.bend_joint_line_edit.text(),
+            "Bend Joint"
+        )
 
         bend_joint.build(
-            target,
+            src,
             bend,
             connect_to_t=True,
             connect_to_s=True,
             twist_axis=self.twist_axis_btns.value()
         )
 
+    # ==================================================
+    # Swap Side
+    # ==================================================
+
     def on_swap_side_clicked(self):
+
         gui_widget.swap_side_lineedits((
-            self.target_line_edit,
-            self.bend_line_edit
+            self.src_target_line_edit,
+            self.bend_joint_name_line_edit,
+            self.bend_joint_line_edit,
         ))
 
 
