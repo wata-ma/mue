@@ -9,6 +9,35 @@ from ...rigutils.sdk import sdk_node
 from ...rigutils.sdk import settings as sdk_settings
 
 
+def create(
+    name,
+    parent,
+    world_matrix=None
+):
+    """MUE固有の設定を持たないJointを生成する。"""
+
+    joint_name = cmds.createNode(
+        "joint",
+        name=name,
+        skipSelect=True
+    )
+
+    joint_name = cmds.parent(
+        joint_name,
+        parent.name(),
+        relative=True
+    )[0]
+
+    if world_matrix is not None:
+        cmds.xform(
+            joint_name,
+            worldSpace=True,
+            matrix=world_matrix
+        )
+
+    return cm.O(joint_name)
+
+
 def apply_sdk_control(
     aux_jnt,
     aux_jnt_offset,
@@ -361,7 +390,7 @@ def get_or_create_sdk_control(driven_node):
     return sdk_ctrl
 
 
-def build_sdk(
+def build(
     driver_node,
     driven_node,
     driver_type,

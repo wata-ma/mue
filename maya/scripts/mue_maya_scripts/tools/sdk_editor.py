@@ -8,8 +8,10 @@ from ..gui import maya_window, qt
 from ..gui import widget as gui_widget
 from ..rigutils.sdk import mirror as mirror_sdk
 from ..rigutils.sdk import main as sdk
+from ..rigutils.sdk import driver_info
+from ..rigutils.sdk import settings as sdk_settings
 
-        
+
 def show():
     main_window = _MainWindow(parent=maya_window.get())
     main_window.show()
@@ -619,20 +621,72 @@ class _DriversListWidget(qt.QtWidgets.QWidget):
 
         self.sdk_ctrl_widget = sdk_ctrl_widget
         self.sdk_ctrl_attr_widget = sdk_ctrl_attr_widget
+
         layout = qt.QtWidgets.QVBoxLayout(self)
+
+        # --------------------------------------------------
+        # Driver Nodes
+        # --------------------------------------------------
 
         title = qt.QtWidgets.QLabel("Driver Nodes")
 
         self.list_widget = qt.QtWidgets.QListWidget()
+
         layout.addWidget(title)
         layout.addWidget(self.list_widget)
+
         load_sdk_ctrl_button.clicked.connect(self.load)
 
+        # --------------------------------------------------
+        # Bend Mode
+        # --------------------------------------------------
+
+        self.bend_mode_combo = qt.QtWidgets.QComboBox()
+
+        self.bend_mode_combo.addItems([
+            "Full Rotation",
+            "Swing Only"
+        ])
+
+        self.bend_mode_combo.setCurrentIndex(-1)
+        self.bend_mode_combo.setEnabled(False)
+
+        self.bend_mode_combo.setToolTip(
+            "Rotation calculation mode of the selected driver."
+        )
+
+        bend_mode_layout = qt.QtWidgets.QHBoxLayout()
+
+        bend_mode_layout.addWidget(
+            qt.QtWidgets.QLabel("Bend Mode")
+        )
+
+        bend_mode_layout.addWidget(
+            self.bend_mode_combo
+        )
+
+        layout.addLayout(bend_mode_layout)
+
+        # --------------------------------------------------
+        # Signals
+        # --------------------------------------------------
+
+        self.list_widget.itemSelectionChanged.connect(
+            self.refresh_bend_mode
+        )
+
+        self.bend_mode_combo.activated.connect(
+            self.on_bend_mode_activated
+        )
+
     def load(self):
+
         self.list_widget.clear()
+        self.refresh_bend_mode()
 
         sdk_ctrl_name = (
-            self.sdk_ctrl_widget.driven_node_line_edit.text().strip()
+            self.sdk_ctrl_widget
+            .driven_node_line_edit.text().strip()
         )
 
         if not sdk_ctrl_name:
@@ -655,6 +709,7 @@ class _DriversListWidget(qt.QtWidgets.QWidget):
         driver_nodes = []
 
         for sdk_node in sdk_nodes:
+
             connections = cmds.listConnections(
                 sdk_node + ".inputT",
                 source=True,
@@ -668,23 +723,121 @@ class _DriversListWidget(qt.QtWidgets.QWidget):
 
         self.list_widget.addItems(driver_nodes)
 
-
     def get_sdk_node_from_selected_driver_node(self):
-        driver_attr = self.list_widget.selectedItems()[0].text()
+
+        selected_items = self.list_widget.selectedItems()
+
+        if not selected_items:
+            return None
+
+        driver_attr = selected_items[0].text()
+
         t = self.sdk_ctrl_attr_widget.translate_is_checked()
         r = self.sdk_ctrl_attr_widget.rotate_is_checked()
         s = self.sdk_ctrl_attr_widget.scale_is_checked()
-        sdk_nodes = sdk.get_sdk_nodes(cm.O(self.sdk_ctrl_widget.driven_node()), t, r, s) or []
+
+        sdk_nodes = sdk.get_sdk_nodes(
+            cm.O(self.sdk_ctrl_widget.driven_node()),
+            t, r, s
+        ) or []
+
         for sdk_node in sdk_nodes:
-            attr = cmds.listConnections(
+
+            connections = cmds.listConnections(
                 sdk_node + ".inputT",
-                s=True,
-                d=False,
+                source=True,
+                destination=False,
                 plugs=True,
                 skipConversionNodes=True
-            )[0]
-            if driver_attr == attr:
+            ) or []
+
+            if connections and driver_attr == connections[0]:
                 return sdk_node
+
+        return None
+
+    # ==================================================
+    # Bend Mode
+    # ==================================================
+
+    def _get_bend_mode_plug(self):
+        """選択中のSDKに対応するbendMode Plugを取得する。"""
+
+        sdk_node = (
+            self.get_sdk_node_from_selected_driver_node()
+        )
+
+        if sdk_node is None:
+            return None
+
+        driver_type = cmds.getAttr(
+            f"{sdk_node}.driverType"
+        )
+
+        if (
+            driver_type
+            != sdk_settings.DriverType.THREE_AXIS_ROT.value
+        ):
+            return None
+
+        info = driver_info.get(sdk_node)
+
+        if info.bend_mode is None:
+            return None
+
+        bend_driver, _ = driver_info.split_plug(
+            info.input_plug
+        )
+
+        return f"{bend_driver}.bendMode"
+
+    def refresh_bend_mode(self):
+        """選択中のBend Driverの設定をUIへ反映する。"""
+
+        plug = self._get_bend_mode_plug()
+
+        if plug is None:
+
+            self.bend_mode_combo.setCurrentIndex(-1)
+            self.bend_mode_combo.setEnabled(False)
+
+            return
+
+        bend_mode = cmds.getAttr(plug)
+
+        self.bend_mode_combo.setCurrentIndex(
+            bend_mode
+        )
+
+        self.bend_mode_combo.setEnabled(
+            cmds.getAttr(plug, settable=True)
+        )
+
+    def on_bend_mode_activated(self, index):
+        """選択中のBend DriverのbendModeを変更する。"""
+
+        plug = self._get_bend_mode_plug()
+
+        if plug is None:
+            self.refresh_bend_mode()
+            return
+
+        if not cmds.getAttr(plug, settable=True):
+            cmds.warning(
+                f"Attribute is not editable: {plug}"
+            )
+            self.refresh_bend_mode()
+            return
+
+        if cmds.getAttr(plug) != index:
+
+            gui_widget.UndoCallback(
+                cmds.setAttr,
+                plug,
+                index
+            )()
+
+        self.refresh_bend_mode()
 
 
 class _SdkKeysWidget(qt.QtWidgets.QWidget):

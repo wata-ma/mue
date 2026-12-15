@@ -5,86 +5,180 @@ import maya.cmds as cmds
 from ..dependencies import cymel as cm
 
 from ..constants import XYZ
+from ..validator import helper_node as helper_node_validator
 from ..rigutils.sdk import settings as sdk_settings
 
 
-def build_half_rot_joint(
-    srcNode,
-    half_rot_joint=None,
-    rx=False,
-    ry=False,
-    rz=False
+def create(
+    driver_node,
+    name,
+    parent=None
 ):
-    # one axis rot
-    if sum((rx, ry, rz)) != 1:
-        raise ValueError("Exactly one rotation axis must be enabled: rx, ry, or rz.")
-    pb = cm.O(cmds.createNode("pairBlend"))
-    pb.rotInterpolation.set(1)
-    pb.weight.set(0.5)
-    srcNode.rotate.connectTo(pb.inRotate1)
-    if half_rot_joint:
-        return
+    """Helper用のJointを生成・配置する。"""
 
-    if rx:
-        suffix = "_half_rx"
-        src_plug, dst_plug = "outRotateX", "rx"
-    elif ry:
-        suffix = "_half_ry"
-        src_plug, dst_plug = "outRotateY", "ry"
-    elif rz:
-        suffix = "_half_rz"
-        src_plug, dst_plug = "outRotateZ", "rz"
-    half_rot_joint = cm.O(cmds.createNode("joint", name=srcNode.name() + suffix))
-    cmds.matchTransform(half_rot_joint, srcNode)
-    cmds.makeIdentity(half_rot_joint, apply=True)
-    cmds.parent(half_rot_joint, cmds.listRelatives(srcNode, parent=True)[0])
-    src, dst = pb.plug(src_plug), half_rot_joint.plug(dst_plug)
-    src.connectTo(dst)
-    srcNode.tx.connectTo(half_rot_joint.tx)
-    srcNode.ty.connectTo(half_rot_joint.ty)
-    srcNode.tz.connectTo(half_rot_joint.tz)
-    
-    srcNode.sx.connectTo(half_rot_joint.sx)
-    srcNode.sy.connectTo(half_rot_joint.sy)
-    srcNode.sz.connectTo(half_rot_joint.sz)
-    helper_node_settings_ = Settings()
-    helper_node_settings_.add_attr(half_rot_joint)
-    helper_node_settings_.set_attr(
-        half_rot_joint,
-        sdk_settings.DriverType.ONE_AXIS_ROT,
-        srcNode
+    driver_path = helper_node_validator.get_joint_path(
+        driver_node
     )
 
-    return half_rot_joint
+    if not name.strip():
+        raise ValueError("Enter a Helper Joint Name.")
+
+    if cmds.objExists(name):
+        raise ValueError(
+            f'Joint already exists: "{name}"'
+        )
+
+    if parent is None:
+
+        parents = cmds.listRelatives(
+            driver_path,
+            parent=True,
+            fullPath=True
+        ) or []
+
+        if len(parents) != 1:
+            raise ValueError(
+                "Driver Node must have a parent."
+            )
+
+        parent_path = parents[0]
+
+    else:
+
+        parents = cmds.ls(
+            parent.name(),
+            long=True
+        ) or []
+
+        if len(parents) != 1:
+            raise ValueError(
+                "Invalid or ambiguous Parent."
+            )
+
+        parent_path = parents[0]
+
+        if not cmds.objectType(
+            parent_path,
+            isAType="transform"
+        ):
+            raise ValueError(
+                "Parent must be a Transform."
+            )
+
+    helper_joint = cm.O(cmds.createNode(
+        "joint",
+        name=name,
+        skipSelect=True
+    ))
+
+    cmds.matchTransform(
+        helper_joint,
+        driver_node
+    )
+
+    cmds.makeIdentity(
+        helper_joint,
+        apply=True
+    )
+
+    cmds.parent(
+        helper_joint,
+        parent_path
+    )
+
+    return helper_joint
+
+
+def build_half_rot_joint(
+    driver_node,
+    helper_joint,
+    rotation_axis: XYZ
+):
+    """配置済みJointにHalf Rotation機構を構築する。"""
+
+    if not isinstance(rotation_axis, XYZ):
+        raise ValueError(
+            "Rotation axis must be specified."
+        )
+
+    helper_node_validator.validate(
+        driver_node,
+        helper_joint,
+        require_same_parent=True
+    )
+
+    # --------------------------------------------------
+    # Half Rotation
+    # --------------------------------------------------
+
+    pb = cm.O(cmds.createNode(
+        "pairBlend"
+    ))
+
+    pb.rotInterpolation.set(1)
+    pb.weight.set(0.5)
+
+    driver_node.rotate.connectTo(
+        pb.inRotate1
+    )
+
+    axis = rotation_axis.name
+
+    pb.plug(
+        f"outRotate{axis}"
+    ).connectTo(
+        helper_joint.plug(f"r{axis.lower()}")
+    )
+
+    # --------------------------------------------------
+    # Translate / Scale
+    # --------------------------------------------------
+
+    _connect_translate_scale(
+        driver_node,
+        helper_joint
+    )
+
+    # --------------------------------------------------
+    # Settings
+    # --------------------------------------------------
+
+    settings = Settings()
+
+    settings.add_attr(helper_joint)
+
+    settings.set_attr(
+        helper_joint,
+        sdk_settings.DriverType.ONE_AXIS_ROT,
+        driver_node
+    )
+
+    return helper_joint
 
 
 def build_half_bend_joint(
     driver_node,
-    parent,
+    helper_joint,
     twist=False,
     twist_axis=None
 ):
-    """Swing & Twist分解によるHalf Bend Jointを構築する。"""
+    """配置済みJointにHalf Bend機構を構築する。"""
 
     if not isinstance(twist_axis, XYZ):
-        raise ValueError("Twist axis must be specified.")
+        raise ValueError(
+            "Twist axis must be specified."
+        )
 
-    name = driver_node.name() + "_half_bend"
-
-    if cmds.objExists(name):
-        return cm.O(name)
-
-    half_bend_joint = cm.O(
-        cmds.createNode("joint", name=name)
+    helper_node_validator.validate(
+        driver_node,
+        helper_joint,
+        require_same_parent=False
     )
 
-    cmds.matchTransform(half_bend_joint, driver_node)
-    cmds.makeIdentity(half_bend_joint, apply=True)
-    cmds.parent(half_bend_joint, parent)
-
-    # ----------------------------------------------------------------
+    # --------------------------------------------------
     # Half Bend
-    # ----------------------------------------------------------------
+    # --------------------------------------------------
+
     half_bend = cm.O(cmds.createNode(
         "mue_halfBend",
         name=driver_node.name() + "_halfBend"
@@ -94,34 +188,53 @@ def build_half_bend_joint(
     half_bend.twist.set(twist)
     half_bend.weight.set(0.5)
 
-    driver_node.r.connectTo(half_bend.rotate)
-    half_bend.outRotate.connectTo(half_bend_joint.r)
+    driver_node.r.connectTo(
+        half_bend.rotate
+    )
 
-    # ----------------------------------------------------------------
+    half_bend.outRotate.connectTo(
+        helper_joint.r
+    )
+
+    # --------------------------------------------------
     # Translate / Scale
-    # ----------------------------------------------------------------
-    driver_node.tx.connectTo(half_bend_joint.tx)
-    driver_node.ty.connectTo(half_bend_joint.ty)
-    driver_node.tz.connectTo(half_bend_joint.tz)
+    # --------------------------------------------------
 
-    driver_node.sx.connectTo(half_bend_joint.sx)
-    driver_node.sy.connectTo(half_bend_joint.sy)
-    driver_node.sz.connectTo(half_bend_joint.sz)
+    _connect_translate_scale(
+        driver_node,
+        helper_joint
+    )
 
-    # ----------------------------------------------------------------
+    # --------------------------------------------------
     # Settings
-    # ----------------------------------------------------------------
-    helper_node_settings_ = Settings()
-    helper_node_settings_.add_attr(half_bend_joint)
-    helper_node_settings_.set_attr(
-        half_bend_joint,
+    # --------------------------------------------------
+
+    settings = Settings()
+
+    settings.add_attr(helper_joint)
+
+    settings.set_attr(
+        helper_joint,
         sdk_settings.DriverType.THREE_AXIS_ROT,
         driver_node,
         twist=twist,
         twist_axis=twist_axis
     )
 
-    return half_bend_joint
+    return helper_joint
+
+
+def _connect_translate_scale(
+    driver_node,
+    helper_joint
+):
+    driver_node.tx.connectTo(helper_joint.tx)
+    driver_node.ty.connectTo(helper_joint.ty)
+    driver_node.tz.connectTo(helper_joint.tz)
+
+    driver_node.sx.connectTo(helper_joint.sx)
+    driver_node.sy.connectTo(helper_joint.sy)
+    driver_node.sz.connectTo(helper_joint.sz)
 
 
 @dataclass(frozen=True)
