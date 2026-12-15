@@ -390,6 +390,78 @@ def get_or_create_sdk_control(driven_node):
     return sdk_ctrl
 
 
+def _get_default_bend_mode(driven_node):
+    """親JointからbendModeの初期値を取得する。"""
+
+    offset = _get_parent(driven_node)
+    parent = _get_parent(offset)
+
+    if parent.hasAttr("helperNode"):
+        if (
+            parent.driverType.get()
+            == sdk_settings.DriverType.THREE_AXIS_ROT.value
+            and not parent.twist.get()
+        ):
+            return 1
+
+    return 0
+
+
+def _connect_bend_mode(
+    sdk_ctrl,
+    driven_node,
+    sdk_nodes
+):
+    """SDK ControlにbendModeを追加し、Bend Driverへ接続する。"""
+
+    if not sdk_ctrl.hasAttr("bendMode"):
+
+        bend_mode = _get_default_bend_mode(
+            driven_node
+        )
+
+        cmds.addAttr(
+            sdk_ctrl.name(),
+            longName="bendMode",
+            attributeType="enum",
+            enumName="Full Rotation:Swing Only",
+            defaultValue=bend_mode,
+            keyable=False,
+            category=control.NO_RESET_CATEGORY
+        )
+
+        cmds.setAttr(
+            f"{sdk_ctrl.name()}.bendMode",
+            channelBox=True
+        )
+
+    bend_drivers = set()
+
+    for node in sdk_nodes:
+
+        bend_drivers.update(
+            cmds.listConnections(
+                f"{node}.inputT",
+                source=True,
+                destination=False,
+                type="mue_bendDriver",
+                skipConversionNodes=True
+            ) or []
+        )
+
+    for bend_driver in bend_drivers:
+
+        src = f"{sdk_ctrl.name()}.bendMode"
+        dst = f"{bend_driver}.bendMode"
+
+        if not cmds.isConnected(
+            src,
+            dst,
+            ignoreUnitConversion=True
+        ):
+            cmds.connectAttr(src, dst)
+
+
 def build(
     driver_node,
     driven_node,
@@ -448,32 +520,11 @@ def build(
         t=t
     )
 
-    # 従来のHelper配下におけるbendModeの設定を維持する。
     if driver_type == sdk_settings.DriverType.THREE_AXIS_ROT:
-        offset = _get_parent(driven_node)
-        parent = _get_parent(offset)
-
-        bend_mode = 0
-
-        if parent.hasAttr("helperNode"):
-            if (
-                parent.driverType.get() == "threeAxisRot"
-                and not parent.twist.get()
-            ):
-                bend_mode = 1
-
-        for node in sdk_nodes:
-            bend_drivers = cmds.listConnections(
-                f"{node}.inputT",
-                source=True,
-                destination=False,
-                type="mue_bendDriver",
-                skipConversionNodes=True
-            ) or []
-
-            for bend_driver in bend_drivers:
-                cm.O(bend_driver).bendMode.set(
-                    bend_mode
-                )
+        _connect_bend_mode(
+            sdk_ctrl,
+            driven_node,
+            sdk_nodes
+        )
 
     return sdk_nodes
