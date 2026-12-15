@@ -36,18 +36,44 @@ def get_root_control(node) -> ControlRoot:
 NO_RESET_CATEGORY = "mueNoReset"
 
 
+def get_controls_under(rig_top_node):
+    all_nodes = cmds.ls(
+        rig_top_node,
+        dagObjects=True,
+        long=True,
+    ) or []
+
+    return [
+        node for node in all_nodes
+        if is_mue_control(node)
+    ]
+
+
 def reset_controls(rig_top_node):
-    all_nodes = cmds.ls(rig_top_node, dagObjects=True)
-    all_controls = [node for node in all_nodes if is_mue_control(node)]
+    reset_control_nodes(
+        get_controls_under(rig_top_node)
+    )
+
+
+def reset_control_nodes(nodes):
+    nodes = list(dict.fromkeys(nodes))
+
+    if not nodes:
+        return
 
     # Auto Keyによる意図しないキー作成を防ぐ
-    auto_key_state = cmds.autoKeyframe(query=True, state=True)
+    auto_key_state = cmds.autoKeyframe(
+        query=True,
+        state=True,
+    )
+
     try:
         if auto_key_state:
             cmds.autoKeyframe(state=False)
 
-        for node in all_controls:
+        for node in nodes:
             reset_attributes_to_default(node)
+
     finally:
         cmds.autoKeyframe(state=auto_key_state)
 

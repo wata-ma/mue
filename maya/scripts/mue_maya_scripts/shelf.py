@@ -43,10 +43,10 @@ BUTTONS = (
         "postprocess_builder.png",
     ),
     (
-        "reset_all_controls",
+        "reset_controls",
         "main",
-        "Reset All Controls",
-        "reset_all_controls.png",
+        "Reset Controls",
+        "reset_controls.png",
     ),
     (
         "match_ik_fk",
