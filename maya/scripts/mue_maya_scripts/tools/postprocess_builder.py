@@ -156,55 +156,67 @@ class _HelperNodeBuilderWidget(qt.QtWidgets.QWidget):
         self.parent_line_edit.setText(parent)
 
     def on_build_clicked(self):
-        driver_node_name = self.driver_node_line_edit.text()
-        driver_node = cm.O(driver_node_name)
-
-        one_axis = self.driver_type_combo.currentIndex() == 0
-
-        if one_axis:
-            ry = self.btn_y_axis.isChecked()
-            rz = self.btn_z_axis.isChecked()
-
-            suffix = "_half_ry" if ry else "_half_rz"
-            helper_name = driver_node.name() + suffix
-
-            if cmds.objExists(helper_name):
-                raise ValueError(
-                    f'Helper node "{helper_name}" already exists.'
-                )
-
-            helper_node.build_half_rot_joint(
-                driver_node,
-                ry=ry,
-                rz=rz
-            )
-
-            if self.build_both_sides.isChecked():
-                opp_driver_node_name = naming.swap_side(driver_node_name)
-                helper_node.build_half_rot_joint(
-                    cm.O(opp_driver_node_name),
-                    ry=ry,
-                    rz=rz
-                )
-            return
+        driver_name = self.driver_node_line_edit.text()
         parent_name = self.parent_line_edit.text()
-        parent = cm.O(parent_name)
-        helper_node.build_half_bend_joint(
-            driver_node,
-            parent,
-            self.twist_box.isChecked(),
-            self.twist_axis_btns.value()
+
+        one_axis = (
+            self.driver_type_combo.currentIndex() == 0
         )
-        if self.build_both_sides.isChecked():
-            opp_driver_node_name = naming.swap_side(driver_node_name)
-            opp_parent_name = naming.swap_side(parent_name)
-            helper_node.build_half_bend_joint(
-                cm.O(opp_driver_node_name),
-                cm.O(opp_parent_name),
-                self.twist_box.isChecked(),
-                self.twist_axis_btns.value()
+        both_sides = (
+            self.build_both_sides.isChecked()
+        )
+        drivers = [(driver_name, parent_name)]
+
+        if both_sides:
+            opposite_driver = naming.swap_side(
+                driver_name
             )
-        return
+            if opposite_driver != driver_name:
+
+                drivers.append((
+                    opposite_driver,
+                    naming.swap_side(parent_name)
+                ))
+
+        for driver_name_, parent_name_ in drivers:
+            driver = cm.O(driver_name_)
+
+            if one_axis:
+                rotation_axis = (
+                    XYZ.Y
+                    if self.btn_y_axis.isChecked()
+                    else XYZ.Z
+                )
+                helper_name = (
+                    driver.name()
+                    + f"_half_r{rotation_axis.name.lower()}"
+                )
+                helper = helper_node.create(
+                    driver,
+                    name=helper_name
+                )
+                helper_node.build_half_rot_joint(
+                    driver,
+                    helper,
+                    rotation_axis=rotation_axis
+                )
+            else:
+                parent = cm.O(parent_name_)
+                helper_name = (
+                    driver.name() + "_half_bend"
+                )
+                helper = helper_node.create(
+                    driver,
+                    name=helper_name,
+                    parent=parent
+                )
+                helper_node.build_half_bend_joint(
+                    driver,
+                    helper,
+                    twist=self.twist_box.isChecked(),
+                    twist_axis=self.twist_axis_btns.value()
+                )
+
 
     def on_swap_side_clicked(self):
         gui_widget.swap_side_lineedits((
