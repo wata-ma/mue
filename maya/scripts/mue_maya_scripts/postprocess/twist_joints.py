@@ -7,6 +7,7 @@ from ..dependencies import cymel as cm
 
 from ..rigutils import rotation, attribute
 from ..constants import XYZ
+from ..validator import twist_joints as twist_joints_validator
 
 
 def build(
@@ -18,11 +19,120 @@ def build(
     twist_jnt_twist_axis: XYZ,
     reverse_order=False
 ):
-    dr_name = src_jnt.name() + "_twist"
-    dr = cm.O(cmds.createNode("decomposeRotate", name=dr_name))
+    """配置済みJointにTwist機構を構築する。"""
+
+    twist_joints = list(twist_joints)
+
+    twist_joints_validator.validate(
+        src_jnt,
+        twist_joints
+    )
+
+    start_pos = om2.MVector(
+        cmds.xform(
+            start,
+            q=True,
+            ws=True,
+            t=True
+        )
+    )
+
+    end_pos = om2.MVector(
+        cmds.xform(
+            end,
+            q=True,
+            ws=True,
+            t=True
+        )
+    )
+
+    axis = end_pos - start_pos
+
+    if axis * axis < 1e-4:
+        raise ValueError(
+            "Start and End positions are identical."
+        )
+
+    # --------------------------------------------------
+    # Twist Axis
+    # --------------------------------------------------
+
+    driver_sign = rotation.get_twist_axis_sign(
+        start,
+        end,
+        src_jnt,
+        driver_twist_axis,
+        80
+    )
+
+    driven_signs = [
+        rotation.get_twist_axis_sign(
+            start,
+            end,
+            jnt,
+            twist_jnt_twist_axis,
+            80
+        )
+        for jnt in twist_joints
+    ]
+
+    if len(set(driven_signs)) != 1:
+        raise ValueError(
+            "All Twist Joints must have the same twist axis sign."
+        )
+
+    driven_sign = driven_signs[0]
+
+    def get_axis_orient(axis, sign):
+
+        if sign == 1:
+            return rotation.mapping_axis_to_axis_orient(
+                axis
+            )
+
+        return rotation.mapping_reverse_axis_to_axis_orient(
+            axis
+        )
+
+    driver_axis_orient = get_axis_orient(
+        driver_twist_axis,
+        driver_sign
+    )
+
+    driven_axis_orient = get_axis_orient(
+        twist_jnt_twist_axis,
+        driven_sign
+    )
+
+    # --------------------------------------------------
+    # Rotation Nodes
+    # --------------------------------------------------
+
+    dr = cm.O(cmds.createNode(
+        "decomposeRotate",
+        name=src_jnt.name() + "_twist"
+    ))
+
+    cr = cm.O(cmds.createNode(
+        "composeRotate"
+    ))
+
+    cmds.setAttr(
+        dr.axisOrient.name(),
+        *driver_axis_orient
+    )
+
+    cmds.setAttr(
+        cr.axisOrient.name(),
+        *driven_axis_orient
+    )
+
     src_jnt.r.connectTo(dr.rotate)
-    cr = cm.O(cmds.createNode("composeRotate"))
     dr.outRoll.connectTo(cr.roll)
+
+    # --------------------------------------------------
+    # Twist Distribution
+    # --------------------------------------------------
 
     _setup_twist_distribution(
         cr.outRotate,
@@ -31,49 +141,32 @@ def build(
         end,
         reverse_order
     )
-    driver_twist_axis_sign = rotation.get_twist_axis_sign(
-        start,
-        end,
-        src_jnt,
-        driver_twist_axis,
-        80
-    )
-        
-    if driver_twist_axis_sign == 1:
-        driver_axis_orient = rotation.mapping_axis_to_axis_orient(driver_twist_axis)
-    elif driver_twist_axis_sign == -1:
-        driver_axis_orient = rotation.mapping_reverse_axis_to_axis_orient(driver_twist_axis)
-    cmds.setAttr(dr.axisOrient.name(), *driver_axis_orient)
 
-    driven_twist_axis_sign = rotation.get_twist_axis_sign(
-        start,
-        end,
+    # --------------------------------------------------
+    # Postprocess Settings
+    # --------------------------------------------------
+
+    settings = Settings()
+
+    settings.add_attr(twist_joints)
+
+    settings.set_attr(
+        twist_joints,
+        src_jnt
+    )
+
+    settings.set_twist_axes(
         twist_joints[0],
-        twist_jnt_twist_axis,
-        80
-    )
-    if driven_twist_axis_sign == 1:
-        driven_axis_orient = rotation.mapping_axis_to_axis_orient(twist_jnt_twist_axis)
-    elif driven_twist_axis_sign == -1:
-        driven_axis_orient = rotation.mapping_reverse_axis_to_axis_orient(twist_jnt_twist_axis)
-    cmds.setAttr(cr.axisOrient.name(), *driven_axis_orient)
-
-
-    driver_axis = _get_signed_twist_axis(
-        driver_twist_axis,
-        driver_twist_axis_sign
+        _get_signed_twist_axis(
+            driver_twist_axis,
+            driver_sign
+        ),
+        _get_signed_twist_axis(
+            twist_jnt_twist_axis,
+            driven_sign
+        )
     )
 
-    driven_axis = _get_signed_twist_axis(
-        twist_jnt_twist_axis,
-        driven_twist_axis_sign
-    )
-
-    Settings().set_twist_axes(
-        twist_joints[0],
-        driver_axis,
-        driven_axis
-    )
 
 def _setup_twist_distribution(
     rotate_attr,
@@ -149,30 +242,40 @@ def create(
     num_twist_joints,
     parent
 ):
-    """
-    Args:
-        src (_type_): _description_
-        src_end (_type_): _description_
-        num_twist_joints (_type_): _description_
-        parent (_type_): _description_
+    """Twist Jointを生成・配置する。"""
 
-    Returns:
-        _type_: _description_
-    """
-    twist_end_jnt = cm.O(cmds.createNode("joint", name=src.name() + "_end_twist"))
-    num_ls = [f"{num:02}" for num in range(1, num_twist_joints + 1)]
-    twist_joints = [cm.O(cmds.createNode("joint", name=src.name() + "_" + num + "_twist")) for num in num_ls]
-    twist_joints = twist_joints + [twist_end_jnt]
+    twist_end_jnt = cm.O(cmds.createNode(
+        "joint",
+        name=src.name() + "_end_twist"
+    ))
+
+    num_ls = [
+        f"{num:02}"
+        for num in range(1, num_twist_joints + 1)
+    ]
+
+    twist_joints = [
+        cm.O(cmds.createNode(
+            "joint",
+            name=src.name() + "_" + num + "_twist"
+        ))
+        for num in num_ls
+    ]
+
+    twist_joints.append(twist_end_jnt)
+
     cmds.parent(twist_joints, parent)
-    
-    _place_twist_joints(src.name(), src_end.name(), twist_joints)
 
-    [jnt.jointOrient.set((0, 0, 0)) for jnt in twist_joints]
-    [jnt.segmentScaleCompensate.set(0) for jnt in twist_joints]
+    _place_twist_joints(
+        src.name(),
+        src_end.name(),
+        twist_joints
+    )
 
-    settings = Settings()
-    settings.add_attr(twist_joints)
-    settings.set_attr(twist_joints, src)
+    for jnt in twist_joints:
+        jnt.jointOrient.set((0, 0, 0))
+        jnt.segmentScaleCompensate.set(0)
+
     return twist_joints
 
 
@@ -197,24 +300,48 @@ def create_for_reverse_order(
     Returns:
         _type_: _description_
     """
-    twist_root_jnt = cm.O(cmds.createNode("joint", name=src.name() + "_root_twist"))
-    num_ls = [f"{num:02}" for num in range(1, num_twist_joints + 1)]
-    twist_joints = [cm.O(cmds.createNode("joint", name=src.name() + "_" + num + "_twist")) for num in num_ls]
-    twist_joints = [twist_root_jnt] + twist_joints
+    twist_root_jnt = cm.O(cmds.createNode(
+        "joint",
+        name=src.name() + "_root_twist"
+    ))
+
+    num_ls = [
+        f"{num:02}"
+        for num in range(1, num_twist_joints + 1)
+    ]
+
+    twist_joints = [
+        cm.O(cmds.createNode(
+            "joint",
+            name=src.name() + "_" + num + "_twist"
+        ))
+        for num in num_ls
+    ]
+
+    twist_joints.insert(0, twist_root_jnt)
+
     cmds.parent(twist_joints, parent)
 
-    _place_twist_joints_for_reverse_order(src.name(), src_end.name(), twist_joints)
+    _place_twist_joints_for_reverse_order(
+        src.name(),
+        src_end.name(),
+        twist_joints
+    )
 
     for twist in twist_joints:
-        cmds.matchTransform(twist, src_end, position=False, rotation=True)
+
+        cmds.matchTransform(
+            twist,
+            src_end,
+            position=False,
+            rotation=True
+        )
+
         cmds.makeIdentity(twist, apply=True)
+
         twist.segmentScaleCompensate.set(0)
 
-    settings = Settings()
-    twist_joints = twist_joints[::-1]
-    settings.add_attr(twist_joints)
-    settings.set_attr(twist_joints, src)
-    return twist_joints
+    return twist_joints[::-1]
 
 
 def _place_twist_joints(
