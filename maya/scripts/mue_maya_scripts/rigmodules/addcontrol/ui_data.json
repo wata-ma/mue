@@ -2,7 +2,7 @@
     "module_name": "pelvis",
     "target": "pelvis",
     "parent_target": "root",
-    "curve_name": 7,
+    "curve_name": 8,
     "curve_size": [
         20.0,
         20.0,

@@ -102,3 +102,26 @@ def validate(
                 raise ValueError(
                     f'Non-zero rotation: "{plug}"'
                 )
+
+        for attr in ("sx", "sy", "sz"):
+
+            plug = f"{path}.{attr}"
+
+            if not cmds.getAttr(plug, settable=True):
+                raise ValueError(
+                    f'Attribute is not editable: "{plug}"'
+                )
+
+            if cmds.listConnections(
+                plug,
+                source=True,
+                destination=False
+            ):
+                raise ValueError(
+                    f'Already connected: "{plug}"'
+                )
+
+            if abs(cmds.getAttr(plug) - 1.0) > 1e-6:
+                raise ValueError(
+                    f'Non-identity scale: "{plug}"'
+                )

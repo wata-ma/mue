@@ -142,6 +142,8 @@ def build(
         reverse_order
     )
 
+    _setup_scale(twist_joints)
+
     # --------------------------------------------------
     # Postprocess Settings
     # --------------------------------------------------
@@ -274,7 +276,7 @@ def create(
 
     for jnt in twist_joints:
         jnt.jointOrient.set((0, 0, 0))
-        jnt.segmentScaleCompensate.set(0)
+        jnt.segmentScaleCompensate.set(True)
 
     return twist_joints
 
@@ -339,7 +341,7 @@ def create_for_reverse_order(
 
         cmds.makeIdentity(twist, apply=True)
 
-        twist.segmentScaleCompensate.set(0)
+        twist.segmentScaleCompensate.set(True)
 
     return twist_joints[::-1]
 
@@ -490,3 +492,27 @@ class Settings:
             "driverTwistAxis": list(driver_axis),
             "drivenTwistAxis": list(driven_axis)
         }
+
+
+def _setup_scale(twist_joints):
+    """親JointのScaleを明示的に伝播させる。"""
+
+    for twist in twist_joints:
+        parents = cmds.listRelatives(
+            twist.name(),
+            parent=True,
+            fullPath=True,
+            type="joint"
+        ) or []
+
+        if len(parents) != 1:
+            raise ValueError(
+                f'Twist Joint must have a parent joint: '
+                f'"{twist.name()}"'
+            )
+
+        parent = cm.O(parents[0])
+
+        twist.segmentScaleCompensate.set(True)
+
+        parent.s.connectTo(twist.s)
