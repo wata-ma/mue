@@ -523,7 +523,10 @@ class _EditKeysWidget(qt.QtWidgets.QWidget):
         elif is_s:
             driven_attr = sdk_ctrl.s
             init_value = (1, 1, 1)
-            key_vec = offset_space_mat.asS()
+            if sdk_ctrl.dst.hasAttr("sdkScale"):
+                key_vec = _get_separate_scale_key(sdk_ctrl, sdk_node)
+            else:
+                key_vec = offset_space_mat.asS()
 
         insert_sdk_key(
             sdk_node,
@@ -959,6 +962,57 @@ class _SdkKeysWidget(qt.QtWidgets.QWidget):
             sdk.set_key_value(sdk_node, i, key_t, key_vec)
 
         self.load()
+
+
+def _get_separate_scale_key(sdk_ctrl, sdk_node):
+    """Bake manual scale into the selected SDK without changing other SDKs."""
+    dst = sdk_ctrl.dst.name()
+    sdk_name = sdk_node.name()
+    current = cmds.getAttr(dst + ".sdkScale")[0]
+    manual = cmds.getAttr(sdk_ctrl.name() + ".scale")[0]
+    desired = tuple(a * b for a, b in zip(current, manual))
+
+    sources = cmds.listConnections(
+        dst + ".sdkScaleX",
+        source=True,
+        destination=False,
+        skipConversionNodes=True
+    ) or []
+
+    if len(sources) != 1:
+        raise ValueError("Invalid SDK Scale connection.")
+
+    source = sources[0]
+    if source == sdk_name:
+        return desired
+
+    if cmds.nodeType(source) != "mue_blendWeightedScale":
+        raise ValueError("Invalid SDK Scale source.")
+
+    indices = cmds.getAttr(source + ".inputs", multiIndices=True) or []
+    weights = []
+    for index in indices:
+        element = f"{source}.inputs[{index}]"
+        nodes = cmds.listConnections(
+            element + ".inputScale",
+            source=True,
+            destination=False,
+            skipConversionNodes=True
+        ) or []
+        if sdk_name in nodes:
+            weights.append(cmds.getAttr(element + ".weight"))
+
+    if len(weights) != 1 or abs(weights[0]) < 1e-8:
+        raise ValueError("Selected Scale SDK must have one nonzero blend weight.")
+
+    # mue_blendWeightedScale: 1 + sum((input - 1) * weight).
+    # Only the selected SDK changes; solve for its new output.
+    old = cmds.getAttr(sdk_name + ".outVector")[0]
+    weight = weights[0]
+    return tuple(
+        value + (target - blended) / weight
+        for value, target, blended in zip(old, desired, current)
+    )
 
 
 def insert_sdk_key(sdk_node, driver_value, key_vector):

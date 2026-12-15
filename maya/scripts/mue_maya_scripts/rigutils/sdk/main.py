@@ -20,6 +20,16 @@ def set_key_value(sdk_node, index, key_t, key_value):
     sdk_node.keys[index].keyExists.set(True)
 
 
+def get_driven_attr_name(driven_node, channel, axis):
+    """Return the SDK destination attribute for a transform channel."""
+    if channel == "s" and cmds.attributeQuery(
+        "sdkScale", node=str(driven_node), exists=True
+    ):
+        return "sdkScale" + axis.upper()
+
+    return channel + axis.lower()
+
+
 def get_sdk_nodes(
     driven_node,
     driven_attr_t=False,
@@ -35,7 +45,9 @@ def get_sdk_nodes(
         channel = sdk_settings.CHANNELS["r"]
 
     elif driven_attr_s and not driven_attr_t and not driven_attr_r:
-        driven_attr_x = driven_node.sx
+        driven_attr_x = driven_node.plug(
+            get_driven_attr_name(driven_node, "s", "x")
+        )
         channel = sdk_settings.CHANNELS["s"]
 
     else:
@@ -515,23 +527,28 @@ def _connect_to_aux(
     blend_weighted_src = channel.blend_output
     blend_weighted_dst = channel.blend_input
 
+    def destination(axis):
+        return aux.plug(
+            get_driven_attr_name(aux, driven_dst, axis)
+        )
+
     # None -> aux.rx だったら
-    if not aux.plug(driven_dst + "x").isDestination():
-        sdk_node.plug(sdk_attr + "X").connectTo(aux.plug(driven_dst + "x"))
-        sdk_node.plug(sdk_attr + "Y").connectTo(aux.plug(driven_dst + "y"))
-        sdk_node.plug(sdk_attr + "Z").connectTo(aux.plug(driven_dst + "z"))
+    if not destination("x").isDestination():
+        sdk_node.plug(sdk_attr + "X").connectTo(destination("x"))
+        sdk_node.plug(sdk_attr + "Y").connectTo(destination("y"))
+        sdk_node.plug(sdk_attr + "Z").connectTo(destination("z"))
         return
     else:
-        src_node = aux.plug(driven_dst + "x").connections(d=False)[0].node()
+        src_node = destination("x").connections(d=False)[0].node()
         # src_node(sdk) -> aux だったら
         if cmds.nodeType(src_node) == plugin_sdk:
             sdk_node_orig = src_node
             blend_weighted_rot = cm.O(cmds.createNode(plugin_blend_weighted))
             sdk_node_orig.plug(sdk_attr).connectTo(blend_weighted_rot.plug("inputs")[0].plug(blend_weighted_dst))
             sdk_node.plug(sdk_attr).connectTo(blend_weighted_rot.plug("inputs")[1].plug(blend_weighted_dst))
-            blend_weighted_rot.plug(blend_weighted_src + "X").connectTo(aux.plug(driven_dst + "x"), force=True)
-            blend_weighted_rot.plug(blend_weighted_src + "Y").connectTo(aux.plug(driven_dst + "y"), force=True)
-            blend_weighted_rot.plug(blend_weighted_src + "Z").connectTo(aux.plug(driven_dst + "z"), force=True)
+            blend_weighted_rot.plug(blend_weighted_src + "X").connectTo(destination("x"), force=True)
+            blend_weighted_rot.plug(blend_weighted_src + "Y").connectTo(destination("y"), force=True)
+            blend_weighted_rot.plug(blend_weighted_src + "Z").connectTo(destination("z"), force=True)
             return
         # src_node(blendWeighted) -> aux だったら
         elif cmds.nodeType(src_node) == plugin_blend_weighted:

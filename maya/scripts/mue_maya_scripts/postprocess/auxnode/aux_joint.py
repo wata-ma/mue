@@ -98,9 +98,50 @@ def apply_sdk_control(
     dm.orx.connectTo(aux_jnt.rx)
     dm.ory.connectTo(aux_jnt.ry)
     dm.orz.connectTo(aux_jnt.rz)
-    dm.osx.connectTo(aux_jnt.sx)
-    dm.osy.connectTo(aux_jnt.sy)
-    dm.osz.connectTo(aux_jnt.sz)
+    # Keep SDK scale out of the DST transform to avoid shear
+    # when nonuniform scale is combined with control rotation.
+    dst = sdk_ctrl.dst
+    cmds.addAttr(dst.name(), longName="sdkScale", attributeType="double3")
+    for axis in ("X", "Y", "Z"):
+        cmds.addAttr(
+            dst.name(),
+            longName="sdkScale" + axis,
+            attributeType="double",
+            parent="sdkScale",
+            defaultValue=1.0
+        )
+
+    md = cm.O(cmds.createNode(
+        "multiplyDivide",
+        name=aux_jnt.name() + "_sdk_scale_md"
+    ))
+    md.operation.set(1)
+
+    # Propagate the original parent's local scale component-wise.
+    # Keep this separate from SDK key values and matrix composition.
+    parent_scale_md = cm.O(cmds.createNode(
+        "multiplyDivide",
+        name=aux_jnt.name() + "_parent_scale_md"
+    ))
+    parent_scale_md.operation.set(1)
+
+    for axis in ("X", "Y", "Z"):
+        scale_attr = "s" + axis.lower()
+        sdk_ctrl.plug(scale_attr).connectTo(
+            md.plug("input1" + axis)
+        )
+        dst.plug("sdkScale" + axis).connectTo(
+            md.plug("input2" + axis)
+        )
+        md.plug("output" + axis).connectTo(
+            parent_scale_md.plug("input1" + axis)
+        )
+        parent.plug(scale_attr).connectTo(
+            parent_scale_md.plug("input2" + axis)
+        )
+        parent_scale_md.plug("output" + axis).connectTo(
+            aux_jnt.plug(scale_attr)
+        )
 
     sdk_ctrl.offset.tx.connectTo(aux_jnt_offset.tx)
     sdk_ctrl.offset.ty.connectTo(aux_jnt_offset.ty)
@@ -108,10 +149,14 @@ def apply_sdk_control(
     sdk_ctrl.offset.rx.connectTo(aux_jnt_offset.rx)
     sdk_ctrl.offset.ry.connectTo(aux_jnt_offset.ry)
     sdk_ctrl.offset.rz.connectTo(aux_jnt_offset.rz)
-    sdk_ctrl.offset.sx.connectTo(aux_jnt_offset.sx)
-    sdk_ctrl.offset.sy.connectTo(aux_jnt_offset.sy)
-    sdk_ctrl.offset.sz.connectTo(aux_jnt_offset.sz)
-
+    for node in (sdk_ctrl.offset, sdk_ctrl.dst):
+        for attr in ("sx", "sy", "sz"):
+            cmds.setAttr(
+                f"{node.name()}.{attr}",
+                keyable=False,
+                channelBox=False,
+                lock=True
+            )
     return sdk_ctrl
 
 
