@@ -434,25 +434,36 @@ def _get_value_signs(
     )
 
 
+def _get_driven_reference_matrix(driven):
+    """SDK出力が属する親座標系を取得する。"""
+
+    parents = cmds.listRelatives(
+        str(driven),
+        parent=True,
+        fullPath=True,
+    ) or []
+
+    if not parents:
+        raise ValueError(
+            f"SDK driven node has no parent: {driven}"
+        )
+
+    return cmds.getAttr(
+        parents[0] + ".worldMatrix[0]"
+    )
+
+
 def _get_driven_axis_signs(
     source_driven,
     target_driven,
 ):
     """SDK出力が適用される左右の基準座標系から符号を取得する。"""
 
-    # SDKによる回転結果の影響を受けないように、
-    # dstではなく左右のoffsetのWorld Matrixを使用する。
-    source_matrix = cmds.getAttr(
-        f"{source_driven}.parentMatrix[0]"
-    )
-    target_matrix = cmds.getAttr(
-        f"{target_driven}.parentMatrix[0]"
+    return transform.get_axis_signs_between(
+        _get_driven_reference_matrix(source_driven),
+        _get_driven_reference_matrix(target_driven),
     )
 
-    return transform.get_axis_signs_between(
-        source_matrix,
-        target_matrix,
-    )
 
 def _get_auto_deform_driver_reference_matrix(driver_node):
     """Auto Deform Driverの回転値が属する基準座標系を取得する。"""
