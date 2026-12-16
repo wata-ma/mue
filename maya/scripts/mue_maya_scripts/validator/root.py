@@ -23,8 +23,11 @@ def validate(inf_root: str):
     ]
 
     if invalid_joints:
-        raise RuntimeError(
-            "MUE Rig requires segmentScaleCompensate to be disabled "
-            "on joints directly below the Skeleton Root.\n"
-            "Invalid joints: {}".format(", ".join(invalid_joints))
+        cmds.warning(
+            "Global scaling may not work correctly unless "
+            "Segment Scale Compensate is disabled on joints "
+            "directly below the Skeleton Root.\n"
+            "Affected joints: {}".format(
+                ", ".join(invalid_joints)
+            )
         )

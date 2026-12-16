@@ -76,15 +76,16 @@ def validate_ssc(infs, inf_root):
             fullPath=True,
         ) or []
 
-        expected = not (parent and parent[0] == root)
-        actual = bool(
-            cmds.getAttr(f"{joint}.segmentScaleCompensate")
-        )
+        # Root children are checked by the root validator.
+        if parent and parent[0] == root:
+            continue
 
-        if actual != expected:
+        if not cmds.getAttr(
+            f"{joint}.segmentScaleCompensate"
+        ):
             errors.append(
                 f"{joint}: Segment Scale Compensate "
-                f"must be {'On' if expected else 'Off'}."
+                "must be On."
             )
 
     if errors:

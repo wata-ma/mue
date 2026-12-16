@@ -12,9 +12,10 @@ MUEは、既存のインフルエンススケルトンを基にリグスケル�
 
 Control Rig Moduleを適用するジョイントは、`Segment Scale Compensate` をOnにしてください。
 
-ただし、Skeleton Rootの直下にあるJointはOffにしてください。
+ただし、Skeleton Rootの直下にあるJointはOffを推奨します。
+Onの場合でもリグを構築できますが、全体スケールが正しく機能しない可能性があります。
 
-Control Rig Moduleを適用しないJointには、上記の条件を除き、SSCの制限はありません。
+Control Rig Moduleを適用しないJointには、SSCの制限はありません。
 
 ### Joint Naming
 
