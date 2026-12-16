@@ -703,8 +703,8 @@ def get_bend_driver_settings(
             XYZ.Z: "outBendV",
         },
         XYZ.Y: {
-            XYZ.Z: "outBendH",
-            XYZ.X: "outBendV",
+            XYZ.X: "outBendH",
+            XYZ.Z: "outBendV",
         },
         XYZ.Z: {
             XYZ.Y: "outBendH",
