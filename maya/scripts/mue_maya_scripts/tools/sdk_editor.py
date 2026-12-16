@@ -148,8 +148,11 @@ class _MirrorWidget(qt.QtWidgets.QWidget):
         # Main Layout
         # --------------------------------------------------
 
-        main_layout.addWidget(offset_group)
-        main_layout.addWidget(keys_group)
+        mirror_layout = qt.QtWidgets.QHBoxLayout()
+        mirror_layout.addWidget(offset_group, 1)
+        mirror_layout.addWidget(keys_group, 1)
+
+        main_layout.addLayout(mirror_layout)
         main_layout.addStretch()
 
     def on_mirror_offset_clicked(self):
@@ -277,8 +280,11 @@ class _MirrorAllWidget(qt.QtWidgets.QWidget):
 
         main_layout.addLayout(root_layout)
         main_layout.addLayout(direction_layout)
-        main_layout.addWidget(offset_group)
-        main_layout.addWidget(keys_group)
+        mirror_layout = qt.QtWidgets.QHBoxLayout()
+        mirror_layout.addWidget(offset_group, 1)
+        mirror_layout.addWidget(keys_group, 1)
+
+        main_layout.addLayout(mirror_layout)
         main_layout.addStretch()
 
     def on_load_root_clicked(self):
