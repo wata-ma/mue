@@ -78,20 +78,15 @@ def create(
 
     mirrored_matrix = None
 
-    # 明示的なWorld Matrixが指定された場合は従来通り優先する。
     if world_matrix is None:
         mirrored_matrix = _get_mirrored_aux_matrix(name, parent)
 
     joint_name = cmds.createNode(
         "joint",
         name=name,
+        parent=parent.name(),
         skipSelect=True
     )
-
-    joint_name = cmds.parent(
-        joint_name,
-        parent.name()
-    )[0]
 
     if world_matrix is not None:
         cmds.xform(
