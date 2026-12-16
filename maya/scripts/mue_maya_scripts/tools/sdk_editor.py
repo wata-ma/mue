@@ -377,13 +377,26 @@ class _EditKeysWidget(qt.QtWidgets.QWidget):
 
         # Buttons
         self.key_btn = qt.QtWidgets.QPushButton("Key")
+        self.key_default_btn = qt.QtWidgets.QPushButton("Key Default")
 
         self.key_btn.clicked.connect(
             gui_widget.UndoCallback(self.on_key_clicked)
         )
 
+        self.key_default_btn.clicked.connect(
+            gui_widget.UndoCallback(
+                self.on_key_clicked,
+                use_default=True
+            )
+        )
+
+        self.key_default_btn.setToolTip(
+            "Key the default value for the selected driver and channel."
+        )
+
         button_layout = qt.QtWidgets.QHBoxLayout()
         button_layout.addWidget(self.key_btn)
+        button_layout.addWidget(self.key_default_btn)
 
         # Main Layout
         main_layout.addWidget(
@@ -410,14 +423,20 @@ class _EditKeysWidget(qt.QtWidgets.QWidget):
         self.driver_widget.load()
         self.keys_widget.load()
 
-    def on_key_clicked(self):
-        if not self.driver_widget.list_widget.selectedItems():
+    def on_key_clicked(self, use_default=False):
+        selected_items = self.driver_widget.list_widget.selectedItems()
+
+        if not selected_items:
             raise ValueError("Select a driver.")
 
-        sdk_node = cm.O(
+        sdk_node_name = (
             self.driver_widget.get_sdk_node_from_selected_driver_node()
         )
 
+        if sdk_node_name is None:
+            raise ValueError("SDK node not found.")
+
+        sdk_node = cm.O(sdk_node_name)
         sdk_ctrl = self.sdk_ctrl_widget.get_sdk_ctrl()
 
         attr_widget = self.sdk_ctrl_attr_widget
@@ -426,31 +445,41 @@ class _EditKeysWidget(qt.QtWidgets.QWidget):
         is_r = attr_widget.rotate_is_checked()
         is_s = attr_widget.scale_is_checked()
 
-        key_t_value = cmds.getAttr(
-            self.driver_widget.list_widget.selectedItems()[0].text()
-        )
+        key_t_value = cmds.getAttr(selected_items[0].text())
 
-        sdk_ctrl_mat = sdk_ctrl.plug("matrix").get()
-        sdk_ctrl_dst_mat = sdk_ctrl.dst.plug("matrix").get()
-
-        offset_space_mat = sdk_ctrl_mat * sdk_ctrl_dst_mat
-
+        # Driven attribute and default value
         if is_t:
             driven_attr = sdk_ctrl.t
             init_value = (0, 0, 0)
-            key_vec = offset_space_mat.asT()
 
         elif is_r:
             driven_attr = sdk_ctrl.r
             init_value = (0, 0, 0)
-            key_vec = offset_space_mat.asD()
 
         elif is_s:
             driven_attr = sdk_ctrl.s
             init_value = (1, 1, 1)
-            if sdk_ctrl.dst.hasAttr("sdkScale"):
-                key_vec = _get_separate_scale_key(sdk_ctrl, sdk_node)
-            else:
+
+        # Key vector
+        if use_default:
+            key_vec = init_value
+
+        elif is_s and sdk_ctrl.dst.hasAttr("sdkScale"):
+            key_vec = _get_separate_scale_key(sdk_ctrl, sdk_node)
+
+        else:
+            sdk_ctrl_mat = sdk_ctrl.plug("matrix").get()
+            sdk_ctrl_dst_mat = sdk_ctrl.dst.plug("matrix").get()
+
+            offset_space_mat = sdk_ctrl_mat * sdk_ctrl_dst_mat
+
+            if is_t:
+                key_vec = offset_space_mat.asT()
+
+            elif is_r:
+                key_vec = offset_space_mat.asD()
+
+            elif is_s:
                 key_vec = offset_space_mat.asS()
 
         insert_sdk_key(
