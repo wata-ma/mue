@@ -98,6 +98,9 @@ def main(
     ctrl_mouth_root.addAttr(longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(ctrl_mouth_root.editSDK.name(), e=True, channelBox=True)
     ctrl_mouth_root.editSDK.connectTo(setup_grp.visibility)
+    ctrl_mouth_root.addAttr(
+        longName="tweakVisibility", attributeType="bool", keyable=False, defaultValue=1)
+    cmds.setAttr(ctrl_mouth_root.tweakVisibility.name(), e=True, channelBox=True)
     
 
     ctrl_root_mat_scale_inv_ = ctrl_root_mat_scale_inv(ctrl_mouth_root)
@@ -357,22 +360,26 @@ def main(
             )
     
     
-    all_ctrls = \
-        [ctrl_jaw] + \
-        [ctrl_main_corner_r] + \
-        [ctrl_main_corner_l] + \
-        [ctrl_main_up_top] + \
-        [ctrl_main_low_top] + \
-        [ctrl_up_top] + \
-        [ctrl_low_top] + \
-        ctrls_up_l + \
-        ctrls_low_l + \
-        ctrls_up_r + \
-        ctrls_low_r
-    rev = cm.O(cmds.createNode("reverse"))    
+    main_controls = [
+        ctrl_jaw,
+        ctrl_main_corner_r,
+        ctrl_main_corner_l,
+        ctrl_main_up_top,
+        ctrl_main_low_top,
+    ]
+    rev = cm.O(cmds.createNode("reverse"))
     ctrl_mouth_root.editSDK.connectTo(rev.inputX)
-    for ctrl_ in all_ctrls:
+    for ctrl_ in main_controls:
         rev.outputX.connectTo(ctrl_.visibility)
+
+    tweak_vis_md = cm.O(cmds.createNode(
+        "multiplyDivide", name=RIG_MODULE + "_tweak_visibility_md"
+    ))
+    tweak_vis_md.operation.set(1)
+    rev.outputX.connectTo(tweak_vis_md.input1X)
+    ctrl_mouth_root.tweakVisibility.connectTo(tweak_vis_md.input2X)
+    for ctrl_ in all_tweak_controls:
+        tweak_vis_md.outputX.connectTo(ctrl_.visibility)
 
     ############################################################
     ### build rig
