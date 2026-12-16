@@ -7,6 +7,7 @@ from ... import control, control_shape
 from ...rigutils import joint, naming, transform
 from ...rigutils.sdk import sdk_node
 from ...rigutils.sdk import settings as sdk_settings
+from . import sdk_visibility
 
 
 def _get_mirrored_aux_matrix(name, parent):
@@ -110,7 +111,7 @@ def apply_sdk_control(
     aux_jnt,
     parent
 ):
-    sdk_grp = _get_or_create_sdk_grp()
+    sdk_grp = sdk_visibility.get_or_create_sdk_group(aux_jnt)
 
     sdk_space = cm.O(cmds.createNode("joint", name=aux_jnt.name() + "_sdk_space"))
     cmds.matchTransform(sdk_space, parent)
@@ -254,17 +255,6 @@ def apply_sdk_control(
                 channelBox=True
             )
     return sdk_ctrl
-
-
-def _get_or_create_sdk_grp():
-    nodes = cmds.ls(type="transform")
-    for node in nodes:
-        if cmds.attributeQuery("sdkGrp", node=node, exists=True):
-            return cm.O(node)
-
-    sdk_grp = cm.O(cmds.createNode("transform", name="sdk"))
-    sdk_grp.addAttr(longName="sdkGrp", type="message")
-    return sdk_grp
 
 
 def _get_parent(node):
@@ -424,7 +414,11 @@ def get_or_create_sdk_control(driven_node):
     sdk_ctrl = _get_existing_sdk_control(driven_node)
 
     if sdk_ctrl is not None:
-        return sdk_ctrl
+        sdk_visibility.get_or_create_sdk_group(
+            driven_node, existing_control=sdk_ctrl
+        )
+        # Reacquire the control after a possible legacy DAG migration.
+        return _get_existing_sdk_control(driven_node)
 
     original_world_matrix = om.MMatrix(
         cmds.xform(
