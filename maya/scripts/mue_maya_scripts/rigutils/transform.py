@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 from maya import cmds
-from maya.api import OpenMaya as om2
 
 from ..dependencies import cymel as cm
 
 from . import dagNode
-from . import joint
 from . import translation
 from . import rotation
 
@@ -189,21 +187,6 @@ def duplicate(transform: str, name: str):
     return cm.O(duplicated)
 
 
-
-"""
-def combine_transform_curves(transformCurves, combinedNodeName):
-    for transform_curve in transformCurves:
-        shapes = nurbsCurves.get_nurbs_curves(transform_curve)
-        try:
-            cmds.parent(shapes, transformCurves[0], s=True, r=True)
-            cmds.delete(transform_curve)
-        except:
-            pass
-    cmds.rename(transformCurves[0], combinedNodeName)
-"""    
-
-
-
 def delete(transform: str):
     """
     引数で選択したノードだけを削除する。
@@ -221,22 +204,6 @@ def delete(transform: str):
         else:
             cmds.parent(child, world=True)
     cmds.delete(transform)
-
-
-def freeze_transform(transform: str, translate=True, rotate=True, scale=True):
-    """子をフリーズしないfreezeTransform"""
-    children = list_transform_children(transform)
-    if not children:
-        cmds.makeIdentity(transform, translate=translate, rotate=rotate, scale=scale, apply=True)
-        return
-    for child in children:
-        cmds.parent(child, world=True)
-    cmds.makeIdentity(transform, translate=translate, rotate=rotate, scale=scale, apply=True)
-    for child in children:
-        cmds.parent(child, transform)
-
-
-
 
 
 def list_transform_children(transform: str):
@@ -277,35 +244,3 @@ def reset(transform):
         cmds.setAttr(transform + ".jointOrientX", 0)
         cmds.setAttr(transform + ".jointOrientY", 0)
         cmds.setAttr(transform + ".jointOrientZ", 0)
-
-def reset_SRT(transform, reset_joint_orient=False):
-    translation.reset(transform)
-    rotation.reset_rotation(transform)
-    cmds.setAttr(transform + ".scaleX")
-    cmds.setAttr(transform + ".scaleY")
-    cmds.setAttr(transform + ".scaleZ")
-    if reset_joint_orient:
-        joint.reset_joint_orient(transform)
-        
-def unlock(transform):
-    cmds.setAttr(transform + ".translateX", lock=False)
-    cmds.setAttr(transform + ".translateY", lock=False)
-    cmds.setAttr(transform + ".translateZ", lock=False)
-    
-    cmds.setAttr(transform + ".rotateX", lock=False)
-    cmds.setAttr(transform + ".rotateY", lock=False)
-    cmds.setAttr(transform + ".rotateZ", lock=False)
-    
-    cmds.setAttr(transform + ".scaleX", lock=False)
-    cmds.setAttr(transform + ".scaleY", lock=False)
-    cmds.setAttr(transform + ".scaleZ", lock=False)
-    
-
-def get_position_vector_in_world_space(transform) -> om2.MVector:
-    node_raw = cmds.xform(transform, query=True, worldSpace=True, translation=True)
-    return om2.MVector(node_raw[0], node_raw[1], node_raw[2])
-
-def reset_scale(dagNode):
-    cmds.setAttr(dagNode + ".scaleX", 1)
-    cmds.setAttr(dagNode + ".scaleY", 1)
-    cmds.setAttr(dagNode + ".scaleZ", 1)
