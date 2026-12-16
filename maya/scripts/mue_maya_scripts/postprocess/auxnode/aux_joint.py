@@ -224,6 +224,23 @@ def apply_sdk_control(
                 channelBox=False,
                 lock=True
             )
+    for node, attrs in (
+        (sdk_ctrl, (
+            "tx", "ty", "tz",
+            "rx", "ry", "rz",
+            "sx", "sy", "sz"
+        )),
+        (sdk_ctrl.offset, (
+            "tx", "ty", "tz",
+            "rx", "ry", "rz"
+        ))
+    ):
+        for attr in attrs:
+            cmds.setAttr(
+                f"{node.name()}.{attr}",
+                keyable=False,
+                channelBox=True
+            )
     return sdk_ctrl
 
 
