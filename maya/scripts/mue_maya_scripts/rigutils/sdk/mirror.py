@@ -13,7 +13,7 @@ from . import main as sdk
 from . import settings as sdk_settings
 from .. import naming
 from ... import control
-from ...rigutils import transform
+from ...rigutils import transform, reference_pose
 
 
 @dataclass(frozen=True)
@@ -943,7 +943,7 @@ def _set_mirrored_keys(
         )
 
 
-def mirror_driven_sdk(source_driven):
+def _get_mirror_jobs(source_driven):
     """左右の基準座標系からSDKキーを反対側にミラーする。"""
 
     source_driven = str(source_driven)
@@ -1018,13 +1018,58 @@ def mirror_driven_sdk(source_driven):
             keys,
         ))
 
-    # 検証と計算が終わってから書き込む。
-    for target_sdk, keys in jobs:
+    return jobs
 
+
+def _apply_mirror_jobs(jobs):
+    """計算済みのSDKキーを書き込む。"""
+
+    for target_sdk, keys in jobs:
         _set_mirrored_keys(
             target_sdk,
             keys,
         )
+
+
+def mirror_driven_sdk(
+    source_driven,
+    *,
+    inf_root=None,
+    pose_node=None,
+):
+    """SDKキーを反対側にミラーする。"""
+
+    if inf_root is None:
+        if pose_node is not None:
+            raise ValueError(
+                "inf_root is required when pose_node is specified."
+            )
+
+        # 従来の呼び出しとの互換性を維持する。
+        _apply_mirror_jobs(
+            _get_mirror_jobs(source_driven)
+        )
+        return
+
+    cmds.undoInfo(
+        openChunk=True,
+        chunkName="Mirror SDK Keys",
+    )
+
+    try:
+        # 基準姿勢では計算のみ行う。
+        with reference_pose.temporary_reference_pose(
+            inf_root,
+            pose_node=pose_node,
+        ):
+            jobs = _get_mirror_jobs(source_driven)
+
+        # 元の姿勢への復元後に書き込む。
+        _apply_mirror_jobs(jobs)
+
+    finally:
+        cmds.undoInfo(closeChunk=True)
+
 
 # =============================================================================
 # Batch Mirror
@@ -1128,11 +1173,68 @@ def mirror_sdk_offsets(
 def mirror_sdk_keys(
     root,
     left_to_right=True,
+    *,
+    inf_root=None,
+    pose_node=None,
 ):
     """指定階層以下のSDKキーを一括ミラーする。"""
 
-    return _mirror_sdk_controls(
+    if inf_root is None:
+        if pose_node is not None:
+            raise ValueError(
+                "inf_root is required when pose_node is specified."
+            )
+
+        # 従来の呼び出しとの互換性を維持する。
+        return _mirror_sdk_controls(
+            root,
+            lambda ctrl: mirror_driven_sdk(ctrl.dst),
+            left_to_right=left_to_right,
+        )
+
+    controls = _get_sdk_controls(
         root,
-        lambda ctrl: mirror_driven_sdk(ctrl.dst),
         left_to_right=left_to_right,
     )
+
+    if not controls:
+        return []
+
+    cmds.undoInfo(
+        openChunk=True,
+        chunkName="Mirror All SDK Keys",
+    )
+
+    try:
+        jobs = []
+        seen = set()
+
+        # 全Controlのミラー計算を一度の基準姿勢変更で行う。
+        with reference_pose.temporary_reference_pose(
+            inf_root,
+            pose_node=pose_node,
+        ):
+            for ctrl in controls:
+                for target_sdk, keys in _get_mirror_jobs(
+                    ctrl.dst
+                ):
+                    name = str(target_sdk)
+
+                    if name in seen:
+                        raise ValueError(
+                            f"Duplicate mirror target: {name}"
+                        )
+
+                    seen.add(name)
+                    jobs.append((target_sdk, keys))
+
+        # すべての計算と姿勢復元が完了してから書き込む。
+        _apply_mirror_jobs(jobs)
+
+    finally:
+        cmds.undoInfo(closeChunk=True)
+
+    return [
+        ctrl.name()
+        for ctrl in controls
+    ]
