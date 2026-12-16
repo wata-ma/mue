@@ -34,12 +34,56 @@ class SDKMatchKey:
 # =============================================================================
 
 
+def _get_offset_reference_matrix(offset):
+    """OffsetのRotate編集前の基準回転行列を取得する。"""
+
+    def get_rotation_matrix(attr):
+        values = cmds.getAttr(
+            f"{offset}.{attr}"
+        )[0]
+
+        if cmds.currentUnit(q=True, angle=True) != "rad":
+            values = tuple(
+                math.radians(value)
+                for value in values
+            )
+
+        return cm.Matrix(
+            list(
+                om.MEulerRotation(*values).asMatrix()
+            )
+        )
+
+    rotate_axis_matrix = get_rotation_matrix(
+        "rotateAxis"
+    )
+
+    joint_orient_matrix = get_rotation_matrix(
+        "jointOrient"
+    )
+
+    parent_matrix = cm.Matrix(
+        offset.parentMatrix.get()
+    ).asRM()
+
+    return (
+        rotate_axis_matrix
+        * joint_orient_matrix
+        * parent_matrix
+    )
+
+
 def mirror_sdk_control_offset(
     source_ctrl: control.Control,
     behavior=True,
     primary_axis: XYZ = XYZ.X,
 ):
-    """SDK ControlのOffsetの位置・回転を反対側にミラーする。"""
+    """
+    SDK ControlのOffsetを反対側にミラーする。
+
+    左右の基準座標系からミラー符号を取得する。
+    behaviorとprimary_axisは既存APIとの互換性のため保持する。
+    """
 
     source_name = str(source_ctrl)
     target_name = naming.swap_side(source_name)
@@ -54,17 +98,54 @@ def mirror_sdk_control_offset(
             f"Target SDK Control does not exist: {target_name}"
         )
 
-    source_offset = control.Control(source_name).offset
-    target_offset = control.Control(target_name).offset
+    source_offset = control.Control(
+        source_name
+    ).offset
 
-    mirrored_mat = transform.mirror_matrix(
-        source_offset.worldMatrix.get(),
-        behavior=behavior,
-        primary_axis=primary_axis,
+    target_offset = control.Control(
+        target_name
+    ).offset
+
+    # 左右の基準座標系
+    source_reference = _get_offset_reference_matrix(
+        source_offset
     )
 
-    target_offset.setT(mirrored_mat.asT(), ws=True)
-    target_offset.setQ(mirrored_mat.asQ(), ws=True)
+    target_reference = _get_offset_reference_matrix(
+        target_offset
+    )
+
+    # 実際の座標系から符号を取得する。
+    signs = transform.get_axis_signs_between(
+        source_reference,
+        target_reference,
+    )
+
+    local_flip_matrix = cm.Matrix.makeS(signs)
+
+    reflection_matrix = cm.Matrix.makeS(
+        (-1, 1, 1)
+    )
+
+    source_matrix = cm.Matrix(
+        source_offset.worldMatrix.get()
+    )
+
+    mirrored_matrix = (
+        local_flip_matrix
+        * source_matrix
+        * reflection_matrix
+    )
+
+    target_offset.setT(
+        mirrored_matrix.asT(),
+        ws=True,
+    )
+
+    target_offset.setQ(
+        mirrored_matrix.asQ(),
+        ws=True,
+    )
 
 
 # =============================================================================
