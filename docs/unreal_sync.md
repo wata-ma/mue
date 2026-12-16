@@ -37,11 +37,13 @@ git status --short
 .\sync_mue_ue.bat
 ```
 
-バッチは内部で次のコマンドを実行します。
+バッチはGit for Windowsに含まれるシェルで `sync_mue_ue.sh` を実行します。スクリプトはMUE_UEの `main` をfetchし、前回のsubtree同期以降のコミットメッセージを取得してから、`git subtree merge --squash --message` で取り込みます。
 
-```powershell
-git subtree pull --prefix=unreal/MUE_UE --squash https://github.com/wata-ma/MUE_UE.git main
-```
+- 1コミットの場合: `UE: ` に続けて元のコミットメッセージ（本文を含む）を記録します。
+- 複数コミットの場合: `UE: sync N commits` を件名にし、本文に各コミットの短縮SHA・件名・本文を記録します。
+- 更新がない場合: 新規コミットは生成しません。
+
+subtreeのSquashコミットと管理情報は従来どおり保持されます。前回の同期元が取得した履歴の祖先でない場合は、安全のため同期を中止します。
 
 未コミットの変更や未追跡ファイルがある場合、Detached HEADの場合、またはsubtreeが存在しない場合は同期を中止します。正常な同期では必要に応じてローカルにsubtreeのコミットが生成されます。すでに最新の場合は新たな同期コミットは不要です。自動プッシュは行いません。
 
