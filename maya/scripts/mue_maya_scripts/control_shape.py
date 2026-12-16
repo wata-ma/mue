@@ -523,42 +523,6 @@ def duplicate_and_mirror_shape(
     return cm.O(shape)
 
 
-def _duplicate_shape(transform_curve: str, suffix="DUPShape"):
-    dup_transform_curve = transform_curve + "_DUP"
-
-    duplicate(
-        transform_curve,
-        dup_transform_curve,
-    )
-
-    dup_nurbs_curve = cmds.listRelatives(
-        dup_transform_curve,
-        shapes=True,
-        children=True,
-    )[0]
-
-    cmds.parent(
-        dup_nurbs_curve,
-        transform_curve,
-        shape=True,
-        relative=True,
-    )
-
-    result_nurbs_curve = dup_nurbs_curve.replace(
-        "_DUP",
-        suffix,
-    )
-
-    result_nurbs_curve = cmds.rename(
-        dup_nurbs_curve,
-        result_nurbs_curve,
-    )
-
-    transform.delete(dup_transform_curve)
-
-    return result_nurbs_curve
-
-
 def duplicate(transform_curve: str, name: str):
     """
     TransformとそのShapeを複製する。

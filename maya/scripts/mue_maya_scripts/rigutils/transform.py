@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 from maya import cmds
-from maya.api import OpenMaya as om2
 
 from ..dependencies import cymel as cm
 
 from . import dagNode
-from . import joint
 from . import translation
 from . import rotation
 
@@ -22,35 +20,13 @@ def get_mirror_flip_axis(
     """
     Primary Axis Mirrorで反転するローカル軸を取得する。
 
-    Primary Axis以外の軸のうち、
-    ミラー平面の法線に最も平行な軸を選択する。
-
-    同程度の場合は Z > Y > X の順に優先する。
+    Primary Axis以外の軸から、
+    Z > Y > X の優先順位で反転軸を選択する。
     """
-    rotation_matrix = cm.Matrix(matrix).asRM()
-
-    candidates = [
+    return next(
         axis
         for axis in (XYZ.Z, XYZ.Y, XYZ.X)
         if axis != primary_axis
-    ]
-
-    alignments = {
-        axis: abs(
-            rotation_matrix.getElem(
-                axis.value,
-                mirror_axis.value,
-            )
-        )
-        for axis in candidates
-    }
-
-    max_alignment = max(alignments.values())
-
-    return next(
-        axis
-        for axis in candidates
-        if max_alignment - alignments[axis] <= tolerance
     )
 
 
@@ -76,6 +52,52 @@ def get_mirror_axis_signs(
         -1 if axis == flip_axis else 1
         for axis in XYZ
     )
+
+
+
+def get_axis_signs_between(
+    source_matrix,
+    target_matrix,
+    mirror_axis: XYZ = XYZ.X,
+    tolerance: float = 1e-4,
+) -> tuple[int, int, int]:
+    """左右の基準座標系から鏡映後のローカル軸の符号を取得する。
+
+    対応するローカル軸が平行または反平行の場合に限る。
+    回転行列は右手系を前提とする。
+    """
+    if not 0 <= tolerance < 1:
+        raise ValueError("Mirror tolerance must be in [0, 1).")
+
+    source_rm = cm.Matrix(source_matrix).asRM()
+    target_rm = cm.Matrix(target_matrix).asRM()
+
+    signs = []
+
+    for axis in XYZ:
+        index = axis.value
+
+        dot = sum(
+            source_rm.getElem(index, col)
+            * target_rm.getElem(index, col)
+            * (-1 if col == mirror_axis.value else 1)
+            for col in range(3)
+        )
+
+        if not abs(abs(dot) - 1.0) <= tolerance:
+            raise ValueError(
+                f"Mirror axis mismatch: "
+                f"{axis.name}, dot={dot:.8f}"
+            )
+
+        signs.append(1 if dot > 0 else -1)
+
+    if signs[0] * signs[1] * signs[2] != -1:
+        raise ValueError(
+            f"Invalid mirror signs: {signs}"
+        )
+
+    return tuple(signs)
 
 
 def mirror_matrix(
@@ -189,21 +211,6 @@ def duplicate(transform: str, name: str):
     return cm.O(duplicated)
 
 
-
-"""
-def combine_transform_curves(transformCurves, combinedNodeName):
-    for transform_curve in transformCurves:
-        shapes = nurbsCurves.get_nurbs_curves(transform_curve)
-        try:
-            cmds.parent(shapes, transformCurves[0], s=True, r=True)
-            cmds.delete(transform_curve)
-        except:
-            pass
-    cmds.rename(transformCurves[0], combinedNodeName)
-"""    
-
-
-
 def delete(transform: str):
     """
     引数で選択したノードだけを削除する。
@@ -221,22 +228,6 @@ def delete(transform: str):
         else:
             cmds.parent(child, world=True)
     cmds.delete(transform)
-
-
-def freeze_transform(transform: str, translate=True, rotate=True, scale=True):
-    """子をフリーズしないfreezeTransform"""
-    children = list_transform_children(transform)
-    if not children:
-        cmds.makeIdentity(transform, translate=translate, rotate=rotate, scale=scale, apply=True)
-        return
-    for child in children:
-        cmds.parent(child, world=True)
-    cmds.makeIdentity(transform, translate=translate, rotate=rotate, scale=scale, apply=True)
-    for child in children:
-        cmds.parent(child, transform)
-
-
-
 
 
 def list_transform_children(transform: str):
@@ -277,35 +268,3 @@ def reset(transform):
         cmds.setAttr(transform + ".jointOrientX", 0)
         cmds.setAttr(transform + ".jointOrientY", 0)
         cmds.setAttr(transform + ".jointOrientZ", 0)
-
-def reset_SRT(transform, reset_joint_orient=False):
-    translation.reset(transform)
-    rotation.reset_rotation(transform)
-    cmds.setAttr(transform + ".scaleX")
-    cmds.setAttr(transform + ".scaleY")
-    cmds.setAttr(transform + ".scaleZ")
-    if reset_joint_orient:
-        joint.reset_joint_orient(transform)
-        
-def unlock(transform):
-    cmds.setAttr(transform + ".translateX", lock=False)
-    cmds.setAttr(transform + ".translateY", lock=False)
-    cmds.setAttr(transform + ".translateZ", lock=False)
-    
-    cmds.setAttr(transform + ".rotateX", lock=False)
-    cmds.setAttr(transform + ".rotateY", lock=False)
-    cmds.setAttr(transform + ".rotateZ", lock=False)
-    
-    cmds.setAttr(transform + ".scaleX", lock=False)
-    cmds.setAttr(transform + ".scaleY", lock=False)
-    cmds.setAttr(transform + ".scaleZ", lock=False)
-    
-
-def get_position_vector_in_world_space(transform) -> om2.MVector:
-    node_raw = cmds.xform(transform, query=True, worldSpace=True, translation=True)
-    return om2.MVector(node_raw[0], node_raw[1], node_raw[2])
-
-def reset_scale(dagNode):
-    cmds.setAttr(dagNode + ".scaleX", 1)
-    cmds.setAttr(dagNode + ".scaleY", 1)
-    cmds.setAttr(dagNode + ".scaleZ", 1)

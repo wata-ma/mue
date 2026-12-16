@@ -3,7 +3,6 @@ import maya.cmds as cmds
 from ..dependencies import cymel as cm
 
 from .. import control
-from ..constants import XYZ
 from ..gui import maya_window, qt
 from ..gui import widget as gui_widget
 from ..rigutils.sdk import mirror as mirror_sdk
@@ -100,39 +99,6 @@ class _MirrorWidget(qt.QtWidgets.QWidget):
         main_layout = qt.QtWidgets.QVBoxLayout(self)
 
         # --------------------------------------------------
-        # Mirror Settings
-        # --------------------------------------------------
-
-        self.behavior_checkbox = qt.QtWidgets.QCheckBox(
-            "Behavior"
-        )
-        self.behavior_checkbox.setChecked(True)
-
-        self.primary_axis = gui_widget.EnumRadioButtons(
-            XYZ, XYZ.X
-        )
-
-        primary_axis_label = qt.QtWidgets.QLabel(
-            "Primary Axis"
-        )
-
-        primary_axis_layout = qt.QtWidgets.QHBoxLayout()
-        primary_axis_layout.addWidget(primary_axis_label)
-        primary_axis_layout.addWidget(self.primary_axis)
-        primary_axis_layout.addStretch()
-
-        primary_axis_widget = qt.QtWidgets.QWidget()
-        primary_axis_widget.setLayout(primary_axis_layout)
-
-        primary_axis_widget.setEnabled(False)
-
-        self.behavior_checkbox.toggled.connect(
-            lambda checked: primary_axis_widget.setEnabled(
-                not checked
-            )
-        )
-
-        # --------------------------------------------------
         # Mirror Offset
         # --------------------------------------------------
 
@@ -182,24 +148,21 @@ class _MirrorWidget(qt.QtWidgets.QWidget):
         # Main Layout
         # --------------------------------------------------
 
-        main_layout.addWidget(self.behavior_checkbox)
-        main_layout.addWidget(primary_axis_widget)
-        main_layout.addWidget(offset_group)
-        main_layout.addWidget(keys_group)
+        mirror_layout = qt.QtWidgets.QHBoxLayout()
+        mirror_layout.addWidget(offset_group, 1)
+        mirror_layout.addWidget(keys_group, 1)
+
+        main_layout.addLayout(mirror_layout)
         main_layout.addStretch()
 
     def on_mirror_offset_clicked(self):
         mirror_sdk.mirror_sdk_control_offset(
             self.sdk_ctrl_widget.get_sdk_ctrl(),
-            behavior=self.behavior_checkbox.isChecked(),
-            primary_axis=self.primary_axis.value(),
         )
 
     def on_mirror_keys_clicked(self):
         mirror_sdk.mirror_driven_sdk(
             self.sdk_ctrl_widget.driven_node(),
-            behavior=self.behavior_checkbox.isChecked(),
-            primary_axis=self.primary_axis.value(),
         )
 
 
@@ -268,37 +231,6 @@ class _MirrorAllWidget(qt.QtWidgets.QWidget):
         direction_layout.addStretch()
 
         # --------------------------------------------------
-        # Mirror Settings
-        # --------------------------------------------------
-
-        self.behavior_checkbox = qt.QtWidgets.QCheckBox(
-            "Behavior"
-        )
-        self.behavior_checkbox.setChecked(True)
-
-        self.primary_axis = gui_widget.EnumRadioButtons(
-            XYZ, XYZ.X
-        )
-
-        primary_axis_layout = qt.QtWidgets.QHBoxLayout()
-
-        primary_axis_layout.addWidget(
-            qt.QtWidgets.QLabel("Primary Axis")
-        )
-        primary_axis_layout.addWidget(self.primary_axis)
-        primary_axis_layout.addStretch()
-
-        primary_axis_widget = qt.QtWidgets.QWidget()
-        primary_axis_widget.setLayout(primary_axis_layout)
-        primary_axis_widget.setEnabled(False)
-
-        self.behavior_checkbox.toggled.connect(
-            lambda checked: primary_axis_widget.setEnabled(
-                not checked
-            )
-        )
-
-        # --------------------------------------------------
         # Mirror Offsets
         # --------------------------------------------------
 
@@ -348,10 +280,11 @@ class _MirrorAllWidget(qt.QtWidgets.QWidget):
 
         main_layout.addLayout(root_layout)
         main_layout.addLayout(direction_layout)
-        main_layout.addWidget(self.behavior_checkbox)
-        main_layout.addWidget(primary_axis_widget)
-        main_layout.addWidget(offset_group)
-        main_layout.addWidget(keys_group)
+        mirror_layout = qt.QtWidgets.QHBoxLayout()
+        mirror_layout.addWidget(offset_group, 1)
+        mirror_layout.addWidget(keys_group, 1)
+
+        main_layout.addLayout(mirror_layout)
         main_layout.addStretch()
 
     def on_load_root_clicked(self):
@@ -390,8 +323,6 @@ class _MirrorAllWidget(qt.QtWidgets.QWidget):
 
         return {
             "root": self._get_root_node(),
-            "behavior": self.behavior_checkbox.isChecked(),
-            "primary_axis": self.primary_axis.value(),
             "left_to_right": self.left_to_right_radio.isChecked(),
         }
 
@@ -478,12 +409,6 @@ class _EditKeysWidget(qt.QtWidgets.QWidget):
     def refresh(self, *_):
         self.driver_widget.load()
         self.keys_widget.load()
-
-    def on_mirror_clicked(self):
-        mirror_sdk.mirror_driven_sdk(
-            self.sdk_ctrl_widget.driven_node(),
-            behavior=self.behavior_checkbox.isChecked()
-        )
 
     def on_key_clicked(self):
         if not self.driver_widget.list_widget.selectedItems():

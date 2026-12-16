@@ -4,9 +4,69 @@ from maya.api import OpenMaya as om
 from ...dependencies import cymel as cm
 
 from ... import control, control_shape
-from ...rigutils import joint
+from ...rigutils import joint, naming, transform
 from ...rigutils.sdk import sdk_node
 from ...rigutils.sdk import settings as sdk_settings
+
+
+def _get_mirrored_aux_matrix(name, parent):
+    """右側Auxの新規作成時に、対応する左側Auxの姿勢を取得する。"""
+
+    namespace, separator, short_name = name.rpartition(":")
+    if not naming.is_right(short_name):
+        return None
+
+    source_name = namespace + separator + naming.swap_side(short_name)
+    matches = cmds.ls(source_name, type="joint", long=True) or []
+
+    if not matches:
+        return None
+
+    if len(matches) != 1:
+        raise ValueError(
+            f'Ambiguous mirror source joint: "{source_name}"'
+        )
+
+    source = cm.O(matches[0])
+
+    # SDK構築済みなら、SDK評価結果ではなくOffsetの姿勢を使用する。
+    if source.hasAttr("postprocess"):
+        sdk_ctrl = _get_existing_sdk_control(source)
+        if sdk_ctrl is not None:
+            source = _get_parent(source)
+
+    source_matrix = cm.Matrix(source.worldMatrix.get())
+
+    source_parents = cmds.listRelatives(
+        source.name(), parent=True, fullPath=True
+    ) or []
+
+    if source_parents:
+        source_parent = cm.O(source_parents[0])
+        source_parent_name = source_parents[0].rsplit("|", 1)[-1]
+        target_parent_name = parent.name().rsplit("|", 1)[-1]
+
+        # 対応する左右の親がある場合は、実際の軸配置に合わせる。
+        if (
+            source_parent_name != target_parent_name
+            and naming.swap_side(source_parent_name) == target_parent_name
+        ):
+            signs = transform.get_axis_signs_between(
+                source_parent.worldMatrix.get(),
+                parent.worldMatrix.get(),
+            )
+
+            return (
+                cm.Matrix.makeS(signs)
+                * source_matrix
+                * cm.Matrix.makeS((-1, 1, 1))
+            )
+
+    # 共通の親など、左右の親から方式を判定できない場合。
+    return transform.mirror_matrix(
+        source_matrix,
+        behavior=False,
+    )
 
 
 def create(
@@ -15,6 +75,12 @@ def create(
     world_matrix=None
 ):
     """MUE固有の設定を持たないJointを生成する。"""
+
+    mirrored_matrix = None
+
+    # 明示的なWorld Matrixが指定された場合は従来通り優先する。
+    if world_matrix is None:
+        mirrored_matrix = _get_mirrored_aux_matrix(name, parent)
 
     joint_name = cmds.createNode(
         "joint",
@@ -34,7 +100,13 @@ def create(
             matrix=world_matrix
         )
 
-    return cm.O(joint_name)
+    aux = cm.O(joint_name)
+
+    if mirrored_matrix is not None:
+        aux.setT(mirrored_matrix.asT(), ws=True)
+        aux.setQ(mirrored_matrix.asQ(), ws=True)
+
+    return aux
 
 
 def apply_sdk_control(
