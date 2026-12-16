@@ -199,11 +199,15 @@ class MouthWidget(qt.QtWidgets.QWidget):
             self._show_warning("Expected joints:\n" + "\n".join(invalid))
             return
 
-        build_mouth.main(
-            cm.nt.Joint(up_center),
-            [cm.nt.Joint(name) for name in up_left],
-            cm.nt.Joint(lower_center),
-            [cm.nt.Joint(name) for name in lower_left],
-            cm.nt.Joint(jaw),
-            cm.O(parent),
-        )
+        with gui_widget.busy_dialog(
+            "Building Mouth...\nPlease wait.",
+            parent=self.window(),
+        ):
+            build_mouth.main(
+                cm.nt.Joint(up_center),
+                [cm.nt.Joint(name) for name in up_left],
+                cm.nt.Joint(lower_center),
+                [cm.nt.Joint(name) for name in lower_left],
+                cm.nt.Joint(jaw),
+                cm.O(parent),
+            )
