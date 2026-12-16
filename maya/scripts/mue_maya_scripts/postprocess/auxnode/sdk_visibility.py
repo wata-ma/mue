@@ -192,11 +192,26 @@ def _create_letter_shapes(ctrl, root):
         translation=True
     )
 
-    text_nodes = cmds.textCurves(
-        name="postprocess_sdk_text_tmp",
-        font=DISPLAY_FONT,
-        text=DISPLAY_TEXT
+    def filter_font_warning(message, message_type, client_data):
+        return (
+            message_type == om.MCommandMessage.kWarning
+            and "Could not find an exact match for font" in message
+        )
+
+
+    callback_id = om.MCommandMessage.addCommandOutputFilterCallback(
+        filter_font_warning
     )
+
+    try:
+        text_nodes = cmds.textCurves(
+            name="postprocess_sdk_text_tmp",
+            font=DISPLAY_FONT,
+            text=DISPLAY_TEXT
+        )
+
+    finally:
+        om.MMessage.removeCallback(callback_id)
 
     text_root = _long_name(text_nodes[0])
 
