@@ -168,9 +168,21 @@ def apply_sdk_control(
     dm.otx.connectTo(aux_jnt.tx)
     dm.oty.connectTo(aux_jnt.ty)
     dm.otz.connectTo(aux_jnt.tz)
-    dm.orx.connectTo(aux_jnt.rx)
-    dm.ory.connectTo(aux_jnt.ry)
-    dm.orz.connectTo(aux_jnt.rz)
+    # Remove the SDK offset's inverse scale compensation before
+    # extracting rotation. Keep translation on the original matrix.
+    scale_cm = cm.O(cmds.createNode("composeMatrix"))
+    sdk_ctrl.offset.inverseScale.connectTo(scale_cm.inputScale)
+
+    rot_mm = cm.O(cmds.createNode("multMatrix"))
+    mm.o.connectTo(rot_mm.i[0])
+    scale_cm.outputMatrix.connectTo(rot_mm.i[1])
+
+    rot_dm = cm.O(cmds.createNode("decomposeMatrix"))
+    rot_mm.o.connectTo(rot_dm.inputMatrix)
+    rot_dm.orx.connectTo(aux_jnt.rx)
+    rot_dm.ory.connectTo(aux_jnt.ry)
+    rot_dm.orz.connectTo(aux_jnt.rz)
+
     # Keep SDK scale out of the DST transform to avoid shear
     # when nonuniform scale is combined with control rotation.
     dst = sdk_ctrl.dst
