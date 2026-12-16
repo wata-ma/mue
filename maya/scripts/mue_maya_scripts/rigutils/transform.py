@@ -54,6 +54,52 @@ def get_mirror_axis_signs(
     )
 
 
+
+def get_axis_signs_between(
+    source_matrix,
+    target_matrix,
+    mirror_axis: XYZ = XYZ.X,
+    tolerance: float = 1e-4,
+) -> tuple[int, int, int]:
+    """左右の基準座標系から鏡映後のローカル軸の符号を取得する。
+
+    対応するローカル軸が平行または反平行の場合に限る。
+    回転行列は右手系を前提とする。
+    """
+    if not 0 <= tolerance < 1:
+        raise ValueError("Mirror tolerance must be in [0, 1).")
+
+    source_rm = cm.Matrix(source_matrix).asRM()
+    target_rm = cm.Matrix(target_matrix).asRM()
+
+    signs = []
+
+    for axis in XYZ:
+        index = axis.value
+
+        dot = sum(
+            source_rm.getElem(index, col)
+            * target_rm.getElem(index, col)
+            * (-1 if col == mirror_axis.value else 1)
+            for col in range(3)
+        )
+
+        if not abs(abs(dot) - 1.0) <= tolerance:
+            raise ValueError(
+                f"Mirror axis mismatch: "
+                f"{axis.name}, dot={dot:.8f}"
+            )
+
+        signs.append(1 if dot > 0 else -1)
+
+    if signs[0] * signs[1] * signs[2] != -1:
+        raise ValueError(
+            f"Invalid mirror signs: {signs}"
+        )
+
+    return tuple(signs)
+
+
 def mirror_matrix(
     matrix,
     behavior: bool = True,
