@@ -20,35 +20,13 @@ def get_mirror_flip_axis(
     """
     Primary Axis Mirrorで反転するローカル軸を取得する。
 
-    Primary Axis以外の軸のうち、
-    ミラー平面の法線に最も平行な軸を選択する。
-
-    同程度の場合は Z > Y > X の順に優先する。
+    Primary Axis以外の軸から、
+    Z > Y > X の優先順位で反転軸を選択する。
     """
-    rotation_matrix = cm.Matrix(matrix).asRM()
-
-    candidates = [
+    return next(
         axis
         for axis in (XYZ.Z, XYZ.Y, XYZ.X)
         if axis != primary_axis
-    ]
-
-    alignments = {
-        axis: abs(
-            rotation_matrix.getElem(
-                axis.value,
-                mirror_axis.value,
-            )
-        )
-        for axis in candidates
-    }
-
-    max_alignment = max(alignments.values())
-
-    return next(
-        axis
-        for axis in candidates
-        if max_alignment - alignments[axis] <= tolerance
     )
 
 
