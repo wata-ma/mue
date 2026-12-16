@@ -10,8 +10,11 @@ if(NOT MAYA_VERSION)
     message(FATAL_ERROR "Please specify MAYA_VERSION, e.g. -DMAYA_VERSION=2023")
 endif()
 
-# Maya のインストールパスを自動生成
-set(MAYA_LOCATION "C:/Program Files/Autodesk/Maya${MAYA_VERSION}")
+# Maya installation directory (can be overridden with -DMAYA_LOCATION)
+set(MAYA_LOCATION
+    "C:/Program Files/Autodesk/Maya${MAYA_VERSION}"
+    CACHE PATH "Maya installation directory"
+)
 
 message(STATUS "Using MAYA_LOCATION=${MAYA_LOCATION}")
 
