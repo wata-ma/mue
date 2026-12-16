@@ -22,7 +22,8 @@ def build(
     control_shape_rgb,
 
     column_index,
-    controller):
+    controller
+):
 
     # Construction
     spawn_node = f"{module_name}_spawn"
