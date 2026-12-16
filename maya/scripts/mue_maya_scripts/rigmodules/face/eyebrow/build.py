@@ -84,6 +84,9 @@ def main(infs, parent_control):
         longName="editSDK", attributeType="bool", keyable=False, defaultValue=0)
     cmds.setAttr(main_ctrl.editSDK.name(), e=True, channelBox=True)
     main_ctrl.editSDK.connectTo(setup_grp.visibility)
+    main_ctrl.addAttr(
+        longName="tweakVisibility", attributeType="bool", keyable=False, defaultValue=1)
+    cmds.setAttr(main_ctrl.tweakVisibility.name(), e=True, channelBox=True)
 
     vec_target_end_out = cm.Vector(target_end_out.worldMatrix.get().asT())
     vec_target_end_in = cm.Vector(target_end_in.worldMatrix.get().asT())
@@ -96,6 +99,12 @@ def main(infs, parent_control):
     )
     shape_size = (0.25, 0.25, 0.25)
     rev = cm.O(cmds.createNode("reverse"))
+    tweak_vis_md = cm.O(cmds.createNode(
+        "multiplyDivide", name=module_name + "_tweak_visibility_md"
+    ))
+    tweak_vis_md.operation.set(1)
+    rev.outputX.connectTo(tweak_vis_md.input1X)
+    main_ctrl.tweakVisibility.connectTo(tweak_vis_md.input2X)
     driver_type = sdk_settings.DriverType.ADD_ATTR_DOUBLE
     controls = []
     ctrl_shape = "cube"
@@ -147,7 +156,7 @@ def main(infs, parent_control):
                 driven_attr_is_rotate=True,
                 driven_attr_is_scale=True,
             )
-        rev.outputX.connectTo(ctrl_.visibility)
+        tweak_vis_md.outputX.connectTo(ctrl_.visibility)
 
     main_ctrl.editSDK.connectTo(rev.inputX)
 
