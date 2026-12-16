@@ -85,6 +85,10 @@ Mayaの **Preferences > Security > Plugins** で、以下のパスが **My trust
 
 最後に、MUE本体のディレクトリを削除してください。
 
+## Development
+
+Unreal Engine側の開発とmueへの同期については、[MUE_UEの開発・同期手順](docs/unreal_sync.md)を参照してください。
+
 ## Third-party Software
 
 MUEに含まれるサードパーティソフトウェアについては、以下を参照してください。
