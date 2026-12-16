@@ -30,8 +30,8 @@ from ...riggimmicks import (
     switchIkFkTwoBone,
     pick_walk,
     auto_deform_ik,
+    switch_space
 )
-from ...rigmodifiers import switch_space
 
 
 def main(

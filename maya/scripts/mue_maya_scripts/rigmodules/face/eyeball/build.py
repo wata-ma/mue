@@ -9,8 +9,7 @@ from .... import control
 from ....validator import influence_skeleton as inf_sk_validator
 from ....constants import XYZ
 from ....rigutils import hierarchy, rig_skeleton, naming, attribute
-from ....riggimmicks import aim, pick_walk
-from ....rigmodifiers import switch_space
+from ....riggimmicks import aim, pick_walk, switch_space
 
 
 RIG_MODULE = "eyeball"

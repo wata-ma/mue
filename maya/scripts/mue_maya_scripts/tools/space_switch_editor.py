@@ -2,7 +2,7 @@ from maya import cmds
 
 from .. import control
 from ..gui import maya_window, qt
-from ..rigmodifiers import switch_space
+from ..riggimmicks import switch_space
 
 
 class SpaceControlsWidget(qt.QtWidgets.QWidget):
