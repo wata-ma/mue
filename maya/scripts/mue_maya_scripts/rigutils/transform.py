@@ -5,7 +5,6 @@ from maya import cmds
 from ..dependencies import cymel as cm
 
 from . import dagNode
-from . import translation
 from . import rotation
 
 from .. constants import XYZ
@@ -259,7 +258,7 @@ def matchTo(dstTransform, transform):
 
 
 def reset(transform):
-    translation.reset(transform)
+    _reset_translation(transform)
     rotation.reset_rotation(transform)
     cmds.setAttr(transform + ".scaleX")
     cmds.setAttr(transform + ".scaleY")
@@ -268,3 +267,9 @@ def reset(transform):
         cmds.setAttr(transform + ".jointOrientX", 0)
         cmds.setAttr(transform + ".jointOrientY", 0)
         cmds.setAttr(transform + ".jointOrientZ", 0)
+
+
+def _reset_translation(dagNode):
+    cmds.setAttr(dagNode + ".translateX", 0)
+    cmds.setAttr(dagNode + ".translateY", 0)
+    cmds.setAttr(dagNode + ".translateZ", 0)
