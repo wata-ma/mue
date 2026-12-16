@@ -29,17 +29,19 @@ def _get_mirrored_aux_matrix(name, parent):
 
     source = cm.O(matches[0])
 
-    # SDK構築済みなら、SDK評価結果ではなくOffsetの姿勢を使用する。
-    if source.hasAttr("postprocess"):
-        sdk_ctrl = _get_existing_sdk_control(source)
-        if sdk_ctrl is not None:
-            source = _get_parent(source)
-
     source_matrix = cm.Matrix(source.worldMatrix.get())
 
     source_parents = cmds.listRelatives(
         source.name(), parent=True, fullPath=True
     ) or []
+
+    # SDK構築済みなら、SDK評価結果ではなくControl Offsetの姿勢を使用する。
+    if source.hasAttr("postprocess"):
+        sdk_ctrl = _get_existing_sdk_control(source)
+        if sdk_ctrl is not None:
+            source_matrix = cm.Matrix(sdk_ctrl.offset.worldMatrix.get())
+            source_parent = _get_original_parent(source, sdk_ctrl)
+            source_parents = cmds.ls(source_parent.name(), long=True) or []
 
     if source_parents:
         source_parent = cm.O(source_parents[0])
@@ -106,7 +108,6 @@ def create(
 
 def apply_sdk_control(
     aux_jnt,
-    aux_jnt_offset,
     parent
 ):
     sdk_grp = _get_or_create_sdk_grp()
@@ -141,7 +142,11 @@ def apply_sdk_control(
     offset.setT(offset_mat.asT(), ws=True)
     offset.setQ(offset_mat.asQ(), ws=True)
 
-    aux_jnt_offset.jointOrient.set((0, 0, 0))
+    # The SDK control now stores the complete reference pose.
+    # Clear joint orientation before driving rotation from the composed matrix.
+    aux_jnt.jointOrient.set((0, 0, 0))
+    aux_jnt.rotateAxis.set((0, 0, 0))
+    aux_jnt.rotateOrder.set(0)
 
     control_shape.apply_to_control(
         sdk_ctrl,
@@ -157,6 +162,7 @@ def apply_sdk_control(
     mm = cm.O(cmds.createNode("multMatrix"))
     sdk_ctrl.m.connectTo(mm.i[0])
     sdk_ctrl.dst.m.connectTo(mm.i[1])
+    sdk_ctrl.offset.m.connectTo(mm.i[2])
     dm = cm.O(cmds.createNode("decomposeMatrix"))
     mm.o.connectTo(dm.inputMatrix)
     dm.otx.connectTo(aux_jnt.tx)
@@ -210,12 +216,6 @@ def apply_sdk_control(
             aux_jnt.plug(scale_attr)
         )
 
-    sdk_ctrl.offset.tx.connectTo(aux_jnt_offset.tx)
-    sdk_ctrl.offset.ty.connectTo(aux_jnt_offset.ty)
-    sdk_ctrl.offset.tz.connectTo(aux_jnt_offset.tz)
-    sdk_ctrl.offset.rx.connectTo(aux_jnt_offset.rx)
-    sdk_ctrl.offset.ry.connectTo(aux_jnt_offset.ry)
-    sdk_ctrl.offset.rz.connectTo(aux_jnt_offset.rz)
     for node in (sdk_ctrl.offset, sdk_ctrl.dst):
         for attr in ("sx", "sy", "sz"):
             cmds.setAttr(
@@ -268,6 +268,23 @@ def _get_parent(node):
         )
 
     return cm.O(parents[0])
+
+
+def _get_original_parent(driven_node, sdk_ctrl):
+    """Return the skeleton parent, including for existing offset-based SDKs."""
+
+    parent = _get_parent(driven_node)
+
+    # Legacy SDKs drive a skeleton offset directly from the control offset.
+    # Keep their original parent lookup without migrating their hierarchy.
+    if cmds.isConnected(
+        sdk_ctrl.offset.tx.name(),
+        parent.tx.name(),
+        ignoreUnitConversion=True
+    ):
+        return _get_parent(parent)
+
+    return parent
 
 
 def _get_existing_sdk_control(driven_node):
@@ -349,11 +366,6 @@ def validate_driven_node(driven_node):
                 f'Attribute is not editable: "{name}.{attr}"'
             )
 
-    if cmds.objExists(name + "_offset"):
-        raise ValueError(
-            f'Offset already exists: "{name}_offset"'
-        )
-
     offset_parent_matrix = om.MMatrix(
         cmds.getAttr(name + ".offsetParentMatrix")
     )
@@ -392,59 +404,6 @@ def validate_driven_node(driven_node):
             )
 
 
-def _insert_offset_joint(driven_node, parent):
-    """既存Jointのワールド姿勢をOffset Jointへ移す。"""
-
-    name = driven_node.name()
-
-    world_matrix = cmds.xform(
-        name,
-        query=True,
-        worldSpace=True,
-        matrix=True
-    )
-
-    segment_scale_compensate = cmds.getAttr(
-        name + ".segmentScaleCompensate"
-    )
-
-    offset = cm.nt.Joint(
-        name=name + "_offset"
-    )
-
-    cmds.parent(
-        offset,
-        parent
-    )
-
-    offset.segmentScaleCompensate.set(
-        segment_scale_compensate
-    )
-
-    cmds.xform(
-        offset.name(),
-        worldSpace=True,
-        matrix=world_matrix
-    )
-
-    cmds.parent(
-        driven_node,
-        offset
-    )
-
-    driven_node.t.set((0, 0, 0))
-    driven_node.r.set((0, 0, 0))
-    driven_node.s.set((1, 1, 1))
-
-    driven_node.jointOrient.set((0, 0, 0))
-    driven_node.rotateAxis.set((0, 0, 0))
-    driven_node.rotateOrder.set(0)
-
-    offset.drawStyle.set(2)
-
-    return offset
-
-
 def get_or_create_sdk_control(driven_node):
     """既存JointにSDK Controlを適用する。"""
 
@@ -466,14 +425,8 @@ def get_or_create_sdk_control(driven_node):
 
     parent = _get_parent(driven_node)
 
-    offset = _insert_offset_joint(
-        driven_node,
-        parent
-    )
-
     sdk_ctrl = apply_sdk_control(
         driven_node,
-        offset,
         parent
     )
 
@@ -566,8 +519,7 @@ def build(
 
     # 従来のHelper配下におけるbendModeの設定を維持する。
     if driver_type == sdk_settings.DriverType.THREE_AXIS_ROT:
-        offset = _get_parent(driven_node)
-        parent = _get_parent(offset)
+        parent = _get_original_parent(driven_node, sdk_ctrl)
 
         bend_mode = 0
 
