@@ -13,14 +13,8 @@ CONTROLS_ATTR = "sdkControlsGroup"
 VIS_CONTROL_ATTR = "sdkVisControl"
 VISIBILITY_ATTR = "sdkVisibility"
 
-# Single-stroke letters, independent of installed fonts.
-LETTER_STROKES = (
-    ((0.6, 1), (0, 1), (0, 0.5), (0.6, 0.5), (0.6, 0), (0, 0)),
-    ((0.85, 0), (0.85, 1), (1.25, 1), (1.45, 0.8),
-     (1.45, 0.2), (1.25, 0), (0.85, 0)),
-    ((1.7, 0), (1.7, 1)),
-    ((2.3, 1), (1.7, 0.5), (2.3, 0)),
-)
+DISPLAY_TEXT = "PP SDK"
+DISPLAY_FONT = "Arial"
 
 
 def _long_name(node):
@@ -151,39 +145,197 @@ def _follow_root(ctrl, root, sdk_group):
 
 
 def _create_letter_shapes(ctrl, root):
-    # Layout once, in the build pose; subsequent root motion moves the label.
-    joints = cmds.ls(root, dag=True, type="joint", long=True) or []
+    """Create text shapes while preserving character spacing."""
+
+    joints = cmds.ls(
+        root,
+        dag=True,
+        type="joint",
+        long=True
+    ) or []
+
     positions = [
-        cmds.xform(j, query=True, worldSpace=True, translation=True)
-        for j in joints
+        cmds.xform(
+            joint,
+            query=True,
+            worldSpace=True,
+            translation=True
+        )
+        for joint in joints
     ]
+
     xs = [p[0] for p in positions]
-    is_y_up = cmds.upAxis(query=True, axis=True) == "y"
+
+    is_y_up = (
+        cmds.upAxis(query=True, axis=True) == "y"
+    )
+
     up = 1 if is_y_up else 2
     depth = 2 if is_y_up else 1
+
     heights = [p[up] for p in positions]
-    extent = max(max(xs) - min(xs), max(heights) - min(heights), 1.0)
-    size = extent * 0.055
+
+    extent = max(
+        max(xs) - min(xs),
+        max(heights) - min(heights),
+        1.0
+    )
+
+    text_height = extent * 0.055
+    text_width = extent * 0.45
     margin = extent * 0.08
-    root_pos = cmds.xform(root, query=True, worldSpace=True, translation=True)
-    inverse = om.MMatrix(cmds.getAttr(ctrl + ".worldInverseMatrix[0]"))
 
-    for index, stroke in enumerate(LETTER_STROKES, 1):
-        points = []
-        for x, y in stroke:
-            position = [0.0, 0.0, 0.0]
-            position[0] = max(xs) + margin + x * size
-            position[up] = min(heights) + margin + y * size
-            position[depth] = root_pos[depth]
-            local = om.MPoint(*position) * inverse
-            points.append((local.x, local.y, local.z))
+    root_pos = cmds.xform(
+        root,
+        query=True,
+        worldSpace=True,
+        translation=True
+    )
 
-        curve = cmds.curve(degree=1, point=points)
-        shape = cmds.listRelatives(curve, shapes=True, fullPath=True)[0]
-        shape = cmds.parent(shape, ctrl, shape=True, relative=True)[0]
-        shape = cmds.rename(shape, ctrl.rsplit("|", 1)[-1] + f"Shape{index}")
-        control_shape.set_shapes_color(control_shape.OverrideColor.LIGHT_BLUE, cm.O(shape))
-        cmds.delete(curve)
+    text_nodes = cmds.textCurves(
+        name="postprocess_sdk_text_tmp",
+        font=DISPLAY_FONT,
+        text=DISPLAY_TEXT
+    )
+
+    text_root = _long_name(text_nodes[0])
+
+    try:
+        cmds.delete(
+            text_root,
+            constructionHistory=True
+        )
+
+        shapes = cmds.listRelatives(
+            text_root,
+            allDescendents=True,
+            fullPath=True,
+            type="nurbsCurve",
+            noIntermediate=True
+        ) or []
+
+        if not shapes:
+            raise RuntimeError(
+                "Failed to create SDK text curves."
+            )
+
+        bbox = cmds.exactWorldBoundingBox(
+            text_root
+        )
+
+        width = bbox[3] - bbox[0]
+        height = bbox[4] - bbox[1]
+
+        if width <= 1e-8 or height <= 1e-8:
+            raise RuntimeError(
+                "Invalid text curve dimensions."
+            )
+
+        scale = min(
+            text_height / height,
+            text_width / width
+        )
+
+        # --------------------------------------------------
+        # Cache all CV world positions before reparenting.
+        # --------------------------------------------------
+
+        shape_data = []
+
+        for shape in shapes:
+            cvs = cmds.ls(
+                shape + ".cv[*]",
+                flatten=True
+            ) or []
+
+            points = [
+                cmds.pointPosition(
+                    cv,
+                    world=True
+                )
+                for cv in cvs
+            ]
+
+            shape_data.append(
+                (shape, points)
+            )
+
+        # --------------------------------------------------
+        # Reparent shapes and restore character spacing.
+        # --------------------------------------------------
+
+        for index, (shape, points) in enumerate(
+            shape_data,
+            1
+        ):
+            shape = cmds.parent(
+                shape,
+                ctrl,
+                shape=True,
+                relative=True
+            )[0]
+
+            shape = (
+                ctrl + "|"
+                + shape.rsplit("|", 1)[-1]
+            )
+
+            shape = cmds.rename(
+                shape,
+                ctrl.rsplit("|", 1)[-1]
+                + f"Shape{index}"
+            )
+
+            shape = (
+                ctrl + "|"
+                + shape.rsplit("|", 1)[-1]
+            )
+
+            cvs = cmds.ls(
+                shape + ".cv[*]",
+                flatten=True
+            ) or []
+
+            if len(cvs) != len(points):
+                raise RuntimeError(
+                    f"CV count changed: {shape}"
+                )
+
+            for cv, point in zip(cvs, points):
+                x = (
+                    point[0] - bbox[0]
+                ) * scale
+
+                y = (
+                    point[1] - bbox[1]
+                ) * scale
+
+                position = [0.0, 0.0, 0.0]
+
+                position[0] = (
+                    max(xs) + margin + x
+                )
+
+                position[up] = (
+                    min(heights) + margin + y
+                )
+
+                position[depth] = root_pos[depth]
+
+                cmds.xform(
+                    cv,
+                    worldSpace=True,
+                    translation=position
+                )
+
+            control_shape.set_shapes_color(
+                control_shape.OverrideColor.LIGHT_BLUE,
+                cm.O(shape)
+            )
+
+    finally:
+        if cmds.objExists(text_root):
+            cmds.delete(text_root)
 
 
 def _create_visibility_control(group, controls, root, visible):
@@ -191,8 +343,12 @@ def _create_visibility_control(group, controls, root, visible):
     _follow_root(ctrl, root, group)
     _create_letter_shapes(ctrl, root)
     cmds.addAttr(
-        ctrl, longName=VISIBILITY_ATTR, niceName="SDK Visibility",
-        attributeType="bool", defaultValue=False, keyable=False,
+        ctrl,
+        longName=VISIBILITY_ATTR,
+        niceName="Postprocess SDK Visibility",
+        attributeType="bool",
+        defaultValue=True,
+        keyable=False,
         category=control.NO_RESET_CATEGORY
     )
     plug = f"{ctrl}.{VISIBILITY_ATTR}"
@@ -220,7 +376,7 @@ def get_or_create_sdk_group(node, existing_control=None):
         cmds.addAttr(group, longName=SDK_GROUP_TAG, attributeType="message", hidden=True)
         _link(root, group, ROOT_ATTR)
         _lock_transform(group)
-        visible = False
+        visible = True
         spaces = []
     else:
         controls = _message_source(group, CONTROLS_ATTR)
