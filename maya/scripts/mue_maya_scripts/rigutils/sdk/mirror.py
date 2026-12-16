@@ -14,7 +14,6 @@ from . import settings as sdk_settings
 from .. import naming
 from ... import control
 from ...rigutils import transform
-from ...constants import XYZ
 
 
 @dataclass(frozen=True)
@@ -75,15 +74,8 @@ def _get_offset_reference_matrix(offset):
 
 def mirror_sdk_control_offset(
     source_ctrl: control.Control,
-    behavior=True,
-    primary_axis: XYZ = XYZ.X,
 ):
-    """
-    SDK ControlのOffsetを反対側にミラーする。
-
-    左右の基準座標系からミラー符号を取得する。
-    behaviorとprimary_axisは既存APIとの互換性のため保持する。
-    """
+    """左右の基準座標系からSDK ControlのOffsetをミラーする。"""
 
     source_name = str(source_ctrl)
     target_name = naming.swap_side(source_name)
@@ -951,23 +943,8 @@ def _set_mirrored_keys(
         )
 
 
-def mirror_driven_sdk(
-    source_driven,
-    behavior=True,
-    primary_axis: XYZ = XYZ.X,
-    driver_primary_axis: Optional[XYZ] = None,
-):
-    """
-    SDKキーを反対側のSDKノードにミラーする。
-
-    Args:
-        source_driven:
-            ミラー元のDriven Node。
-
-        behavior, primary_axis, driver_primary_axis:
-            既存呼び出しとの互換性のため保持する。
-            SDKキーの符号判定には使用しない。
-    """
+def mirror_driven_sdk(source_driven):
+    """左右の基準座標系からSDKキーを反対側にミラーする。"""
 
     source_driven = str(source_driven)
 
@@ -1107,8 +1084,6 @@ def _get_sdk_controls(
 def _mirror_sdk_controls(
     root,
     mirror_func,
-    behavior,
-    primary_axis,
     left_to_right,
 ):
     """SDK Controlの一括ミラー処理を実行する。"""
@@ -1127,11 +1102,7 @@ def _mirror_sdk_controls(
 
     try:
         for ctrl in controls:
-            mirror_func(
-                ctrl,
-                behavior=behavior,
-                primary_axis=primary_axis,
-            )
+            mirror_func(ctrl)
 
             mirrored.append(ctrl.name())
 
@@ -1143,8 +1114,6 @@ def _mirror_sdk_controls(
 
 def mirror_sdk_offsets(
     root,
-    behavior=True,
-    primary_axis: XYZ = XYZ.X,
     left_to_right=True,
 ):
     """指定階層以下のSDK Control Offsetを一括ミラーする。"""
@@ -1152,27 +1121,18 @@ def mirror_sdk_offsets(
     return _mirror_sdk_controls(
         root,
         mirror_sdk_control_offset,
-        behavior,
-        primary_axis,
-        left_to_right,
+        left_to_right=left_to_right,
     )
 
 
 def mirror_sdk_keys(
     root,
-    behavior=True,
-    primary_axis: XYZ = XYZ.X,
     left_to_right=True,
 ):
     """指定階層以下のSDKキーを一括ミラーする。"""
 
     return _mirror_sdk_controls(
         root,
-        lambda ctrl, **kwargs: mirror_driven_sdk(
-            ctrl.dst,
-            **kwargs,
-        ),
-        behavior,
-        primary_axis,
-        left_to_right,
+        lambda ctrl: mirror_driven_sdk(ctrl.dst),
+        left_to_right=left_to_right,
     )
