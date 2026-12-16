@@ -362,24 +362,24 @@ def _get_value_signs(
 
 
 def _get_driven_axis_signs(
-    driven,
-    behavior,
-    primary_axis,
+    source_driven,
+    target_driven,
 ):
-    """SDK出力が適用される座標系のミラー符号を取得する。"""
+    """SDK出力が適用される左右の基準座標系から符号を取得する。"""
 
     # SDKによる回転結果の影響を受けないように、
-    # dstではなくoffsetのWorld Matrixを使用する。
-    reference_matrix = cmds.getAttr(
-        f"{driven}.parentMatrix[0]"
+    # dstではなく左右のoffsetのWorld Matrixを使用する。
+    source_matrix = cmds.getAttr(
+        f"{source_driven}.parentMatrix[0]"
+    )
+    target_matrix = cmds.getAttr(
+        f"{target_driven}.parentMatrix[0]"
     )
 
-    return transform.get_mirror_axis_signs(
-        reference_matrix,
-        behavior=behavior,
-        primary_axis=primary_axis,
+    return transform.get_axis_signs_between(
+        source_matrix,
+        target_matrix,
     )
-
 
 def _get_auto_deform_driver_reference_matrix(driver_node):
     """Auto Deform Driverの回転値が属する基準座標系を取得する。"""
@@ -467,8 +467,6 @@ def _get_driver_reference_matrix(source_sdk):
 def _get_driver_axis_signs(
     source_sdk,
     target_sdk,
-    behavior,
-    primary_axis,
     tolerance=1e-4,
 ):
     """実際の左右のDriver座標系からミラー符号を取得する。"""
@@ -481,52 +479,19 @@ def _get_driver_axis_signs(
         target_sdk
     )
 
-    # Behavior Mirrorを比較基準にする。
-    mirrored_rotation = transform.mirror_matrix(
-        source_matrix,
-        behavior=True,
-    ).asRM()
-
-    target_rotation = target_matrix.asRM()
-
-    signs = []
-    alignments = []
-
-    for axis in XYZ:
-        index = axis.value
-
-        dot = sum(
-            mirrored_rotation.getElem(index, col)
-            * target_rotation.getElem(index, col)
-            for col in range(3)
+    try:
+        return transform.get_axis_signs_between(
+            source_matrix,
+            target_matrix,
+            tolerance=tolerance,
         )
-
-        alignments.append(dot)
-
-        # 軸が平行または反平行でなければ、
-        # 単純な符号反転ではミラーできない。
-        if abs(abs(dot) - 1.0) > tolerance:
-            raise ValueError(
-                f"Driver mirror orientation mismatch:\n"
-                f"Source: {source_sdk}\n"
-                f"Target: {target_sdk}\n"
-                f"Axis: {axis.name}\n"
-                f"Alignment: {dot:.8f}"
-            )
-
-        # Behavior Mirrorでは鏡映後に
-        # 全ローカル軸を反転しているため、符号を逆にする。
-        signs.append(-1 if dot > 0 else 1)
-
-    signs = tuple(signs)
-
-    if signs[0] * signs[1] * signs[2] != -1:
+    except ValueError as exc:
         raise ValueError(
-            f"Invalid driver mirror signs: {signs}"
-        )
-
-    return signs
-
+            f"Driver mirror orientation mismatch:\n"
+            f"Source: {source_sdk}\n"
+            f"Target: {target_sdk}\n"
+            f"{exc}"
+        ) from exc
 
 def _get_bend_sign(
     bend_driver,
@@ -586,10 +551,8 @@ def _get_bend_sign(
 def _get_key_t_sign(
     source_sdk,
     target_sdk,
-    behavior,
-    primary_axis,
 ):
-    """ドライバーのミラー方式からKey Tの符号を取得する。"""
+    """左右のDriver座標系からKey Tの符号を取得する。"""
 
     info = driver_info.get(source_sdk)
 
@@ -602,8 +565,6 @@ def _get_key_t_sign(
     axis_signs = _get_driver_axis_signs(
         source_sdk,
         target_sdk,
-        behavior,
-        primary_axis,
     )
 
     # Position Driver
@@ -922,16 +883,9 @@ def mirror_driven_sdk(
         source_driven:
             ミラー元のDriven Node。
 
-        behavior:
-            True: Behavior Mirror
-            False: Primary Axis Mirror
-
-        primary_axis:
-            Driven側のPrimary Axis。
-
-        driver_primary_axis:
-            Driver側のPrimary Axis。
-            Noneの場合はprimary_axisを使用する。
+        behavior, primary_axis, driver_primary_axis:
+            既存呼び出しとの互換性のため保持する。
+            SDKキーの符号判定には使用しない。
     """
 
     source_driven = str(source_driven)
@@ -950,9 +904,6 @@ def mirror_driven_sdk(
             f"Target node does not exist: {target_driven}"
         )
 
-    if driver_primary_axis is None:
-        driver_primary_axis = primary_axis
-
     # SDK Matching
     pairs = _match_sdk_nodes(
         source_driven,
@@ -962,8 +913,7 @@ def mirror_driven_sdk(
     # Driven側のミラー符号
     driven_axis_signs = _get_driven_axis_signs(
         source_driven,
-        behavior,
-        primary_axis,
+        target_driven,
     )
 
     # Auto DeformのTranslateのみ実際の座標系でミラーする。
@@ -986,8 +936,6 @@ def mirror_driven_sdk(
         key_sign = _get_key_t_sign(
             source_sdk,
             target_sdk,
-            behavior,
-            driver_primary_axis,
         )
 
         value_signs = _get_value_signs(
