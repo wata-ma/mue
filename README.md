@@ -26,16 +26,29 @@ Control RigとPostprocessは独立した機能として設計されており、�
 
 ## Development Status
 
-Unreal Engine側のPostprocessは実装済みです。Control Rigは簡易リグの生成に対応しており、Maya側と同等の機能・挙動の再現は開発中です。
+Unreal Engine側は、Postprocessのみ実装済みです。
+
+Control Rigについては、現在、Mayaで構築したリグを簡易的なControl Rigに置き換えています。検証した範囲では、ジョイントの計算結果はMaya側と一致しています。Maya側と同等の操作機能は開発中です。
 
 ## Requirements
 
+### Maya
+
 - OS: Windows (win64)
-- Maya: 2023 / 2025 / 2027
+- Maya: 2023–2027
+- Up Axis: Y-Up
 
-MayaのY-Up環境を前提としています。
+Maya 2023–2027用のプラグインを同梱しています。各バージョンでの動作検証を進めています。
 
-既存スケルトンにはいくつかの要件があります。
+### Unreal Engine
+
+- Unreal Engine 5.5（開発・検証環境）
+
+Unreal Engineとの連携には、同梱のMUE_UEプラグインを使用します。
+
+### Skeleton
+
+既存のスケルトンにはいくつかの要件があります。
 
 詳しくは [Skeleton Requirements](docs/skeleton_requirements.md) を参照してください。
 
