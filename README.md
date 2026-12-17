@@ -66,18 +66,16 @@ Maya単体で利用する場合、Unreal Engine側のセットアップは不要
 - [Maya C++ Plugin Build](maya/plugins/README.md)
 - [MUE_UEの開発・同期手順](docs/unreal_sync.md)
 
-## Third-party Software
-
-MUEに含まれるサードパーティソフトウェアについては、以下を参照してください。
-
-- [THIRD_PARTY.md](THIRD_PARTY.md)
-- [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES/)
-
 ## License
 
 MUE is licensed under the MIT License.
 
-See [LICENSE](LICENSE) for details。
+See [LICENSE](LICENSE) for details.
+
+Third-party software included in MUE is subject to its respective licenses.
+
+- [Third-party software](THIRD_PARTY.md)
+- [Third-party licenses](THIRD_PARTY_LICENSES/)
 
 ## 参考資料
 
