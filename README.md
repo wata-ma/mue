@@ -52,67 +52,14 @@ Unreal Engineとの連携には、同梱のMUE_UEプラグインを使用しま�
 
 詳しくは [Skeleton Requirements](docs/skeleton_requirements.md) を参照してください。
 
-## Installation
+## Getting Started
 
-### 1. ダウンロードする
+導入、更新、アンインストールの手順については、以下を参照してください。
 
-任意のディレクトリに配置してください。
+- [Maya Setup](docs/maya_setup.md)
+- [Unreal Engine Setup](docs/unreal_setup.md)
 
-例: `D:\tools\mue`
-
-可能であれば、配置するパスにはスペースを含めないことを推奨します。
-
-### 2. Maya Moduleを登録する
-
-ルートディレクトリにある `setup_mod_file.bat` を実行してください。
-
-実行すると、`Documents\maya\modules\mue.mod` が作成されます。
-
-実行後、Mayaを再起動してください。
-
-### 3. Mayaプラグインをロードする
-
-Mayaの **Plug-in Manager** を開き、以下のプラグインをロードしてください。
-
-- `mue_maya_plugins.mll`
-- `mayaMathNodes.mll`
-- `rotationDriver.py`
-
-必要に応じて **Auto load** を有効にしてください。
-
-### 4. MUE Shelfを作成する
-
-Mayaの **Script Editor** をPythonモードにして、以下を一度実行してください。
-
-```python
-import mue_maya_scripts.shelf as shelf
-shelf.create()
-```
-
-MUE Shelfが作成され、MUEの各ツールへアクセスできるようになります。
-
-> **Note:** MUEのシェルフツールを初めて使用する際などに、Untrusted Plugin Loading警告が表示される場合があります。
-> **Location** がMUE内の `_vendor/cymel/plugins` であることを確認し、**Apply to all plugins in this location** にチェックを入れて **Allow** をクリックしてください。
-
-## Updating
-
-MUEを同じディレクトリで更新する場合、通常は `setup_mod_file.bat` を再実行する必要はありません。
-
-MUEの配置場所を変更した場合や、対応するMayaバージョンが増えた場合は、再度実行してください。
-
-## Uninstallation
-
-以下のファイルを削除してください。
-
-`Documents\maya\modules\mue.mod`
-
-MayaからMUE Shelfを削除してください。
-
-Mayaの **Preferences > Security > Plugins** で、以下のパスが **My trusted plugin locations** に登録されている場合は削除してください。
-
-`<MUE>/maya/scripts/mue_maya_scripts/_vendor/cymel/plugins`
-
-最後に、MUE本体のディレクトリを削除してください。
+Maya単体で利用する場合、Unreal Engine側のセットアップは不要です。
 
 ## Development
 
