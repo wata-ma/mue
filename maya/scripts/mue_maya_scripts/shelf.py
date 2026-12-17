@@ -8,10 +8,11 @@ SHELF_NAME = "MUE"
 ICONS_DIR = Path(__file__).resolve().parent / "icons"
 
 MANAGED_TAG = "# MUE_MANAGED_SHELF_BUTTON"
+MANAGED_SEPARATOR_TAG = "MUE/AnimationSeparator"
 
 
 # module, function, annotation, icon
-BUTTONS = (
+RIGGING_BUTTONS = (
     (
         "control_rig_builder",
         "show",
@@ -37,18 +38,6 @@ BUTTONS = (
         "space_switch_builder.png",
     ),
     (
-        "reset_controls",
-        "main",
-        "Reset Controls",
-        "reset_controls.png",
-    ),
-    (
-        "match_ik_fk",
-        "main",
-        "Match Ik Fk",
-        "match_ik_fk.png",
-    ),
-    (
         "connect_rig_to_inf",
         "main",
         "Connect Rig To Inf",
@@ -67,6 +56,23 @@ BUTTONS = (
         "mue_exporter.png",
     ),
 )
+
+ANIMATION_BUTTONS = (
+    (
+        "reset_controls",
+        "main",
+        "Reset Controls",
+        "reset_controls.png",
+    ),
+    (
+        "match_ik_fk",
+        "main",
+        "Match Ik Fk",
+        "match_ik_fk.png",
+    ),
+)
+
+BUTTONS = RIGGING_BUTTONS + ANIMATION_BUTTONS
 
 
 def _make_command(module, function):
@@ -111,7 +117,15 @@ def _is_managed_button(button):
     return False
 
 
-def _delete_managed_buttons(shelf):
+def _is_managed_separator(control):
+    return (
+        cmds.separator(control, exists=True)
+        and cmds.separator(control, query=True, docTag=True)
+        == MANAGED_SEPARATOR_TAG
+    )
+
+
+def _delete_managed_items(shelf):
 
     children = cmds.shelfLayout(
         shelf, query=True, childArray=True
@@ -119,10 +133,10 @@ def _delete_managed_buttons(shelf):
 
     for child in children:
 
-        button = f"{shelf}|{child.split('|')[-1]}"
+        control = f"{shelf}|{child.split('|')[-1]}"
 
-        if _is_managed_button(button):
-            cmds.deleteUI(button)
+        if _is_managed_button(control) or _is_managed_separator(control):
+            cmds.deleteUI(control)
 
 
 def _create_button(shelf, module, function, annotation, icon):
@@ -158,9 +172,21 @@ def create():
         fullPathName=True,
     )
 
-    _delete_managed_buttons(shelf)
+    _delete_managed_items(shelf)
 
-    for button in BUTTONS:
+    for button in RIGGING_BUTTONS:
+        _create_button(shelf, *button)
+
+    cmds.separator(
+        parent=shelf,
+        style="shelf",
+        horizontal=False,
+        width=12,
+        height=35,
+        docTag=MANAGED_SEPARATOR_TAG,
+    )
+
+    for button in ANIMATION_BUTTONS:
         _create_button(shelf, *button)
 
     cmds.saveAllShelves(shelf_top)
