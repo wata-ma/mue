@@ -235,6 +235,8 @@ def create_postprocess_input_animation(
         else set()
     )
 
+    postprocess_bones_lower = {name.lower() for name in postprocess_bones}
+
     source_model = (
         animation.controller.get_model_interface()
     )
@@ -251,7 +253,7 @@ def create_postprocess_input_animation(
     bones = [
         str(name)
         for name in source_model.get_bone_track_names()
-        if str(name) not in postprocess_bones
+        if str(name).lower() not in postprocess_bones_lower
     ]
 
     if not bones:
@@ -291,12 +293,13 @@ def create_postprocess_input_animation(
                 f"Invalid pose: Frame {frame}"
             )
 
+        # FNameは大文字・小文字を区別しないが、Pythonの文字列は区別する。
         pose_bones = {
-            str(name)
+            str(name).lower(): str(name)
             for name in pose.get_bone_names()
         }
 
-        missing = set(bones) - pose_bones
+        missing = {bone for bone in bones if bone.lower() not in pose_bones}
 
         if missing:
             raise ValueError(
@@ -306,7 +309,7 @@ def create_postprocess_input_animation(
         for bone in bones:
 
             transform = pose.get_bone_pose(
-                bone,
+                pose_bones[bone.lower()],
                 unreal.AnimPoseSpaces.LOCAL,
             )
 
@@ -383,11 +386,11 @@ def create_postprocess_input_animation(
     output_model = controller.get_model_interface()
 
     output_bones = {
-        str(name)
+        str(name).lower()
         for name in output_model.get_bone_track_names()
     }
 
-    if output_bones != set(bones):
+    if output_bones != {bone.lower() for bone in bones}:
         raise RuntimeError("Input bone tracks mismatch.")
 
     if output_model.get_number_of_keys() != num_keys:
