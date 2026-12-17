@@ -39,8 +39,8 @@ RIGGING_BUTTONS = (
     ),
     (
         "control_shape_mirror",
-        "show",
-        "Open Control Shape Mirror UI",
+        "main",
+        "Mirror Control Shape",
         "control_shape_mirror.png",
     ),
     (

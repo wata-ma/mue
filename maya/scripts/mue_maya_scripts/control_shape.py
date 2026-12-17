@@ -191,24 +191,59 @@ def get_curve_json_path(curve_name: str):
     )
 
 
-def mirror_opposite_side(shape):
-    """指定したシェイプを反対側の既存シェイプへミラーする。"""
-    opposite_shape_name = naming.swap_side(shape)
+def get_mirror_opposite_side_data(shape):
+    """ミラー先とCVを取得し、名前とトポロジーを検証する。"""
+    matches = cmds.ls(shape, long=True) or []
+    if len(matches) != 1 or cmds.nodeType(matches[0]) != "nurbsCurve":
+        raise ValueError(f"{shape}: NURBS curve shape is missing or ambiguous.")
+
+    shape = matches[0]
+    source_name = shape.rsplit("|", 1)[-1]
+    if len(cmds.ls(source_name, long=True) or []) != 1:
+        raise ValueError(f"{source_name}: Shape name is ambiguous.")
+
+    if cmds.getAttr(shape + ".intermediateObject"):
+        raise ValueError(f"{shape}: Intermediate shapes cannot be mirrored.")
+
+    namespace, separator, name = source_name.rpartition(":")
+    opposite_name = naming.swap_side(name)
+    if opposite_name == name:
+        raise ValueError(f"{shape}: No L/R side token found.")
+
+    target_name = namespace + separator + opposite_name
+    matches = cmds.ls(target_name, long=True) or []
+    if len(matches) != 1 or cmds.nodeType(matches[0]) != "nurbsCurve":
+        raise ValueError(
+            f"{target_name}: Opposite NURBS curve shape is missing or ambiguous."
+        )
+
+    target = matches[0]
+    if cmds.getAttr(target + ".intermediateObject"):
+        raise ValueError(f"{target}: Intermediate shapes cannot be mirrored.")
+
     source_cvs = cmds.ls(
         f"{shape}.cv[*]", flatten=True
     ) or []
     target_cvs = cmds.ls(
-        f"{opposite_shape_name}.cv[*]", flatten=True
+        f"{target}.cv[*]", flatten=True
     ) or []
 
     if (
-        len(source_cvs) != len(target_cvs)
+        not source_cvs
+        or len(source_cvs) != len(target_cvs)
         or cmds.getAttr(shape + ".degree")
-        != cmds.getAttr(opposite_shape_name + ".degree")
+        != cmds.getAttr(target + ".degree")
         or cmds.getAttr(shape + ".form")
-        != cmds.getAttr(opposite_shape_name + ".form")
+        != cmds.getAttr(target + ".form")
     ):
-        raise ValueError("Curve topology mismatch.")
+        raise ValueError(f"{shape} -> {target}: Curve topology mismatch.")
+
+    return target, source_cvs, target_cvs
+
+
+def mirror_opposite_side(shape):
+    """指定したシェイプを反対側の既存シェイプへミラーする。"""
+    _, source_cvs, target_cvs = get_mirror_opposite_side_data(shape)
 
     for source_cv, target_cv in zip(source_cvs, target_cvs):
         x, y, z = cmds.xform(
