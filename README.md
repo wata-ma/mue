@@ -63,7 +63,8 @@ Maya単体で利用する場合、Unreal Engine側のセットアップは不要
 
 ## Development
 
-Unreal Engine側の開発とmueへの同期については、[MUE_UEの開発・同期手順](docs/unreal_sync.md)を参照してください。
+- [Maya C++ Plugin Build](maya/plugins/README.md)
+- [MUE_UEの開発・同期手順](docs/unreal_sync.md)
 
 ## Third-party Software
 
