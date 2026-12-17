@@ -28,7 +28,7 @@ Run the configure command again when changing CMake settings or recreating the b
 For Maya installed outside the default Autodesk directory, specify `MAYA_LOCATION` when configuring. For example, for Maya 2026 on the D drive:
 
 ```bat
-cmake -S maya/plugins -B build/maya/2026 -DMAYA_VERSION=2026 -DMAYA_LOCATION="D:/Autodesk/Maya2026"
+cmake -S maya/plugins -B build/maya/2026 -DMAYA_VERSION=2026 -DMAYA_LOCATION="D:\Program Files\Autodesk\Maya2026"
 cmake --build build/maya/2026 --config Release
 ```
 
