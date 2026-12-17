@@ -79,16 +79,19 @@ def compare_animations(
         "sequence_length"
     )
 
-    reference_keys = (
-        reference_animation.controller
-        .get_model_interface()
-        .get_number_of_keys()
-    )
-    target_keys = (
-        target_animation.controller
-        .get_model_interface()
-        .get_number_of_keys()
-    )
+    reference_model = reference_animation.controller.get_model_interface()
+    target_model = target_animation.controller.get_model_interface()
+
+    reference_rate = reference_model.get_frame_rate()
+    target_rate = target_model.get_frame_rate()
+    if (
+        reference_rate.numerator * target_rate.denominator
+        != target_rate.numerator * reference_rate.denominator
+    ):
+        raise ValueError("Animation frame rate mismatch.")
+
+    reference_keys = reference_model.get_number_of_keys()
+    target_keys = target_model.get_number_of_keys()
 
     if abs(reference_length - target_length) > 1e-6:
         raise ValueError(
@@ -136,17 +139,11 @@ def compare_animations(
     # --------------------------------------------------
 
     for frame in range(end_frame + 1):
-        time = (
-            reference_length * frame / (reference_keys - 1)
-            if reference_keys > 1
-            else 0.0
+        reference_pose = reference_animation.get_anim_pose_at_frame(
+            frame, options
         )
-
-        reference_pose = reference_animation.get_anim_pose_at_time(
-            time, options
-        )
-        target_pose = target_animation.get_anim_pose_at_time(
-            time, options
+        target_pose = target_animation.get_anim_pose_at_frame(
+            frame, options
         )
 
         if not reference_pose.is_valid():

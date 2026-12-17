@@ -245,10 +245,6 @@ def create_postprocess_input_animation(
     num_frames = source_model.get_number_of_frames()
     num_keys = source_model.get_number_of_keys()
 
-    length = animation.get_editor_property(
-        "sequence_length"
-    )
-
     # Postprocess対象外のボーンを取得する。
     bones = [
         str(name)
@@ -282,10 +278,8 @@ def create_postprocess_input_animation(
 
     for frame in range(num_keys):
 
-        time = length * frame / (num_keys - 1)
-
-        pose = animation.get_anim_pose_at_time(
-            time,
+        pose = animation.get_anim_pose_at_frame(
+            frame,
             options,
         )
         if not pose.is_valid():
