@@ -1,20 +1,32 @@
 # MUE
 
-MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現し、アニメーションをエンジン上でも調整できるようにするリギングツールです。
+MUEは、MayaとUnreal Engineを対象とした、ゲーム向けのリギングツールです。
 
-既存のスケルトンを基に、Arm、Leg、Hand、FaceなどのRig Moduleを必要な場所へ追加してリグを構築します。
+Mayaでキャラクターのリグを構築し、その操作性と変形結果をUnreal Engine上でも再現することを目指しています。
 
 ## Features
 
-- Mayaで構築したRigをUnreal EngineのControl Rigとして再現
-- 既存スケルトンを基にRigを構築
-- Arm、Leg、Hand、Faceなどを必要な単位で追加
-- IK / FK Match、Space Switchなどのアニメーション向け機能
-- Scale対応
+### Modular Control Rig
 
-既存スケルトンにはいくつかの要件があります。
+既存のスケルトンに対して、Spine、Arm、Leg、FaceなどのRig Moduleを組み合わせ、Control Rigを構築できます。
 
-詳しくは [Skeleton Requirements](docs/skeleton_requirements.md) を参照してください。
+固定された人型構造を前提とせず、キャラクターの構造に応じてモジュールを選択できます。
+
+### Postprocess
+
+Bend、Twist、SDKなどを利用して補助骨の駆動処理を構築し、スキンウェイトと組み合わせてキャラクターの変形を調整できます。
+
+### Maya to Unreal Engine
+
+Mayaで構築したMUEのControl RigとPostprocessのリグ情報をエクスポートし、Unreal Engine上で対応するリグを自動生成できます。
+
+### Independent Workflow
+
+Control RigとPostprocessは独立した機能として設計されており、用途に応じた個別利用や、Maya単体での利用を想定しています。
+
+## Development Status
+
+Unreal Engine側のPostprocessは実装済みです。Control Rigは簡易リグの生成に対応しており、Maya側と同等の機能・挙動の再現は開発中です。
 
 ## Requirements
 
@@ -22,6 +34,10 @@ MUEは、Mayaで構築したリグをUnreal EngineのControl Rigとして再現�
 - Maya: 2023 / 2025 / 2027
 
 MayaのY-Up環境を前提としています。
+
+既存スケルトンにはいくつかの要件があります。
+
+詳しくは [Skeleton Requirements](docs/skeleton_requirements.md) を参照してください。
 
 ## Installation
 
