@@ -136,8 +136,8 @@ def build(
         f'{backwards_node}.End Bone Name', leg_end_target_name, False)
 
     controller.set_pin_default_value(
-        f'{backwards_node}.Ball Fk Control Name', ball_target_name, False)
+        f'{backwards_node}.Ball Fk Control Name', ball_control_name, False)
     controller.set_pin_default_value(
-        f'{backwards_node}.Ball Bone Name', ball_control_name, False)
+        f'{backwards_node}.Ball Bone Name', ball_target_name, False)
     
     return spawn_node, forwards_node, backwards_node
