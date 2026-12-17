@@ -38,6 +38,12 @@ RIGGING_BUTTONS = (
         "space_switch_builder.png",
     ),
     (
+        "control_shape_mirror",
+        "show",
+        "Open Control Shape Mirror UI",
+        "control_shape_mirror.png",
+    ),
+    (
         "connect_rig_to_inf",
         "main",
         "Connect Rig To Inf",
