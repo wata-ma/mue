@@ -56,7 +56,7 @@ leftLeg_r: left, r
 
 ### Rotate / Scale
 
-Skeleton Rootと、Control Rig Moduleを適用するJointは、ローカルのRotateが0、Scaleが1である必要があります。
+Skeleton Root、Control Rig Moduleを適用するJoint、およびそれらのJointからSkeleton Rootまでのすべての祖先ノードは、ローカルのRotateが0、Scaleが1である必要があります。
 
 Jointの向きは、`Rotate` ではなく `Joint Orient` で設定してください。
 

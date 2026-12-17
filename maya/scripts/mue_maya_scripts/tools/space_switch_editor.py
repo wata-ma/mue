@@ -116,7 +116,7 @@ class SpaceControlsWidget(qt.QtWidgets.QWidget):
 class MainWindow(qt.QtWidgets.QMainWindow):
     def __init__(self, parent=None, *args, **kwargs):
         super(MainWindow, self).__init__(parent, *args, **kwargs)
-        self.setWindowTitle("MUE Space Switch Builder")
+        self.setWindowTitle("MUE Space Switch Editor")
         self.resize(500, 450)
         main_widget = qt.QtWidgets.QWidget()
         self.setCentralWidget(main_widget)

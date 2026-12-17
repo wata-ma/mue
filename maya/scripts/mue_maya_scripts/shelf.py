@@ -32,9 +32,9 @@ RIGGING_BUTTONS = (
         "sdk_editor.png",
     ),
     (
-        "space_switch_builder",
+        "space_switch_editor",
         "show",
-        "Open Space Switch Builder UI",
+        "Open Space Switch Editor UI",
         "space_switch_builder.png",
     ),
     (
@@ -74,6 +74,16 @@ ANIMATION_BUTTONS = (
 
 BUTTONS = RIGGING_BUTTONS + ANIMATION_BUTTONS
 
+# Recognize untagged buttons created before the Space Switch rename.
+LEGACY_BUTTONS = (
+    (
+        "space_switch_builder",
+        "show",
+        "Open Space Switch Builder UI",
+        "space_switch_builder.png",
+    ),
+)
+
 
 def _make_command(module, function):
     return (
@@ -107,7 +117,7 @@ def _is_managed_button(button):
         button, query=True, annotation=True
     )
 
-    for module, function, text, _ in BUTTONS:
+    for module, function, text, _ in BUTTONS + LEGACY_BUTTONS:
         if (
             annotation == text
             and command.strip() == _make_command(module, function)
