@@ -16,7 +16,7 @@ Mayaでキャラクターのリグを構築し、その操作性と変形結果�
 
 ### Postprocess
 
-Bend、Twist、SDKなどを利用して補助骨の駆動処理を構築し、スキンウェイトと組み合わせてキャラクターの変形を調整できます。
+Bend、Twist、SDKなどの機能を補助骨に適用し、キャラクターのデフォームの改善を支援します。
 
 ### Maya to Unreal Engine
 
@@ -24,7 +24,7 @@ Mayaで構築したMUEのControl RigとPostprocessのリグ情報をエクスポ
 
 ### Independent Workflow
 
-Control RigとPostprocessは独立した機能として設計されており、用途に応じた個別利用や、Maya単体での利用を想定しています。
+Control RigとPostprocessはそれぞれ独立して利用できます。また、Maya単体での利用にも対応しています。
 
 ## Development Status
 
@@ -54,9 +54,7 @@ Unreal Engineとの連携には、同梱のMUE_UEプラグインを使用しま�
 
 詳しくは [Skeleton Requirements](docs/skeleton_requirements.md) を参照してください。
 
-## Getting Started
-
-導入、更新、アンインストールの手順については、以下を参照してください。
+## Installation, Updating, and Uninstallation
 
 - [Maya Setup](docs/maya_setup.md)
 - [Unreal Engine Setup](docs/unreal_setup.md)
@@ -65,7 +63,7 @@ Maya単体で利用する場合、Unreal Engine側のセットアップは不要
 
 ## Development
 
-- [Maya C++ Plugin Build](maya/plugins/README.md)
+- [Maya C++ Plugin Build](docs/maya_plugin_build.md)
 - [MUE_UEの開発・同期手順](docs/unreal_sync.md)
 
 ## License

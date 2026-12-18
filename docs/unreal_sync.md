@@ -13,7 +13,7 @@ Unreal Engine側の変更はすべてMUE_UEリポジトリで行い、`main`へ�
 
 ## 初回セットアップ
 
-Git for Windowsを利用し、mueをGitでクローンしておきます。MUE_UEの取得には同リポジトリへのアクセス権が必要です。
+Git for Windowsを利用し、mueをGitでクローンしておきます。
 
 mueのルートで以下を実行し、Git Hookを有効にします。
 
@@ -22,7 +22,7 @@ git config --local core.hooksPath .githooks
 git config --local --get core.hooksPath
 ```
 
-`.githooks`と表示されれば設定完了です。この設定はクローンごとに必要です。すでに別の`core.hooksPath`を設定している場合は、既存Hookとの併用方法を確認してから変更してください。
+`.githooks`と表示されれば設定完了です。この設定はクローンごとに必要です。
 
 pre-commit Hookは`unreal/MUE_UE`に対するステージ済みの変更（追加・編集・削除など）を検出し、通常のコミットを拒否します。ファイルの編集自体やGitHub上の操作を禁止する仕組みではなく、`--no-verify`などによる回避も可能です。誤操作防止のため、通常はHookを無効にしないでください。
 
@@ -37,7 +37,7 @@ git status --short
 .\sync_mue_ue.bat
 ```
 
-バッチはGit for Windowsに含まれるシェルで `sync_mue_ue.sh` を実行します。スクリプトはMUE_UEの `main` をfetchし、前回のsubtree同期以降のコミットメッセージを取得してから、`git subtree merge --squash --message` で取り込みます。
+バッチはGit for Windowsに含まれるシェルで `sync_mue_ue.sh` を実行します。スクリプトはGitHub上の [MUE_UEリポジトリ](https://github.com/wata-ma/MUE_UE) の `main` ブランチを `git fetch` で直接取得し、前回のsubtree同期以降のコミットメッセージを取得してから、`git subtree merge --squash --message` で取り込みます。
 
 - 1コミットの場合: `UE: ` に続けて元のコミットメッセージ（本文を含む）を記録します。
 - 複数コミットの場合: `UE: sync N commits` を件名にし、本文に各コミットの短縮SHA・件名・本文を記録します。

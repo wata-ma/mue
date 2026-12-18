@@ -16,7 +16,7 @@ Rather than assuming a fixed humanoid structure, MUE allows modules to be select
 
 ### Postprocess
 
-Build auxiliary joint drivers using Bend, Twist, SDK, and other mechanisms, and combine them with skin weights to adjust character deformation.
+Apply features such as Bend, Twist, and SDK to auxiliary joints to help improve character deformation.
 
 ### Maya to Unreal Engine
 
@@ -24,7 +24,7 @@ Export rig information from MUE Control Rigs and Postprocess setups built in May
 
 ### Independent Workflow
 
-Control Rig and Postprocess are designed as independent features, intended to be used separately as needed or within a Maya-only workflow.
+Control Rig and Postprocess can be used independently. MUE also supports Maya-only workflows.
 
 ## Development Status
 
@@ -54,9 +54,7 @@ Existing skeletons must meet certain requirements.
 
 See [Skeleton Requirements](docs/skeleton_requirements.md) for details.
 
-## Getting Started
-
-For installation, updating, and uninstallation instructions, see:
+## Installation, Updating, and Uninstallation
 
 - [Maya Setup](docs/maya_setup.md)
 - [Unreal Engine Setup](docs/unreal_setup.md)
@@ -65,7 +63,7 @@ If you use MUE in Maya only, Unreal Engine setup is not required.
 
 ## Development
 
-- [Maya C++ Plugin Build](maya/plugins/README.md)
+- [Maya C++ Plugin Build](docs/maya_plugin_build.md)
 - [MUE_UE Development and Synchronization](docs/unreal_sync.md)
 
 ## License
