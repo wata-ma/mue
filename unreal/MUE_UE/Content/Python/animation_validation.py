@@ -429,6 +429,55 @@ def _get_transform_errors(reference, target):
     }
 
 
+def _validate_animation_sampling(reference_animation, target_animation):
+    """同じフレーム番号で比較できることを確認し、尺とキー数を返す。"""
+    reference_length = reference_animation.get_editor_property(
+        "sequence_length"
+    )
+    target_length = target_animation.get_editor_property(
+        "sequence_length"
+    )
+
+    reference_model = reference_animation.controller.get_model_interface()
+    target_model = target_animation.controller.get_model_interface()
+
+    reference_rate = reference_model.get_frame_rate()
+    target_rate = target_model.get_frame_rate()
+    for rate in (reference_rate, target_rate):
+        if rate.numerator <= 0 or rate.denominator <= 0:
+            raise ValueError("Invalid animation frame rate.")
+
+    if (
+        reference_rate.numerator * target_rate.denominator
+        != target_rate.numerator * reference_rate.denominator
+    ):
+        raise ValueError(
+            f"Animation frame rate mismatch: {target_animation.get_name()}"
+        )
+
+    reference_keys = reference_model.get_number_of_keys()
+    target_keys = target_model.get_number_of_keys()
+
+    if abs(reference_length - target_length) > 1e-6:
+        raise ValueError(
+            f"Animation length mismatch: "
+            f"{reference_length} != {target_length} "
+            f"({target_animation.get_name()})"
+        )
+
+    if reference_keys != target_keys:
+        raise ValueError(
+            f"Animation key count mismatch: "
+            f"{reference_keys} != {target_keys} "
+            f"({target_animation.get_name()})"
+        )
+
+    if reference_keys < 1:
+        raise ValueError("No animation keys found.")
+
+    return reference_length, reference_keys
+
+
 def compare_postprocess_transforms(
     reference_animation,
     input_animation,
@@ -513,35 +562,13 @@ def compare_postprocess_transforms(
         )
 
     # --------------------------------------------------
-    # Animation length
+    # Animation sampling
     # --------------------------------------------------
 
-    reference_length = reference_animation.get_editor_property(
-        "sequence_length"
+    _, frame_count = _validate_animation_sampling(
+        reference_animation,
+        input_animation,
     )
-
-    input_length = input_animation.get_editor_property(
-        "sequence_length"
-    )
-
-    if abs(reference_length - input_length) > 1e-6:
-        raise ValueError("Animation length mismatch.")
-
-    reference_frames = reference_animation.get_editor_property(
-        "number_of_sampled_frames"
-    )
-
-    input_frames = input_animation.get_editor_property(
-        "number_of_sampled_frames"
-    )
-
-    if reference_frames != input_frames:
-        raise ValueError("Animation frame count mismatch.")
-
-    frame_count = reference_frames
-
-    if frame_count < 1:
-        raise ValueError("No animation frames found.")
 
     # --------------------------------------------------
     # Evaluation options
@@ -577,19 +604,13 @@ def compare_postprocess_transforms(
 
     for frame in range(frame_count):
 
-        time = (
-            reference_length * frame / (frame_count - 1)
-            if frame_count > 1
-            else 0.0
-        )
-
-        reference_pose = reference_animation.get_anim_pose_at_time(
-            time,
+        reference_pose = reference_animation.get_anim_pose_at_frame(
+            frame,
             options,
         )
 
-        input_pose = input_animation.get_anim_pose_at_time(
-            time,
+        input_pose = input_animation.get_anim_pose_at_frame(
+            frame,
             options,
         )
 
@@ -798,17 +819,6 @@ def compare_postprocess_animations(
         "skeleton"
     )
 
-    length = reference_animation.get_editor_property(
-        "sequence_length"
-    )
-
-    key_count = reference_animation.get_editor_property(
-        "number_of_sampled_keys"
-    )
-
-    if key_count < 1:
-        raise ValueError("No animation keys found.")
-
     print("\n=== Animation Information ===")
 
     for name, animation in animations.items():
@@ -817,8 +827,8 @@ def compare_postprocess_animations(
             "sequence_length"
         )
 
-        anim_keys = animation.get_editor_property(
-            "number_of_sampled_keys"
+        anim_keys = (
+            animation.controller.get_model_interface().get_number_of_keys()
         )
 
         print(
@@ -832,10 +842,11 @@ def compare_postprocess_animations(
                 f"Skeleton mismatch: {name}"
             )
 
-        if abs(anim_length - length) > 1e-6:
-            raise ValueError(
-                f"Animation length mismatch: {name}"
-            )
+    _, key_count = _validate_animation_sampling(
+        reference_animation,
+        input_animation,
+    )
+    _validate_animation_sampling(reference_animation, output_animation)
 
     # --------------------------------------------------
     # Evaluation options
@@ -871,18 +882,12 @@ def compare_postprocess_animations(
 
     for frame in range(key_count):
 
-        time = (
-            length * frame / (key_count - 1)
-            if key_count > 1
-            else 0.0
-        )
-
         poses = {}
 
         for name, animation in animations.items():
 
-            pose = animation.get_anim_pose_at_time(
-                time,
+            pose = animation.get_anim_pose_at_frame(
+                frame,
                 options,
             )
 

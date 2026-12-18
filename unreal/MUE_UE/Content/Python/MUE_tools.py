@@ -72,41 +72,10 @@ def compare_animations(
     ):
         raise ValueError("Skeleton mismatch.")
 
-    reference_length = reference_animation.get_editor_property(
-        "sequence_length"
+    reference_length, reference_keys = av._validate_animation_sampling(
+        reference_animation,
+        target_animation,
     )
-    target_length = target_animation.get_editor_property(
-        "sequence_length"
-    )
-
-    reference_model = reference_animation.controller.get_model_interface()
-    target_model = target_animation.controller.get_model_interface()
-
-    reference_rate = reference_model.get_frame_rate()
-    target_rate = target_model.get_frame_rate()
-    if (
-        reference_rate.numerator * target_rate.denominator
-        != target_rate.numerator * reference_rate.denominator
-    ):
-        raise ValueError("Animation frame rate mismatch.")
-
-    reference_keys = reference_model.get_number_of_keys()
-    target_keys = target_model.get_number_of_keys()
-
-    if abs(reference_length - target_length) > 1e-6:
-        raise ValueError(
-            f"Animation length mismatch: "
-            f"{reference_length} != {target_length}"
-        )
-
-    if reference_keys != target_keys:
-        raise ValueError(
-            f"Animation key count mismatch: "
-            f"{reference_keys} != {target_keys}"
-        )
-
-    if reference_keys < 1:
-        raise ValueError("No animation keys found.")
 
     if end_frame is None:
         end_frame = reference_keys - 1
