@@ -12,9 +12,11 @@
 
 ### 2. Maya Moduleを登録する
 
+`Documents\maya\modules` ディレクトリが存在することを確認してください。存在しない場合は手動で作成してください。
+
 MUEのルートディレクトリにある `setup_mod_file.bat` を実行してください。
 
-実行すると、`Documents\maya\modules\mue.mod` が作成されます。
+`modules` ディレクトリ内に `mue.mod` が生成されます。
 
 Mayaのモジュール検索先を変更している場合は、必要に応じて生成された `mue.mod` をMayaが参照するモジュールディレクトリへ移動してください。
 
@@ -49,11 +51,9 @@ MUE Shelfが作成され、MUEの各ツールへアクセスできるように�
 
 1. Mayaを終了してください。
 2. MUE本体を新しいバージョンに入れ替えてください。
-3. MUEの配置場所やモジュール登録内容が変更された場合は、`setup_mod_file.bat` を再実行してください。
+3. MUEの配置場所、または対応するMayaバージョンが変更された場合は、`setup_mod_file.bat` を再実行してください。
 4. Mayaを起動してください。
 5. Shelfの構成やMUEの配置場所が変更された場合は、Installationと同様に `shelf.create()` を実行してください。
-
-MUEを同じディレクトリで更新し、モジュール登録内容に変更がない場合は、`setup_mod_file.bat` を再実行する必要はありません。
 
 ## Uninstallation
 

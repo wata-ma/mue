@@ -21,8 +21,7 @@ set "PLUGINS_DIR=!MUE_ROOT!\maya\plugins\plug-ins"
 set "ERROR_MESSAGE=Could not locate the MUE plug-ins directory."
 if not exist "!PLUGINS_DIR!\." goto :error
 
-set "ERROR_MESSAGE=Could not create the Maya modules directory."
-if not exist "!MODULE_DIR!\." mkdir "!MODULE_DIR!" || goto :error
+set "ERROR_MESSAGE=Maya modules directory does not exist: !MODULE_DIR!"
 if not exist "!MODULE_DIR!\." goto :error
 
 set "TEMP_FILE=!MODULE_DIR!\mue.mod.!RANDOM!.!RANDOM!.tmp"
