@@ -54,3 +54,6 @@ tempCodeRunnerFile.py
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Generated AddControl UI state
+/maya/scripts/mue_maya_scripts/rigmodules/addcontrol/ui_data.json
