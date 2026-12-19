@@ -5,6 +5,7 @@ from ...dependencies import cymel as cm
 
 from ... import control, control_shape
 from ...rigutils import joint, naming, transform
+from ...validator import ssc
 from ...rigutils.sdk import sdk_node
 from ...rigutils.sdk import settings as sdk_settings
 from . import sdk_visibility
@@ -410,6 +411,7 @@ def get_or_create_sdk_control(driven_node):
     """既存JointにSDK Controlを適用する。"""
 
     validate_driven_node(driven_node)
+    ssc.warn_if_disabled([driven_node.name()])
 
     sdk_ctrl = _get_existing_sdk_control(driven_node)
 

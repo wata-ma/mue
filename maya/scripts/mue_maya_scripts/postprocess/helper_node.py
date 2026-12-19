@@ -6,6 +6,7 @@ from ..dependencies import cymel as cm
 
 from ..constants import XYZ
 from ..validator import helper_node as helper_node_validator
+from ..validator import ssc
 from ..rigutils.sdk import settings as sdk_settings
 
 
@@ -106,6 +107,7 @@ def build_half_rot_joint(
         helper_joint,
         require_same_parent=True
     )
+    ssc.warn_if_disabled([helper_joint.name()])
 
     # --------------------------------------------------
     # Half Rotation
@@ -174,6 +176,7 @@ def build_half_bend_joint(
         helper_joint,
         require_same_parent=False
     )
+    ssc.warn_if_disabled([helper_joint.name()])
 
     # --------------------------------------------------
     # Half Bend

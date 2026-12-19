@@ -7,6 +7,7 @@ from ..dependencies import cymel as cm
 from ..constants import XYZ
 from ..rigutils import rotation
 from ..validator import bend_joint as bend_joint_validator
+from ..validator import ssc
 
 
 def create(
@@ -75,6 +76,8 @@ def build(
         connect_to_t=connect_to_t,
         connect_to_s=connect_to_s
     )
+
+    ssc.warn_if_disabled([bend_jnt.name()])
 
     axis_orient = (
         rotation.mapping_axis_to_axis_orient(

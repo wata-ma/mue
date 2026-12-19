@@ -8,6 +8,7 @@ from ..dependencies import cymel as cm
 from ..rigutils import rotation, attribute
 from ..constants import XYZ
 from ..validator import twist_joints as twist_joints_validator
+from ..validator import ssc
 
 
 def build(
@@ -103,6 +104,8 @@ def build(
         twist_jnt_twist_axis,
         driven_sign
     )
+
+    ssc.warn_if_disabled([jnt.name() for jnt in twist_joints])
 
     # --------------------------------------------------
     # Rotation Nodes
@@ -276,7 +279,6 @@ def create(
 
     for jnt in twist_joints:
         jnt.jointOrient.set((0, 0, 0))
-        jnt.segmentScaleCompensate.set(True)
 
     return twist_joints
 
@@ -340,8 +342,6 @@ def create_for_reverse_order(
         )
 
         cmds.makeIdentity(twist, apply=True)
-
-        twist.segmentScaleCompensate.set(True)
 
     return twist_joints[::-1]
 
@@ -512,7 +512,5 @@ def _setup_scale(twist_joints):
             )
 
         parent = cm.O(parents[0])
-
-        twist.segmentScaleCompensate.set(True)
 
         parent.s.connectTo(twist.s)

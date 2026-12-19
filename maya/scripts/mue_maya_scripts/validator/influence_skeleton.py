@@ -2,7 +2,7 @@ import maya.cmds as cmds
 
 from ..dependencies import cymel as cm
 
-from . import transform
+from . import ssc, transform
 from .. import utils
 
 
@@ -59,7 +59,7 @@ def validate(infs, inf_root):
 def validate_ssc(infs, inf_root):
     root = cmds.ls(str(inf_root), long=True)[0]
 
-    errors = []
+    joints = []
 
     for inf in infs:
         joint = cmds.ls(str(inf), long=True)[0]
@@ -80,16 +80,6 @@ def validate_ssc(infs, inf_root):
         if parent and parent[0] == root:
             continue
 
-        if not cmds.getAttr(
-            f"{joint}.segmentScaleCompensate"
-        ):
-            errors.append(
-                f"{joint}: Segment Scale Compensate "
-                "must be On."
-            )
+        joints.append(joint)
 
-    if errors:
-        raise ValueError(
-            "Invalid Segment Scale Compensate:\n"
-            + "\n".join(errors)
-        )
+    ssc.warn_if_disabled(joints)
