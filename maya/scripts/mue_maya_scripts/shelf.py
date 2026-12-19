@@ -35,7 +35,7 @@ RIGGING_BUTTONS = (
         "space_switch_editor",
         "show",
         "Open Space Switch Editor UI",
-        "space_switch_builder.png",
+        "space_switch_editor.png",
     ),
     (
         "control_shape_mirror",
