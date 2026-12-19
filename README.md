@@ -40,11 +40,11 @@ For Control Rig, MUE currently replaces rigs built in Maya with simplified Contr
 - Maya: 2023–2027
 - Up Axis: Y-Up
 
-Plugins for Maya 2023–2027 are included. Validation across these versions is ongoing.
+Plugins for Maya 2023–2027 are included.
 
 ### Unreal Engine
 
-- Unreal Engine 5.5 (development and validation environment)
+- Unreal Engine: 5.5–5.9
 
 Integration with Unreal Engine uses the included MUE_UE plugin.
 

@@ -40,11 +40,11 @@ Control Rigについては、現在、Mayaで構築したリグを簡易的なCo
 - Maya: 2023–2027
 - Up Axis: Y-Up
 
-Maya 2023–2027用のプラグインを同梱しています。各バージョンでの動作検証を進めています。
+Maya 2023–2027用のプラグインを同梱しています。
 
 ### Unreal Engine
 
-- Unreal Engine 5.5（開発・検証環境）
+- Unreal Engine: 5.5–5.9
 
 Unreal Engineとの連携には、同梱のMUE_UEプラグインを使用します。
 
