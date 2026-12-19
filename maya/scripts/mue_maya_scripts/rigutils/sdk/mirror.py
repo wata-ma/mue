@@ -1,7 +1,7 @@
 import math
 
 from dataclasses import dataclass, fields, replace
-from typing import Optional
+from typing import Optional, Union
 
 import maya.cmds as cmds
 import maya.api.OpenMaya as om
@@ -146,7 +146,7 @@ def mirror_sdk_control_offset(
 
 
 def _get_driver_axis(
-    match_key: SDKMatchKey | driver_info.DriverInfo
+    match_key: Union[SDKMatchKey, driver_info.DriverInfo]
 ):
     """SDKのDriver Axisを取得する。"""
 
