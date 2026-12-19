@@ -68,14 +68,14 @@ Maya単体で利用する場合、Unreal Engine側のセットアップは不要
 
 ## License
 
-MUE is licensed under the MIT License.
+MUEはMITライセンスのもとで公開されています。
 
-See [LICENSE](LICENSE) for details.
+詳しくは [LICENSE](LICENSE) を参照してください。
 
-Third-party software included in MUE is subject to its respective licenses.
+MUEに同梱されているサードパーティソフトウェアには、それぞれのライセンスが適用されます。
 
-- [Third-party software](THIRD_PARTY.md)
-- [Third-party licenses](THIRD_PARTY_LICENSES/)
+- [サードパーティソフトウェア](THIRD_PARTY.md)
+- [サードパーティライセンス](THIRD_PARTY_LICENSES/)
 
 ## 参考資料
 
