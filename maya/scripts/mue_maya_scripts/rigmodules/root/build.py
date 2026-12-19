@@ -60,6 +60,34 @@ def main(inf_root):
     md1.ox.connectTo(root_rig.sx)
     md1.oy.connectTo(root_rig.sy)
     md1.oz.connectTo(root_rig.sz)
+
+    ctrl_root.addAttr("uniformScale", type="double", keyable=True, defaultValue=1.0)
+    ctrl_root.uniformScale.connectTo(ctrl_root.sx)
+    ctrl_root.uniformScale.connectTo(ctrl_root.sy)
+    ctrl_root.uniformScale.connectTo(ctrl_root.sz)
+    ctrl_root.s.lock(True)
+    ctrl_root.sx.setKeyable(False)
+    ctrl_root.sy.setKeyable(False)
+    ctrl_root.sz.setKeyable(False)
+
+    ctrl_global.addAttr("uniformScale", type="double", keyable=True, defaultValue=1.0)
+    ctrl_global.uniformScale.connectTo(ctrl_global.sx)
+    ctrl_global.uniformScale.connectTo(ctrl_global.sy)
+    ctrl_global.uniformScale.connectTo(ctrl_global.sz)
+    ctrl_global.s.lock(True)
+    ctrl_global.sx.setKeyable(False)
+    ctrl_global.sy.setKeyable(False)
+    ctrl_global.sz.setKeyable(False)
+
+    ctrl_local.addAttr("uniformScale", type="double", keyable=True, defaultValue=1.0)
+    ctrl_local.uniformScale.connectTo(ctrl_local.sx)
+    ctrl_local.uniformScale.connectTo(ctrl_local.sy)
+    ctrl_local.uniformScale.connectTo(ctrl_local.sz)
+    ctrl_local.s.lock(True)
+    ctrl_local.sx.setKeyable(False)
+    ctrl_local.sy.setKeyable(False)
+    ctrl_local.sz.setKeyable(False)
+
     control_rig = cmds.createNode("transform", name="control_rig")
     cmds.addAttr(
         control_rig,
