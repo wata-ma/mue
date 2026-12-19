@@ -82,14 +82,6 @@ def get_twist_axis_sign(
     return 1 if dot > 0 else -1
 
 
-def is_equal_list(list1, list2):
-    return (
-        len(list1) == len(list2)
-        ) and all(
-        math.isclose(a, b, rel_tol=1e-3) for a, b in zip(list1, list2)
-        )
-
-
 def mapping_axis_to_axis_orient(axis: XYZ):
     if axis == XYZ.X:
         return [0, 0, 0]
