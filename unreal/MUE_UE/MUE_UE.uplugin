@@ -1,0 +1,10 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "0.1",
+    "FriendlyName": "MUE FOR UE",
+    "Description": "MUE Rig Tools",
+    "Category": "Animation",
+    "CanContainContent": true,
+    "Modules": []
+}

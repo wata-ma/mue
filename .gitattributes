@@ -1,0 +1,3 @@
+.githooks/* text eol=lf
+sync_mue_ue.bat text eol=crlf
+sync_mue_ue.sh text eol=lf

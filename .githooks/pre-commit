@@ -1,0 +1,21 @@
+#!/bin/sh
+
+# MUE_UE is maintained in its own repository.
+protected_path='unreal/MUE_UE'
+
+git diff --cached --quiet --no-ext-diff --no-renames -- ":(top,literal)$protected_path"
+status=$?
+
+case "$status" in
+    0) exit 0 ;;
+    1)
+        printf '%s\n' \
+            "Error: Direct commits to $protected_path are not allowed." \
+            'Make changes in the MUE_UE repository and sync using git subtree.' >&2
+        exit 1
+        ;;
+    *)
+        printf '%s\n' 'Error: Could not check staged MUE_UE changes.' >&2
+        exit "$status"
+        ;;
+esac
