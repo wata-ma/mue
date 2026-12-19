@@ -1,68 +1,70 @@
 # Maya Setup
 
+English | [日本語](maya_setup.ja.md)
+
 ## Installation
 
-### 1. MUEを配置する
+### 1. Place MUE
 
-ダウンロードしたMUEを任意のディレクトリに配置してください。
+Place the downloaded MUE package in a directory of your choice.
 
-例: `D:\tools\mue`
+Example: `D:\tools\mue`
 
-可能であれば、配置するパスにはスペースを含めないことを推奨します。
+If possible, use a path that does not contain spaces.
 
-### 2. Maya Moduleを登録する
+### 2. Register the Maya Module
 
-`Documents\maya\modules` ディレクトリが存在することを確認してください。存在しない場合は手動で作成してください。
+Make sure the `Documents\maya\modules` directory exists. If it does not, create it manually.
 
-MUEのルートディレクトリにある `setup_mod_file.bat` を実行してください。
+Run `setup_mod_file.bat` in the MUE root directory.
 
-`modules` ディレクトリ内に `mue.mod` が生成されます。
+The script creates `mue.mod` in the `modules` directory.
 
-Mayaのモジュール検索先を変更している場合は、必要に応じて生成された `mue.mod` をMayaが参照するモジュールディレクトリへ移動してください。
+If you have changed Maya's module search path, move the generated `mue.mod` to the module directory used by Maya as needed.
 
-実行後、Mayaを起動または再起動してください。
+After running the script, start or restart Maya.
 
-### 3. Mayaプラグインをロードする
+### 3. Load the Maya Plugins
 
-Mayaの **Plug-in Manager** を開き、以下のプラグインをロードしてください。
+Open Maya's **Plug-in Manager** and load the following plugins:
 
 - `mue_maya_plugins.mll`
 - `mayaMathNodes.mll`
 - `rotationDriver.py`
 
-必要に応じて **Auto load** を有効にしてください。
+Enable **Auto load** as needed.
 
-### 4. MUE Shelfを作成する
+### 4. Create the MUE Shelf
 
-Mayaの **Script Editor** をPythonモードにして、以下を実行してください。
+In Maya's **Script Editor**, switch to Python mode and run the following:
 
 ```python
 import mue_maya_scripts.shelf as shelf
 shelf.create()
 ```
 
-MUE Shelfが作成され、MUEの各ツールへアクセスできるようになります。
+The MUE Shelf will be created, giving you access to MUE's tools.
 
-> **Note:** MUEのツールを初めて使用する際などに、Untrusted Plugin Loading警告が表示される場合があります。
+> **Note:** An Untrusted Plugin Loading warning may appear, for example, when you use an MUE tool for the first time.
 >
-> **Location** がMUE内の `maya/scripts/mue_maya_scripts/_vendor/cymel/plugins` であることを確認し、**Apply to all plugins in this location** にチェックを入れて **Allow** をクリックしてください。
+> Verify that **Location** points to `maya/scripts/mue_maya_scripts/_vendor/cymel/plugins` within MUE, check **Apply to all plugins in this location**, and click **Allow**.
 
 ## Updating
 
-1. Mayaを終了してください。
-2. MUE本体を新しいバージョンに入れ替えてください。
-3. MUEの配置場所、または対応するMayaバージョンが変更された場合は、`setup_mod_file.bat` を再実行してください。
-4. Mayaを起動してください。
-5. Shelfの構成やMUEの配置場所が変更された場合は、Installationと同様に `shelf.create()` を実行してください。
+1. Close Maya.
+2. Replace the MUE package with the new version.
+3. If MUE's location or the supported Maya versions have changed, run `setup_mod_file.bat` again.
+4. Start Maya.
+5. If the Shelf layout or MUE's location has changed, run `shelf.create()` as described in Installation.
 
 ## Uninstallation
 
-1. Plug-in Managerで、Installation時に有効にした **Auto load** を解除してください。
-2. MUE Shelfを削除してください。
-3. **Preferences > Security > Plugins** の **My trusted plugin locations** に以下のパスが登録されている場合は削除してください。
+1. In the Plug-in Manager, turn off **Auto load** for the plugins for which you enabled it during Installation.
+2. Delete the MUE Shelf.
+3. If the following path is listed under **My trusted plugin locations** in **Preferences > Security > Plugins**, remove it.
 
    `<MUE>/maya/scripts/mue_maya_scripts/_vendor/cymel/plugins`
 
-4. Mayaを終了してください。
-5. `Documents\maya\modules\mue.mod` を削除してください。別のモジュールディレクトリへ移動している場合は、実際の配置先から削除してください。
-6. MUE本体のディレクトリを削除してください。
+4. Close Maya.
+5. Delete `Documents\maya\modules\mue.mod`. If you moved it to a different module directory, delete it from its actual location.
+6. Delete the MUE directory.

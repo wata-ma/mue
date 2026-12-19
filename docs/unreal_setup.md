@@ -1,17 +1,19 @@
 # Unreal Engine Setup
 
+English | [日本語](unreal_setup.ja.md)
+
 ## Installation
 
-### 1. MUE_UEを配置する
+### 1. Place MUE_UE
 
-Unreal Editorを終了してください。
+Close Unreal Editor.
 
-MUEに同梱されている `unreal/MUE_UE` フォルダを、以下のいずれかに配置してください。
+Place the `unreal/MUE_UE` folder included with MUE in either of the following locations:
 
 - `<UE>/Engine/Plugins/`
 - `<Project>/Plugins/`
 
-配置例:
+Example:
 
 ```text
 Engine/
@@ -21,32 +23,32 @@ Engine/
         └── Content/
 ```
 
-### 2. プラグインを有効にする
+### 2. Enable the Plugins
 
-Unreal Editorを起動し、**Edit > Plugins** から **MUE FOR UE** を有効にしてください。
+Start Unreal Editor and enable **MUE FOR UE** under **Edit > Plugins**.
 
-Control RigおよびPython Editor Script Pluginを有効にしてください。
+Enable Control Rig and Python Editor Script Plugin.
 
-必要に応じてUnreal Editorを再起動してください。
+Restart Unreal Editor as needed.
 
-### 3. MUE Importerを起動する
+### 3. Open the MUE Importer
 
-Content BrowserでSkeletal Meshを右クリックし、以下のメニューを選択してください。
+In the Content Browser, right-click a Skeletal Mesh and select the following menu item:
 
 **MUE > Import Rig...**
 
-MUE Importerが起動することを確認してください。
+Verify that the MUE Importer opens.
 
 ## Updating
 
-1. Unreal Editorを終了してください。
-2. 配置済みの `MUE_UE` フォルダを新しいバージョンに入れ替えてください。
-3. Unreal Editorを起動してください。
+1. Close Unreal Editor.
+2. Replace the installed `MUE_UE` folder with the new version.
+3. Start Unreal Editor.
 
-Maya側のMUEとUnreal Engine側のMUE_UEは、同じリリースに含まれるものを使用することを推奨します。
+We recommend using the Maya-side MUE and Unreal Engine-side MUE_UE included in the same release.
 
 ## Uninstallation
 
-1. **Edit > Plugins** から **MUE FOR UE** を無効にしてください。
-2. Unreal Editorを終了してください。
-3. EngineまたはProjectのPluginsディレクトリに配置した `MUE_UE` フォルダを削除してください。
+1. Disable **MUE FOR UE** under **Edit > Plugins**.
+2. Close Unreal Editor.
+3. Delete the `MUE_UE` folder installed in the Engine or Project Plugins directory.

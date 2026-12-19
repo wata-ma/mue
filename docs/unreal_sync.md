@@ -1,57 +1,59 @@
-# MUE_UEの開発・同期手順
+# MUE_UE Development and Synchronization
 
-このドキュメントはMUEの開発者向けです。通常のMUE利用者は、Git Hookの設定やsubtreeの同期を行う必要はありません。
+English | [日本語](unreal_sync.ja.md)
 
-## リポジトリの役割
+This document is intended for MUE developers. Regular MUE users do not need to configure Git hooks or synchronize the subtree.
 
-| リポジトリ / パス | 役割 |
+## Repository Roles
+
+| Repository / Path | Role |
 | --- | --- |
-| [MUE_UE](https://github.com/wata-ma/MUE_UE) (`main`) | Unreal Engineプラグインの開発元 |
-| `mue/unreal/MUE_UE/` | Git subtreeで取り込んだ配布用のプラグイン |
+| [MUE_UE](https://github.com/wata-ma/MUE_UE) (`main`) | Development repository for the Unreal Engine plugin |
+| `mue/unreal/MUE_UE/` | Bundled plugin imported as a Git subtree for distribution |
 
-Unreal Engine側の変更はすべてMUE_UEリポジトリで行い、`main`へ反映します。`mue/unreal/MUE_UE/`は直接編集・コミットせず、MUE_UEからmueへの一方向の同期で更新します。mue側から`git subtree push`は行いません。
+Make all Unreal Engine-side changes in the MUE_UE repository and integrate them into `main`. Do not edit or commit changes directly in `mue/unreal/MUE_UE/`; update it through one-way synchronization from MUE_UE to mue. Do not run `git subtree push` from mue.
 
-## 初回セットアップ
+## Initial Setup
 
-Git for Windowsを利用し、mueをGitでクローンしておきます。
+Use Git for Windows and clone the mue repository with Git.
 
-mueのルートで以下を実行し、Git Hookを有効にします。
+Run the following commands from the mue repository root to enable the Git hook:
 
 ```powershell
 git config --local core.hooksPath .githooks
 git config --local --get core.hooksPath
 ```
 
-`.githooks`と表示されれば設定完了です。この設定はクローンごとに必要です。
+If the output is `.githooks`, setup is complete. This configuration is required for each clone.
 
-pre-commit Hookは`unreal/MUE_UE`に対するステージ済みの変更（追加・編集・削除など）を検出し、通常のコミットを拒否します。ファイルの編集自体やGitHub上の操作を禁止する仕組みではなく、`--no-verify`などによる回避も可能です。誤操作防止のため、通常はHookを無効にしないでください。
+The pre-commit hook detects staged changes (additions, edits, deletions, and so on) to `unreal/MUE_UE` and rejects regular commits containing those changes. It does not prevent file edits or operations on GitHub, and can be bypassed with options such as `--no-verify`. To prevent accidental changes, do not disable the hook during normal development.
 
-## Unreal Engine側の開発と同期
+## Unreal Engine Development and Synchronization
 
-1. MUE_UEリポジトリで開発し、変更を`main`に反映してプッシュします。
-2. mue側で取り込み先のブランチに切り替え、必要な変更を先に取り込みます。
-3. mueの作業ツリーがクリーンであることを確認し、ルートの同期バッチを実行します。
+1. Develop in the MUE_UE repository, integrate the changes into `main`, and push them.
+2. In mue, switch to the branch that will receive the changes and incorporate any other necessary changes first.
+3. Make sure the mue working tree is clean, and run the synchronization batch file from the repository root.
 
 ```powershell
 git status --short
 .\sync_mue_ue.bat
 ```
 
-バッチはGit for Windowsに含まれるシェルで `sync_mue_ue.sh` を実行します。スクリプトはGitHub上の [MUE_UEリポジトリ](https://github.com/wata-ma/MUE_UE) の `main` ブランチを `git fetch` で直接取得し、前回のsubtree同期以降のコミットメッセージを取得してから、`git subtree merge --squash --message` で取り込みます。
+The batch file runs `sync_mue_ue.sh` using the shell included with Git for Windows. The script directly fetches the `main` branch of the [MUE_UE repository](https://github.com/wata-ma/MUE_UE) on GitHub using `git fetch`, collects the commit messages since the previous subtree synchronization, and then imports the changes using `git subtree merge --squash --message`.
 
-- 1コミットの場合: `UE: ` に続けて元のコミットメッセージ（本文を含む）を記録します。
-- 複数コミットの場合: `UE: sync N commits` を件名にし、本文に各コミットの短縮SHA・件名・本文を記録します。
-- 更新がない場合: 新規コミットは生成しません。
+- One commit: The original commit message (including its body) is prefixed with `UE: `.
+- Multiple commits: The subject is `UE: sync N commits`, and the body lists each commit's abbreviated SHA, subject, and body.
+- No updates: No new commit is created.
 
-subtreeのSquashコミットと管理情報は従来どおり保持されます。mueに前回取り込んだMUE_UEのコミットが、GitHub上のMUE_UEの`main`ブランチの履歴に含まれていることを確認できない場合は、同期を中止します。
+The subtree's squash commits and bookkeeping information are preserved as before. Synchronization stops if the script cannot verify that the MUE_UE commit last imported into mue is part of the history of MUE_UE's `main` branch on GitHub.
 
-未コミットの変更や未追跡ファイルがある場合、Detached HEADの場合、またはsubtreeが存在しない場合は同期を中止します。正常な同期では必要に応じてローカルにsubtreeのコミットが生成されます。すでに最新の場合は新たな同期コミットは不要です。自動プッシュは行いません。
+Synchronization also stops if the working tree contains uncommitted changes or untracked files, HEAD is detached, or the subtree is missing. A successful synchronization creates subtree commits locally as needed. No new commits are needed if the subtree is already up to date. The script does not push automatically.
 
-同期後は変更内容を確認し、必要な動作検証を行ってからmueの対象ブランチをプッシュしてください。
+After synchronization, review the changes, perform any necessary functional tests, and then push the target branch in mue.
 
-## 注意事項
+## Notes
 
-- `mue/unreal/MUE_UE/`内で不具合を見つけた場合も、MUE_UE側で修正してから同期します。
-- 同期に失敗した場合は`git status`で状態を確認してください。マージ競合が発生して中止したい場合は、マージ中であることを確認してから`git merge --abort`を実行します。安易にHookを無効化したり、配布側だけを修正したりしないでください。
-- subtree同期の履歴を保持するため、統合ブランチをmueの開発ブランチへ取り込む際はsubtreeのコミットを保持するマージを使用します。squash mergeや履歴の書き換えでsubtreeの管理情報を失わないようにしてください。
-- PythonのキャッシュやUnreal Engineの生成物など、配布対象でないファイルの管理はMUE_UE側の`.gitignore`で行います。すでに追跡されている不要なファイルはMUE_UE側で追跡を解除してから同期します。
+- If you find a bug in `mue/unreal/MUE_UE/`, fix it in MUE_UE first and then synchronize.
+- If synchronization fails, check the repository state with `git status`. If a merge conflict occurs and you want to abort, confirm that a merge is in progress before running `git merge --abort`. Do not disable the hook or fix only the bundled copy as a shortcut.
+- To preserve subtree synchronization history, use a merge that preserves the subtree commits when merging an integration branch into a mue development branch. Do not lose subtree bookkeeping information through squash merges or history rewrites.
+- Manage files that are not intended for distribution, such as Python caches and Unreal Engine generated files, using MUE_UE's `.gitignore`. If unwanted files are already tracked, stop tracking them in MUE_UE before synchronizing.

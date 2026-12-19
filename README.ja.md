@@ -52,19 +52,19 @@ Unreal Engineとの連携には、同梱のMUE_UEプラグインを使用しま�
 
 既存のスケルトンにはいくつかの要件があります。
 
-詳しくは [Skeleton Requirements](docs/skeleton_requirements.md) を参照してください。
+詳しくは [Skeleton Requirements](docs/skeleton_requirements.ja.md) を参照してください。
 
 ## Installation, Updating, and Uninstallation
 
-- [Maya Setup](docs/maya_setup.md)
-- [Unreal Engine Setup](docs/unreal_setup.md)
+- [Maya Setup](docs/maya_setup.ja.md)
+- [Unreal Engine Setup](docs/unreal_setup.ja.md)
 
 Maya単体で利用する場合、Unreal Engine側のセットアップは不要です。
 
 ## Development
 
-- [Maya C++ Plugin Build](docs/maya_plugin_build.md)
-- [MUE_UEの開発・同期手順](docs/unreal_sync.md)
+- [Maya C++ Plugin Build](docs/maya_plugin_build.ja.md)
+- [MUE_UEの開発・同期手順](docs/unreal_sync.ja.md)
 
 ## License
 

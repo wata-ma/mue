@@ -1,5 +1,7 @@
 # Maya C++ Plugin Build
 
+English | [日本語](maya_plugin_build.ja.md)
+
 ## Requirements
 
 - Windows (64-bit)
