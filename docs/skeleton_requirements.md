@@ -91,11 +91,3 @@ Joint Orient X = 0
 Joint Orient Y = 0
 Joint Orient Z = -50
 ```
-
-## LegRevFoot
-
-### Ball Joint
-
-- `jointOrientX` は90度単位である必要があります。
-- `jointOrientY` と `jointOrientZ` は、少なくとも一方が0である必要があります。
-- Ball Joint は縦方向に曲がっていてもよいが、横方向に曲がっていてはなりません。
