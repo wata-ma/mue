@@ -20,7 +20,7 @@ Bend、Twist、SDKなどの機能を補助骨に適用し、キャラクター�
 
 ### Maya to Unreal Engine
 
-Mayaで構築したMUEのControl RigとPostprocessのリグ情報をエクスポートし、Unreal Engine上で対応するリグを自動生成できます。
+Mayaで構築したMUEのControl RigとPostprocessのリグ情報をエクスポートし、Unreal Engine上でPostprocessリグと簡易的なControl Rigを自動生成できます。
 
 ### Independent Workflow
 
@@ -28,7 +28,7 @@ Control RigとPostprocessはそれぞれ独立して利用できます。また�
 
 ## Development Status
 
-Unreal Engine側は、Postprocessのみ実装済みです。
+Unreal Engine側では、Postprocessの自動生成に対応しています。
 
 Control Rigについては、現在、Mayaで構築したリグを簡易的なControl Rigに置き換えています。検証した範囲では、ジョイントの計算結果はMaya側と一致しています。Maya側と同等の操作機能は開発中です。
 

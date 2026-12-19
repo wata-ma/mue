@@ -20,7 +20,7 @@ Apply features such as Bend, Twist, and SDK to auxiliary joints to help improve 
 
 ### Maya to Unreal Engine
 
-Export rig information from MUE Control Rigs and Postprocess setups built in Maya, and automatically generate corresponding rigs in Unreal Engine.
+Export rig information from MUE Control Rigs and Postprocess setups built in Maya, and automatically generate Postprocess rigs and simplified Control Rigs in Unreal Engine.
 
 ### Independent Workflow
 
@@ -28,7 +28,7 @@ Control Rig and Postprocess can be used independently. MUE also supports Maya-on
 
 ## Development Status
 
-On the Unreal Engine side, only Postprocess is fully implemented.
+On the Unreal Engine side, automatic Postprocess generation is implemented.
 
 For Control Rig, MUE currently replaces rigs built in Maya with simplified Control Rigs. Within the scope of validation, the joint calculation results match those in Maya. Control features equivalent to those available in Maya are still in development.
 

@@ -35,7 +35,8 @@ for /d %%D in ("!PLUGINS_DIR!\*") do (
     set "MAYA_VERSION=%%~nxD"
 
     >> "!TEMP_FILE!" echo. || goto :write_error
-    >> "!TEMP_FILE!" echo + MAYAVERSION:!MAYA_VERSION! PLATFORM:win64 MUE 1.0 !MUE_ROOT! || goto :write_error
+    >> "!TEMP_FILE!" echo + MAYAVERSION:!MAYA_VERSION! PLATFORM:win64 MUE 0.1git diff
+ !MUE_ROOT! || goto :write_error
     >> "!TEMP_FILE!" echo scripts: maya\scripts || goto :write_error
     >> "!TEMP_FILE!" echo plug-ins: maya\plugins\plug-ins\!MAYA_VERSION! || goto :write_error
     >> "!TEMP_FILE!" echo MAYA_PLUG_IN_PATH +:= maya\plugins || goto :write_error
