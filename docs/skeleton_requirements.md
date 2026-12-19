@@ -10,12 +10,13 @@ MUEは、既存のインフルエンススケルトンを基にリグスケル�
 
 インフルエンススケルトンのTranslate / Rotate / Scaleには、他ノードからの入力を接続しないでください。
 
-Control Rig Moduleを適用するジョイントは、`Segment Scale Compensate` をOnにしてください。
+### Segment Scale Compensate
 
-ただし、Skeleton Rootの直下にあるJointはOffを推奨します。
-Onの場合でもリグを構築できますが、全体スケールが正しく機能しない可能性があります。
+インフルエンススケルトン内のすべてのJointは、`Segment Scale Compensate`（SSC）をOnにすることを推奨します。
 
-Control Rig Moduleを適用しないJointには、SSCの制限はありません。
+ただし、Skeleton Root直下のJointは、全体スケールを正しく伝播させるためにOffを推奨します。
+
+推奨設定と異なる場合でもリグを構築できますが、スケール操作時にシアーなどの意図しない結果が生じる可能性があります。
 
 ### Joint Naming
 
