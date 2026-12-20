@@ -4,7 +4,7 @@ English | [日本語](README.ja.md)
 
 MUE is a rigging tool for Maya and Unreal Engine, designed for games.
 
-It aims to reproduce the usability and deformation results of character rigs built in Maya within Unreal Engine.
+It aims to reproduce the control behavior and deformation results of MUE rigs built in Maya within Unreal Engine, supporting animation production in both environments.
 
 ## Features
 
@@ -16,11 +16,15 @@ Rather than assuming a fixed humanoid structure, MUE allows modules to be select
 
 ### Postprocess
 
-Apply features such as Bend, Twist, and SDK to auxiliary joints to help improve character deformation.
+Drive auxiliary joints according to the character's pose using features such as Bend, Twist, and SDK to adjust deformation.
 
 ### Maya to Unreal Engine
 
 Export rig information from MUE Control Rigs and Postprocess setups built in Maya, and automatically generate Postprocess rigs and simplified Control Rigs in Unreal Engine.
+
+The generated Control Rigs support Backwards Solve.
+
+When editing animation with Control Rig, deformations driven by the Postprocess setup configured in Maya are updated in real time.
 
 ### Independent Workflow
 
@@ -30,7 +34,7 @@ Control Rig and Postprocess can be used independently. MUE also supports Maya-on
 
 On the Unreal Engine side, automatic Postprocess generation is implemented.
 
-For Control Rig, MUE currently replaces rigs built in Maya with simplified Control Rigs. Within the scope of validation, the joint calculation results match those in Maya. Control features equivalent to those available in Maya are still in development.
+MUE currently generates simplified, primarily FK-based Control Rigs. Control features equivalent to those available in Maya are still in development.
 
 ## Requirements
 
@@ -79,8 +83,11 @@ Third-party software included in MUE is subject to its respective licenses.
 
 ## References
 
-The following resources were referenced in the implementation of mue_maya_plugins.
+The following resources were referenced in the design and implementation of MUE.
 
+- **Rig hierarchy design**
+  - [リガーのお仕事のお話｜『階層構造の設計について』語ってみる](https://tech-art.online/rig-spec-hierarchy/)
+  - Referenced for rig hierarchy design principles, including the separation of the control rig and the output skeleton.
 - **Vector rotation**
   - [【Maya】前後左右の動きに分解してスカートのリグを作ってみる](https://3d.crdg.jp/tech/archives/231)
   - Referenced for deriving forward/backward and left/right directions from rotation, and for decomposing rotation into vertical and horizontal bending.
