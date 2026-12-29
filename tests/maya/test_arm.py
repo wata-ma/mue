@@ -1,18 +1,20 @@
 import math
 
+import pytest
+
 import maya.cmds as cmds
 
 from mue_maya_scripts._vendor.cymel import main as cm
 from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 from mue_maya_scripts.rigmodules.root import build as build_root
 from mue_maya_scripts.rigmodules.arm import build as build_arm
-from .utils.skeleton import create_valid_arm_skeleton
+from tests.maya.utils.skeleton import create_valid_arm_skeleton
 
 
-def test_valid_build():
-    side = "l"
-    primary_axis = PrimaryAxis.POSITIVE_X
-    secondary_axis = SecondaryAxis.POSITIVE_Z
+@pytest.mark.parametrize("side", ("l", "r"))
+@pytest.mark.parametrize("primary_axis", list(PrimaryAxis))
+@pytest.mark.parametrize("secondary_axis", list(SecondaryAxis))
+def test_valid_build(side, primary_axis, secondary_axis):
     arm_skeleton = create_valid_arm_skeleton(
         side,
         primary_axis,
