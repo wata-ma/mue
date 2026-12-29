@@ -70,6 +70,10 @@ Maya単体で利用する場合、Unreal Engine側のセットアップは不要
 - [Maya C++ Plugin Build](docs/maya_plugin_build.ja.md)
 - [MUE_UEの開発・同期手順](docs/unreal_sync.ja.md)
 
+### Testing
+
+- pytest 8.4.x
+
 ## License
 
 MUEはMITライセンスのもとで公開されています。

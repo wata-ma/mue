@@ -70,6 +70,10 @@ If you use MUE in Maya only, Unreal Engine setup is not required.
 - [Maya C++ Plugin Build](docs/maya_plugin_build.md)
 - [MUE_UE Development and Synchronization](docs/unreal_sync.md)
 
+### Testing
+
+- pytest 8.4.x
+
 ## License
 
 MUE is licensed under the MIT License.
