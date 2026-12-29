@@ -3,6 +3,45 @@ import maya.cmds as cmds
 from mue_maya_scripts.constants import XYZ, PrimaryAxis, SecondaryAxis
 
 
+def create_valid_spine_skeleton(joint_count=4):
+    root = create_joint("root")
+
+    pelvis = create_joint(
+        "pelvis",
+        parent=root,
+        translate=(0.0, 90.0, 0.0),
+        ssc=False,
+    )
+
+    spine_joints = []
+    parent = pelvis
+
+    for i in range(joint_count):
+        joint = create_joint(
+            "spine_{}".format(i + 1),
+            parent=parent,
+            translate=(
+                (0.0, 10.0, 0.0)
+                if i == 0
+                else (10.0, 0.0, 0.0)
+            ),
+            joint_orient=(
+                (0.0, 0.0, 90.0)
+                if i == 0
+                else (0.0, 0.0, 0.0)
+            ),
+        )
+
+        spine_joints.append(joint)
+        parent = joint
+
+    return {
+        "root": root,
+        "parent": pelvis,
+        "spine": spine_joints,
+    }
+
+
 def create_valid_arm_skeleton(
     side="l",
     primary_axis=PrimaryAxis.POSITIVE_X,
