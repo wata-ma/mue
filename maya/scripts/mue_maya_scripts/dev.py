@@ -11,6 +11,7 @@ def reload_package(package_name: str):
             or name.startswith(package_name + ".")
         )
         and not name.startswith(package_name + "._vendor")
+        and name != "mue_maya_scripts.constants"
         and module is not None
     ]
 
