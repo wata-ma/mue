@@ -11,10 +11,15 @@ from mue_maya_scripts.rigmodules.arm import build as build_arm
 from tests.maya.utils.skeleton import create_valid_arm_skeleton
 
 
+@pytest.fixture(scope="function")
+def new_scene():
+    cmds.file(new=True, force=True)
+
+
 @pytest.mark.parametrize("side", ("l", "r"))
 @pytest.mark.parametrize("primary_axis", list(PrimaryAxis))
 @pytest.mark.parametrize("secondary_axis", list(SecondaryAxis))
-def test_valid_build(side, primary_axis, secondary_axis):
+def test_valid_build(new_scene, side, primary_axis, secondary_axis):
     arm_skeleton = create_valid_arm_skeleton(
         side,
         primary_axis,
@@ -36,6 +41,7 @@ def test_valid_build(side, primary_axis, secondary_axis):
 
     for mat, after_mat in zip(mat_ls, after_mat_ls):
         assert_matrix_equal(mat, after_mat)
+
 
 def assert_matrix_equal(before, after, tolerance=1e-4):
     assert len(before) == len(after) == 16
