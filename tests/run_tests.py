@@ -27,7 +27,7 @@ try:
     cmds.loadPlugin(str(plugin_dir / "mue_maya_plugins.mll"), quiet=True)
 
     sys.exit(pytest.main([
-        str(root / "tests" / "maya"),
+        str(root / "tests" / "maya_tests"),
         "--rootdir=" + str(root),
         "-v",
         "-s",

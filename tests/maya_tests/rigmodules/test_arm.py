@@ -5,8 +5,8 @@ from mue_maya_scripts.constants import PrimaryAxis, SecondaryAxis
 from mue_maya_scripts.rigmodules.root import build as build_root
 from mue_maya_scripts.rigmodules.arm import build as build_arm
 
-from tests.maya.utils.skeleton import create_valid_arm_skeleton
-from tests.maya.utils.matrix import (
+from tests.maya_tests.utils.skeleton import create_valid_arm_skeleton
+from tests.maya_tests.utils.matrix import (
     get_local_matrices,
     assert_matrices_equal,
 )
